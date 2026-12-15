@@ -390,7 +390,7 @@ body.studio-playful button:not(:disabled):active{box-shadow:inset 0 2px 6px #4c3
 <label class="field-label" for="practice-mode">練習モード</label><select id="practice-mode"><option value="standard">中学生の単元別練習</option><option value="review">単元別まとめテスト</option><option value="basic">基礎計算・たっぷり練習</option><option value="fraction">分数集中練習</option><option value="mixed">選んだパターンを混ぜる</option></select>
 <div id="drill-options" hidden><label class="field-label" for="basic-type">練習する計算</label><select id="basic-type"><option value="add">足し算 ＋</option><option value="subtract">引き算 −</option><option value="multiply">掛け算 ×</option><option value="divide">割り算 ÷</option></select><label class="field-label" for="fraction-type">分数の練習内容</label><select id="fraction-type"><option value="reduce">約分だけの練習</option><option value="common">通分だけの練習</option><option value="same_add" selected>同じ分母の足し算</option><option value="same_sub">同じ分母の引き算</option><option value="multiple_add">分母が倍数関係の足し算</option><option value="multiple_sub">分母が倍数関係の引き算</option><option value="coprime_add">両方を通分する足し算</option><option value="coprime_sub">両方を通分する引き算</option><option value="unlike_add">違う分母の足し算（通分）</option><option value="unlike_sub">違う分母の引き算（通分）</option><option value="multiply_plain">約分不要の掛け算</option><option value="multiply_cancel">途中で約分できる掛け算</option><option value="multiply">分数の掛け算</option><option value="divide">分数の割り算</option><option value="mixed">四則混合（2つの分数）</option></select><p class="field-hint" id="drill-hint"></p></div><label id="unit-label" class="field-label" for="unit">単元</label><select id="unit"><option value="integer">中1｜整数の性質・素因数分解</option><option value="positive_negative">中1｜正負の数</option><option value="algebra">中1｜文字と式</option><option value="equation" selected>中1｜一次方程式</option><option value="proportion">中1｜比例</option><option value="inverse">中1｜反比例</option><option value="polynomial">中2｜式の計算</option><option value="transform">中2｜等式の変形</option><option value="simultaneous">中2｜連立方程式</option><option value="linear_function">中2｜一次関数</option><option value="expansion">中3｜式の展開</option><option value="factorization">中3｜因数分解</option><option value="root">中3｜平方根</option><option value="quadratic">中3｜二次方程式</option><option value="square_function">中3｜関数 y＝ax²</option></select><div id="skill-field"><label class="field-label" for="skill">練習範囲（任意）</label><select id="skill"><option value="one">等式の性質・一手順</option></select><p id="skill-hint" class="field-hint"></p><details class="review-example"><summary>今の範囲・難易度の問題例を見る</summary><p class="field-hint">代表例です。単元全体の全パターン一覧は別の資料でも確認できます。</p><div id="scope-examples"></div></details></div>
 <div id="operation-field"><label class="field-label" for="op_type">計算の種類</label><select id="op_type"><option value="add_sub">加法・減法</option><option value="mul_div">乗法・除法</option><option value="mixed">四則混合</option></select></div>
-<div id="difficulty-field"><span class="field-label" id="difficulty-label">難易度</span><div class="segments" role="group" aria-labelledby="difficulty-label"><button type="button" data-diff="easy" aria-pressed="false">基本</button><button type="button" data-diff="medium" aria-pressed="true">標準</button><button type="button" data-diff="hard" aria-pressed="false">応用</button></div><select id="diff_level" hidden><option value="easy">基本</option><option value="medium" selected>標準</option><option value="hard">応用</option></select><p class="field-hint" id="difficulty-hint"></p></div></section>
+<div id="difficulty-field"><span class="field-label" id="difficulty-label">難易度</span><div class="segments" role="group" aria-labelledby="difficulty-label"><button type="button" data-diff="easy" aria-pressed="false">基礎</button><button type="button" data-diff="medium" aria-pressed="true">標準</button><button type="button" data-diff="hard" aria-pressed="false">発展</button></div><select id="diff_level" hidden><option value="easy">基礎</option><option value="medium" selected>標準</option><option value="hard">発展</option></select><p class="field-hint" id="difficulty-hint"></p></div></section>
 <section class="setting-section" id="review-settings" hidden><h2>まとめテストの出題範囲</h2><p class="field-hint">計算・式を扱う確認テストです。文章題・グラフ・証明は含みません。未習の内容はチェックを外してください。</p><div id="review-skills"></div><button class="small-button" id="review-all" type="button">この単元の内容をすべて選ぶ</button><p class="field-hint" id="review-plan" aria-live="polite"></p><details><summary>出題パターン・複数の例・問題数を見る</summary><p class="field-hint">各パターンを複数の例で示します。例は出題する形の見本です。作成時は同じ種類から問題を生成します。この出題例の欄は印刷されません。</p><div id="review-examples"></div></details></section>
 <section class="setting-section" id="mixed-settings" hidden><h2>選ぶパターンと問題数</h2><p class="field-hint">指定した数を保ち、同じ問題の近接と0になる計算を抑えて出します。</p><div class="mix-filters" role="group" aria-label="パターンの分類"><button data-filter="basic" aria-pressed="true">基礎計算</button><button data-filter="fraction" aria-pressed="false">分数</button><button data-filter="standard" aria-pressed="false">中学単元</button></div><label class="field-label" for="mixed-unit-filter">中学単元の絞り込み</label><select id="mixed-unit-filter"><option value="">すべての単元</option><option value="integer">中1｜整数の性質・素因数分解</option><option value="positive_negative">中1｜正負の数</option><option value="algebra">中1｜文字と式</option><option value="equation">中1｜一次方程式</option><option value="proportion">中1｜比例</option><option value="inverse">中1｜反比例</option><option value="polynomial">中2｜式の計算</option><option value="transform">中2｜等式の変形</option><option value="simultaneous">中2｜連立方程式</option><option value="linear_function">中2｜一次関数</option><option value="expansion">中3｜式の展開</option><option value="factorization">中3｜因数分解</option><option value="root">中3｜平方根</option><option value="quadratic">中3｜二次方程式</option><option value="square_function">中3｜関数 y＝ax²</option></select><div id="pattern-catalog"></div><div class="mix-selection" id="mix-selection" aria-live="polite"></div><button class="text-button" id="mix-equal">選択した種類を各10問にする</button><label class="field-label" for="mix-order">問題の並べ方</label><select id="mix-order"><option value="shuffle">同じ指示の中で混ぜる</option><option value="blocked">同じ指示の中で種類ごとにまとめる</option><option value="warmup">同じ指示内で各種類を最大3問 → 残りを混合</option></select><label class="mix-check"><input id="mix-show-types" type="checkbox"> 問題にもパターン名を表示</label><p class="field-hint">問題と解答は同じ大問・配置です。同じ指示の問題をまとめ、指示は大問の先頭に表示します。</p><div class="mix-presets"><label class="field-label" for="mix-preset">すぐ使える構成</label><select id="mix-preset"><option value="fraction_intro">分数の基礎：3種類・30問</option><option value="fraction_review">分数の復習：4種類・40問</option><option value="basic_volume">一桁の加減：2種類・60問</option></select><button class="small-button" id="mix-apply">この構成を使う</button></div><div class="mix-save"><button class="small-button" id="mix-save">この構成を保存</button><button class="small-button" id="mix-load">保存した構成を読込</button></div><p class="field-hint" id="mix-save-status" role="status"></p></section>
 <section class="setting-section"><h2><span class="step">2</span> 分量</h2><label class="field-label" for="page-quantity">ページに合わせる</label><select id="page-quantity"><option value="1" selected>1ページを使う（おすすめ）</option><option value="2">2ページを使う</option><option value="3">3ページを使う</option><option value="manual">問題数を指定する</option></select><p class="field-hint" id="quantity-hint" aria-live="polite"></p><label id="custom-count-label" class="field-label" for="custom-count" hidden>指定する問題数（1〜300問）</label><input id="custom-count" type="number" min="1" max="300" step="1" value="20" hidden><span class="field-label" id="count-label">1セットの問題数</span><div class="segments" role="group" aria-labelledby="count-label"><button type="button" data-count="10" aria-pressed="false">10問</button><button type="button" data-count="20" aria-pressed="true">20問</button><button type="button" data-count="30" aria-pressed="false">30問</button></div><div class="segments extra-counts" role="group" aria-label="大量練習の問題数"><button type="button" data-count="50" aria-pressed="false">50問</button><button type="button" data-count="60" aria-pressed="false">60問</button><button type="button" data-count="100" aria-pressed="false">100問</button></div><select id="count" hidden><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="50">50</option><option value="60">60</option><option value="100">100</option></select><label class="field-label" for="set_count">作成するセット数</label><select id="set_count"><option value="1">1セット</option><option value="2">2セット</option><option value="3">3セット</option><option value="4">4セット</option><option value="5">5セット</option></select><p class="field-hint">セットごとに異なる問題を作ります。</p></section>
@@ -495,7 +495,7 @@ const PracticeCatalog=[
     ].map(([type,label,example])=>({id:'fraction_'+type,group:'fraction',label,example,generate:()=>makeFractionProblem(type)})),
     ...['positive_negative','algebra','polynomial','equation','simultaneous'].flatMap(unit=>['easy','medium','hard'].map(diff=>({
         id:'standard_'+unit+'_'+diff,group:'standard',unit,diff,
-        label:({positive_negative:'正負の数',algebra:'文字と式',polynomial:'式の計算',equation:'1次方程式',simultaneous:'連立方程式'})[unit]+'・'+({easy:'基本',medium:'標準',hard:'応用'})[diff],
+        label:({positive_negative:'正負の数',algebra:'文字と式',polynomial:'式の計算',equation:'1次方程式',simultaneous:'連立方程式'})[unit]+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[diff],
         example:({positive_negative:'符号のある数の計算',algebra:'文字式の計算',polynomial:'単項式・多項式',equation:'x を求める',simultaneous:'x と y を求める'})[unit],
         generate:()=>{const funcs=unit==='positive_negative'?Patterns[unit][pick(['add_sub','mul_div','mixed'])][diff]:Patterns[unit][diff];const p=pick(funcs)();return {q:p.q+(unit==='positive_negative'?' =':''),a:p.a};}
     })))
@@ -720,10 +720,10 @@ function practiceCellProfile(p,total=20){
 
  if(p.group==='fraction'){const heights={reduce:20,common:26,same_add:18,same_sub:18,multiple_add:23,multiple_sub:23,coprime_add:26,coprime_sub:26,unlike_add:26,unlike_sub:26,multiply_plain:20,multiply_cancel:24,multiply:24,divide:26,mixed:26};return {height:heights[type]||24,answerWidth:type==='common'?36:28,writingWidth:82};}
  const profiles={
-  positive_negative:{add:16,subtract:16,multiply:17,divide:18,order:22,power:18,fraction:26,decimal:22},
+  positive_negative:{add:16,subtract:16,multiply:17,divide:18,order:22,power:18,fraction:22,decimal:22},
   algebra:{notation:16,substitute:24,collect:24,distribute:28,fraction:32},
   polynomial:{collect:28,multiply:22,divide:24,mixed:28,distribute:32,value:30},
-  equation:{one:18,two:24,both:28,bracket:30,fraction:34,decimal:28,ratio:26},
+  equation:{one:18,two:24,both:28,bracket:30,fraction:30,decimal:28,ratio:26},
   simultaneous:{same:32,one:36,both:38,substitution:36,fraction:40,prepare:42},
   integer:{factor:22,square:24,gcd_lcm:26},transform:{linear:28,formula:32},expansion:{distribute:28,square:26,difference:24,combine:34},
   factorization:{common:26,product:30,square:28,group:36},root:{meaning:18,simplify:24,add:28,multiply:24,rationalize:28,mixed:34},
@@ -744,31 +744,33 @@ function measureWrappedInk(p,font,total,width){
  }
  wrappedInkCache.set(key,result);return result;
 }
+/* 問題を並べられる広さ（mm）。用紙の余白17mm（B5で約15mm）と見出しの分を引いた大きさ */
+var PRINT_W=176,PRINT_H=212;
 function practiceCellLayout(problems,showTypes=false,total=problems.length){
  const basic=problems.every(p=>p.group==='basic'),simultaneous=problems.some(p=>p.unit==='simultaneous'),profiles=problems.map(p=>practiceCellProfile(p,total)),compact=profiles.every(p=>p.height<=20);
  const dense=basic&&problems.every(p=>p.basicConfig?.density==='compact'&&!p.basicWorking),short=dense&&problems.every(p=>p.x<=9&&p.y<=9&&!p.remainder);
- let columns=problems.length===1?1:short&&total>=80?4:compact&&problems.length>30?3:2,font=columns>=3?14:16,columnWidth=(186-8*(columns-1))/columns;
+ let columns=problems.length===1?1:short&&total>=80?4:compact&&problems.length>30?3:2,font=columns>=3?14:16,columnWidth=(PRINT_W-8*(columns-1))/columns;
  let metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));
  if(metrics.some(p=>p.overflow)&&font>14){font=14;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}
- if(metrics.some(p=>p.overflow)&&columns>1){columns--;columnWidth=(186-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));if(metrics.some(p=>p.overflow)&&columns>1){columns=1;columnWidth=186;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
- if(basic){while(columns>1&&metrics.some((m,i)=>m.width+profiles[i].answerWidth+5>columnWidth)&&!problems.some(p=>p.basicWorking)){columns--;columnWidth=(186-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
- const ink=Math.max(...metrics.map(p=>p.width)),inkHeight=Math.max(...metrics.map(p=>p.height)),answerWidth=Math.min(columnWidth-10,Math.max(...profiles.map(p=>p.answerWidth))),answerLeft=Math.min(columnWidth-answerWidth-2,basic?(problems.some(p=>p.basicWorking)?Math.max(25,ink*.65):ink+3):Math.max(30,Math.min(ink,columnWidth)*.72)),showAnswerReference=!basic,referenceFont=10,answerBottom=dense?.6:basic?1:1.5,labelHeight=showTypes?5:0;
+ if(metrics.some(p=>p.overflow)&&columns>1){columns--;columnWidth=(PRINT_W-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));if(metrics.some(p=>p.overflow)&&columns>1){columns=1;columnWidth=PRINT_W;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
+ if(basic){while(columns>1&&metrics.some((m,i)=>m.width+profiles[i].answerWidth+5>columnWidth)&&!problems.some(p=>p.basicWorking)){columns--;columnWidth=(PRINT_W-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
+ const ink=Math.max(...metrics.map(p=>p.width)),inkHeight=Math.max(...metrics.map(p=>p.height)),answerWidth=Math.min(columnWidth-10,Math.max(...profiles.map(p=>p.answerWidth))),answerLeft=Math.min(columnWidth-answerWidth-2,basic?(problems.some(p=>p.basicWorking)?Math.max(25,ink*.65):ink+3):Math.max(30,Math.min(ink,columnWidth)*.72)),showAnswerReference=!basic,referenceFont=12.2,answerBottom=dense?.6:basic?1:1.5,labelHeight=showTypes?5:0;
  const answerInkHeight=basic&&!problems.some(p=>p.basicWorking)?0:Math.max(...problems.map(p=>measureProblemInk({q:p.displayA??p.a??'x = 1'},font,total).height));
  const gap=dense&&total>=40?.4:basic&&total>=40?1.5:2,answerReserve=basic&&!problems.some(p=>p.basicWorking)?0:Math.max(referenceFont*25.4/72,answerInkHeight)+1.3,cellHeight=Math.max(...profiles.map(p=>p.height),inkHeight+(dense?.7:1+answerBottom+answerReserve+.7))+labelHeight,rowHeight=cellHeight+gap;
- const capacity=columns*Math.max(1,Math.floor(216/rowHeight)),pageCount=Math.ceil(problems.length/capacity),perPage=Math.ceil(problems.length/pageCount);
+ const capacity=columns*Math.max(1,Math.floor(PRINT_H/rowHeight)),pageCount=Math.ceil(problems.length/capacity),perPage=Math.ceil(problems.length/pageCount);
  const cellWidth=columns===1?Math.min(columnWidth,Math.max(90,Math.min(ink+2,columnWidth),answerLeft+answerWidth+2)):columnWidth;
  return {basic,simultaneous,perPage,capacity,columns,font,columnWidth,cellWidth,cellHeight,rowHeight,gap,answerWidth,answerLeft,answerBottom,showAnswerReference,referenceFont,numberWidth:(.64+.56*String(total).length)*font*25.4/72*1.05,inkWidth:ink,inkHeight,wrapLines:1,showTypes,measured:metrics.some(p=>p.measured)};
 }
 function instructionPagePlan(problems,layout){
  const groups=instructionGroups(problems),pages=[];let index=0;
  const pushSegment=(page,group,items,offset,local,headingHeight)=>{const columns=Math.min(local.columns,Math.ceil(items.length/Math.ceil(items.length/local.columns))),rows=Math.ceil(items.length/columns);page.segments.push({...group,items,start:index,headingHeight,continuation:offset>0,columns,rowHeight:local.rowHeight,layout:Object.fromEntries(Object.entries(local).filter(([key])=>key!=='pagePlan'))});page.count+=items.length;page.used+=headingHeight+rows*local.rowHeight;index+=items.length;};
- if(groups.length===1){const cols=layout.columns,maxRows=Math.max(1,Math.floor(216/layout.rowHeight));let remainingRows=Math.ceil(problems.length/cols),start=0;while(start<problems.length){const remainingPages=Math.ceil(remainingRows/maxRows),takeRows=Math.ceil(remainingRows/remainingPages),take=Math.min(problems.length-start,takeRows*cols),page={count:0,used:0,rowHeight:layout.rowHeight,segments:[]};pushSegment(page,groups[0],groups[0].items.slice(start,start+take),start,layout,0);pages.push(page);start+=take;remainingRows-=takeRows;}return pages;}
+ if(groups.length===1){const cols=layout.columns,maxRows=Math.max(1,Math.floor(PRINT_H/layout.rowHeight));let remainingRows=Math.ceil(problems.length/cols),start=0;while(start<problems.length){const remainingPages=Math.ceil(remainingRows/maxRows),takeRows=Math.ceil(remainingRows/remainingPages),take=Math.min(problems.length-start,takeRows*cols),page={count:0,used:0,rowHeight:layout.rowHeight,segments:[]};pushSegment(page,groups[0],groups[0].items.slice(start,start+take),start,layout,0);pages.push(page);start+=take;remainingRows-=takeRows;}return pages;}
 
  if(['1','2','3'].includes(document.getElementById?.('page-quantity')?.value))return packAutomaticSections(groups,layout);
 
  let page={count:0,used:0,rowHeight:layout.rowHeight,segments:[]};
  for(const group of groups){const local=practiceCellLayout(group.items,layout.showTypes,problems.length);let offset=0;while(offset<group.items.length){
-  const headingHeight=3+5*Math.ceil((group.instruction.length+8)/45),rows=Math.floor((216-page.used-headingHeight+.00001)/local.rowHeight);
+  const headingHeight=3+5*Math.ceil((group.instruction.length+8)/45),rows=Math.floor((PRINT_H-page.used-headingHeight+.00001)/local.rowHeight);
   if(rows<1){if(!page.count)throw new Error('大問の指示と問題が1ページに収まりません。');pages.push(page);page={count:0,used:0,rowHeight:layout.rowHeight,segments:[]};continue;}
   const remaining=group.items.length-offset,capacity=rows*local.columns,parts=Math.ceil(remaining/capacity);let take=Math.min(remaining,capacity);
   if(parts>1&&remaining-take<local.columns*2)take=Math.min(capacity,Math.ceil(Math.ceil(remaining/local.columns)/parts)*local.columns);
@@ -793,7 +795,7 @@ function packAutomaticSections(groups,layout){
  const pages=[],profiles=groups.map(group=>{const local=practiceCellLayout(group.items,layout.showTypes,groups.reduce((n,g)=>n+g.items.length,0)),heading=3+5*Math.ceil((group.instruction.length+8)/45);return {group,local,heading,height:heading+Math.ceil(group.items.length/local.columns)*local.rowHeight};}).sort((a,b)=>b.height-a.height);
  const addPage=()=>{const page={count:0,used:0,rowHeight:layout.rowHeight,segments:[],closed:false};pages.push(page);return page;};
  const add=(page,entry,items)=>{const {group,local,heading}=entry,columns=Math.min(local.columns,items.length);page.segments.push({...group,items,columns,rowHeight:local.rowHeight,headingHeight:heading,layout:Object.fromEntries(Object.entries(local).filter(([k])=>k!=='pagePlan'))});page.count+=items.length;page.used+=heading+Math.ceil(items.length/columns)*local.rowHeight;};
- for(const entry of profiles){if(entry.height<=216+.001){let best=null;for(const page of pages)if(!page.closed&&page.used+entry.height<=216+.001&&(!best||page.used>best.used))best=page;add(best||addPage(),entry,entry.group.items);}else{let offset=0;while(offset<entry.group.items.length){const page=addPage(),rows=Math.floor((216-entry.heading)/entry.local.rowHeight),take=Math.min(rows*entry.local.columns,entry.group.items.length-offset);if(take<1)throw new Error('問題と指示が1ページに収まりません。');add(page,entry,entry.group.items.slice(offset,offset+take));offset+=take;page.closed=offset<entry.group.items.length;}}}
+ for(const entry of profiles){if(entry.height<=PRINT_H+.001){let best=null;for(const page of pages)if(!page.closed&&page.used+entry.height<=PRINT_H+.001&&(!best||page.used>best.used))best=page;add(best||addPage(),entry,entry.group.items);}else{let offset=0;while(offset<entry.group.items.length){const page=addPage(),rows=Math.floor((PRINT_H-entry.heading)/entry.local.rowHeight),take=Math.min(rows*entry.local.columns,entry.group.items.length-offset);if(take<1)throw new Error('問題と指示が1ページに収まりません。');add(page,entry,entry.group.items.slice(offset,offset+take));offset+=take;page.closed=offset<entry.group.items.length;}}}
  const numbers=new Map(),seen=new Map();let index=0;for(const page of pages)for(const segment of page.segments){if(!numbers.has(segment.key))numbers.set(segment.key,numbers.size+1);const number=numbers.get(segment.key),prior=seen.get(segment.key)||0;segment.number=number;segment.start=index;segment.continuation=prior>0;segment.items=segment.items.map((p,i)=>({...p,majorNumber:number,minorNumber:prior+i+1}));seen.set(segment.key,prior+segment.items.length);index+=segment.items.length;}return pages;
 }
 
@@ -846,7 +848,7 @@ function renderPracticeSheets(problems,setIndex,title,description,showTypes=fals
  const plan=instructionPagePlan(presentation.problems,layout);problems=plan.flatMap(page=>page.segments.flatMap(segment=>segment.items));layout.pageCounts=plan.map(page=>page.count);layout.pagePlan=plan;
  const timing=estimatePracticeTime(problems,layout);timingSets.set(setIndex,timing);if(setIndex===0)latestTiming=timing;
  const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const header=page=>'<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+safe(description)+' · セット'+(setIndex+1)+' / '+(page+1)+'ページ</div>'+(presentation.shared?'<div class="worksheet-instruction">'+safe(presentation.instruction)+'</div>':'')+'<div class="drill-name">日付：____月____日　　氏名：________________　得点：____ / '+problems.length+'</div><div class="print-time" data-time-set="'+setIndex+'" data-time-page="'+page+'">'+printedPracticeTime(timing,page)+'</div><div class="time-note">時間は目安。まず正確に。'+(timing.total>300?'長いプリントは分けて取り組もう。':'')+'</div></div>';
+ const header=page=>'<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+safe(description)+' · セット'+(setIndex+1)+' / '+(page+1)+'ページ</div>'+(presentation.shared?'<div class="worksheet-instruction">'+safe(presentation.instruction)+'</div>':'')+'<div class="drill-name">日付：____月____日　名前：________________　点数：____ / '+problems.length+'</div><div class="print-time" data-time-set="'+setIndex+'" data-time-page="'+page+'">'+printedPracticeTime(timing,page)+'<span class="time-note">（時間は目安。まず正確に）</span></div></div>';
  const renderPage=(page,pageIndex,answer)=>{
   let sections='';for(const segment of page.segments){
    const local=segment.layout||layout,chunk=segment.items,cols=segment.columns||local.columns,rows=Math.ceil(chunk.length/cols);let columns='';
@@ -859,7 +861,22 @@ function renderPracticeSheets(problems,setIndex,title,description,showTypes=fals
   }
   return '<div class="sheet '+(answer?'answer-sheet':'question-sheet')+' drill-sheet '+(layout.basic?'basic-sheet':'fraction-sheet')+'" data-problem-count="'+page.count+'" data-used-height="'+page.used+'" data-answer-reference="'+layout.showAnswerReference+'" style="--drill-row-height:'+layout.rowHeight+'mm;--problem-cell-height:'+layout.cellHeight+'mm;--problem-cell-width:'+layout.cellWidth+'mm;--number-width:'+layout.numberWidth+'mm;--answer-left:'+layout.answerLeft+'mm;--answer-bottom:'+layout.answerBottom+'mm;--answer-width:'+layout.answerWidth+'mm;--answer-ref-font:'+layout.referenceFont+'pt;--problem-font:'+layout.font+'pt">'+header(pageIndex)+sections+'</div>';
  };
- for(const answer of [false,true])plan.forEach((page,index)=>container.insertAdjacentHTML('beforeend',renderPage(page,index,answer)));
+ plan.forEach((page,index)=>container.insertAdjacentHTML('beforeend',renderPage(page,index,false)));
+ /* 解答：計算単元は「解答と途中式」のページにする（作れないときは今までどおり答えだけ） */
+ let stepPages=null;
+ if(typeof KStepsPages!=='undefined'&&problems.length&&problems.every(p=>p.skillId&&p.unit)){
+  try{
+   const items=[];let lastMajor=null;
+   plan.forEach(page=>page.segments.forEach(segment=>{
+    if(!presentation.shared&&segment.number!==lastMajor){items.push({heading:segment.number+'　'+safe(segment.instruction)});lastMajor=segment.number}
+    segment.items.forEach((p,k)=>{const n=presentation.shared?segment.start+k+1:p.minorNumber;items.push({label:'('+n+')',q:p.displayQ??p.q,a:p.displayA??p.a,u:p.unit,s:p.skillId,ins:practicePrompt(p).instruction})});
+   }));
+   const stepHeader=i=>'<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+safe(description)+' · セット'+(setIndex+1)+' · 解答と途中式 '+(i+1)+'ページ</div></div>';
+   stepPages=KStepsPages.render(items,stepHeader,layout.basic?'basic-sheet':'fraction-sheet');
+  }catch(e){console.error(e);stepPages=null}
+ }
+ if(stepPages&&stepPages.length)stepPages.forEach(h=>container.insertAdjacentHTML('beforeend',h));
+ else plan.forEach((page,index)=>container.insertAdjacentHTML('beforeend',renderPage(page,index,true)));
 }
 
 function generateDrillWorksheet(){
@@ -2057,7 +2074,7 @@ function generateMixedWorksheet(){
        // --- メイン処理 ---
         function generateWorksheet(){
             const unit=document.getElementById('unit').value,opType=document.getElementById('op_type').value,diff=document.getElementById('diff_level').value,count=Number(document.getElementById('count').value),sets=Number(document.getElementById('set_count').value),container=document.getElementById('print-container'),state=createPracticeState();
-            const label=document.getElementById('unit').selectedOptions[0].text+'・'+({easy:'基本',medium:'標準',hard:'応用'})[diff];container.innerHTML='';
+            const label=document.getElementById('unit').selectedOptions[0].text+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[diff];container.innerHTML='';
             for(let s=0;s<sets;s++){const outline=Array.from({length:count},()=>({group:'standard',unit,diff})),layout=practiceLayout(outline);preparePracticePositions(state,count,layout.perPage,layout.columns,layout.pagePlan);const problems=Array.from({length:count},()=>choosePracticeProblem(()=>({...generateStandardProblem(unit,opType,diff),group:'standard',unit,diff,label}),state));renderPracticeSheets(problems,s,'計算特訓プリント',label+' · '+count+'問');}
             container.style.display='block';
         }
@@ -2071,7 +2088,7 @@ function changed(){syncSettings();if(uiState.made){uiState.dirty=true;$('status'
 function pages(){return [...$('print-container').querySelectorAll(uiState.kind==='answers'?'.answer-sheet':'.question-sheet')];}
 function fitPaper(){const paper=$('preview-paper'),sheet=paper.querySelector('.sheet');if(!sheet)return;const scale=Math.min(1,($('preview-stage').clientWidth-48)/sheet.offsetWidth);paper.style.width=sheet.offsetWidth*scale+'px';paper.style.height=sheet.offsetHeight*scale+'px';sheet.style.transform='scale('+scale+')';}
 function renderPreview(){const list=pages();uiState.page=Math.min(uiState.page,Math.max(0,list.length-1));$('preview-paper').replaceChildren();if(list.length){const copy=list[uiState.page].cloneNode(true);copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));$('preview-paper').append(copy);fitPaper();}$('empty-state').hidden=uiState.made;$('page-label').textContent=list.length?(uiState.page+1)+' / '+list.length+'ページ':'未作成';$('previous').disabled=uiState.page<=0;$('next').disabled=uiState.page>=list.length-1;$('tab-problems').setAttribute('aria-pressed',uiState.kind==='problems');$('tab-answers').setAttribute('aria-pressed',uiState.kind==='answers');}
-function createPrint(){try{engineGenerate();[...$('print-container').querySelectorAll('.sheet')].forEach(sheet=>sheet.classList.add(sheet.classList.contains('answer-sheet')||sheet.querySelector('.ans-container')?'answer-sheet':'question-sheet'));uiState.made=true;uiState.dirty=false;uiState.page=0;$('status').classList.remove('dirty');$('status').textContent=$('recipe').textContent+' のプリントを作成しました。問題・解答を確認して印刷できます。';$('print').disabled=false;$('generate').firstChild.textContent='別の問題で作り直す ';renderPreview();showTimingSummary();if($('page-quantity').value==='manual'&&practiceEmptyCells(latestTiming.layout)){$('status').textContent+=' 指定問題数を保つため、大問の最終行に空きがあります。列をそろえる場合は「ページに合わせる」を選んでください。';}}catch(error){$('print').disabled=true;$('status').classList.add('dirty');$('status').textContent=error.message||'作成できませんでした。設定を変更して、もう一度お試しください。';console.error(error);}}
+function createPrint(){try{engineGenerate();[...$('print-container').querySelectorAll('.sheet')].forEach(sheet=>sheet.classList.add(sheet.classList.contains('answer-sheet')||sheet.querySelector('.ans-container')?'answer-sheet':'question-sheet'));uiState.made=true;uiState.dirty=false;uiState.page=0;$('status').classList.remove('dirty');$('status').textContent=(window.__kaiQtyNote?window.__kaiQtyNote+' ':'')+$('recipe').textContent+' のプリントを作成しました。問題・解答を確認して印刷できます。';$('print').disabled=false;$('generate').firstChild.textContent='別の問題で作り直す ';renderPreview();showTimingSummary();if($('page-quantity').value==='manual'&&practiceEmptyCells(latestTiming.layout)){$('status').textContent+=' 指定問題数を保つため、大問の最終行に空きがあります。列をそろえる場合は「ページに合わせる」を選んでください。';}}catch(error){$('print').disabled=true;$('status').classList.add('dirty');$('status').textContent=error.message||'作成できませんでした。設定を変更して、もう一度お試しください。';console.error(error);}}
 ['unit','op_type','set_count'].forEach(id=>$(id).addEventListener('change',changed));document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>{$('diff_level').value=b.dataset.diff;changed();}));document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{$('count').value=b.dataset.count;changed();}));$('generate').addEventListener('click',createPrint);$('starter').addEventListener('click',createPrint);['problems','answers'].forEach(kind=>$('tab-'+kind).addEventListener('click',()=>{uiState.kind=kind;uiState.page=0;renderPreview();}));$('previous').addEventListener('click',()=>{uiState.page--;renderPreview();});$('next').addEventListener('click',()=>{uiState.page++;renderPreview();});$('print').addEventListener('click',()=>{if(uiState.made&&!uiState.dirty)window.print();});$('include-answers').addEventListener('change',()=>document.body.classList.toggle('without-answers',!$('include-answers').checked));window.addEventListener('resize',fitPaper);window.addEventListener('load',syncSettings);syncSettings();
 </script>
 
@@ -2179,7 +2196,7 @@ function recommendQuantity(outline,target,showTypes){
   const candidate=quantityRowCandidate(outline,samples,n,showTypes);if(!candidate)continue;const signature=candidate.counts.join(',');if(visited.has(signature))continue;visited.add(signature);
   const layout=practiceLayout(candidate.problems,showTypes),pages=layout.pagePlan.length;if(pages!==target)continue;
   const slots=layout.pagePlan.reduce((sum,page)=>sum+page.segments.reduce((s,g)=>s+Math.ceil(g.items.length/g.columns)*g.columns,0),0),count=candidate.problems.length,fill=count/slots;
-  const occupancy=layout.pagePlan.reduce((sum,page)=>sum+page.used,0)/(pages*216);if(occupancy<=.75)continue;
+  const occupancy=layout.pagePlan.reduce((sum,page)=>sum+page.used,0)/(pages*PRINT_H);if(occupancy<=.75)continue;
   const score=occupancy*fill*fill;
   if(!best||score>best.score+.0001||(Math.abs(score-best.score)<.0001&&count>best.count))best={count,counts:candidate.counts,layout,occupancy,pages,fill,score,taskQuotas:candidate.taskQuotas};
  }
@@ -2212,7 +2229,11 @@ syncSettings=function(){quantitySync();updateQuantityUI();if($('practice-mode').
 // engineGenerate is const; resolve quantity at the entry points shared by all generation modes.
 function resolveQuantity(){
  activePageQuantity=null;
- if($('page-quantity').value==='manual'){if($('practice-mode').value!=='mixed'){const n=Number($('custom-count').value);if(!Number.isInteger(n)||n<1||n>300)throw new Error('問題数は1〜300の整数で指定してください。');setQuantityCount(n);}return;}
+ window.__kaiQtyNote='';
+ if($('page-quantity').value==='manual'){if($('practice-mode').value!=='mixed'){let n=Number($('custom-count').value);if(!Number.isInteger(n)||n<1||n>300)throw new Error('問題数は1〜300の整数で指定してください。');
+  /* 数学プリント作成ルール：指定数がB5 1枚に入らないときは、入る最大数にして伝える */
+  if(['standard','review'].includes($('practice-mode').value)){try{const cap=recommendQuantity(quantityOutline(),1,false);if(cap&&n>cap.count){window.__kaiQtyNote=n+'問はB5 1枚に入らないので、'+cap.count+'問までにしました。';n=cap.count}}catch(e){}}
+  setQuantityCount(n);const rc=$('recipe');if(rc&&!rc.dataset.kai)rc.textContent=rc.textContent.replace(/\d+問 ×/,n+'問 ×');}return;}
  const outline=quantityOutline(),result=recommendQuantity(outline,Number($('page-quantity').value),$('practice-mode').value==='mixed'&&$('mix-show-types').checked);
  if(!result)throw new Error('選んだ範囲を列のそろった配置で指定ページに収められません。ページ数を増やすか、出題範囲を絞ってください。');
  activePageQuantity={mode:$('practice-mode').value,outline,result};
@@ -2313,36 +2334,36 @@ function fractionEquation(d){
  throw new Error('分数係数の出題条件を満たせませんでした。もう一度作成してください。');
 }
 function addSkillUnit(id,label,grade,height,skills){SkillUnits.push({id,label,grade,height,skills:skills.map(([key,name,why,generate])=>({id:key,label:name,why,generate}))});}
-function skillProblem(unit,skill,diff){const u=SkillUnits.find(u=>u.id===unit);if(!u)throw new Error('単元を選んでください。');const s=u.skills.find(s=>s.id===skill);if(!s)throw new Error('練習する技能を選んでください。');return {...s.generate(diff),group:'standard',unit,diff,skillId:s.id,patternId:'skill_'+unit+'_'+s.id+'_'+diff,label:u.grade+'｜'+u.label+'／'+s.label+'・'+({easy:'基本',medium:'標準',hard:'応用'})[diff]};}
+function skillProblem(unit,skill,diff){const u=SkillUnits.find(u=>u.id===unit);if(!u)throw new Error('単元を選んでください。');const s=u.skills.find(s=>s.id===skill);if(!s)throw new Error('練習する技能を選んでください。');return {...s.generate(diff),group:'standard',unit,diff,skillId:s.id,patternId:'skill_'+unit+'_'+s.id+'_'+diff,label:u.grade+'｜'+u.label+'／'+s.label+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[diff]};}
 addSkillUnit('positive_negative','正負の数','中1',20,[
  ['add','加法','2数の符号処理から、多項の加法へ。',d=>{const ns=Array.from({length:skillLevel(d)+2},()=>sn(d));return {q:ns.map(sx).join(' + ')+' =',a:String(ns.reduce((a,b)=>a+b,0))};}],
  ['subtract','減法','負の数を引く意味を確かめます。',d=>{const a=sn(d),b=sn(d),c=skillLevel(d)>0?sn(d):0;return {q:sx(a)+' − '+sx(b)+(c?' − '+sx(c):'')+' =',a:String(a-b-c)};}],
  ['multiply','乗法','符号の判断を単独で練習します。',d=>{const ns=Array.from({length:skillLevel(d)===0?2:3},()=>sn(d));return {q:ns.map(sx).join(' × ')+' =',a:String(ns.reduce((a,b)=>a*b,1))};}],
- ['divide','除法','基本は割り切れる整数、発展は分数の商。',d=>{const b=sn(d),a=skillLevel(d)===2?sn(d):b*sn(d);return {q:sx(a)+' ÷ '+sx(b)+' =',a:sf(a,b)};}],
+ ['divide','除法','基礎は割り切れる整数、発展は分数の商。',d=>{const b=sn(d),a=skillLevel(d)===2?sn(d):b*sn(d);return {q:sx(a)+' ÷ '+sx(b)+' =',a:sf(a,b)};}],
  ['order','四則の順序','乗除を先にする短い式から括弧へ。',d=>{const a=sn(d),b=sn(d),c=sn(d);return skillLevel(d)===0?{q:sx(a)+' + '+sx(b)+' × '+sx(c)+' =',a:String(a+b*c)}:{q:'('+sx(a)+' − '+sx(b)+') × '+sx(c)+' =',a:String((a-b)*c)};}],
  ['power','累乗と符号','累乗が既習のときに選択。括弧の有無を区別します。',d=>{const a=getRnd(2,skillLevel(d)+5),outside=Math.random()<.5;return {q:(outside?'−'+spow(a):spow('('+(-a)+')'))+' =',a:String(outside?-a*a:a*a)};}],
  ['fraction','分数を含む加減','分数が既習のときだけ選択。',d=>{const b=pick([2,3,4,6]),e=skillLevel(d)===0?b:pick([2,3,4,5,6]),a=sn(d),c=sn(d);return {q:sf(a,b)+' + '+sf(c,e)+' =',a:new Frac(a,b).add(new Frac(c,e)).toHTML()};}]
 ]);
 addSkillUnit('algebra','文字と式','中1',23,[
  ['notation','記号の省略','掛け算・割り算の表し方だけを確認します。',d=>{const a=getRnd(2,skillLevel(d)+7);return Math.random()<.5?{q:a+' × x を記号を省いて表す',a:a+'x'}:{q:'x ÷ '+a+' を分数で表す',a:rawFraction('x',a)};}],
- ['substitute','式の値','基本は正数、標準から負数の代入。',d=>{const x=skillLevel(d)===0?getRnd(1,5):sn(d),a=sn(d),b=sn(d);return {q:'x = '+x+' のとき '+sPoly([b,a]),a:String(a*x+b)};}],
+ ['substitute','式の値','基礎は正数、標準から負数の代入。',d=>{const x=skillLevel(d)===0?getRnd(1,5):sn(d),a=sn(d),b=sn(d);return {q:'x = '+x+' のとき '+sPoly([b,a]),a:String(a*x+b)};}],
  ['collect','同類項','同じ文字の係数をまとめます。',d=>{const a=sn(d),b=sn(d),c=sn(d);return {q:sPoly([0,a])+' + ('+sPoly([c,b])+')',a:sPoly([c,a+b])};}],
- ['distribute','分配法則','基本は括弧一つ、発展は分配と整理を組み合わせます。',d=>{const a=sn(d),b=sn(d),c=sn(d),e=skillLevel(d)===2?sn(d):0;return {q:sx(a)+'('+sPoly([c,b])+')'+(e?' + '+sPoly([0,e]):''),a:sPoly([a*c,a*b+e])};}],
+ ['distribute','分配法則','基礎は括弧一つ、発展は分配と整理を組み合わせます。',d=>{const a=sn(d),b=sn(d),c=sn(d),e=skillLevel(d)===2?sn(d):0;return {q:sx(a)+'('+sPoly([c,b])+')'+(e?' + '+sPoly([0,e]):''),a:sPoly([a*c,a*b+e])};}],
  ['fraction','分数係数の一次式','分母は数だけ。基本は同分母から。',d=>{const a=sn(d),b=sn(d),c=sn(d),e=sn(d),m=pick([2,3,4]),n=skillLevel(d)===0?m:pick([3,4,5]);return {q:rawFraction(sPoly([b,a]),m)+' − '+rawFraction(sPoly([e,c]),n),a:sFractionPoly(a*n-c*m,b*n-e*m,m*n)};}]
 ]);
 addSkillUnit('polynomial','式の計算','中2',28,[
  ['collect','複数文字の加減','xとyを別々にまとめます。',d=>{const a=sn(d),b=sn(d),c=sn(d),e=sn(d);return {q:'('+sBi(a,b)+') + ('+sBi(c,e)+')',a:sBi(a+c,b+e)};}],
  ['multiply','単項式の乗法','係数と文字をそれぞれ掛けます。標準から文字の指数も変えます。',d=>{const level=skillLevel(d),a=sn(d),b=sn(d),p=level?getRnd(1,level+2):1,q=level?getRnd(0,level+1):0,r=level?getRnd(1,level+2):1,t=level?getRnd(0,level+1):1;return {q:sMonomial(a,p,q)+' × ('+sMonomial(b,r,t)+')',a:sMonomial(a*b,p+r,q+t)};}],
- ['divide','単項式の除法','基本は割り切れる係数、発展は分数係数。標準から指数も変えます。',d=>{const level=skillLevel(d),b=sn(d),a=level===2?sn(d):b*sn(d),r=level?getRnd(0,level+1):1,t=level?getRnd(0,level+1):0,p=r+(level?getRnd(1,level+1):1),q=t+(level?getRnd(0,level+1):1);return {q:sMonomial(a,p,q)+' ÷ ('+sMonomial(b,r,t)+')',a:sMonomial(new Frac(a,b),p-r,q-t)};}],
+ ['divide','単項式の除法','基礎は割り切れる係数、発展は分数係数。標準から指数も変えます。',d=>{const level=skillLevel(d),b=sn(d),a=level===2?sn(d):b*sn(d),r=level?getRnd(0,level+1):1,t=level?getRnd(0,level+1):0,p=r+(level?getRnd(1,level+1):1),q=t+(level?getRnd(0,level+1):1);return {q:sMonomial(a,p,q)+' ÷ ('+sMonomial(b,r,t)+')',a:sMonomial(new Frac(a,b),p-r,q-t)};}],
  ['mixed','単項式の乗除混合','左から順に処理します。標準から指数も変えます。',d=>{const level=skillLevel(d),b=sn(d),k=sn(d),c=sn(d),a=b*k,r=level?getRnd(0,level+1):1,t=level?getRnd(0,level+1):0,p=r+(level?getRnd(0,level+1):1),q=t+(level?getRnd(0,level+1):1),u=level?getRnd(0,level+1):0,v=level?getRnd(1,level+1):1;return {q:sMonomial(a,p,q)+' ÷ ('+sMonomial(b,r,t)+') × ('+sMonomial(c,u,v)+')',a:sMonomial(k*c,p-r+u,q-t+v)};}],
- ['distribute','多項式と数の乗除','基本は分配、標準から括弧の減法。',d=>{const a=sn(d),b=sn(d),c=sn(d),e=skillLevel(d)>0?sn(d):0;return {q:a+'('+b+'x + '+sx(c)+'y)'+(e?' − '+sx(e)+'(x + y)':''),a:sBi(a*b-e,a*c-e)};}]
+ ['distribute','多項式と数の乗除','基礎は分配、標準から括弧の減法。',d=>{const a=sn(d),b=sn(d),c=sn(d),e=skillLevel(d)>0?sn(d):0;return {q:a+'('+b+'x + '+sx(c)+'y)'+(e?' − '+sx(e)+'(x + y)':''),a:sBi(a*b-e,a*c-e)};}]
 ]);
 addSkillUnit('equation','一次方程式','中1',32,[
  ['one','等式の性質・一手順','移項または乗除を一つずつ練習。',d=>{const x=sn(d),a=sn(d);return Math.random()<.5?{q:'x + '+sx(a)+' = '+(x+a),a:'x = '+x}:{q:a+'x = '+a*x,a:'x = '+x};}],
  ['two','ax＋b＝c','定数を移して係数で割る二手順。',d=>{const x=sn(d),a=sn(d),b=sn(d);return {q:sPoly([b,a])+' = '+(a*x+b),a:'x = '+x};}],
  ['both','両辺に未知数','未知数の項と定数項を整理します。',d=>{const x=sn(d),a=sn(d);let c=sn(d);if(c===a)c++;const b=sn(d);return {q:sPoly([b,a])+' = '+sPoly([a*x+b-c*x,c]),a:'x = '+x};}],
  ['bracket','括弧を含む式','分配法則が既習のときに選択。',d=>{const x=sn(d),a=sn(d),b=sn(d);return {q:a+'(x + '+sx(b)+') = '+a*(x+b),a:'x = '+x};}],
- ['fraction','分数係数','基本は片辺の分数と整数。標準は片辺のみ・両辺の分数を混ぜ、両辺が分数の場合は同分母・異分母を半々。発展は整数項や分数の減法を組み合わせる。最小公倍数は標準12以下・発展24以下。',fractionEquation],
+ ['fraction','分数係数','基礎は片辺の分数と整数。標準は片辺のみ・両辺の分数を混ぜ、両辺が分数の場合は同分母・異分母を半々。発展は整数項や分数の減法を組み合わせる。最小公倍数は標準12以下・発展24以下。',fractionEquation],
  ['decimal','小数係数','10倍・100倍して整数の式へ直します。',d=>{const a=getRnd(1,8),b=sn(d),x=sn(d);return {q:sPoly([b/10,a/10])+' = '+(a*x+b)/10,a:'x = '+x};}],
  ['ratio','比例式','比の性質が既習のときに選択。',d=>{const a=getRnd(1,6),b=getRnd(2,7),k=getRnd(2,5);return {q:'x : '+b*k+' = '+a+' : '+b,a:'x = '+a*k};}]
 ]);
@@ -2370,13 +2391,13 @@ addSkillUnit('factorization','因数分解','中3',30,[
 addSkillUnit('root','平方根','中3',30,[
  ['meaning','平方根と根号の意味','平方根は正負の二つ、√は非負の値。',d=>{const a=getRnd(2,9);return Math.random()<.5?{q:a*a+' の平方根をすべて求める',a:'±'+a}:{q:'√'+a*a+' の値',a:String(a)};}],
  ['simplify','根号の中を簡単にする','素因数分解が前提です。',d=>{const a=getRnd(2,skillLevel(d)+5),b=pick([2,3,5,6,7]);return {q:'√'+a*a*b+' を簡単にする',a:sRad(a*a*b)};}],
- ['add','根号を含む加減','基本は同じ根号、標準から簡単化が必要。',d=>{const r=pick([2,3,5,7]),a=getRnd(1,5),b=getRnd(1,5),k=skillLevel(d)===0?1:getRnd(2,3);return {q:a+'√'+r+' + '+b+'√'+r*k*k,a:sRad(r,a+b*k)};}],
+ ['add','根号を含む加減','基礎は同じ根号、標準から簡単化が必要。',d=>{const r=pick([2,3,5,7]),a=getRnd(1,5),b=getRnd(1,5),k=skillLevel(d)===0?1:getRnd(2,3);return {q:a+'√'+r+' + '+b+'√'+r*k*k,a:sRad(r,a+b*k)};}],
  ['multiply','根号の乗除','係数と根号を分けて計算します。',d=>{const a=pick([2,3,5,6]),b=pick([2,3,5,7]);return {q:'√'+a+' × √'+b,a:sRad(a*b)};}],
  ['rationalize','分母の有理化','分母が単独の根号のものに限定。',d=>{const a=getRnd(1,skillLevel(d)+4),b=pick([2,3,5,6,7]);return {q:rawFraction(a,'√'+b)+' の分母を有理化',a:sRad(b,a,b)};}]
 ]);
 addSkillUnit('quadratic','二次方程式','中3',37,[
  ['root','平方根を使って解く','平方根が既習のときに選択。',d=>{const n=skillLevel(d)===0?getRnd(2,8)**2:getRnd(2,30);return {q:spow('x')+' = '+n,a:'x = ±'+sRad(n)};}],
- ['factor','因数分解を使って解く','基本は積＝0、標準から式を因数分解。',d=>{const a=sn(d),b=sn(d);return {q:(skillLevel(d)===0?'('+sPoly([-a,1])+')('+sPoly([-b,1])+')':sPoly([a*b,-a-b,1]))+' = 0',a:'x = '+[...new Set([a,b])].join(', '),solution:[a,b]};}],
+ ['factor','因数分解を使って解く','基礎は積＝0、標準から式を因数分解。',d=>{const a=sn(d),b=sn(d);return {q:(skillLevel(d)===0?'('+sPoly([-a,1])+')('+sPoly([-b,1])+')':sPoly([a*b,-a-b,1]))+' = 0',a:'x = '+[...new Set([a,b])].join(', '),solution:[a,b]};}],
  ['formula','解の公式を使って解く','公式を単独で練習。定数項の正負を混ぜ、判別式は正に限定します。',d=>{let a,b,c,D;do{a=skillLevel(d)===0?1:getRnd(1,3);b=sn(d);c=getRndNonZero(-8,8);D=b*b-4*a*c;}while(D<=0);const r=sRoot(D);return {q:sPoly([c,b,a])+' = 0',a:'x = '+rawFraction((-b)+' ± '+(r.n===1?String(r.a):(r.a===1?'':r.a)+'√'+r.n),2*a),quadratic:[a,b,c]};}]
 
 ]);
@@ -2395,59 +2416,59 @@ function quadraticAnswer(a,b,c){
  const r=sRoot(D);if(r.n===1)return 'x = '+[...new Set([sf(-b+r.a,2*a),sf(-b-r.a,2*a)])].join(', ');const g=new Frac(1,1).gcd(new Frac(1,1).gcd(Math.abs(b),r.a),2*a),n=-b/g,k=r.a/g,den=2*a/g;
  return 'x = '+(den===1?(n?n+' ± ':'±')+(r.n===1?k:(k===1?'':k)+'√'+r.n):rawFraction(n+' ± '+(r.n===1?k:(k===1?'':k)+'√'+r.n),den));
 }
-replaceSkill('positive_negative','order','四則・括弧・累乗の混合','基本は計算順序一つ、標準は括弧と乗除、応用は累乗と複数の順序判断。',d=>{
+replaceSkill('positive_negative','order','四則・括弧・累乗の混合','基礎は計算順序一つ、標準は括弧と乗除、発展は累乗と複数の順序判断。',d=>{
  const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),k=getRnd(2,5);
  if(!l)return form('order-simple','乗除を先にする',{q:sx(a)+' + '+sx(b)+' × '+sx(c)+' =',a:String(a+b*c)});
  if(l===1)return Math.random()<.5?form('order-bracket','括弧の後に乗法',{q:'('+sx(a)+' − '+sx(b)+') × '+sx(c)+' =',a:String((a-b)*c)}):form('order-divide','乗除と加減',{q:sx(a)+' − '+sx(b*k)+' ÷ '+sx(k)+' =',a:String(a-b)});
  return form('order-power','累乗・括弧・除法',{q:spow(sx(a))+' − ('+sx(b*k)+' ÷ '+k+' + '+sx(c)+') =',a:String(a*a-b-c)});
 });
-replaceSkill('positive_negative','power','累乗と符号','基本は2乗、標準は3乗、応用は偶数乗・奇数乗と括弧の有無を判断する。',d=>{const l=skillLevel(d),a=getRnd(2,l===2?4:5),n=l?pick(l===1?[2,3]:[2,3,4]):2,outside=Math.random()<.5;return form(outside?'power-outside':'power-inside',outside?'累乗の外にマイナス':'負の数全体を累乗',{q:(outside?'−'+spow(a,n):spow('('+(-a)+')',n))+' =',a:String(outside?-(a**n):(-a)**n)});});
-replaceSkill('positive_negative','fraction','分数を含む四則','基本は同分母の加減、標準は異分母、応用は乗除と加減を組み合わせる。',d=>{
+replaceSkill('positive_negative','power','累乗と符号','基礎は2乗、標準は3乗、発展は偶数乗・奇数乗と括弧の有無を判断する。',d=>{const l=skillLevel(d),a=getRnd(2,l===2?4:5),n=l?pick(l===1?[2,3]:[2,3,4]):2,outside=Math.random()<.5;return form(outside?'power-outside':'power-inside',outside?'累乗の外にマイナス':'負の数全体を累乗',{q:(outside?'−'+spow(a,n):spow('('+(-a)+')',n))+' =',a:String(outside?-(a**n):(-a)**n)});});
+replaceSkill('positive_negative','fraction','分数を含む四則','基礎は同分母の加減、標準は異分母、発展は乗除と加減を組み合わせる。',d=>{
  const l=skillLevel(d),m=pick([2,3,4,6]),n=l?pick([3,4,5,6]):m,a=new Frac(sn(d),m),b=new Frac(sn(d),n),sign=pick([1,-1]);
  if(l<2)return form(l?'signed-unlike':'signed-same',l?'異分母の加減':'同分母の加減',{q:a.toHTML()+(sign===1?' + ':' − ')+b.toHTML()+' =',a:a.add(new Frac(sign*b.n,b.d)).toHTML()});
  const c=new Frac(sn(d),pick([2,3,5]));return form('signed-fraction-mixed','分数の乗法と加減',{q:a.toHTML()+' + ('+b.toHTML()+') × ('+c.toHTML()+') =',a:a.add(b.mul(c)).toHTML()});
 });
 extraSkill('positive_negative','decimal','小数を含む四則','符号に加え、小数点と計算順序を扱う。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d);return form('signed-decimal-'+l,['小数の加減','小数の乗法','小数の乗法と加減'][l],l===0?{q:sx(a/10)+' − '+sx(b/10)+' =',a:String((a-b)/10)}:l===1?{q:sx(a/10)+' × '+sx(b/10)+' =',a:String(a*b/100)}:{q:sx(a/10)+' + '+sx(b/10)+' × '+sx(c)+' =',a:String((a+b*c)/10)});});
-replaceSkill('algebra','notation','文字式の表し方','基本は数と文字の積、標準は二文字の積、応用は累乗と除法を表す。',d=>{const l=skillLevel(d),a=getRnd(2,7);return l===0?form('notation-basic','数と文字の積',{q:a+' × x を記号を省いて表す',a:a+'x'}):l===1?form('notation-two','二文字の積',{q:a+' × x × y を記号を省いて表す',a:a+'xy'}):form('notation-power','累乗と除法',{q:'x × x ÷ '+a+' を分数で表す',a:rawFraction(spow('x'),a)});});
-replaceSkill('algebra','substitute','式の値','基本は正の整数、標準は負の整数、応用は分数の代入。',d=>{const l=skillLevel(d),x=new Frac(l?sn(d):getRnd(1,5),l===2?pick([2,3,4]):1),a=sn(d),b=sn(d);return form('substitute-'+l,['正の整数を代入','負数を含む整数を代入','分数を代入'][l],{q:'x = '+x.toHTML()+' のとき '+sPoly([b,a]),a:x.mul(new Frac(a,1)).add(new Frac(b,1)).toHTML()});});
-replaceSkill('algebra','collect','一次式の加減','基本は同類項、標準は括弧の減法、応用は三つの式の整理。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d),k=l?pick([-1,1]):1,t=l===2?sn(d):0;return form('linear-collect-'+l,['同類項をまとめる','括弧の加減','三つの式を整理'][l],{q:sPoly([b,a])+(k===1?' + (':' − (')+sPoly([e,c])+')'+(t?' + '+sPoly([0,t]):''),a:sPoly([b+k*e,a+k*c+t])});});
-replaceSkill('algebra','distribute','一次式と数の乗除','基本は分配、標準は除法、応用は二つの括弧を整理。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d),f=sn(d);if(l===1&&Math.random()<.5)return form('linear-divide','一次式を数で割る',{q:'('+sPoly([a*c,a*b])+') ÷ '+sx(a),a:sPoly([c,b])});return form('linear-distribute-'+l,l===2?'二つの括弧を分配して整理':'数を分配する',{q:sx(a)+'('+sPoly([c,b])+')'+(l===2?' − '+sx(e)+'('+sPoly([f,1])+')':''),a:sPoly([a*c-(l===2?e*f:0),a*b-(l===2?e:0)])});});
-replaceSkill('polynomial','collect','多項式の加減','基本は二文字、標準は括弧の減法、応用は次数の異なる項と三つの式。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d),sign=l?pick([-1,1]):1,k=l===2?sn(d):0;return form('polynomial-add-'+l,['二文字の加法','二文字の加減','二次の項を含む加減'][l],{q:'('+sBi(a,b)+')'+(sign===1?' + (':' − (')+sBi(c,e)+')'+(k?' + '+sPoly([0,0,k]):''),a:sTermSum([[k,2,0],[a+sign*c,1,0],[b+sign*e,0,1]])});});
-replaceSkill('polynomial','distribute','多項式と数の乗除','基本は乗法・除法、標準は括弧の減法、応用は乗除と整理。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d);if(l===0&&Math.random()<.5)return form('poly-divide','多項式を数で割る',{q:'('+sBi(a*b,a*c)+') ÷ '+sx(a),a:sBi(b,c)});return form('poly-distribute-'+l,l?'分配と多項式の減法':'数と多項式の乗法',{q:sx(a)+'('+sBi(b,c)+')'+(l?' − '+sx(e)+'(x + y)':''),a:sBi(a*b-(l?e:0),a*c-(l?e:0))});});
+replaceSkill('algebra','notation','文字式の表し方','基礎は数と文字の積、標準は二文字の積、発展は累乗と除法を表す。',d=>{const l=skillLevel(d),a=getRnd(2,7);return l===0?form('notation-basic','数と文字の積',{q:a+' × x を記号を省いて表す',a:a+'x'}):l===1?form('notation-two','二文字の積',{q:a+' × x × y を記号を省いて表す',a:a+'xy'}):form('notation-power','累乗と除法',{q:'x × x ÷ '+a+' を分数で表す',a:rawFraction(spow('x'),a)});});
+replaceSkill('algebra','substitute','式の値','基礎は正の整数、標準は負の整数、発展は分数の代入。',d=>{const l=skillLevel(d),x=new Frac(l?sn(d):getRnd(1,5),l===2?pick([2,3,4]):1),a=sn(d),b=sn(d);return form('substitute-'+l,['正の整数を代入','負数を含む整数を代入','分数を代入'][l],{q:'x = '+x.toHTML()+' のとき '+sPoly([b,a]),a:x.mul(new Frac(a,1)).add(new Frac(b,1)).toHTML()});});
+replaceSkill('algebra','collect','一次式の加減','基礎は同類項、標準は括弧の減法、発展は三つの式の整理。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d),k=l?pick([-1,1]):1,t=l===2?sn(d):0;return form('linear-collect-'+l,['同類項をまとめる','括弧の加減','三つの式を整理'][l],{q:sPoly([b,a])+(k===1?' + (':' − (')+sPoly([e,c])+')'+(t?' + '+sPoly([0,t]):''),a:sPoly([b+k*e,a+k*c+t])});});
+replaceSkill('algebra','distribute','一次式と数の乗除','基礎は分配、標準は除法、発展は二つの括弧を整理。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d),f=sn(d);if(l===1&&Math.random()<.5)return form('linear-divide','一次式を数で割る',{q:'('+sPoly([a*c,a*b])+') ÷ '+sx(a),a:sPoly([c,b])});return form('linear-distribute-'+l,l===2?'二つの括弧を分配して整理':'数を分配する',{q:sx(a)+'('+sPoly([c,b])+')'+(l===2?' − '+sx(e)+'('+sPoly([f,1])+')':''),a:sPoly([a*c-(l===2?e*f:0),a*b-(l===2?e:0)])});});
+replaceSkill('polynomial','collect','多項式の加減','基礎は二文字、標準は括弧の減法、発展は次数の異なる項と三つの式。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d),sign=l?pick([-1,1]):1,k=l===2?sn(d):0;return form('polynomial-add-'+l,['二文字の加法','二文字の加減','二次の項を含む加減'][l],{q:'('+sBi(a,b)+')'+(sign===1?' + (':' − (')+sBi(c,e)+')'+(k?' + '+sPoly([0,0,k]):''),a:sTermSum([[k,2,0],[a+sign*c,1,0],[b+sign*e,0,1]])});});
+replaceSkill('polynomial','distribute','多項式と数の乗除','基礎は乗法・除法、標準は括弧の減法、発展は乗除と整理。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d);if(l===0&&Math.random()<.5)return form('poly-divide','多項式を数で割る',{q:'('+sBi(a*b,a*c)+') ÷ '+sx(a),a:sBi(b,c)});return form('poly-distribute-'+l,l?'分配と多項式の減法':'数と多項式の乗法',{q:sx(a)+'('+sBi(b,c)+')'+(l?' − '+sx(e)+'(x + y)':''),a:sBi(a*b-(l?e:0),a*c-(l?e:0))});});
 extraSkill('polynomial','value','多項式の値','二文字の代入から、先に整理すると求めやすい式へ。',d=>{const l=skillLevel(d),x=sn(d),y=sn(d),a=sn(d),b=sn(d),expr=l===2?'('+sBi(a,b)+') − ('+sBi(a-1,b-1)+')':l===1?sPoly([0,0,a])+' + '+sMonomial(b,1,1):sBi(a,b),answer=l===2?x+y:l===1?a*x*x+b*x*y:a*x+b*y;return form('poly-value-'+l,['二文字の代入','二次の項への代入','整理してから代入'][l],{q:'x = '+x+'，y = '+y+' のとき '+expr,a:String(answer),evaluation:{vars:{x,y},expression:expr}});});
-replaceSkill('equation','bracket','括弧を含む一次方程式','基本は括弧一つ、標準は両辺の未知数、応用は二つの括弧と移項。',d=>{const l=skillLevel(d),x=sn(d),a=getRnd(l===2?4:2,6),b=sn(d),c=l?getRnd(1,a-2):0,e=l===2?getRnd(1,a-c-1):0,f=sn(d),rhs=a*(x+b)-e*(x+f)-c*x;return form('eq-bracket-'+l,['括弧一つ','括弧と両辺の未知数','二つの括弧を整理'][l],{q:a+'('+sPoly([b,1])+')'+(e?' − '+e+'('+sPoly([f,1])+')':'')+' = '+sPoly([rhs,c]),a:'x = '+x});});
-replaceSkill('equation','decimal','小数係数の一次方程式','基本は一桁の小数、標準は両辺、応用は二桁の小数と括弧。',d=>{const l=skillLevel(d),scale=l===2?100:10,x=sn(d),a=getRnd(2,9),c=l?getRnd(1,a-1):0,b=sn(d),rhs=(a-c)*x+b;return form('eq-decimal-'+l,['10倍して整理','両辺を10倍','100倍・括弧を整理'][l],{q:l===2?(a/scale)+'('+sPoly([b,1])+') = '+sPoly([((a-c)*x+a*b)/scale,c/scale]):sPoly([b/scale,a/scale])+' = '+sPoly([rhs/scale,c/scale]),a:'x = '+x});});
-replaceSkill('equation','ratio','比例式','基本はxをそのまま含む比、標準はx＋b、応用は両側の一次式を含む比例式。',d=>{const l=skillLevel(d),x=sn(d),m=getRnd(2,6),n=getRnd(2,6),k=getRndNonZero(-3,3);if(!l)return form('ratio-one','xを含む単純な比例式',{q:'x : '+m*n+' = '+m+' : '+n,a:'x = '+m*m});if(l===1){const b=m*k-x;return form('ratio-linear','一方に一次式を含む比',{q:'('+sPoly([b,1])+') : '+m+' = '+k*n+' : '+n,a:'x = '+x});}let a=getRnd(1,3),c=getRnd(1,3);if(a*n===c*m)c+=1;const b=m*k-a*x,e=n*k-c*x;return form('ratio-both','両方に一次式を含む比',{q:'('+sPoly([b,a])+') : '+m+' = ('+sPoly([e,c])+') : '+n,a:'x = '+x});});
-extraSkill('simultaneous','prepare','括弧・小数を整理する','基本は括弧一つ、標準は小数、応用は括弧と両辺の項を整理してから解く。',d=>{const p=simultaneousProblem(skillLevel(d)?'both':'same',d),[[a,b],[c,e]]=p.coefficientMatrix,[x,y]=p.solution,l=skillLevel(d),k=getRnd(2,4),r=a*x+b*y,t=c*x+e*y;let first,second;if(l===1){first=sBi(a/10,b/10)+' = '+r/10;second=sBi(c/10,e/10)+' = '+t/10;}else{first=k+'('+sBi(a,b)+') = '+k*r;second=l===2?sBi(c+k,e)+' = '+sPoly([t,k]):sBi(c,e)+' = '+t;}return form('system-prepare-'+l,['括弧を外して加減法','小数を整数に直す','括弧・両辺を整理'][l],{...p,q:formatSystem(first,second)});});
+replaceSkill('equation','bracket','括弧を含む一次方程式','基礎は括弧一つ、標準は両辺の未知数、発展は二つの括弧と移項。',d=>{const l=skillLevel(d),x=sn(d),a=getRnd(l===2?4:2,6),b=sn(d),c=l?getRnd(1,a-2):0,e=l===2?getRnd(1,a-c-1):0,f=sn(d),rhs=a*(x+b)-e*(x+f)-c*x;return form('eq-bracket-'+l,['括弧一つ','括弧と両辺の未知数','二つの括弧を整理'][l],{q:a+'('+sPoly([b,1])+')'+(e?' − '+e+'('+sPoly([f,1])+')':'')+' = '+sPoly([rhs,c]),a:'x = '+x});});
+replaceSkill('equation','decimal','小数係数の一次方程式','基礎は一桁の小数、標準は両辺、発展は二桁の小数と括弧。',d=>{const l=skillLevel(d),scale=l===2?100:10,x=sn(d),a=getRnd(2,9),c=l?getRnd(1,a-1):0,b=sn(d),rhs=(a-c)*x+b;return form('eq-decimal-'+l,['10倍して整理','両辺を10倍','100倍・括弧を整理'][l],{q:l===2?(a/scale)+'('+sPoly([b,1])+') = '+sPoly([((a-c)*x+a*b)/scale,c/scale]):sPoly([b/scale,a/scale])+' = '+sPoly([rhs/scale,c/scale]),a:'x = '+x});});
+replaceSkill('equation','ratio','比例式','基礎はxをそのまま含む比、標準はx＋b、発展は両側の一次式を含む比例式。',d=>{const l=skillLevel(d),x=sn(d),m=getRnd(2,6),n=getRnd(2,6),k=getRndNonZero(-3,3);if(!l)return form('ratio-one','xを含む単純な比例式',{q:'x : '+m*n+' = '+m+' : '+n,a:'x = '+m*m});if(l===1){const b=m*k-x;return form('ratio-linear','一方に一次式を含む比',{q:'('+sPoly([b,1])+') : '+m+' = '+k*n+' : '+n,a:'x = '+x});}let a=getRnd(1,3),c=getRnd(1,3);if(a*n===c*m)c+=1;const b=m*k-a*x,e=n*k-c*x;return form('ratio-both','両方に一次式を含む比',{q:'('+sPoly([b,a])+') : '+m+' = ('+sPoly([e,c])+') : '+n,a:'x = '+x});});
+extraSkill('simultaneous','prepare','括弧・小数を整理する','基礎は括弧一つ、標準は小数、発展は括弧と両辺の項を整理してから解く。',d=>{const p=simultaneousProblem(skillLevel(d)?'both':'same',d),[[a,b],[c,e]]=p.coefficientMatrix,[x,y]=p.solution,l=skillLevel(d),k=getRnd(2,4),r=a*x+b*y,t=c*x+e*y;let first,second;if(l===1){first=sBi(a/10,b/10)+' = '+r/10;second=sBi(c/10,e/10)+' = '+t/10;}else{first=k+'('+sBi(a,b)+') = '+k*r;second=l===2?sBi(c+k,e)+' = '+sPoly([t,k]):sBi(c,e)+' = '+t;}return form('system-prepare-'+l,['括弧を外して加減法','小数を整数に直す','括弧・両辺を整理'][l],{...p,q:formatSystem(first,second)});});
 extraSkill('integer','gcd_lcm','最大公約数・最小公倍数','小学校の復習から素因数分解の利用へ。',d=>{const l=skillLevel(d),g=getRnd(1,[5,9,12][l]),a=getRnd(2,[5,8,12][l])*g,b=pick(Array.from({length:[4,7,11][l]},(_,i)=>(i+2)*g).filter(v=>v!==a)),div=new Frac(1,1).gcd(a,b);return form('gcd-lcm','二数の最大公約数と最小公倍数',{q:a+' と '+b+' の最大公約数と最小公倍数',a:'最大公約数 '+div+'，最小公倍数 '+a*b/div,integers:[a,b]});});
-replaceSkill('transform','linear','一つの文字について解く','基本は数の移項、標準は二文字、応用は両辺の項を整理して目的の文字を残す。',d=>{const l=skillLevel(d),a=getRnd(2,6),b=getRnd(2,6),k=getRnd(1,4);return l===0?form('transform-one','一つの移項と除法',{q:a+'x + '+b+' = c を x について解く',a:'x = '+rawFraction('c − '+b,a)}):l===1?form('transform-two','他の文字を含む変形',{q:a+'x + '+b+'y = c を y について解く',a:'y = '+rawFraction('c − '+a+'x',b)}):form('transform-both','両辺の項を整理して変形',{q:a+'x + '+b+'y = '+k+'x + c を y について解く',a:'y = '+rawFraction('c + '+sPoly([0,k-a]),b)});});
-replaceSkill('transform','formula','公式の変形','基本は積、標準は分母を払う、応用は括弧の係数を整理する。',d=>{const l=skillLevel(d),k=getRnd(2,7),b=getRnd(1,6);return l===0?form('formula-product','積で表された公式',{q:'S = '+k+'ah を h について解く（a ≠ 0）',a:'h = '+rawFraction('S',k+'a')}):l===1?form('formula-fraction','分数で表された公式',{q:'S = '+rawFraction('ah',k)+' を h について解く（a ≠ 0）',a:'h = '+rawFraction(k+'S','a')}):form('formula-bracket','括弧のある公式',{q:'S = ('+k+'a + '+b+'b)h ÷ 2 を h について解く（'+k+'a + '+b+'b ≠ 0）',a:'h = '+rawFraction('2S',k+'a + '+b+'b')});});
-replaceSkill('expansion','distribute','分配法則による展開','基本は単項式×多項式、標準は一次式×一次式、応用は係数や二文字を含む積。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d);if(!l)return form('expand-monomial','単項式と多項式の積',{q:sMonomial(a,1,0)+'('+sPoly([b,1])+')',a:sPoly([0,a*b,a])});return form('expand-binomial-'+l,l===1?'二つの一次式の積':'二文字の一次式の積',l===1?{q:'('+sPoly([b,a])+')('+sPoly([e,c])+')',a:sPoly([b*e,a*e+b*c,a*c])}:{q:'('+sBi(a,b)+')('+sBi(c,e)+')',a:sTermSum([[a*c,2,0],[a*e+b*c,1,1],[b*e,0,2]])});});
+replaceSkill('transform','linear','一つの文字について解く','基礎は数の移項、標準は二文字、発展は両辺の項を整理して目的の文字を残す。',d=>{const l=skillLevel(d),a=getRnd(2,6),b=getRnd(2,6),k=getRnd(1,4);return l===0?form('transform-one','一つの移項と除法',{q:a+'x + '+b+' = c を x について解く',a:'x = '+rawFraction('c − '+b,a)}):l===1?form('transform-two','他の文字を含む変形',{q:a+'x + '+b+'y = c を y について解く',a:'y = '+rawFraction('c − '+a+'x',b)}):form('transform-both','両辺の項を整理して変形',{q:a+'x + '+b+'y = '+k+'x + c を y について解く',a:'y = '+rawFraction('c + '+sPoly([0,k-a]),b)});});
+replaceSkill('transform','formula','公式の変形','基礎は積、標準は分母を払う、発展は括弧の係数を整理する。',d=>{const l=skillLevel(d),k=getRnd(2,7),b=getRnd(1,6);return l===0?form('formula-product','積で表された公式',{q:'S = '+k+'ah を h について解く（a ≠ 0）',a:'h = '+rawFraction('S',k+'a')}):l===1?form('formula-fraction','分数で表された公式',{q:'S = '+rawFraction('ah',k)+' を h について解く（a ≠ 0）',a:'h = '+rawFraction(k+'S','a')}):form('formula-bracket','括弧のある公式',{q:'S = ('+k+'a + '+b+'b)h ÷ 2 を h について解く（'+k+'a + '+b+'b ≠ 0）',a:'h = '+rawFraction('2S',k+'a + '+b+'b')});});
+replaceSkill('expansion','distribute','分配法則による展開','基礎は単項式×多項式、標準は一次式×一次式、発展は係数や二文字を含む積。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=sn(d),e=sn(d);if(!l)return form('expand-monomial','単項式と多項式の積',{q:sMonomial(a,1,0)+'('+sPoly([b,1])+')',a:sPoly([0,a*b,a])});return form('expand-binomial-'+l,l===1?'二つの一次式の積':'二文字の一次式の積',l===1?{q:'('+sPoly([b,a])+')('+sPoly([e,c])+')',a:sPoly([b*e,a*e+b*c,a*c])}:{q:'('+sBi(a,b)+')('+sBi(c,e)+')',a:sTermSum([[a*c,2,0],[a*e+b*c,1,1],[b*e,0,2]])});});
 extraSkill('expansion','combine','展開して整理する','二つの積や平方を展開して同類項を整理する。',d=>{const a=sn(d),b=sn(d),c=sn(d),l=skillLevel(d);return form('expand-combine-'+l,l?'二つの積・平方の差':'積と一次式を整理',{q:'('+sPoly([a,1])+')('+sPoly([b,1])+')'+(l?' − '+spow('('+sPoly([c,1])+')'):' + '+sPoly([c,1])),a:l?sPoly([a*b-c*c,a+b-2*c]):sPoly([a*b+c,a+b+1,1])});});
-replaceSkill('factorization','common','共通因数をくくる','基本は数、標準は文字、応用は数と文字をくくって公式へ。',d=>{const l=skillLevel(d),k=getRnd(2,6),b=sn(d);if(!l)return form('factor-number','数の共通因数',{q:sPoly([k*b,k]),a:k+'('+sPoly([b,1])+')'});return form('factor-variable-'+l,l===1?'文字を含む共通因数':'共通因数と平方の差',l===1?{q:sPoly([0,k*b,k]),a:k+'x('+sPoly([b,1])+')'}:{q:sPoly([0,-k*b*b,0,k]),a:k+'x('+sPoly([b,1])+')('+sPoly([-b,1])+')'});});
-replaceSkill('factorization','square','平方・平方の差','和の平方・差の平方・平方の差を見分け、標準から係数、応用は共通因数も扱う。',d=>{const l=skillLevel(d),a=pick([1,5,7]),k=l?getRnd(2,3):1,c=l===2?getRnd(2,4):1,sign=pick([-1,1]);return Math.random()<.5?form('factor-square-'+sign,sign===1?'和の平方':'差の平方',{q:sPoly([c*a*a,sign*c*2*a*k,c*k*k]),a:(c===1?'':c)+spow('('+sPoly([sign*a,k])+')')}):form('factor-difference','平方の差',{q:sPoly([-c*a*a,0,c*k*k]),a:(c===1?'':c)+'('+sPoly([a,k])+')('+sPoly([-a,k])+')'});});
-extraSkill('factorization','group','式を一つのまとまりと見る','基本は共通の括弧、標準から置き換えと公式を組み合わせる。',d=>{const l=skillLevel(d),a=sn(d),b=getRnd(1,6),u='('+sPoly([a,1])+')';return l===0?form('factor-common-expression','共通する括弧をくくる',{q:'x'+u+' + '+b+u,a:u+'('+sPoly([b,1])+')'}):form('factor-substitution','括弧を一つの式と見る',{q:spow(u)+' − '+b*b,a:'('+sPoly([a+b,1])+')('+sPoly([a-b,1])+')'});});
-replaceSkill('root','meaning','平方根と根号の意味','基本は平方数、標準は無理数、応用は分数の平方根。正負の平方根と根号の値を区別する。',d=>{const l=skillLevel(d),n=l?pick([2,3,5,6,7,10]):getRnd(2,9)**2,den=l===2?pick([2,3,4]):1,num=sf(n,den*den);return Math.random()<.5?form('all-roots-'+l,['平方数の平方根','平方数以外の平方根','分数の平方根'][l],{q:num+' の平方根をすべて求める',a:'±'+sRad(n,1,den)}):form('root-value-'+l,'根号の値・平方根との区別',{q:'√'+(l?n*4:n)+' の値',a:sRad(l?n*4:n)});});
-replaceSkill('root','add','根号を含む加減','基本は同じ根号、標準は根号の簡単化、応用は三項をまとめる。',d=>{const l=skillLevel(d),r=pick([2,3,5,7]),a=getRnd(1,5),b=getRnd(1,5),k=l?getRnd(2,3):1,sign=pick([-1,1]),c=l===2?getRnd(1,4):0;return form('root-add-'+l,['同じ根号の加減','簡単化して加減','三つの根号の加減'][l],{q:a+'√'+r+(sign===1?' + ':' − ')+b+'√'+r*k*k+(c?' − '+c+'√'+r:''),a:sRad(r,a+sign*b*k-c)});});
-replaceSkill('root','multiply','根号の乗除','基本は二つの根号、標準は係数付き、応用は三つの根号の乗除。',d=>{const l=skillLevel(d),r=pick([2,3,5,6]),s=pick([2,3,5,7]),a=l?getRnd(2,5):1,b=l?getRnd(2,4):1,divide=Math.random()<.5;if(l===2)return form('root-mixed-product','根号の乗除混合',{q:a+'√'+r+' × '+b+'√'+s+' ÷ √'+r,a:sRad(s,a*b)});return form(divide?'root-divide':'root-product',divide?'根号の除法':'根号の乗法',{q:(a===1?'':a)+'√'+r+(divide?' ÷ ':' × ')+(divide&&b!==1?'('+b+'√'+s+')':(b===1?'':b)+'√'+s),a:divide?sRad(r*s,a,b*s):sRad(r*s,a*b)});});
-replaceSkill('root','rationalize','分母の有理化','基本は1/√a、標準は数/√a、応用は係数付きの根号と約分。共役を掛ける分母は中学の通常範囲と分けて未追加。',d=>{const l=skillLevel(d),a=l?getRnd(1,6):1,b=pick([2,3,5,6,7]),k=l===2?getRnd(2,4):1;return form('rationalize-'+l,['単独の根号の分母','分子が整数の有理化','係数付きの根号の分母'][l],{q:rawFraction(a,(k===1?'':k)+'√'+b)+' の分母を有理化',a:sRad(b,a,k*b)});});
-extraSkill('root','mixed','根号の四則・分配','基本は分配、標準は積の公式、応用は展開と簡単化を組み合わせる。',d=>{const l=skillLevel(d),r=pick([2,3,5,7]),a=getRnd(1,5),b=getRnd(1,5);return l===0?form('root-distribute','根号を分配する',{q:'√'+r+'('+a+' + √'+r+')',a:r+' + '+sRad(r,a)}):l===1?form('root-conjugates','和と差の積',{q:'('+a+' + √'+r+')('+a+' − √'+r+')',a:String(a*a-r)}):form('root-square','根号を含む平方の展開',{q:spow('('+a+' + '+b+'√'+r+')'),a:(a*a+b*b*r)+' + '+sRad(r,2*a*b)});});
-replaceSkill('quadratic','root','平方の形から解く','基本はx²・ax²、標準は(x＋h)²、応用は係数・移項・分数の解も含む。',d=>{const l=skillLevel(d),n=l?pick([2,3,5,6,7,8,12,18,20]):getRnd(2,7)**2,h=l?sn(d):0,k=l===2?getRnd(2,3):1,a=l===2?getRnd(2,4):1,offset=l===2?sn(d):0;const inner=sPoly([h,k]),q=(a===1?'':a)+spow(k===1&&!h?'x':'('+inner+')')+(offset?(offset<0?' − ':' + ')+Math.abs(offset):'')+' = '+(a*n+offset);return form(l===0?'quadratic-square':l===1?'quadratic-shift':'quadratic-shift-coeff',['x²＝数・ax²＝数','(x＋h)²＝数','係数・移項を含む平方の形'][l],{q,a:quadraticAnswer(k*k,2*k*h,h*h-n),quadratic:[k*k,2*k*h,h*h-n]});});
+replaceSkill('factorization','common','共通因数をくくる','基礎は数、標準は文字、発展は数と文字をくくって公式へ。',d=>{const l=skillLevel(d),k=getRnd(2,6),b=sn(d);if(!l)return form('factor-number','数の共通因数',{q:sPoly([k*b,k]),a:k+'('+sPoly([b,1])+')'});return form('factor-variable-'+l,l===1?'文字を含む共通因数':'共通因数と平方の差',l===1?{q:sPoly([0,k*b,k]),a:k+'x('+sPoly([b,1])+')'}:{q:sPoly([0,-k*b*b,0,k]),a:k+'x('+sPoly([b,1])+')('+sPoly([-b,1])+')'});});
+replaceSkill('factorization','square','平方・平方の差','和の平方・差の平方・平方の差を見分け、標準から係数、発展は共通因数も扱う。',d=>{const l=skillLevel(d),a=pick([1,5,7]),k=l?getRnd(2,3):1,c=l===2?getRnd(2,4):1,sign=pick([-1,1]);return Math.random()<.5?form('factor-square-'+sign,sign===1?'和の平方':'差の平方',{q:sPoly([c*a*a,sign*c*2*a*k,c*k*k]),a:(c===1?'':c)+spow('('+sPoly([sign*a,k])+')')}):form('factor-difference','平方の差',{q:sPoly([-c*a*a,0,c*k*k]),a:(c===1?'':c)+'('+sPoly([a,k])+')('+sPoly([-a,k])+')'});});
+extraSkill('factorization','group','式を一つのまとまりと見る','基礎は共通の括弧、標準から置き換えと公式を組み合わせる。',d=>{const l=skillLevel(d),a=sn(d),b=getRnd(1,6),u='('+sPoly([a,1])+')';return l===0?form('factor-common-expression','共通する括弧をくくる',{q:'x'+u+' + '+b+u,a:u+'('+sPoly([b,1])+')'}):form('factor-substitution','括弧を一つの式と見る',{q:spow(u)+' − '+b*b,a:'('+sPoly([a+b,1])+')('+sPoly([a-b,1])+')'});});
+replaceSkill('root','meaning','平方根と根号の意味','基礎は平方数、標準は無理数、発展は分数の平方根。正負の平方根と根号の値を区別する。',d=>{const l=skillLevel(d),n=l?pick([2,3,5,6,7,10]):getRnd(2,9)**2,den=l===2?pick([2,3,4]):1,num=sf(n,den*den);return Math.random()<.5?form('all-roots-'+l,['平方数の平方根','平方数以外の平方根','分数の平方根'][l],{q:num+' の平方根をすべて求める',a:'±'+sRad(n,1,den)}):form('root-value-'+l,'根号の値・平方根との区別',{q:'√'+(l?n*4:n)+' の値',a:sRad(l?n*4:n)});});
+replaceSkill('root','add','根号を含む加減','基礎は同じ根号、標準は根号の簡単化、発展は三項をまとめる。',d=>{const l=skillLevel(d),r=pick([2,3,5,7]),a=getRnd(1,5),b=getRnd(1,5),k=l?getRnd(2,3):1,sign=pick([-1,1]),c=l===2?getRnd(1,4):0;return form('root-add-'+l,['同じ根号の加減','簡単化して加減','三つの根号の加減'][l],{q:a+'√'+r+(sign===1?' + ':' − ')+b+'√'+r*k*k+(c?' − '+c+'√'+r:''),a:sRad(r,a+sign*b*k-c)});});
+replaceSkill('root','multiply','根号の乗除','基礎は二つの根号、標準は係数付き、発展は三つの根号の乗除。',d=>{const l=skillLevel(d),r=pick([2,3,5,6]),s=pick([2,3,5,7]),a=l?getRnd(2,5):1,b=l?getRnd(2,4):1,divide=Math.random()<.5;if(l===2)return form('root-mixed-product','根号の乗除混合',{q:a+'√'+r+' × '+b+'√'+s+' ÷ √'+r,a:sRad(s,a*b)});return form(divide?'root-divide':'root-product',divide?'根号の除法':'根号の乗法',{q:(a===1?'':a)+'√'+r+(divide?' ÷ ':' × ')+(divide&&b!==1?'('+b+'√'+s+')':(b===1?'':b)+'√'+s),a:divide?sRad(r*s,a,b*s):sRad(r*s,a*b)});});
+replaceSkill('root','rationalize','分母の有理化','基礎は1/√a、標準は数/√a、発展は係数付きの根号と約分。共役を掛ける分母は中学の通常範囲と分けて未追加。',d=>{const l=skillLevel(d),a=l?getRnd(1,6):1,b=pick([2,3,5,6,7]),k=l===2?getRnd(2,4):1;return form('rationalize-'+l,['単独の根号の分母','分子が整数の有理化','係数付きの根号の分母'][l],{q:rawFraction(a,(k===1?'':k)+'√'+b)+' の分母を有理化',a:sRad(b,a,k*b)});});
+extraSkill('root','mixed','根号の四則・分配','基礎は分配、標準は積の公式、発展は展開と簡単化を組み合わせる。',d=>{const l=skillLevel(d),r=pick([2,3,5,7]),a=getRnd(1,5),b=getRnd(1,5);return l===0?form('root-distribute','根号を分配する',{q:'√'+r+'('+a+' + √'+r+')',a:r+' + '+sRad(r,a)}):l===1?form('root-conjugates','和と差の積',{q:'('+a+' + √'+r+')('+a+' − √'+r+')',a:String(a*a-r)}):form('root-square','根号を含む平方の展開',{q:spow('('+a+' + '+b+'√'+r+')'),a:(a*a+b*b*r)+' + '+sRad(r,2*a*b)});});
+replaceSkill('quadratic','root','平方の形から解く','基礎はx²・ax²、標準は(x＋h)²、発展は係数・移項・分数の解も含む。',d=>{const l=skillLevel(d),n=l?pick([2,3,5,6,7,8,12,18,20]):getRnd(2,7)**2,h=l?sn(d):0,k=l===2?getRnd(2,3):1,a=l===2?getRnd(2,4):1,offset=l===2?sn(d):0;const inner=sPoly([h,k]),q=(a===1?'':a)+spow(k===1&&!h?'x':'('+inner+')')+(offset?(offset<0?' − ':' + ')+Math.abs(offset):'')+' = '+(a*n+offset);return form(l===0?'quadratic-square':l===1?'quadratic-shift':'quadratic-shift-coeff',['x²＝数・ax²＝数','(x＋h)²＝数','係数・移項を含む平方の形'][l],{q,a:quadraticAnswer(k*k,2*k*h,h*h-n),quadratic:[k*k,2*k*h,h*h-n]});});
 // For the introductory ax²=b branch, preserve the square and use one coefficient.
 const squareRootGenerator=SkillUnits.find(u=>u.id==='quadratic').skills.find(s=>s.id==='root').generate;
-replaceSkill('quadratic','root','平方の形から解く','基本はx²・ax²、標準は(x＋h)²、応用は係数・移項・分数の解も含む。',d=>{const p=squareRootGenerator(d);if(d==='easy'){const n=-p.quadratic[2],k=getRnd(1,5);p.q=(k===1?'':k)+spow('x')+' = '+k*n;}return p;});
-replaceSkill('quadratic','formula','解の公式で解く','基本はx²の係数1、標準は係数付き、応用は両辺を整理してから公式へ。少数の重解も含む。',d=>{const l=skillLevel(d);let a,b,c,D;do{a=l?getRnd(1,3):1;b=sn(d);c=getRndNonZero(-8,8);D=b*b-4*a*c;}while(D<0);const t=l===2?sn(d):0;return form('quadratic-formula-'+l,(D===0?'解の公式・重解':['公式にそのまま代入','係数を見極めて公式','移項してから公式'][l]),{q:sPoly([c,b+t,a])+' = '+(t?sPoly([0,t]):'0'),a:quadraticAnswer(a,b,c),quadratic:[a,b,c]});});
-replaceSkill('quadratic','factor','因数分解を使って解く','基本は積＝0、標準は公式の判断、応用は共通因数や移項も含む。0の解・重解も少数扱う。',d=>{const l=skillLevel(d),a=Math.random()<.04?0:sn(d),b=sn(d),k=l===2?getRnd(2,4):1,cs=[k*a*b,-k*(a+b),k];return form(a===0?'quadratic-zero-root':a===b?'quadratic-repeated':'quadratic-factor-'+l,a===0?'xをくくる・0の解':a===b?'同じ解になる平方の形':['積が0の形','因数分解して解く','共通因数をくくって解く'][l],{q:(l===0?'('+sPoly([-a,1])+')('+sPoly([-b,1])+')':sPoly(cs))+' = 0',a:'x = '+[...new Set([a,b])].join(', '),solution:[a,b],quadratic:[k,-k*(a+b),k*a*b]});});
-extraSkill('quadratic','complete','平方の形に変形して解く','基本は一次の係数が偶数で整数解、標準は根号の解、応用は奇数の係数を半分にして平方へ。',d=>{const l=skillLevel(d),h=sn(d),n=l?pick([2,3,5,6,7,10]):getRnd(1,5)**2,k=l===2?getRnd(1,3):1,b=l===2?2*h+1:2*h,c=l===2?Math.floor(b*b/4)-n:h*h-n,cs=[k*c,k*b,k];return form('quadratic-complete-'+l,['平方の形に直す・整数解','平方の形に直す・根号の解','奇数の一次係数・分数の平方'][l],{q:sPoly(cs)+' = 0',a:quadraticAnswer(cs[2],cs[1],cs[0]),quadratic:[cs[2],cs[1],cs[0]]});});
-extraSkill('quadratic','prepare','整理して解法を選ぶ','基本は移項、標準は両辺の展開、応用は分数・小数の係数を整理する。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=getRnd(1,4),cs=[a*b,-a-b,1],left=sPoly([cs[0],cs[1]+c,1]);let q;if(!l)q=left+' = '+c+'x';else if(l===1)q='('+sPoly([a,1])+')('+sPoly([b,1])+') = '+2*(a+b)+'x';else q=Math.random()<.5?rawFraction(sPoly(cs),c+1)+' = 0':sPoly(cs.map(v=>v/10))+' = 0';const actual=l===1?[1,-a-b,a*b]:[1,-a-b,a*b];return form('quadratic-prepare-'+l,l===2?(q.includes('class=')?'分母を払って解く':'小数を整数に直す'):['移項して解く','展開・移項して解く'][l],{q,a:'x = '+[...new Set([a,b])].join(', '),quadratic:actual,solution:[a,b]});});
+replaceSkill('quadratic','root','平方の形から解く','基礎はx²・ax²、標準は(x＋h)²、発展は係数・移項・分数の解も含む。',d=>{const p=squareRootGenerator(d);if(d==='easy'){const n=-p.quadratic[2],k=getRnd(1,5);p.q=(k===1?'':k)+spow('x')+' = '+k*n;}return p;});
+replaceSkill('quadratic','formula','解の公式で解く','基礎はx²の係数1、標準は係数付き、発展は両辺を整理してから公式へ。少数の重解も含む。',d=>{const l=skillLevel(d);let a,b,c,D;do{a=l?getRnd(1,3):1;b=sn(d);c=getRndNonZero(-8,8);D=b*b-4*a*c;}while(D<0);const t=l===2?sn(d):0;return form('quadratic-formula-'+l,(D===0?'解の公式・重解':['公式にそのまま代入','係数を見極めて公式','移項してから公式'][l]),{q:sPoly([c,b+t,a])+' = '+(t?sPoly([0,t]):'0'),a:quadraticAnswer(a,b,c),quadratic:[a,b,c]});});
+replaceSkill('quadratic','factor','因数分解を使って解く','基礎は積＝0、標準は公式の判断、発展は共通因数や移項も含む。0の解・重解も少数扱う。',d=>{const l=skillLevel(d),a=Math.random()<.04?0:sn(d),b=sn(d),k=l===2?getRnd(2,4):1,cs=[k*a*b,-k*(a+b),k];return form(a===0?'quadratic-zero-root':a===b?'quadratic-repeated':'quadratic-factor-'+l,a===0?'xをくくる・0の解':a===b?'同じ解になる平方の形':['積が0の形','因数分解して解く','共通因数をくくって解く'][l],{q:(l===0?'('+sPoly([-a,1])+')('+sPoly([-b,1])+')':sPoly(cs))+' = 0',a:'x = '+[...new Set([a,b])].join(', '),solution:[a,b],quadratic:[k,-k*(a+b),k*a*b]});});
+extraSkill('quadratic','complete','平方の形に変形して解く','基礎は一次の係数が偶数で整数解、標準は根号の解、発展は奇数の係数を半分にして平方へ。',d=>{const l=skillLevel(d),h=sn(d),n=l?pick([2,3,5,6,7,10]):getRnd(1,5)**2,k=l===2?getRnd(1,3):1,b=l===2?2*h+1:2*h,c=l===2?Math.floor(b*b/4)-n:h*h-n,cs=[k*c,k*b,k];return form('quadratic-complete-'+l,['平方の形に直す・整数解','平方の形に直す・根号の解','奇数の一次係数・分数の平方'][l],{q:sPoly(cs)+' = 0',a:quadraticAnswer(cs[2],cs[1],cs[0]),quadratic:[cs[2],cs[1],cs[0]]});});
+extraSkill('quadratic','prepare','整理して解法を選ぶ','基礎は移項、標準は両辺の展開、発展は分数・小数の係数を整理する。',d=>{const l=skillLevel(d),a=sn(d),b=sn(d),c=getRnd(1,4),cs=[a*b,-a-b,1],left=sPoly([cs[0],cs[1]+c,1]);let q;if(!l)q=left+' = '+c+'x';else if(l===1)q='('+sPoly([a,1])+')('+sPoly([b,1])+') = '+2*(a+b)+'x';else q=Math.random()<.5?rawFraction(sPoly(cs),c+1)+' = 0':sPoly(cs.map(v=>v/10))+' = 0';const actual=l===1?[1,-a-b,a*b]:[1,-a-b,a*b];return form('quadratic-prepare-'+l,l===2?(q.includes('class=')?'分母を払って解く':'小数を整数に直す'):['移項して解く','展開・移項して解く'][l],{q,a:'x = '+[...new Set([a,b])].join(', '),quadratic:actual,solution:[a,b]});});
 
 for(const id of ['proportion','inverse','linear_function','square_function']){
- extraSkill(id,'reverse','yの値からxを求める','基本は整数で逆算、標準は負数、応用は分数や平方根の解も扱う。',d=>{const l=skillLevel(d),a=sn(d),x=l?sn(d):getRnd(1,6),b=id==='linear_function'?sn(d):0,y=id==='inverse'?sf(a,x):String(id==='square_function'?a*x*x:a*x+b),expr=id==='inverse'?rawFraction(a,'x'):id==='square_function'?a+spow('x'):sPoly([b,a]);let answer=String(x),displayY=y;if(id==='square_function'){if(l===2){const n=pick([2,3,5,6,7]);displayY=String(a*n);answer='±'+sRad(n);}else answer='±'+Math.abs(x);}return form('function-reverse-'+id+'-'+l,id==='square_function'?'yから正負二つのxを求める':'yからxを逆算する',{q:'y = '+expr+'，y = '+displayY+' のとき x は？',a:'x = '+answer,functionTask:{kind:'reverse',unit:id,a,b,y:displayY}});});
- extraSkill(id,'range','変域を求める','基本は正の区間、標準は負の区間、応用は増減・0をまたぐ区間を判断。反比例は0を含む区間を出さない。',d=>{const l=skillLevel(d),a=sn(d),b=id==='linear_function'?sn(d):0;let lo=l===0?getRnd(1,3):l===1?-getRnd(4,7):-getRnd(1,5),hi=l===0?getRnd(4,7):l===1?-getRnd(1,3):getRnd(1,5);if(id==='inverse'&&l===2){lo=-getRnd(5,9);hi=-getRnd(1,4);}const f=x=>id==='inverse'?new Frac(a,x):new Frac(id==='square_function'?a*x*x:a*x+b,1),v=[f(lo),f(hi)];if(id==='square_function'&&lo<0&&hi>0)v.push(new Frac(0,1));v.sort((x,y)=>x.n/x.d-y.n/y.d);const expr=id==='inverse'?rawFraction(a,'x'):id==='square_function'?a+spow('x'):sPoly([b,a]);return form('function-range-'+id+'-'+l,id==='square_function'&&lo<0&&hi>0?'0をまたぐ変域':'端点と増減から変域',{q:'y = '+expr+'，'+lo+' ≦ x ≦ '+hi+' のとき y の変域',a:v[0].toHTML()+' ≦ y ≦ '+v.at(-1).toHTML(),functionTask:{kind:'range',unit:id,a,b,lo,hi}});});
- if(id==='linear_function'||id==='square_function')extraSkill(id,'rate','変化の割合','xの増加量とyの増加量の比。標準から負数、応用は分数係数。',d=>{const l=skillLevel(d),a=sn(d),den=l===2?pick([2,3,4]):1,b=id==='linear_function'?sn(d):0,lo=l?sn(d):getRnd(1,3),hi=lo+getRnd(1,6),expr=id==='square_function'?sf(a,den)+spow('x'):sf(a,den)+'x'+(b<0?' − ':' + ')+Math.abs(b),ans=new Frac(id==='square_function'?a*(lo+hi):a,den);return form('function-rate-'+id,'変化の割合',{q:'y = '+expr+'，x が '+lo+' から '+hi+' まで増加するときの変化の割合',a:ans.toHTML(),functionTask:{kind:'rate',unit:id,a,b,den,lo,hi}});});
+ extraSkill(id,'reverse','yの値からxを求める','基礎は整数で逆算、標準は負数、発展は分数や平方根の解も扱う。',d=>{const l=skillLevel(d),a=sn(d),x=l?sn(d):getRnd(1,6),b=id==='linear_function'?sn(d):0,y=id==='inverse'?sf(a,x):String(id==='square_function'?a*x*x:a*x+b),expr=id==='inverse'?rawFraction(a,'x'):id==='square_function'?a+spow('x'):sPoly([b,a]);let answer=String(x),displayY=y;if(id==='square_function'){if(l===2){const n=pick([2,3,5,6,7]);displayY=String(a*n);answer='±'+sRad(n);}else answer='±'+Math.abs(x);}return form('function-reverse-'+id+'-'+l,id==='square_function'?'yから正負二つのxを求める':'yからxを逆算する',{q:'y = '+expr+'，y = '+displayY+' のとき x は？',a:'x = '+answer,functionTask:{kind:'reverse',unit:id,a,b,y:displayY}});});
+ extraSkill(id,'range','変域を求める','基礎は正の区間、標準は負の区間、発展は増減・0をまたぐ区間を判断。反比例は0を含む区間を出さない。',d=>{const l=skillLevel(d),a=sn(d),b=id==='linear_function'?sn(d):0;let lo=l===0?getRnd(1,3):l===1?-getRnd(4,7):-getRnd(1,5),hi=l===0?getRnd(4,7):l===1?-getRnd(1,3):getRnd(1,5);if(id==='inverse'&&l===2){lo=-getRnd(5,9);hi=-getRnd(1,4);}const f=x=>id==='inverse'?new Frac(a,x):new Frac(id==='square_function'?a*x*x:a*x+b,1),v=[f(lo),f(hi)];if(id==='square_function'&&lo<0&&hi>0)v.push(new Frac(0,1));v.sort((x,y)=>x.n/x.d-y.n/y.d);const expr=id==='inverse'?rawFraction(a,'x'):id==='square_function'?a+spow('x'):sPoly([b,a]);return form('function-range-'+id+'-'+l,id==='square_function'&&lo<0&&hi>0?'0をまたぐ変域':'端点と増減から変域',{q:'y = '+expr+'，'+lo+' ≦ x ≦ '+hi+' のとき y の変域',a:v[0].toHTML()+' ≦ y ≦ '+v.at(-1).toHTML(),functionTask:{kind:'range',unit:id,a,b,lo,hi}});});
+ if(id==='linear_function'||id==='square_function')extraSkill(id,'rate','変化の割合','xの増加量とyの増加量の比。標準から負数、発展は分数係数。',d=>{const l=skillLevel(d),a=sn(d),den=l===2?pick([2,3,4]):1,b=id==='linear_function'?sn(d):0,lo=l?sn(d):getRnd(1,3),hi=lo+getRnd(1,6),expr=id==='square_function'?sf(a,den)+spow('x'):sf(a,den)+'x'+(b<0?' − ':' + ')+Math.abs(b),ans=new Frac(id==='square_function'?a*(lo+hi):a,den);return form('function-rate-'+id,'変化の割合',{q:'y = '+expr+'，x が '+lo+' から '+hi+' まで増加するときの変化の割合',a:ans.toHTML(),functionTask:{kind:'rate',unit:id,a,b,den,lo,hi}});});
 }
-extraSkill('linear_function','formula','条件から一次関数の式を求める','基本は傾きと一点、標準は二点、応用は二点から分数の傾きを求める。',d=>{const l=skillLevel(d),den=l===2?pick([2,3]):1,a=sn(d),b=sn(d),x1=sn(d)*den,x2=x1+getRnd(1,4)*den,y1=a*x1/den+b,y2=a*x2/den+b;return form('linear-formula-'+l,['傾きと一点','二点を通る式','分数の傾きになる二点'][l],{q:l===0?'傾き '+a+'，点 ('+x1+', '+y1+') を通る一次関数': '2点 ('+x1+', '+y1+')，('+x2+', '+y2+') を通る一次関数',a:'y = '+sf(a,den)+'x'+(b<0?' − ':' + ')+Math.abs(b),functionTask:{kind:'formula',unit:'linear_function',a,b,den,x1,x2,y1,y2}});});
-extraSkill('linear_function','intersection','二直線の交点','基本は整数の傾き、標準は負の係数、応用は分数の傾き。',d=>{const l=skillLevel(d),x=sn(d),y=sn(d),a=getRnd(1,5),c=-getRnd(1,5),den=l===2?pick([2,3]):1,b=y-a*x/den,e=y-c*x/den;return form('linear-intersection','二直線の交点',{q:'y = '+sf(a,den)+'x + '+sf(y*den-a*x,den)+'，y = '+sf(c,den)+'x + '+sf(y*den-c*x,den)+' の交点',a:'('+x+', '+y+')',functionTask:{kind:'intersection',unit:'linear_function',a,c,den,b,e,x,y}});});
+extraSkill('linear_function','formula','条件から一次関数の式を求める','基礎は傾きと一点、標準は二点、発展は二点から分数の傾きを求める。',d=>{const l=skillLevel(d),den=l===2?pick([2,3]):1,a=sn(d),b=sn(d),x1=sn(d)*den,x2=x1+getRnd(1,4)*den,y1=a*x1/den+b,y2=a*x2/den+b;return form('linear-formula-'+l,['傾きと一点','二点を通る式','分数の傾きになる二点'][l],{q:l===0?'傾き '+a+'，点 ('+x1+', '+y1+') を通る一次関数': '2点 ('+x1+', '+y1+')，('+x2+', '+y2+') を通る一次関数',a:'y = '+sf(a,den)+'x'+(b<0?' − ':' + ')+Math.abs(b),functionTask:{kind:'formula',unit:'linear_function',a,b,den,x1,x2,y1,y2}});});
+extraSkill('linear_function','intersection','二直線の交点','基礎は整数の傾き、標準は負の係数、発展は分数の傾き。',d=>{const l=skillLevel(d),x=sn(d),y=sn(d),a=getRnd(1,5),c=-getRnd(1,5),den=l===2?pick([2,3]):1,b=y-a*x/den,e=y-c*x/den;return form('linear-intersection','二直線の交点',{q:'y = '+sf(a,den)+'x + '+sf(y*den-a*x,den)+'，y = '+sf(c,den)+'x + '+sf(y*den-c*x,den)+' の交点',a:'('+x+', '+y+')',functionTask:{kind:'intersection',unit:'linear_function',a,c,den,b,e,x,y}});});
 
 // Broad scopes are the primary UI. Fine skills remain opt-in remediation tools.
 const practiceScopes={
@@ -2497,23 +2518,23 @@ generateStandardProblem=function(unit,op,diff,skill){return SkillUnits.some(u=>u
 const legacySpace=practiceSpace;
 practiceSpace=function(p){return practiceCellProfile(p);};
 // Preserve old mixed IDs; unit-wide choices now follow structural difficulty pools.
-for(const p of PracticeCatalog.filter(p=>p.group==='standard')){const u=SkillUnits.find(u=>u.id===p.unit);p.label=u.grade+'｜'+u.label+'・単元全体・'+({easy:'基本',medium:'標準',hard:'応用'})[p.diff];p.generate=()=>scopeProblem(u.id,'all',p.diff);}
-for(const u of SkillUnits)for(const diff of ['easy','medium','hard']){const id='standard_'+u.id+'_'+diff;if(!PracticeCatalog.some(p=>p.id===id))PracticeCatalog.push({id,group:'standard',unit:u.id,diff,label:u.grade+'｜'+u.label+'・単元全体・'+({easy:'基本',medium:'標準',hard:'応用'})[diff],example:'単元内の内容を難易度に合わせて組み合わせる',generate:()=>scopeProblem(u.id,'all',diff)});}
-for(const u of SkillUnits)for(const s of u.skills)for(const diff of ['easy','medium','hard'])PracticeCatalog.push({id:'skill_'+u.id+'_'+s.id+'_'+diff,group:'standard',unit:u.id,diff,skillId:s.id,label:u.grade+'｜'+u.label+'／'+s.label+'・'+({easy:'基本',medium:'標準',hard:'応用'})[diff],example:s.why,generate:()=>skillProblem(u.id,s.id,diff)});
+for(const p of PracticeCatalog.filter(p=>p.group==='standard')){const u=SkillUnits.find(u=>u.id===p.unit);p.label=u.grade+'｜'+u.label+'・単元全体・'+({easy:'基礎',medium:'標準',hard:'発展'})[p.diff];p.generate=()=>scopeProblem(u.id,'all',p.diff);}
+for(const u of SkillUnits)for(const diff of ['easy','medium','hard']){const id='standard_'+u.id+'_'+diff;if(!PracticeCatalog.some(p=>p.id===id))PracticeCatalog.push({id,group:'standard',unit:u.id,diff,label:u.grade+'｜'+u.label+'・単元全体・'+({easy:'基礎',medium:'標準',hard:'発展'})[diff],example:'単元内の内容を難易度に合わせて組み合わせる',generate:()=>scopeProblem(u.id,'all',diff)});}
+for(const u of SkillUnits)for(const s of u.skills)for(const diff of ['easy','medium','hard'])PracticeCatalog.push({id:'skill_'+u.id+'_'+s.id+'_'+diff,group:'standard',unit:u.id,diff,skillId:s.id,label:u.grade+'｜'+u.label+'／'+s.label+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[diff],example:s.why,generate:()=>skillProblem(u.id,s.id,diff)});
 
 const oldToggle=toggleOptions;
 toggleOptions=function(){
  const unit=$('unit').value,u=SkillUnits.find(u=>u.id===unit);if(!u)return oldToggle();
  $('op_type').disabled=true;
- ['基本：単独の操作・短い式','標準：教科書の主要な形・複数の手順','応用：整理・組み合わせ・解法の判断'].forEach((t,i)=>$('diff_level').options[i].text=t);
+ ['基礎：単独の操作・短い式','標準：教科書の主要な形・複数の手順','発展：整理・組み合わせ・解法の判断'].forEach((t,i)=>$('diff_level').options[i].text=t);
  if($('skill').dataset.unit!==unit){$('skill').innerHTML='<option value="all">単元全体（難易度に合わせる）</option><optgroup label="練習範囲を絞る">'+practiceScopes[unit].map(s=>'<option value="scope_'+s[0]+'">'+s[1]+'</option>').join('')+'</optgroup><optgroup label="個別の技能を指定（任意）">'+u.skills.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('')+'</optgroup>';$('skill').value='all';$('skill').dataset.unit=unit;}
  const id=selectedSkill(unit),ids=scopeSkills(unit,id,$('diff_level').value),fine=u.skills.find(s=>s.id===id);$('skill-hint').textContent=(fine?fine.why+' この技能だけを練習します。':'難易度に合う形を組み合わせます。対象：'+ids.map(id=>u.skills.find(s=>s.id===id).label).join('・')+'。')+' 未習の内容がある場合は範囲を絞ってください。';
 };
 const beforeSkillsSync=syncSettings;
-syncSettings=function(){beforeSkillsSync();$('skill-field').hidden=$('practice-mode').value!=='standard';if($('practice-mode').value==='standard')$('recipe').textContent=$('unit').selectedOptions[0].text+'・'+$('skill').selectedOptions[0].text+'・'+({easy:'基本',medium:'標準',hard:'応用'})[$('diff_level').value]+' · '+$('count').value+'問 × '+$('set_count').value+'セット';};
+syncSettings=function(){beforeSkillsSync();$('skill-field').hidden=$('practice-mode').value!=='standard';if($('practice-mode').value==='standard')$('recipe').textContent=$('unit').selectedOptions[0].text+'・'+$('skill').selectedOptions[0].text+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[$('diff_level').value]+' · '+$('count').value+'問 × '+$('set_count').value+'セット';};
 const beforeSkillOutline=quantityOutline;
 quantityOutline=function(){if($('practice-mode').value!=='standard')return beforeSkillOutline();const unit=$('unit').value,diff=$('diff_level').value,skillId=selectedSkill(unit);return scopeSkills(unit,skillId,diff).map(skill=>({group:'standard',unit,diff,skillId:skill,weight:1,generate:()=>skillProblem(unit,skill,diff)}));};
-generateWorksheet=function(){resolveQuantity();const unit=$('unit').value,diff=$('diff_level').value,skill=selectedSkill(unit),count=Number($('count').value),sets=Number($('set_count').value),container=$('print-container'),state=createPracticeState();container.innerHTML='';for(let i=0;i<sets;i++){const ids=scopeSkills(unit,skill,diff),counts=pageSkillCounts(unit,ids,count,diff),outline=ids.flatMap((skillId,j)=>Array.from({length:counts[j]},()=>({group:'standard',unit,diff,skillId}))),layout=practiceLayout(outline);preparePracticePositions(state,count,layout.perPage,layout.columns,layout.pagePlan);const order=shufflePractice(outline),problems=order.map(item=>choosePracticeProblem(()=>skillProblem(unit,item.skillId,diff),state));renderPracticeSheets(problems,i,'単元別の計算練習',SkillUnits.find(u=>u.id===unit).label+'／'+scopeLabel(unit,skill)+'・'+({easy:'基本',medium:'標準',hard:'応用'})[diff]+' · '+count+'問');}container.style.display='block';};
+generateWorksheet=function(){resolveQuantity();const unit=$('unit').value,diff=$('diff_level').value,skill=selectedSkill(unit),count=Number($('count').value),sets=Number($('set_count').value),container=$('print-container'),state=createPracticeState();container.innerHTML='';for(let i=0;i<sets;i++){const ids=scopeSkills(unit,skill,diff),counts=pageSkillCounts(unit,ids,count,diff),outline=ids.flatMap((skillId,j)=>Array.from({length:counts[j]},()=>({group:'standard',unit,diff,skillId}))),layout=practiceLayout(outline);preparePracticePositions(state,count,layout.perPage,layout.columns,layout.pagePlan);const order=shufflePractice(outline),problems=order.map(item=>choosePracticeProblem(()=>skillProblem(unit,item.skillId,diff),state));renderPracticeSheets(problems,i,'単元別の計算練習',SkillUnits.find(u=>u.id===unit).label+'／'+scopeLabel(unit,skill)+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[diff]+' · '+count+'問');}container.style.display='block';};
 PracticeCatalog.sort((a,b)=>{const groups={basic:0,fraction:1,standard:2};if(a.group!==b.group)return groups[a.group]-groups[b.group];if(a.group!=='standard')return 0;return curriculumOrder.indexOf(a.unit)-curriculumOrder.indexOf(b.unit)||(a.skillId?1:0)-(b.skillId?1:0)||(SkillUnits.find(u=>u.id===a.unit)?.skills.findIndex(s=>s.id===a.skillId)??0)-(SkillUnits.find(u=>u.id===b.unit)?.skills.findIndex(s=>s.id===b.skillId)??0)||skillLevel(a.diff)-skillLevel(b.diff);});
 $('skill').addEventListener('change',changed);
 const clearEndpoint=()=>{if($('time-final').value){$('time-final').value='';$('time-summary').textContent='構成を変更したため、先生用の最終到達基準を解除しました。必要なら設定し直してください。';}};
@@ -2573,7 +2594,7 @@ function renderReviewUI(){
  const unit=reviewUnit(),skills=reviewSkills(),checked=reviewSelections.get(unit.id);$('review-skills').innerHTML='';reviewInputNodes.clear();
  for(const skill of unit.skills){const label=document.createElement('label'),input=document.createElement('input');label.className='mix-check';input.type='checkbox';input.checked=checked.has(skill.id);input.setAttribute('aria-label',skill.label);reviewInputNodes.set(skill.id,input);input.addEventListener('change',()=>{if(input.checked)checked.add(skill.id);else checked.delete(skill.id);clearEndpoint();changed();});label.append(input,document.createTextNode(skill.label));$('review-skills').append(label);}
  const total=Number($('count').value);let blueprint;try{blueprint=reviewBlueprint(total);}catch(error){$('review-plan').textContent=error.message;$('review-examples').innerHTML='';$('generate').disabled=true;$('starter').disabled=true;return;}
- $('review-plan').textContent=({easy:'基本',medium:'標準',hard:'応用'})[$('diff_level').value]+'だけの'+total+'問。他の難易度は混ぜません。各内容を最低1問ずつ、同じ指示の中で混ぜます。'+($('page-quantity').value==='manual'?'指定問数を均等に配分します。':'大問の列がそろうように問数を配分します。')+'1問1点で採点できます。';
+ $('review-plan').textContent=({easy:'基礎',medium:'標準',hard:'発展'})[$('diff_level').value]+'だけの'+total+'問。他の難易度は混ぜません。各内容を最低1問ずつ、同じ指示の中で混ぜます。'+($('page-quantity').value==='manual'?'指定問数を均等に配分します。':'大問の列がそろうように問数を配分します。')+'1問1点で採点できます。';
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  $('review-examples').innerHTML=skills.map((skill,i)=>'<details class="review-example"><summary>'+escape(skill.label)+'：'+blueprint.counts[i]+'問・パターンと例を見る</summary>'+reviewExamples(unit.id,skill.id,$('diff_level').value).map(pattern=>'<div class="review-pattern"><strong>'+escape(pattern.label)+'</strong>'+pattern.examples.map(example=>{const prompt=practicePrompt(example);return '<div class="review-case"><div>'+escape(prompt.short)+'：'+prompt.expression+'</div><div>解答例：'+neatMath(example.a,example,true)+'</div></div>';}).join('')+'</div>').join('')+'</details>').join('');
 }
@@ -2583,7 +2604,7 @@ function generateReviewWorksheet(){
   const outline=blueprint.plan.map(p=>({...p,group:'standard'})),layout=practiceLayout(outline);preparePracticePositions(state,outline.length,layout.perPage,layout.columns,layout.pagePlan);
   const plan=['easy','medium','hard'].flatMap(diff=>shufflePractice(blueprint.plan.filter(p=>p.diff===diff)));
   const problems=plan.map(p=>choosePracticeProblem(()=>skillProblem(p.unit,p.skillId,p.diff),state));
-  renderPracticeSheets(problems,set,blueprint.unit.label+' まとめテスト',blueprint.unit.grade+'・'+({easy:'基本',medium:'標準',hard:'応用'})[$('diff_level').value]+'のみ・計算と式 / '+blueprint.skills.length+'内容・'+problems.length+'問');
+  renderPracticeSheets(problems,set,blueprint.unit.label+' まとめテスト',blueprint.unit.grade+'・'+({easy:'基礎',medium:'標準',hard:'発展'})[$('diff_level').value]+'のみ・計算と式 / '+blueprint.skills.length+'内容・'+problems.length+'問');
  }
  container.style.display='block';
 }
@@ -2592,7 +2613,7 @@ quantityOutline=function(){return $('practice-mode').value==='review'?reviewOutl
 const beforeReviewSync=syncSettings;
 syncSettings=function(){
  beforeReviewSync();const review=$('practice-mode').value==='review';$('review-settings').hidden=!review;
- document.querySelectorAll('[data-diff]').forEach(b=>b.textContent=review?({easy:'基本のみ',medium:'標準のみ',hard:'応用のみ'})[b.dataset.diff]:({easy:'基本',medium:'標準',hard:'応用'})[b.dataset.diff]);
+ document.querySelectorAll('[data-diff]').forEach(b=>b.textContent=review?({easy:'基礎のみ',medium:'標準のみ',hard:'発展のみ'})[b.dataset.diff]:({easy:'基礎',medium:'標準',hard:'発展'})[b.dataset.diff]);
  $('difficulty-label').textContent=review?'テストの構成':'難易度';
  if(!review){if($('practice-mode').value==='standard')$('scope-examples').innerHTML=scopePreview($('unit').value,selectedSkill($('unit').value),$('diff_level').value).map(p=>{const prompt=practicePrompt(p);return '<div class="review-case"><div>'+prompt.short+'：'+prompt.expression+'</div><div>解答例：'+neatMath(p.a,p,true)+'</div></div>';}).join('');return;}
  $('unit').hidden=false;$('unit-label').hidden=false;$('difficulty-field').hidden=false;$('skill-field').hidden=true;$('operation-field').hidden=true;$('drill-options').hidden=true;$('mixed-settings').hidden=true;
@@ -2615,7 +2636,7 @@ syncSettings();
  sections.forEach((s,i)=>(i<3?content:finish).append(s));
  function tab(name){const editing=name==='finish';content.hidden=editing;finish.hidden=!editing;nav.querySelectorAll('[role=tab]').forEach(b=>{const on=b.id===(editing?'studio-finish-tab':'studio-content-tab');b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});body.scrollTop=0;}
  nav.querySelectorAll('button').forEach((b,i)=>{b.addEventListener('click',()=>tab(i?'finish':'content'));b.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-i;tab(next?'finish':'content');nav.querySelectorAll('button')[next].focus();}});});
- const modes=[['standard','▦','単元別練習','基本から応用まで'],['review','✓','まとめテスト','単元の定着を確認'],['basic','＋','たっぷり計算','短い計算をたくさん'],['fraction','½','分数に集中','つまずきを一つずつ'],['mixed','⤨','自由にミックス','好きなパターンを組む']];
+ const modes=[['standard','▦','単元別練習','基礎から発展まで'],['review','✓','まとめテスト','単元の定着を確認'],['basic','＋','たっぷり計算','短い計算をたくさん'],['fraction','½','分数に集中','つまずきを一つずつ'],['mixed','⤨','自由にミックス','好きなパターンを組む']];
  const modeSelect=$('practice-mode'),modeLabel=panel.querySelector('label[for=practice-mode]');modeLabel.classList.add('studio-native');modeSelect.classList.add('studio-native');const cards=document.createElement('div');cards.className='studio-modes';cards.setAttribute('role','group');cards.setAttribute('aria-label','練習モード');modeSelect.after(cards);
  for(const [id,icon,label,note] of modes){const b=document.createElement('button');b.type='button';b.dataset.mode=id;b.innerHTML='<span class="mode-icon" aria-hidden="true">'+icon+'</span><span><strong>'+label+'</strong><small>'+note+'</small></span><span class="mode-tick" aria-hidden="true">✓</span>';b.addEventListener('click',()=>{modeSelect.value=id;modeSelect.dispatchEvent(new Event('change',{bubbles:true}));});cards.append(b);}
  const unit=$('unit'),unitLabel=$('unit-label'),unitPicker=document.createElement('div');unitPicker.className='studio-unit-picker';unitPicker.innerHTML='<div class="studio-field-title">単元を選ぶ <span>学年から探せます</span></div><div class="studio-grades" role="group" aria-label="学年"></div><div class="studio-units" role="group" aria-label="単元"></div>';unit.after(unitPicker);unit.classList.add('studio-native');unitLabel.classList.add('studio-native');let grade=SkillUnits.find(u=>u.id===unit.value).grade;
@@ -2631,9 +2652,9 @@ syncSettings();
  for(const s of [sections[3],sections[4]]){for(const hint of [...s.querySelectorAll(':scope > p.field-hint')]){if(hint.id)continue;const d=document.createElement('details');d.className='studio-help';const sum=document.createElement('summary');sum.textContent=s===sections[3]?'セットについて':'目標タイムについて';hint.before(d);d.append(sum,hint);}}
  // A live recipe ticket shows settings, not an ungenerated worksheet preview.
  document.body.classList.add('studio-playful');
- const themes={standard:['#7560c5','#f0eafa','▦','単元別練習'],review:['#348b79','#e5f4ed','✓','まとめテスト'],basic:['#c17b36','#fff1df','＋','たっぷり計算'],fraction:['#407eb8','#e8f2fc','½','分数に集中'],mixed:['#b76083','#fae9f0','⤨','自由にミックス']};
+ const themes={standard:['#6450b5','#f0eafa','▦','単元別練習'],review:['#276f60','#e5f4ed','✓','まとめテスト'],basic:['#95571c','#fff1df','＋','たっぷり計算'],fraction:['#2f6596','#e8f2fc','½','分数に集中'],mixed:['#9a4669','#fae9f0','⤨','自由にミックス']};
  const symbols={integer:'2³',positive_negative:'±',algebra:'3x',equation:'x＝?',proportion:'y＝ax',inverse:'a/x',polynomial:'xy',transform:'⇄',simultaneous:'x, y',linear_function:'ax＋b',expansion:'(a＋b)²',factorization:'(x＋a)',root:'√2',quadratic:'x²',square_function:'ax²'};
- const empty=$('empty-state'),starter=$('starter');starter.remove();empty.innerHTML='<div class="paper-workbench" aria-hidden="true"><span class="bench-spark spark-one">✦</span><span class="bench-spark spark-two">＋</span><span class="bench-orbit"></span><div class="bench-paper back-paper"></div><div class="bench-paper front-paper"><span class="mini-title">TODAY’S PRACTICE</span><strong id="bench-symbol">x＝?</strong><span class="mini-line"></span><span class="mini-line short"></span><span class="mini-line"></span><i>✦</i></div><span class="bench-stamp">READY TO MAKE</span></div><h3>今日の一枚を、組み立てよう。</h3><p>左で選んだ内容が、ここに一枚のプリントになります。</p>';
+ const empty=$('empty-state'),starter=$('starter');starter.remove();empty.innerHTML='<div class="paper-workbench" aria-hidden="true"><span class="bench-spark spark-one">✦</span><span class="bench-spark spark-two">＋</span><span class="bench-orbit"></span><div class="bench-paper back-paper"></div><div class="bench-paper front-paper"><span class="mini-title">TODAY’S PRACTICE</span><strong id="bench-symbol">x＝?</strong><span class="mini-line"></span><span class="mini-line short"></span><span class="mini-line"></span><i>✦</i></div><span class="bench-stamp">READY TO MAKE</span></div><h3>今日の一枚を、組み立てよう。</h3><p>選んだ内容が、ここに一枚のプリントになります。</p>';
  starter.textContent='この内容で作ってみる →';empty.append(starter);
  const ticket=document.createElement('div');ticket.className='recipe-ticket';ticket.innerHTML='<span class="ticket-icon" id="ticket-icon" aria-hidden="true">▦</span><div><small>いま選んでいるプリント</small><strong id="ticket-title"></strong><span id="ticket-details"></span></div><span class="ticket-edge" aria-hidden="true">✦</span>';
  $('preview-stage').before(ticket);
@@ -2641,7 +2662,7 @@ syncSettings();
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let quiet=reduced.matches;try{quiet=quiet||localStorage.getItem('print-studio-quiet')==='true';}catch{}
  function setMotion(){if(quiet){document.querySelectorAll('.studio-burst,.studio-ripple').forEach(el=>el.remove());$('preview-paper').getAnimations().forEach(a=>a.cancel());}document.body.classList.toggle('studio-quiet',quiet);motionButton.setAttribute('aria-pressed',String(quiet));motionButton.textContent=quiet?'動き：ひかえめ':'動きを控える';}setMotion();motionButton.addEventListener('click',()=>{quiet=!quiet;setMotion();try{localStorage.setItem('print-studio-quiet',String(quiet));}catch{}});reduced.addEventListener('change',e=>{if(e.matches){quiet=true;setMotion();}});
  const announce=document.createElement('div');announce.className='studio-toast no-print';announce.setAttribute('role','status');announce.setAttribute('aria-live','polite');document.body.append(announce);let toastTimer;
- function freshTicket(){const [accent,soft,icon,name]=themes[modeSelect.value];document.body.style.setProperty('--studio-accent',accent);document.body.style.setProperty('--studio-soft',soft);$('ticket-icon').textContent=icon;const school=modeSelect.value==='standard'||modeSelect.value==='review',u=SkillUnits.find(u=>u.id===unit.value),diff={easy:'基本',medium:'標準',hard:'応用'}[$('diff_level').value];$('ticket-title').textContent=school?u.label+' · '+name:name;const count=modeSelect.value==='mixed'?[...mixedConfig.values()].reduce((a,b)=>a+b,0):Number($('count').value);$('ticket-details').textContent=(school?u.grade+' / '+diff+' / ':'')+count+'問 × '+$('set_count').value+'セット';$('bench-symbol').textContent=school?symbols[u.id]:icon;}
+ function freshTicket(){const [accent,soft,icon,name]=themes[modeSelect.value];document.body.style.setProperty('--studio-accent',accent);document.body.style.setProperty('--studio-soft',soft);$('ticket-icon').textContent=icon;const school=modeSelect.value==='standard'||modeSelect.value==='review',u=SkillUnits.find(u=>u.id===unit.value),diff={easy:'基礎',medium:'標準',hard:'発展'}[$('diff_level').value];$('ticket-title').textContent=school?u.label+' · '+name:name;const count=modeSelect.value==='mixed'?[...mixedConfig.values()].reduce((a,b)=>a+b,0):Number($('count').value);$('ticket-details').textContent=(school?u.grade+' / '+diff+' / ':'')+count+'問 × '+$('set_count').value+'セット';$('bench-symbol').textContent=school?symbols[u.id]:icon;}
  const paintSettings=syncSettings;syncSettings=function(){paintSettings();freshTicket();};freshTicket();
  panel.addEventListener('pointerdown',e=>{if(quiet||reduced.matches)return;const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),ink=document.createElement('span');ink.className='studio-ripple';ink.setAttribute('aria-hidden','true');ink.style.left=e.clientX-r.left+'px';ink.style.top=e.clientY-r.top+'px';b.append(ink);setTimeout(()=>ink.remove(),550);});
  function celebrate(){if(!uiState.made||uiState.dirty||$('print').disabled)return;clearTimeout(toastTimer);announce.textContent='✦ プリントができました。右の用紙で仕上がりを確認。';announce.classList.add('visible');toastTimer=setTimeout(()=>announce.classList.remove('visible'),2800);const paper=$('preview-paper');if(!quiet&&!reduced.matches){paper.animate([{opacity:.25,transform:'translateY(16px) rotate(.5deg)'},{opacity:1,transform:'translateY(0) rotate(0)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});const burst=document.createElement('div');burst.className='studio-burst';burst.setAttribute('aria-hidden','true');for(let i=0;i<9;i++){const bit=document.createElement('i');bit.style.setProperty('--i',i);burst.append(bit);}$('preview-stage').append(burst);setTimeout(()=>burst.remove(),850);}}
@@ -5289,6 +5310,15 @@ async function kaiBuildPdf(sheets,paper,onStep){
  if(onStep)onStep(sheets.length,sheets.length);
  return doc.output('blob');
 }
+/* 何本かのPDFを一度に保存する（iPhoneでは共有シートにまとめて出るので、AirDropで全部送れる）。押し直しが要るときは 'tap' を返す */
+async function kaiSavePdfs(files){
+ let d=null;try{const c=window.claude;d=c&&c.use?await c.use('downloads'):null}catch(e){}
+ if(d&&d.save){for(const f of files)await d.save({filename:f.name,data:f.blob});return 'saved'}
+ const fl=files.map(f=>new File([f.blob],f.name,{type:'application/pdf'}));
+ if(navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl});return 'saved'}catch(e){if(e&&e.name==='AbortError')return 'cancel';if(e&&e.name==='NotAllowedError')return 'tap'}}
+ for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,500))}
+ return 'link';
+}
 async function kaiSavePdf(blob,name){
  let d=null;try{const c=window.claude;d=c&&c.use?await c.use('downloads'):null}catch(e){}
  if(d&&d.save){await d.save({filename:name,data:blob});return 'saved'}
@@ -5345,7 +5375,7 @@ function importStudents(after){
 }
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
 const narrow=()=>window.matchMedia('(max-width: 960px)').matches;
-const DIFF={easy:'基本',medium:'標準',hard:'応用'};
+const DIFF={easy:'基礎',medium:'標準',hard:'発展'};
 let kind=store.get('kai-kind','unit');
 let paper=store.get('kai-paper2','B5');
 let batching=false;
@@ -5472,14 +5502,29 @@ function paintPaper(){
  if(kind==='students')paintFooter();
 }
 function fileName(prefix){const d=new Date();const z=n=>String(n).padStart(2,'0');return prefix+'_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+'_'+paper+'.pdf'}
+/* 数学プリント作成ルールのファイル名：日付_ニックネーム_単元_難易度.pdf */
+function ymd(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())}
+const fpart=t=>String(t||'').replace(/^中[123]\s*[｜|]\s*/,'').replace(/[\\/:*?"<>|·・\s\u3000]+/g,'').slice(0,24);
+function ruleName(parts){return [ymd(),...parts.map(fpart).filter(Boolean)].join('_')+'.pdf'}
+function itemFileParts(it){
+ if(it.kind==='tk-mock')return ['都立予想セット',''];
+ if(isTk(it.kind))return ['都立大問1問題集'+(it.kind==='tk-book2'?'中2まで':''),''];
+ const u=units().find(u=>u.id===it.unit);return [(u?u.label:'')+(it.kind==='review'?'まとめテスト':''),DIFF[it.diff]||'標準'];
+}
+function currentFileParts(){
+ if(kind==='toritsu'){const m=$s('tokyo-mode'),v=m?m.value:'';return [{mock:'都立予想セット',section1:'都立大問1',book:'都立大問1問題集',drill:'都立単元別演習'}[v]||'都立入試','']}
+ const mode=($s('practice-mode')||{}).value,b=document.querySelector('[data-diff][aria-pressed="true"]');
+ const d=b?b.textContent.replace(/のみ$/,''):'';
+ if(mode==='standard'||mode==='review'){const u=$s('unit');return [(u&&u.selectedOptions[0]?u.selectedOptions[0].text:'')+(mode==='review'?'まとめテスト':''),d]}
+ const t=(document.getElementById('ticket-title')||{}).textContent||'プリント';return [t.split('·')[0],''];
+}
 function setMsg(t){const m=$s('kai-pdf-msg');if(m)m.textContent=t||''}
 async function savePdf(){
  const btn=$s('kai-pdf');const sheets=kaiPrintableSheets();if(!sheets.length){setMsg('先にプリントを作成してください。');return}
  btn.disabled=true;
  try{
   const blob=await kaiBuildPdf(sheets,paper,(i,n)=>setMsg(i<n?'PDFを作っています… '+(i+1)+' / '+n+'ページ':'保存の確認を待っています…'));
-  const title=(document.getElementById('ticket-title')||{}).textContent||'プリント';
-  const r=await kaiSavePdf(blob,fileName(title.replace(/[\\/:*?"<>|·\s]+/g,'_').slice(0,40)));
+  const r=await kaiSavePdf(blob,ruleName(currentFileParts()));
   setMsg(r==='saved'?'PDFを保存しました（'+sheets.length+'ページ・'+paper+'）。':'PDFを開きました。');
  }catch(e){setMsg(e&&e.code==='declined'?'保存を取りやめました。':'PDFを保存できませんでした。もう一度押すか、「印刷用ファイル（HTML）」を使ってください。')}
  finally{btn.disabled=$s('print').disabled}
@@ -5521,11 +5566,11 @@ function applyResult(it,r){
  it.prev=snap(it);it.last=r;
  const i=Math.max(0,ORDER.indexOf(it.diff||'medium')),L=d=>DIFF[d];
  if(it.kind==='standard'){
-  if(r==='good'){if(i<2){it.diff=ORDER[i+1];it.note='次は難しさを「'+L(it.diff)+'」に上げます。'}else if(it.skill&&it.skill!=='all'){it.skill='all';it.note='応用のまま、範囲を単元全体に広げます。'}else{it.kind='review';it.note='応用ができたので、次はまとめテストにします。'}}
-  else if(r==='hard'){if(i>0){it.diff=ORDER[i-1];it.note='次は難しさを「'+L(it.diff)+'」に下げます。苦手な範囲を選ぶと、そこだけを出します。'}else it.note='基本のままもう一度出します。苦手な範囲を選ぶと、そこだけを出します。'}
+  if(r==='good'){if(i<2){it.diff=ORDER[i+1];it.note='次は難しさを「'+L(it.diff)+'」に上げます。'}else if(it.skill&&it.skill!=='all'){it.skill='all';it.note='発展のまま、範囲を単元全体に広げます。'}else{it.kind='review';it.note='発展ができたので、次はまとめテストにします。'}}
+  else if(r==='hard'){if(i>0){it.diff=ORDER[i-1];it.note='次は難しさを「'+L(it.diff)+'」に下げます。苦手な範囲を選ぶと、そこだけを出します。'}else it.note='基礎のままもう一度出します。苦手な範囲を選ぶと、そこだけを出します。'}
   else it.note='同じ設定で、数字を変えてもう一度出します。';
  }else if(it.kind==='review'){
-  if(r==='good'){if(i<2){it.diff=ORDER[i+1];it.note='次はまとめテストの難しさを「'+L(it.diff)+'」に上げます。'}else it.note='応用のまとめテストを、数字を変えてもう一度出します。'}
+  if(r==='good'){if(i<2){it.diff=ORDER[i+1];it.note='次はまとめテストの難しさを「'+L(it.diff)+'」に上げます。'}else it.note='発展のまとめテストを、数字を変えてもう一度出します。'}
   else if(r==='hard'){it.kind='standard';it.skill='all';if(i>0)it.diff=ORDER[i-1];it.note='次は練習プリント（'+L(it.diff)+'）に戻します。苦手な範囲を選ぶと、そこだけを出します。'}
   else it.note='同じ設定で、数字を変えてもう一度出します。';
  }
@@ -5554,7 +5599,7 @@ function renderStudents(){
  const list=students();
  const save=()=>{saveStudents(list);paintFooter()};
  host.replaceChildren(
-  el('div',{class:'kai-st-head'},el('h3',{text:'生徒ごとにまとめて作る'}),el('p',{class:'kai-muted',text:'生徒のニックネームごとに、出す内容を登録します。1人に単元をいくつでも、都立対策も足せます。授業のあとに「前回のでき」を押すと、次のプリントの難しさや出す問が自動で変わります。下の「全員分のPDFを作る」で、ニックネーム入りのプリントを1つのPDFにまとめます。登録はこの端末だけに残ります。'})));
+  el('div',{class:'kai-st-head'},el('h3',{text:'生徒ごとにまとめて作る'}),el('p',{class:'kai-muted',text:'生徒ごとに、出す単元や都立対策を登録します（1人にいくつでも）。授業のあとに「前回のでき」を押すと、次のプリントの難しさや出す問が自動で変わります。「全員分のPDFを作る」を押すと、1人1つずつPDFができます（ファイル名にニックネーム入り）。登録はこのスマホの中だけに残ります。'})));
  const cards=el('div',{class:'kai-st-rows'});
  list.forEach((st,i)=>{
   const name=el('input',{type:'text',value:st.name||'',placeholder:'ニックネーム','aria-label':'ニックネーム',maxlength:'20'});
@@ -5594,7 +5639,8 @@ function renderStudents(){
  });
  if(!list.length)cards.append(el('p',{class:'kai-muted',text:'まだ登録がありません。'}));
  const add=el('button',{type:'button',class:'kai-st-add',onclick:()=>{const prev=list[list.length-1];list.push({name:'',on:true,items:prev?prev.items.map(x=>Object.assign({},x)):[{kind:'standard',unit:($s('unit')||{}).value||'',diff:'medium',skill:'all',qty:'1'}]});save();renderStudents();const ins=host.querySelectorAll('.kai-st-row input[type=text]');if(ins.length)ins[ins.length-1].focus()}},'＋ 生徒を追加');
- host.append(cards,add,el('p',{class:'kai-muted',text:'解答をつけるかどうかは、下の「解答用紙も印刷する」に合わせます。'}),el('div',{class:'kai-st-backup'},el('p',{id:'kai-sync-state',class:'kai-muted'}),el('div',{class:'kai-st-backup-btns'},el('button',{type:'button',onclick:exportStudents},'登録を書き出す'),el('button',{type:'button',onclick:()=>importStudents(renderStudents)},'登録を読み込む'))),el('p',{id:'kai-st-msg',class:'kai-st-msg',role:'status','aria-live':'polite'}));
+ const comb=el('input',{type:'checkbox',id:'kai-pdf-combine'});comb.checked=!!store.get('kai-pdf-combine',false);comb.addEventListener('change',()=>store.set('kai-pdf-combine',comb.checked));
+ host.append(cards,add,el('label',{class:'kai-st-combine',for:'kai-pdf-combine'},comb,el('span',{text:'全員分を1つのPDFにまとめる'})),el('p',{class:'kai-muted',text:'解答をつけるかどうかは、下の「解答用紙も印刷する」に合わせます。'}),el('div',{class:'kai-st-backup'},el('p',{id:'kai-sync-state',class:'kai-muted'}),el('div',{class:'kai-st-backup-btns'},el('button',{type:'button',onclick:exportStudents},'登録を書き出す'),el('button',{type:'button',onclick:()=>importStudents(renderStudents)},'登録を読み込む'))),el('p',{id:'kai-st-msg',class:'kai-st-msg',role:'status','aria-live':'polite'}));
  syncPaint();
 }
 function stMsg(t){const m=$s('kai-st-msg');if(m)m.textContent=t;setMsg(t)}
@@ -5603,7 +5649,7 @@ const esc=t=>t.replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
 function fire(id,v){const x=$s(id);if(!x)return;x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}));x.dispatchEvent(new Event('input',{bubbles:true}))}
 function tagSheets(name){const out=[];
  for(const sh of kaiPrintableSheets()){const c=sh.cloneNode(true);
-  if(name){let done=false;c.querySelectorAll('.drill-name').forEach(n=>{if(/氏名：_+/.test(n.innerHTML)){n.innerHTML=n.innerHTML.replace(/氏名：_+/,'氏名：<b class="kai-name">'+esc(name)+'</b>　');done=true}});
+  if(name){let done=false;c.querySelectorAll('.drill-name').forEach(n=>{if(/名前：_+/.test(n.innerHTML)){n.innerHTML=n.innerHTML.replace(/名前：_+/,'ニックネーム：<b class="kai-name">'+esc(name)+'</b>　名前：__________');done=true}});
    if(!done){c.classList.add('kai-st-tagged');c.prepend(el('div',{class:'kai-st-tag',text:name}))}}
   out.push(c)}
  return out}
@@ -5630,15 +5676,18 @@ async function makeAllStudents(){
  const list=students().filter(s=>s.on!==false&&readyItems(s).length);
  if(!list.length){stMsg('内容を選んだ生徒がいません。');return}
  const keep={};['practice-mode','unit','diff_level','skill','page-quantity','custom-count','set_count','tokyo-mode','kai-book-n'].forEach(id=>{const x=$s(id);if(x)keep[id]=x.value});
- const keepPos=[...document.querySelectorAll('#kai-book [data-kai-pos]')].map(x=>x.checked);const collected=[];batching=true;let lastTk=false;
+ const keepPos=[...document.querySelectorAll('#kai-book [data-kai-pos]')].map(x=>x.checked);const collected=[],perStudent=[],qtyNotes=[];batching=true;let lastTk=false;
  try{
+  /* 「全員分」ボタンを押した処理がおわるのを待つ（押している最中のボタンをもう一度押しても、ブラウザは何もしないため） */
+  await wait(0);
   for(let i=0;i<list.length;i++){
-   const s=list[i],its=readyItems(s);
+   const s=list[i],its=readyItems(s);const mine=[];
    for(let j=0;j<its.length;j++){
     stMsg('プリントを作っています… '+(i+1)+' / '+list.length+'人（'+(s.name||'名前なし')+'：'+itemSummary(its[j])+'）');
-    if(isTk(its[j].kind)){await makeTkItem(its[j]);lastTk=true}else{await makeUnitItem(its[j]);lastTk=false}
-    collected.push(...tagSheets(s.name));
+    if(isTk(its[j].kind)){await makeTkItem(its[j]);lastTk=true}else{window.__kaiQtyNote='';await makeUnitItem(its[j]);lastTk=false;if(window.__kaiQtyNote)qtyNotes.push((s.name||'名前なし')+'：'+window.__kaiQtyNote)}
+    const tagged=tagSheets(s.name);collected.push(...tagged);mine.push(...tagged);
    }
+   const fp=itemFileParts(its[0]);perStudent.push({s,sheets:mine,name:ruleName([s.name||'名前なし',fp[0]+(its.length>1?'ほか':''),fp[1]])});
   }
  }catch(e){stMsg('作成中に問題が起きました：'+(e&&e.message||e));batching=false;window.__kaiBookGrade=undefined;return}
  finally{
@@ -5648,11 +5697,22 @@ async function makeAllStudents(){
  }
  afterMake();
  if(!collected.length){stMsg('プリントを作れませんでした。');return}
+ const combine=store.get('kai-pdf-combine',false);
+ const done=()=>{const all=students();all.forEach(st=>{if(st.on===false)return;st.items.forEach(it=>{delete it.last;delete it.prev;delete it.note;if(it.miss){delete it.miss;delete it.pos}})});saveStudents(all);renderStudents();paintFooter()};
  try{
-  const blob=await kaiBuildPdf(collected,paper,(i,n)=>stMsg(i<n?'PDFにまとめています… '+(i+1)+' / '+n+'ページ':'保存の確認を待っています…'));
-  const r=await kaiSavePdf(blob,fileName('生徒別プリント'));
-  if(r==='saved'||r==='link'){const all=students();all.forEach(st=>{if(st.on===false)return;st.items.forEach(it=>{delete it.last;delete it.prev;delete it.note;if(it.miss){delete it.miss;delete it.pos}})});saveStudents(all);renderStudents();paintFooter()}
-  stMsg(r==='saved'?list.length+'人分のPDFを保存しました（'+collected.length+'ページ・'+paper+'）。画面には最後に作った分が表示されています。':'PDFを開きました。');
+  let files=[];
+  if(combine){
+   const blob=await kaiBuildPdf(collected,paper,(i,n)=>stMsg(i<n?'PDFにまとめています… '+(i+1)+' / '+n+'ページ':'保存の確認を待っています…'));
+   files=[{blob,name:ruleName(['生徒別プリント',list.length+'人分'])}];
+  }else{
+   let k=0;const total=collected.length;
+   for(const g of perStudent){if(!g.sheets.length)continue;const blob=await kaiBuildPdf(g.sheets,paper,(i,n)=>{if(i<n)stMsg('PDFを作っています… '+(g.s.name||'名前なし')+'（'+(k+i+1)+' / '+total+'ページ）')});k+=g.sheets.length;files.push({blob,name:g.name})}
+   stMsg('保存の確認を待っています…');
+  }
+  const report=r=>{if(r==='saved'||r==='link')done();stMsg(r==='saved'?(combine?list.length+'人分を1つのPDFにまとめて保存しました（'+collected.length+'ページ・'+paper+'）。':files.length+'人分のPDFを1人1ファイルで保存しました（'+paper+'）。')+'画面には最後に作った分が表示されています。'+(qtyNotes.length?' '+qtyNotes.join(' '):''):r==='link'?'PDFを開きました。':r==='cancel'?'保存を取りやめました。':'')};
+  const r=await kaiSavePdfs(files);
+  if(r==='tap'){const m=$s('kai-st-msg');stMsg('');const b=el('button',{type:'button',class:'kai-st-savenow',onclick:async()=>{b.remove();report(await kaiSavePdfs(files))}},files.length===1?'できたPDFを保存する':'できたPDF（'+files.length+'人分）を保存する');if(m){m.textContent='PDFができました。下のボタンを押すと保存できます。';m.after(b)}return}
+  report(r);
  }catch(e){stMsg(e&&e.code==='declined'?'保存を取りやめました。':'PDFを保存できませんでした。もう一度押してください。')}
 }
 
@@ -5666,17 +5726,1025 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<!-- steps:start -->
+<style>
+/* 解答と途中式のページ（A4の大きさで組み、B5では0.87倍になる。B5で10.5pt以上になるように12.5ptにする） */
+.step-sheet{display:flex;flex-direction:column}
+.step-sheet .st-cols{display:flex;gap:8mm;align-items:flex-start}
+.step-sheet .st-col{flex:1;min-width:0;overflow:hidden}
+.step-sheet .st-box{padding:1.8mm 0 2mm;border-bottom:.3mm dotted #888;font-size:12.5pt;line-height:1.38;break-inside:avoid}
+.step-sheet .st-heading{font-weight:700;border-bottom:.4mm solid #000;padding:2mm 0 1mm;font-family:"Yu Gothic","Meiryo",sans-serif}
+.step-sheet .st-q{font-weight:600}
+.step-sheet .st-no{font-weight:700;margin-right:1.5mm}
+.step-sheet .st-steps{padding-left:5mm;margin-top:.4mm}
+.step-sheet .st-line{margin:.15mm 0}
+.step-sheet .st-eq{display:inline-block;width:4.5mm}
+.step-sheet .st-note{font-family:"Yu Gothic","Meiryo",sans-serif;font-size:12.2pt;color:#333}
+.step-sheet .st-ans{padding-left:5mm;margin-top:.8mm;color:#c8102e;font-weight:700}
+.step-sheet .st-ans-mark{display:inline-block;border:.3mm solid #c8102e;border-radius:1mm;padding:0 1.2mm;margin-right:1.5mm;font-size:12.2pt;line-height:1.25;font-family:"Yu Gothic","Meiryo",sans-serif}
+.step-sheet .frac{font-size:max(.85em,12.2pt)}
+.step-sheet .power{font-size:10pt!important}
+</style>
+<script>
+/* 計算単元の解答と途中式 */
+/* ===== 計算単元の途中式：数・式の部品（有理数、多項式、問題文の読み取り、表示） ===== */
+const KS=(function(){
+'use strict';
+/* ---------- 有理数 ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+class Q{
+ constructor(n,d=1){if(d===0)throw new Error('0で割る');if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;this.n=n/g;this.d=d/g;if(!Number.isSafeInteger(this.n)||!Number.isSafeInteger(this.d))throw new Error('数が大きすぎる')}
+ add(o){return new Q(this.n*o.d+o.n*this.d,this.d*o.d)}
+ sub(o){return this.add(o.neg())}
+ mul(o){return new Q(this.n*o.n,this.d*o.d)}
+ div(o){return new Q(this.n*o.d,this.d*o.n)}
+ neg(){return new Q(-this.n,this.d)}
+ abs(){return new Q(Math.abs(this.n),this.d)}
+ isZero(){return this.n===0}
+ isInt(){return this.d===1}
+ eq(o){return this.n===o.n&&this.d===o.d}
+ sgn(){return Math.sign(this.n)}
+ get v(){return this.n/this.d}
+}
+const q=(n,d)=>new Q(n,d===undefined?1:d);
+const ONE=q(1),ZERO=q(0);
+function qDec(s){const [a,b='']=String(s).split('.');return q(Number(a+b),10**b.length)}
+const isDecimalable=x=>{let d=x.d;while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1};
+
+/* ---------- 単項式・多項式（√も扱う） ---------- */
+function sqf(n){let k=1,r=n;for(let p=2;p*p<=r;p++){while(r%(p*p)===0){r/=p*p;k*=p}}return [k,r]}
+function mkey(m){return Object.keys(m.v).filter(k=>m.v[k]).sort().map(k=>k+'^'+m.v[k]).join('')+'|'+m.r}
+function mmul(a,b){const v={...a.v};for(const k in b.v){v[k]=(v[k]||0)+b.v[k];if(!v[k])delete v[k]}const [k,r]=sqf(a.r*b.r);return {c:a.c.mul(b.c).mul(q(k)),v,r}}
+class P{
+ constructor(ms){this.t=new Map();for(const m of ms||[])this.addm(m)}
+ addm(m){if(m.c.isZero())return this;const k=mkey(m),o=this.t.get(k);if(o){const c=o.c.add(m.c);if(c.isZero())this.t.delete(k);else this.t.set(k,{c,v:o.v,r:o.r})}else this.t.set(k,{c:m.c,v:{...m.v},r:m.r});return this}
+ static c(x){return new P([{c:x instanceof Q?x:q(x),v:{},r:1}])}
+ static x(n){return new P([{c:ONE,v:{[n]:1},r:1}])}
+ static sqrt(x){x=x instanceof Q?x:q(x);if(x.sgn()<0)throw new Error('負の数の√');if(x.isZero())return new P();const [k,r]=sqf(x.n*x.d);return new P([{c:q(k,x.d),v:{},r}])}
+ ms(){return [...this.t.values()]}
+ add(o){const p=new P(this.ms());for(const m of o.ms())p.addm(m);return p}
+ neg(){return new P(this.ms().map(m=>({...m,c:m.c.neg()})))}
+ sub(o){return this.add(o.neg())}
+ mul(o){const p=new P();for(const a of this.ms())for(const b of o.ms())p.addm(mmul(a,b));return p}
+ scale(x){return this.mul(P.c(x))}
+ div(o){const t=o.ms();if(t.length!==1)throw new Error('多項式で割る');const m=t[0];const inv={c:ONE.div(m.c).div(q(m.r)),v:{},r:m.r};for(const k in m.v)inv.v[k]=-m.v[k];return this.mul(new P([inv]))}
+ pow(n){let p=P.c(1);for(let i=0;i<n;i++)p=p.mul(this);return p}
+ isZero(){return this.t.size===0}
+ eq(o){return this.sub(o).isZero()}
+ isConst(){return this.ms().every(m=>!Object.keys(m.v).length&&m.r===1)}
+ cv(){if(this.isZero())return ZERO;if(!this.isConst())throw new Error('定数でない');return this.ms()[0].c}
+ vars(){const s=new Set();for(const m of this.ms())for(const k in m.v)s.add(k);return [...s].sort()}
+ deg(v){let d=0;for(const m of this.ms())d=Math.max(d,m.v[v]||0);return d}
+ coef(v,e){const p=new P();for(const m of this.ms())if((m.v[v]||0)===e){const w={...m.v};delete w[v];p.addm({c:m.c,v:w,r:m.r})}return p}
+ negExp(){return this.ms().some(m=>Object.values(m.v).some(e=>e<0))}
+ hasSurd(){return this.ms().some(m=>m.r>1)}
+ subst(v,val){let out=new P();for(const m of this.ms()){const w={...m.v};const e=w[v]||0;delete w[v];const t=new P([{c:m.c,v:w,r:m.r}]);out=out.add(e>=0?t.mul(val.pow(e)):t.div(val.pow(-e)))}return out}
+ denLcm(){return this.ms().reduce((a,m)=>lcm(a,m.c.d),1)}
+ numGcd(){return this.ms().reduce((a,m)=>gcd(a,m.c.n),0)}
+}
+
+/* ---------- 表示 ---------- */
+const MINUS='−';
+const FR=(t,b)=>'<span class="frac"><span class="top">'+t+'</span><span class="bottom">'+b+'</span></span>';
+const SUP=e=>'<sup class="power">'+e+'</sup>';
+const VORDER=['S','a','b','c','h','x','y'];
+const vrank=k=>{const i=VORDER.indexOf(k);return i<0?50:i};
+function qAbsHtml(x,dec){x=x.abs();if(x.isInt())return String(x.n);if(dec&&isDecimalable(x))return decStr(x);return FR(x.n,x.d)}
+function decStr(x){let s=(x.n/x.d).toFixed(10);s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('-',MINUS)}
+function qHtml(x,dec){return (x.sgn()<0?MINUS:'')+qAbsHtml(x,dec)}
+function varsHtml(v){return Object.keys(v).filter(k=>v[k]).sort((a,b)=>vrank(a)-vrank(b)).map(k=>k+(v[k]===1?'':SUP(v[k]))).join('')}
+function monoAbs(m,dec){const vs=varsHtml(m.v),rt=m.r>1?'√'+m.r:'';const c=m.c.abs();if(!vs&&!rt)return qAbsHtml(c,dec);if(c.eq(ONE))return vs+rt;return qAbsHtml(c,dec)+vs+rt}
+function mdeg(m){return Object.values(m.v).reduce((a,b)=>a+b,0)}
+function sortMs(ms){
+ return ms.slice().sort((a,b)=>{
+  const da=mdeg(a),db=mdeg(b);
+  if(!da&&!db){if((a.r>1)!==(b.r>1))return a.r>1?1:-1;return a.r-b.r}
+  if(da!==db)return db-da;
+  const ka=Object.keys(a.v).sort((x,y)=>vrank(x)-vrank(y)),kb=Object.keys(b.v).sort((x,y)=>vrank(x)-vrank(y));
+  for(let i=0;i<Math.max(ka.length,kb.length);i++){const x=ka[i],y=kb[i];if(x!==y){if(x===undefined)return 1;if(y===undefined)return -1;return vrank(x)-vrank(y)}const e=(b.v[x]||0)-(a.v[x]||0);if(e)return e}
+  return a.r-b.r});
+}
+function ph(p,o={}){
+ const ms=o.keep?p.ms():sortMs(p.ms());if(!ms.length)return '0';
+ return ms.map((m,i)=>{const s=m.c.sgn()<0;const body=monoAbs(m,o.dec);return i===0?(s?MINUS:'')+body:(s?' '+MINUS+' ':' + ')+body}).join('');
+}
+/* 項の並び（まだまとめない式）を表示 */
+function termsHtml(list,dec){if(!list.length)return '0';return list.map((m,i)=>{const s=m.c.sgn()<0,b=monoAbs(m,dec);return i===0?(s?MINUS:'')+b:(s?' '+MINUS+' ':' + ')+b}).join('')}
+const isSingleTerm=p=>p.ms().length<=1;
+function phPar(p,o){const h=ph(p,o);return p.ms().length>1?'('+h+')':(p.ms().length===1&&p.ms()[0].c.sgn()<0?'('+h+')':h)}
+/* 多項式を分数の形で（分母をまとめて）表示 */
+function phFrac(p,o={}){const L=p.denLcm();if(L===1)return ph(p,o);const top=p.scale(q(L));const g=top.numGcd();if(top.ms().length===1){return ph(p,o)}
+ // 分子の符号：先頭がマイナスなら外に出す
+ const ms=sortMs(top.ms());if(o.pullSign&&ms[0].c.sgn()<0)return MINUS+FR(ph(top.neg(),o),L);return FR(ph(top,o),L)}
+
+/* ---------- 問題文（HTML）の読み取り ---------- */
+function tokenize(html){
+ const out=[];const stack=[];let i=0;
+ const re=/<(\/?)(\w+)([^>]*)>/g;let m,last=0;
+ const text=s=>{
+  if(stack.includes('brace'))return;
+  s=s.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const r=/(\d+(?:\.\d+)?)|([a-zA-Z])|(\s+)|(.)/g;let t;
+  while((t=r.exec(s))){if(t[1])out.push({t:'num',s:t[1]});else if(t[2])out.push({t:'var',s:t[2]});else if(t[3]);else out.push({t:'sym',s:t[4]==='-'?'−':t[4]==='（'?'(':t[4]==='）'?')':t[4]==='，'?',':t[4]==='：'?':':t[4]})}
+ };
+ while((m=re.exec(html))){
+  text(html.slice(last,m.index));last=re.lastIndex;
+  const close=!!m[1],tag=m[2],cls=(/class="([^"]*)"/.exec(m[3])||[])[1]||'';
+  if(!close){
+   const kind=tag==='span'&&cls==='frac'?'frac':tag==='span'&&cls==='top'?'top':tag==='span'&&cls==='bottom'?'bottom':tag==='sup'?'sup':tag==='div'&&cls==='brace'?'brace':tag==='div'&&cls==='eqs'?'eqs':tag==='div'&&!cls&&stack[stack.length-1]==='eqs'?'eqline':tag==='br'?'br':'other';
+   if(kind==='br'){out.push({t:'sep'});continue}
+   stack.push(kind);
+   if(kind==='frac')out.push({t:'FO'});else if(kind==='sup')out.push({t:'PO'});
+  }else{
+   const kind=stack.pop();
+   if(kind==='top')out.push({t:'FM'});else if(kind==='frac')out.push({t:'FC'});else if(kind==='sup')out.push({t:'PC'});else if(kind==='eqline')out.push({t:'sep'});
+  }
+ }
+ text(html.slice(last));
+ return out;
+}
+const isSym=(t,s)=>t&&t.t==='sym'&&(s===undefined||(Array.isArray(s)?s.includes(t.s):t.s===s));
+function split(toks,syms){const parts=[[]];let d=0;for(const t of toks){if(t.t==='FO'||t.t==='PO'||isSym(t,['(','{']))d++;if(t.t==='FC'||t.t==='PC'||isSym(t,[')','}']))d--;if(d===0&&(isSym(t,syms)||(syms.includes('sep')&&t.t==='sep'))){parts.push([]);continue}parts[parts.length-1].push(t)}return parts.filter(p=>p.length)}
+
+function parse(toks){
+ let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+ const startsPrimary=t=>t&&(t.t==='num'||t.t==='var'||t.t==='FO'||isSym(t,['(','{','√']));
+ function expr(){
+  const terms=[];let s=1;
+  if(isSym(peek(),['+','−'])){s=next().s==='−'?-1:1}
+  terms.push({s,x:term()});
+  while(isSym(peek(),['+','−'])){s=next().s==='−'?-1:1;terms.push({s,x:term()})}
+  return terms.length===1&&terms[0].s===1?terms[0].x:{t:'add',terms};
+ }
+ function term(){
+  const fs=[{op:'',x:factor()}];
+  for(;;){const t=peek();
+   if(isSym(t,['×','÷'])){next();fs.push({op:t.s,x:factor()})}
+   else if(startsPrimary(t)){fs.push({op:'·',x:power()})}
+   else break}
+  return fs.length===1?fs[0].x:{t:'mul',fs};
+ }
+ function factor(){if(isSym(peek(),'−')){next();return {t:'neg',x:factor()}}if(isSym(peek(),'+')){next();return factor()}return power()}
+ function power(){let b=primary();while(peek()&&peek().t==='PO'){next();const e=expr();if(!peek()||peek().t!=='PC')throw new Error('指数');next();b={t:'pow',b,e}}return b}
+ function primary(){
+  const t=next();if(!t)throw new Error('式が途中で終わる');
+  if(t.t==='num')return {t:'num',v:t.s.includes('.')?qDec(t.s):q(Number(t.s)),dec:t.s.includes('.'),raw:t.s};
+  if(t.t==='var')return {t:'var',n:t.s};
+  if(isSym(t,['(','{'])){const x=expr();const c=next();if(!isSym(c,[')','}']))throw new Error('かっこ');return {t:'par',x,br:t.s==='{'}}
+  if(isSym(t,'√')){const x=primary();return {t:'sqrt',x}}
+  if(t.t==='FO'){const n=expr();if(!peek()||peek().t!=='FM')throw new Error('分数');next();const d=expr();if(!peek()||peek().t!=='FC')throw new Error('分数');next();return {t:'frac',n,d}}
+  throw new Error('読めない記号 '+(t.s||t.t));
+ }
+ const x=expr();if(i<toks.length)throw new Error('読み残し '+(toks[i].s||toks[i].t));return x;
+}
+const parseHtml=h=>parse(tokenize(h));
+
+/* AST → 多項式 */
+function val(x){
+ switch(x.t){
+  case 'num':return P.c(x.v);
+  case 'var':return P.x(x.n);
+  case 'add':return x.terms.reduce((p,t)=>t.s<0?p.sub(val(t.x)):p.add(val(t.x)),new P());
+  case 'mul':return x.fs.reduce((p,f,i)=>i===0?val(f.x):f.op==='÷'?p.div(val(f.x)):p.mul(val(f.x)),null);
+  case 'neg':return val(x.x).neg();
+  case 'par':return val(x.x);
+  case 'pow':{const e=val(x.e).cv();if(!e.isInt()||e.n<0||e.n>12)throw new Error('指数');return val(x.b).pow(e.n)}
+  case 'sqrt':return P.sqrt(val(x.x).cv());
+  case 'frac':return val(x.n).div(val(x.d));
+ }
+ throw new Error('?'+x.t);
+}
+const hasDec=x=>JSON.stringify(x).includes('"dec":true');
+
+/* AST の表示（式の形をそのまま見せる） */
+function ah(x,ctx='',o={}){
+ const wrap=s=>'('+s+')';
+ switch(x.t){
+  case 'num':{const s=qHtml(x.v,o.dec||x.dec);return x.v.sgn()<0&&ctx==='in'?wrap(s):s}
+  case 'var':return x.n;
+  case 'add':{const s=x.terms.map((t,i)=>{const b=ah(t.x,'term',o);return i===0?(t.s<0?MINUS+b:b):(t.s<0?' '+MINUS+' ':' + ')+b}).join('');return ctx==='in'||ctx==='pow'||ctx==='neg'||(ctx==='mulf'&&x.terms.length>1)||(ctx==='mulf'&&x.terms[0].s<0)?wrap(s):s}
+  case 'mul':{const s=x.fs.map((f,i)=>{const b=ah(f.x,i===0?'mul0':'mulf',o);return i===0?b:f.op==='·'?b:' '+f.op+' '+b}).join('');return ctx==='pow'||ctx==='neg'?wrap(s):s}
+  case 'neg':{const s=MINUS+ah(x.x,'neg',o);return ctx==='mulf'||ctx==='in'||ctx==='pow'?wrap(s):s}
+  case 'par':return (x.br?'{':'(')+ah(x.x,'',o)+(x.br?'}':')');
+  case 'pow':{const b=ah(x.b,'pow',o);return b+SUP(ah(x.e,'',o))}
+  case 'sqrt':return '√'+(x.x.t==='num'?ah(x.x,'',o):x.x.t==='frac'?'('+ah(x.x,'',o)+')':wrap(ah(x.x,'',o)));
+  case 'frac':return FR(ah(x.n,'',o),ah(x.d,'',o));
+ }
+ return '?';
+}
+/* ctx 'mulf' の数：負なら（）。'mul0' は先頭なのでそのまま */
+const _ah=ah;
+ah=function(x,ctx,o){if(x.t==='num'&&x.v.sgn()<0&&(ctx==='mulf'||ctx==='pow'||ctx==='neg'))return '('+qHtml(x.v,(o&&o.dec)||x.dec)+')';return _ah(x,ctx,o)};
+
+/* 答え（HTML）→ 値の一覧（± や「,」で分ける） */
+function answerVals(html){
+ let h=html.replace(/<span class="given-condition">|<\/span>(?=[^<]*$)/g,m=>m.startsWith('<span class="g')?'':m);
+ const pm=h.includes('±');const range=h.includes('≦');
+ const variants=pm?[h.replace(/±/g,'+'),h.replace(/±/g,'−')]:[h];
+ const out=[];
+ for(const v of variants){
+  let toks=tokenize(v);
+  if(isSym(toks[0],'(')&&isSym(toks[toks.length-1],')')&&split(toks.slice(1,-1),[',']).length===2)toks=toks.slice(1,-1);
+  for(const seg of split(toks,[',','≦'])){
+   let s=seg;const eqs=split(s,['=']);if(eqs.length>1)s=eqs[eqs.length-1];
+   if(range&&s.length===1&&s[0].t==='var')continue;
+   if(s.length&&isSym(s[0],'+'))s=s.slice(1);
+   out.push(val(parse(s)));
+  }
+ }
+ if(!pm)return out;
+ const uniq=[];for(const p of out)if(!uniq.some(u=>u.eq(p)))uniq.push(p);
+ return uniq;
+}
+function sameVals(a,b){if(a.length!==b.length)return false;const used=new Set();for(const x of a){const j=b.findIndex((y,k)=>!used.has(k)&&x.eq(y));if(j<0)return false;used.add(j)}return true}
+
+return {gcd,lcm,Q,q,ONE,ZERO,qDec,isDecimalable,P,sqf,MINUS,FR,SUP,qHtml,qAbsHtml,ph,phPar,phFrac,termsHtml,sortMs,monoAbs,tokenize,split,parse,parseHtml,val,ah,hasDec,answerVals,sameVals,isSym,decStr};
+})();
+if(typeof module!=='undefined')module.exports=KS;
+
+/* ===== 計算単元の途中式づくり（KSteps.solve） =====
+   返り値 {ok, lines:[{k,h}], vals}
+   k: 'expr'（もとの式と同じ値の式）, 'eq'（解を代入すると成り立つ等式）, 'note'（ことばの説明）
+   ok は、途中式の検算がすべて通り、最後の値が問題の答えと一致したときだけ true */
+const KSteps=(function(){
+'use strict';
+const K=(typeof KS!=='undefined')?KS:require('./steps-core.js');
+const {q,Q,P,ONE,ZERO,gcd,lcm,FR,SUP,MINUS,qHtml,ph,phPar,parseHtml,val,ah,answerVals,sameVals,tokenize,split,parse,isSym,sortMs,termsHtml,monoAbs}=K;
+const E=h=>({k:'expr',h}),EQ=h=>({k:'eq',h}),N=h=>({k:'note',h});
+const num=(x)=>({t:'num',v:x instanceof Q?x:q(x)});
+const isNumNode=x=>{try{return val(x).isConst()&&!/"t":"var"/.test(JSON.stringify(x))}catch(e){return false}};
+const cHtml=(x,dec)=>qHtml(x,dec);
+const parC=(x,dec)=>x.sgn()<0?'('+qHtml(x,dec)+')':qHtml(x,dec);
+const toksOf=h=>tokenize(h);
+const nodeOf=toks=>parse(toks);
+
+/* ===== 数の計算を1段ずつ ===== */
+function clone(x){return JSON.parse(JSON.stringify(x),(k,v)=>v&&typeof v==='object'&&'n' in v&&'d' in v&&Object.keys(v).length===2?q(v.n,v.d):v)}
+const isAtom=x=>x.t==='num'||(x.t==='frac'&&x.n.t==='num'&&x.d.t==='num')||(x.t==='neg'&&isAtom(x.x))||(x.t==='par'&&isAtom(x.x));
+function atomVal(x){return val(x).cv()}
+function mkNum(v,dec){return {t:'num',v,dec}}
+function wrapNeg(v,dec){return v.sgn()<0?{t:'par',x:mkNum(v,dec)}:mkNum(v,dec)}
+/* 1回分の計算：累乗 → かっこの中 → 乗除 → 加減 */
+function hasPow(x){if(!x||typeof x!=='object')return false;if(x.t==='pow'&&isNumNode(x))return true;if(x.t==='sqrt'&&isNumNode(x))return true;return Object.values(x).some(v=>Array.isArray(v)?v.some(e=>hasPow(e.x||e)):typeof v==='object'&&hasPow(v))}
+function doPow(x,dec){
+ if(!x||typeof x!=='object')return x;
+ if((x.t==='pow'||x.t==='sqrt')&&isNumNode(x)){const v=atomVal(x);return wrapNeg(v,dec)}
+ const y={...x};
+ for(const k in y){if(Array.isArray(y[k]))y[k]=y[k].map(e=>e&&e.x?{...e,x:doPow(e.x,dec)}:e);else if(y[k]&&typeof y[k]==='object'&&y[k].t)y[k]=doPow(y[k],dec)}
+ return y;
+}
+function opsIn(x){if(!x||typeof x!=='object')return 0;let n=(x.t==='add'||x.t==='mul')?1:0;for(const k in x){const v=x[k];if(Array.isArray(v))v.forEach(e=>n+=opsIn(e.x||e));else if(v&&typeof v==='object'&&v.t)n+=opsIn(v)}return n}
+/* かっこの中に計算が残っていたら、いちばん内側を1段進める */
+function innerPar(x,dec){
+ if(!x||typeof x!=='object')return [x,false];
+ if(x.t==='par'&&opsIn(x.x)>0){
+  const [y,ch]=innerPar(x.x,dec);if(ch)return [{...x,x:y},true];
+  const r=stepFlat(x.x,dec);return [r.t==='num'?wrapNeg(r.v,dec):{...x,x:r},true];
+ }
+ const y={...x};let changed=false;
+ for(const k in y){
+  if(Array.isArray(y[k])){y[k]=y[k].map(e=>{const node=e.x||e;const [z,ch]=innerPar(node,dec);if(ch)changed=true;return e.x?{...e,x:z}:z})}
+  else if(y[k]&&typeof y[k]==='object'&&y[k].t){const [z,ch]=innerPar(y[k],dec);if(ch)changed=true;y[k]=z}
+ }
+ return [y,changed];
+}
+/* かっこのない式を1段：乗除をまとめて計算、なければ加減 */
+function stepFlat(x,dec){
+ if(x.t==='mul'){return mkNum(val(x).cv(),dec)}
+ if(x.t==='add'){
+  if(x.terms.some(t=>t.x.t==='mul'))return {...x,terms:x.terms.map(foldMul(dec))};
+  return mkNum(val(x).cv(),dec);
+ }
+ if(x.t==='neg')return mkNum(val(x).cv(),dec);
+ return mkNum(val(x).cv(),dec);
+}
+/* 数の式を、ことばを使わず等号でつないでいく */
+function arith(x,dec,maxLines=8){
+ const lines=[];let cur=x;const seen=new Set([ahs(x,dec)]);
+ const pw=powExpand(x,dec);if(pw)lines.push(E(pw));
+ const push=n=>{const h=ahs(n,dec);if(!seen.has(h)){seen.add(h);lines.push(E(h))}};
+ for(let g=0;g<maxLines;g++){
+  if(cur.t==='num'||isAtom(cur)&&cur.t!=='par'&&!cur._done)break;
+  let nx;
+  if(hasPow(cur))nx=doPow(cur,dec);
+  else{const [y,ch]=innerPar(cur,dec);if(ch)nx=y;else nx=flatTop(cur,dec)}
+  if(!nx)break;
+  // 余分な (数) を外す
+  nx=unpar(nx);if(nx.t==='par'&&nx.x.t==='num')nx=nx.x;
+  push(nx);cur=nx;
+  if(cur.t==='num')break;
+ }
+ return {lines,last:cur};
+}
+/* (−3)³ → (−3) × (−3) × (−3)、 −5³ → −(5 × 5 × 5) */
+function powExpand(x,dec){
+ let neg=false,y=x;if(y.t==='add'&&y.terms.length===1&&y.terms[0].s<0){neg=true;y=y.terms[0].x}if(y.t==='neg'){neg=!neg;y=y.x}
+ if(y.t!=='pow'||!isNumNode(y.b))return null;const e=val(y.e).cv();if(!e.isInt()||e.n<2||e.n>4)return null;
+ const b=ahs1(y.b,dec,'f');const body=Array(e.n).fill(b).join(' × ');return neg?MINUS+'('+body+')':body;
+}
+function unpar(x){if(x.t==='par'&&x.x.t==='num'&&x.x.v.sgn()>=0)return x.x;if(x.t==='par'&&x.x.t==='par')return unpar(x.x);return x}
+/* いちばん外側の式を1段 */
+function flatTop(x,dec){
+ if(x.t==='mul'){
+  // ÷分数 → ×逆数
+  if(x.fs.some((f,i)=>i>0&&f.op==='÷'&&isFracNode(f.x))){return {...x,fs:x.fs.map((f,i)=>i>0&&f.op==='÷'&&isFracNode(f.x)?{op:'×',x:recip(f.x)}:f)}}
+  // 負の数が3つ以上：先に符号
+  const negs=x.fs.filter(f=>atomVal(f.x).sgn()<0).length;
+  if(x.fs.length>=3&&negs>=1&&x.fs.every(f=>isAtom(f.x))&&!x._signed){
+   const abs={t:'mul',fs:x.fs.map(f=>({op:f.op,x:mkNum(atomVal(f.x).abs(),dec)})),_signed:true};
+   if(negs%2===1)return {t:'neg',x:{t:'par',x:abs},_signed:true};
+   return abs;
+  }
+  return mkNum(val(x).cv(),dec);
+ }
+ if(x.t==='neg'&&x._signed){return mkNum(val(x).cv(),dec)}
+ if(x.t==='add'){
+  if(x.terms.some(t=>t.x.t==='mul'||t.x.t==='neg'&&t.x.x.t==='par'))return {...x,terms:x.terms.map(foldMul(dec))};
+  // （−3） などのかっこをはずす
+  if(x.terms.some((t,i)=>t.x.t==='par'&&isAtom(t.x)||i>0&&t.x.t==='num'&&t.x.v.sgn()<0)){
+   return {...x,terms:x.terms.map(t=>{if(t.x.t==='par'&&isAtom(t.x)||t.x.t==='num'&&t.x.v.sgn()<0){const v=atomVal(t.x);return v.sgn()<0?{s:-t.s,x:mkNum(v.abs(),dec)}:{s:t.s,x:mkNum(v,dec)}}return t})};
+  }
+  // 分母がちがう分数：通分
+  const vs=x.terms.map(t=>atomVal(t.x));
+  const dens=vs.map(v=>v.d);const L=dens.reduce(lcm,1);
+  if(L>1&&!dec&&x.terms.length>=2&&!x._common&&(dens.some(d=>d!==L)||x.terms.every(t=>isFracNode(t.x)))){
+   const top={t:'add',terms:x.terms.map((t,i)=>({s:t.s*(vs[i].sgn()<0?-1:1),x:mkNum(vs[i].abs().mul(q(L)),false)}))};
+   return {t:'frac',n:top,d:mkNum(q(L)),_common:true};
+  }
+  return mkNum(val(x).cv(),dec);
+ }
+ if(x.t==='frac'&&x._common){const top=val(x.n).cv();return {t:'frac',n:mkNum(top),d:x.d,_c2:true,_done:true}}
+ if(x.t==='frac'||x.t==='neg'||x.t==='par'){return mkNum(val(x).cv(),dec)}
+ return mkNum(val(x).cv(),dec);
+}
+const foldMul=dec=>(t,i)=>{if(t.x.t!=='mul')return t;const v=val(t.x).cv();return i===0?{s:1,x:mkNum(v.mul(q(t.s)),dec)}:{s:t.s,x:mkNum(v,dec)}};
+const isFracNode=x=>x.t==='frac'||(x.t==='par'&&isFracNode(x.x))||(x.t==='neg'&&isFracNode(x.x));
+function recip(x){const v=atomVal(x);return wrapNeg(ONE.div(v))}
+/* 表示（負の数を足すときは（）をつける） */
+function ahs(x,dec){
+ if(x.t==='frac'&&x._done){const t=val(x.n).cv(),d=val(x.d).cv();const r=t.div(d);if(r.isInt()||t.abs().n===r.abs().n)return qHtml(r);return (t.sgn()<0?MINUS:'')+FR(String(t.abs().n),String(d.n))}
+ if(x.t==='add'){
+  return x.terms.map((t,i)=>{let b=ahs1(t.x,dec,'term');if(i>0&&(t.x.t==='num'&&t.x.v.sgn()<0))b='('+b+')';return i===0?(t.s<0?MINUS+b:b):(t.s<0?' '+MINUS+' ':' + ')+b}).join('');
+ }
+ return ahs1(x,dec,'');
+}
+function ahs1(x,dec,ctx){
+ if(x.t==='add')return (ctx==='term'||ctx===''?'':'')+(ctx===''?ahs(x,dec):'('+ahs(x,dec)+')');
+ if(x.t==='par')return (x.br?'{':'(')+ahs(x.x,dec)+(x.br?'}':')');
+ if(x.t==='mul')return x.fs.map((f,i)=>{let b=ahs1(f.x,dec,'f');if(i>0&&f.x.t==='num'&&f.x.v.sgn()<0)b='('+b+')';if(i>0&&f.x.t==='neg')b='('+b+')';return i===0?b:(f.op==='·'?'':' '+f.op+' ')+b}).join('');
+ if(x.t==='neg')return MINUS+ahs1(x.x,dec,'f');
+ if(x.t==='frac')return FR(ahs(x.n,dec),ahs(x.d,dec));
+ return ah(x,'',{dec});
+}
+
+/* ===== 多項式の行 ===== */
+/* 和の形（add ノード）を、かっこをはずした項の並びにする（まだまとめない） */
+function termList(x,sign=1){
+ // 返り値：単項式の配列（係数つき）
+ if(x.t==='add'){let out=[];for(const t of x.terms)out=out.concat(termList(t.x,sign*t.s));return out}
+ if(x.t==='par')return termList(x.x,sign);
+ if(x.t==='neg')return termList(x.x,-sign);
+ if(x.t==='mul'){
+  // 数×(多項式) は分配
+  const p=val(x);if(isSingle(p))return p.scale(q(sign)).ms();
+  // 係数×(…)
+  const f0=x.fs[0],rest=x.fs.slice(1);
+  if(x.fs.length===2&&x.fs[1].op!=='÷'){const a=val(x.fs[0].x),b=val(x.fs[1].x);if(isSingle(a)){let out=[];for(const m of b.ms())out=out.concat(new P([m]).mul(a).scale(q(sign)).ms());return out}if(isSingle(b)){let out=[];for(const m of a.ms())out=out.concat(new P([m]).mul(b).scale(q(sign)).ms());return out}}
+  if(x.fs.length===2&&x.fs[1].op==='÷'){const a=val(x.fs[0].x),b=val(x.fs[1].x);if(isSingle(b)){let out=[];for(const m of a.ms())out=out.concat(new P([m]).div(b).scale(q(sign)).ms());return out}}
+  return p.scale(q(sign)).ms();
+ }
+ return val(x).scale(q(sign)).ms();
+}
+const isSingle=p=>p.ms().length<=1;
+/* 同類項をとなりに並べる */
+function groupLike(list){const keys=[];const by={};for(const m of list){const k=Object.keys(m.v).sort().map(v=>v+m.v[v]).join('')+'|'+m.r;if(!by[k]){by[k]=[];keys.push(k)}by[k].push(m)}
+ const deg=m=>Object.values(m.v).reduce((a,b)=>a+b,0);keys.sort((a,b)=>deg(by[b][0])-deg(by[a][0]));return keys.flatMap(k=>by[k])}
+function sumList(list){return list.reduce((p,m)=>p.addm({...m,v:{...m.v}}),new P())}
+/* 式の簡単化：かっこをはずす → 同類項を集める → まとめる */
+function simplifyLines(x,dec){
+ const lines=[];const seen=new Set();const push=h=>{if(!seen.has(h)){seen.add(h);lines.push(E(h))}};
+ seen.add(ah(x,'',{dec}));
+ const list=termList(x);
+ push(termsHtml(list,dec));
+ const g=groupLike(list);
+ if(g.length>2)push(termsHtml(g,dec));
+ const res=sumList(list);
+ push(ph(res,{dec}));
+ return {lines,res};
+}
+
+/* ===== 等式 ===== */
+function sides(h){const parts=split(toksOf(h),['=']);if(parts.length!==2)throw new Error('等式でない');return parts.map(nodeOf)}
+function eqLine(L,R,dec){return EQ(L+' = '+R)}
+/* 1次方程式 L=R（x）を解く行。 lp, rp は多項式 */
+function solveLinear(lp,rp,v='x',lines,dec){
+ const lx=lp.coef(v,1),rx=rp.coef(v,1),lc=lp.coef(v,0),rc=rp.coef(v,0);
+ // 移項：x の項を左、数を右
+ const left=[...lp.ms().filter(m=>m.v[v]),...rp.ms().filter(m=>m.v[v]).map(m=>({...m,c:m.c.neg()}))];
+ const right=[...rp.ms().filter(m=>!m.v[v]),...lp.ms().filter(m=>!m.v[v]).map(m=>({...m,c:m.c.neg()}))];
+ const a=lx.sub(rx).cv(),b=rc.sub(lc);
+ const moved=!(lp.ms().every(m=>m.v[v])&&rp.ms().every(m=>!m.v[v]));
+ if(moved)lines.push(EQ(termsHtml(left,dec)+' = '+(right.length?termsHtml(right,dec):'0')));
+ const bP=b;const bv=bP.isZero()?ZERO:bP.cv();
+ const ax=ph(P.x(v).scale(a),{dec});
+ if(moved&&(left.length>1||right.length>1))lines.push(EQ(ax+' = '+qHtml(bv,dec)));
+ const sol=bv.div(a);
+ if(!a.eq(ONE))lines.push(EQ(v+' = '+(a.isInt()&&!dec&&!bv.div(a).isInt()?qHtml(sol):qHtml(sol,dec))));
+ return sol;
+}
+/* 分数・小数・かっこをふくむ1次方程式の「整える」行 */
+function clearDen(Ln,Rn,lines){
+ // 小数
+ const decs=JSON.stringify([Ln,Rn]).match(/"raw":"[^"]*"/g)||[];
+ let k=0;for(const d of decs){const m=/\.(\d+)/.exec(d);if(m)k=Math.max(k,m[1].length)}
+ let lp=val(Ln),rp=val(Rn);
+ if(k>0){const f=q(10**k);lines.push(N('両辺に '+(10**k)+' をかけて'));
+  const L2=scaleShow(Ln,f),R2=scaleShow(Rn,f);lines.push(EQ(L2.h+' = '+R2.h));
+  if(L2.br||R2.br){lines.push(EQ(ph(lp.scale(f))+' = '+ph(rp.scale(f))))}
+  return [lp.scale(f),rp.scale(f),true];}
+ const shown=[];(function walk(n){if(!n||typeof n!=='object')return;if(n.t==='frac'){try{const d=val(n.d);if(d.isConst()&&d.cv().isInt())shown.push(Math.abs(d.cv().n))}catch(e){}}for(const k in n){const v=n[k];if(Array.isArray(v))v.forEach(e=>walk(e.x||e));else if(v&&typeof v==='object'&&v.t)walk(v)}})({t:'pair',a:Ln,b:Rn});
+ const L=[lp.denLcm(),rp.denLcm(),...shown].reduce(lcm,1);
+ if(L>1){const f=q(L);lines.push(N('両辺に '+L+' をかけて'));
+  const L2=scaleShow(Ln,f),R2=scaleShow(Rn,f);lines.push(EQ(L2.h+' = '+R2.h));
+  if(L2.br||R2.br){lines.push(EQ(termsHtml(termList(parseHtml(L2.h)))+' = '+termsHtml(termList(parseHtml(R2.h)))))}
+  return [lp.scale(f),rp.scale(f),true];}
+ return [lp,rp,false];
+}
+/* 式全体に f をかけた形を、分数の分子はかっこつきで見せる */
+function scaleShow(x,f){
+ const terms=x.t==='add'?x.terms:[{s:1,x}];let br=false;
+ const parts=terms.map(t=>{
+  const node=t.x;const p=val(node).scale(f.mul(q(t.s)));
+  if(node.t==='frac'&&val(node.n).ms().length>1&&val(node.d).isConst()&&!(terms.length===1&&f.div(val(node.d).cv()).eq(ONE))){
+   const k=f.div(val(node.d).cv()).mul(q(t.s));br=true;const inner=ph(val(node.n),{});
+   return {neg:k.sgn()<0,h:(k.abs().eq(ONE)?'':qHtml(k.abs()))+'('+inner+')'};
+  }
+  if(node.t==='mul'&&node.fs.length===2&&val(node.fs[1].x).ms().length>1&&val(node.fs[0].x).isConst()){
+   const k=val(node.fs[0].x).cv().mul(f).mul(q(t.s));br=true;
+   return {neg:k.sgn()<0,h:(k.abs().eq(ONE)?'':qHtml(k.abs()))+'('+ph(val(node.fs[1].x))+')'};
+  }
+  const s=ph(p);return {neg:s.startsWith(MINUS),h:s.startsWith(MINUS)?s.slice(1):s,multi:p.ms().length>1};
+ });
+ const h=parts.map((p,i)=>i===0?(p.neg?MINUS:'')+p.h:(p.neg?' '+MINUS+' ':' + ')+(p.multi?'('+p.h+')':p.h)).join('');
+ return {h,br};
+}
+
+/* ===== 単元ごと ===== */
+const G={};
+function condRange(h){const i=h.indexOf('<span class="given-condition">');if(i<0)return null;const st=i+'<span class="given-condition">'.length;const re=/<(\/?)span\b[^>]*>/g;re.lastIndex=st;let d=1,m;while((m=re.exec(h))){d+=m[1]?-1:1;if(d===0)return [i,st,m.index,re.lastIndex]}return null}
+const cond=h=>{const r=condRange(h);return r?h.slice(r[1],r[2]):''};
+const stripCond=h=>{const r=condRange(h);return r?h.slice(0,r[0])+h.slice(r[3]):h};
+const eqOf=h=>h.replace(/\s*=\s*$/,'');
+
+/* 素因数分解 */
+function factorize(n){const f=[];let m=n;for(let p=2;p*p<=m;p++)while(m%p===0){f.push(p);m/=p}if(m>1)f.push(m);return f}
+function powForm(f){const c={};for(const p of f)c[p]=(c[p]||0)+1;return Object.keys(c).map(Number).sort((a,b)=>a-b).map(p=>p+(c[p]>1?SUP(c[p]):'')).join(' × ')}
+G['integer/factor']=p=>{const n=Number(p.q.replace(/<[^>]+>/g,'').trim());const f=factorize(n);const lines=[];
+ let rest=n,done=[];for(const pr of f){if(rest===pr)break;rest/=pr;done.push(pr);lines.push(E(done.join(' × ')+' × '+rest))}
+ lines.push(E(powForm(f)));return {lines,vals:[P.c(n)],ansExpr:true}};
+G['integer/square']=p=>{const n=Number(p.q.replace(/<[^>]+>/g,'').trim());const f=factorize(n);const c={};f.forEach(x=>c[x]=(c[x]||0)+1);
+ const odd=Object.keys(c).map(Number).filter(x=>c[x]%2);const ans=odd.reduce((a,b)=>a*b,1);
+ const lines=[N(f.length===1?n+' は素数':n+' = '+powForm(f)),N('指数が奇数の素因数 '+odd.join('、')+' をかけると、すべての指数が偶数になる'),N(n+' × '+ans+' = '+(n*ans)+' = '+Math.sqrt(n*ans)+SUP(2))];
+ return {lines,vals:[P.c(ans)]}};
+G['integer/gcd_lcm']=p=>{const [a,b]=p.q.replace(/<[^>]+>/g,'').split(/[，,]/).map(s=>Number(s.trim()));const g=gcd(a,b),l=lcm(a,b);
+ return {lines:[N(a+' = '+(a>1?powForm(factorize(a)):'1')+'、'+b+' = '+(b>1?powForm(factorize(b)):'1')),N('最大公約数は共通な素因数をかけて '+g+'、最小公倍数は '+g+' × '+(a/g)+' × '+(b/g)+' = '+l)],vals:[P.c(g),P.c(l)]}};
+
+/* 正負の数・数の計算 */
+function arithProblem(h){const x=parseHtml(eqOf(h));const dec=K.hasDec(x);const r=arith(x,dec);return {lines:r.lines,vals:[val(x)]}}
+for(const s of ['add','subtract','multiply','divide','order','power','fraction','decimal'])G['positive_negative/'+s]=p=>arithProblem(p.q);
+
+/* 文字式 */
+G['algebra/notation']=p=>{const x=parseHtml(p.q);return {lines:[],vals:[val(x)]}};
+function substitute(p,expr,env,simplifyFirst){
+ const lines=[];let x=expr;
+ if(simplifyFirst&&/\(/.test(ah(expr))&&(expr.t==='add')){const r=simplifyLines(expr);lines.push(...r.lines.map(l=>({...l,k:'expr0'})));x=parseHtml(ph(r.res))}
+ const subd=subNode(x,env);const h=ahs(subd,false);
+ lines.push(E(h));const r=arith(subd,false);lines.push(...r.lines);
+ return {lines,vals:[val(subd)],start:val(subd),start0:val(expr)};
+}
+function subNode(x,env){
+ if(x.t==='var'&&env[x.n])return env[x.n].sgn()<0?{t:'par',x:mkNum(env[x.n]),_sub:true}:mkNum(env[x.n]);
+ if(x.t==='mul'){
+  // 2x → 2 × (3)、x² → (3)²
+  const fs=[];x.fs.forEach((f,i)=>{const y=subNode(f.x,env);fs.push({op:f.op==='·'?'×':f.op,x:y})});
+  return {t:'mul',fs};
+ }
+ if(x.t==='pow')return {t:'pow',b:subNode(x.b,env),e:x.e};
+ if(x.t==='neg'){const y=subNode(x.x,env);return y.t==='mul'?{t:'mul',fs:[{op:'',x:mkNum(q(-1))},...y.fs.map(f=>({...f,op:'×'}))]}:{t:'neg',x:y}}
+ const y={...x};for(const k in y){if(Array.isArray(y[k]))y[k]=y[k].map(e=>e.x?{...e,x:subNode(e.x,env)}:subNode(e,env));else if(y[k]&&typeof y[k]==='object'&&y[k].t)y[k]=subNode(y[k],env)}return y;
+}
+function envOf(h){const env={};for(const seg of split(toksOf(h),[',']))if(seg.length>=3&&seg[0].t==='var'&&isSym(seg[1],'=')){env[seg[0].s]=val(parse(seg.slice(2))).cv()}return env}
+G['algebra/substitute']=p=>{const env=envOf(cond(p.q).replace(/[：:]\s*$/,''));const x=parseHtml(stripCond(p.q));return substitute(p,x,env)};
+G['polynomial/value']=p=>{const c=p.q.split(/[：:]/);const env=envOf(c[0]);const x=parseHtml(c.slice(1).join(':'));return substitute(p,x,env,true)};
+G['algebra/collect']=p=>{const x=parseHtml(p.q);const r=simplifyLines(x);return {lines:r.lines,vals:[r.res]}};
+G['polynomial/collect']=G['algebra/collect'];
+G['algebra/distribute']=G['algebra/collect'];
+G['polynomial/distribute']=G['algebra/collect'];
+G['expansion/distribute']=p=>{const x=parseHtml(p.q);const lines=[];
+ if(x.t==='mul'&&x.fs.length===2){const a=val(x.fs[0].x),b=val(x.fs[1].x);
+  const list=[];for(const m of a.ms())for(const n of b.ms())list.push(new P([m]).mul(new P([n])).ms()[0]);
+  lines.push(E(termsHtml(list)));const res=sumList(list);lines.push(E(ph(res)));return {lines,vals:[res]}}
+ const r=simplifyLines(x);return {lines:r.lines,vals:[r.res]}};
+G['algebra/fraction']=p=>{
+ const x=parseHtml(p.q);if(x.t!=='add')throw new Error('形');
+ const fr=x.terms.map(t=>({s:t.s,n:val(t.x.t==='frac'?t.x.n:t.x),d:t.x.t==='frac'?val(t.x.d).cv():ONE}));
+ const L=fr.reduce((a,f)=>lcm(a,f.d.n),1);
+ const top=fr.map((f,i)=>{const k=q(L).div(f.d);const inner=ph(f.n);const multi=f.n.ms().length>1;const body=(k.eq(ONE)?'':qHtml(k))+(multi?'('+inner+')':(k.eq(ONE)?inner:'('+inner+')'));return i===0?(f.s<0?MINUS:'')+body:(f.s<0?' '+MINUS+' ':' + ')+body}).join('');
+ const lines=[E(FR(top,L))];
+ const list=[];fr.forEach(f=>{const k=q(L).div(f.d).mul(q(f.s));for(const m of f.n.ms())list.push({...m,c:m.c.mul(k)})});
+ lines.push(E(FR(termsHtml(list),L)));
+ const num=sumList(list);lines.push(E(FR(ph(num),L)));
+ const res=num.scale(q(1,L));
+ return {lines,vals:[res],cmp:'value'};
+};
+
+/* 単項式の乗除 */
+function monoMD(p){
+ let x=parseHtml(p.q);if(x.t==='add'&&x.terms.length===1&&x.terms[0].x.t==='mul'){const m=x.terms[0].x;x={t:'mul',fs:[{op:'',x:{t:'neg',x:m.fs[0].x}},...m.fs.slice(1)]}}
+ if(x.t!=='mul')throw new Error('形');
+ const lines=[];
+ // 分数の形にまとめる： 分子＝かける式、分母＝わる式
+ const top=[],bot=[];
+ x.fs.forEach((f,i)=>{(f.op==='÷'?bot:top).push(f.x)});
+ const sign=x.fs.reduce((s,f)=>s*(val(f.x).ms()[0].c.sgn()),1);
+ const absH=n=>{const m=val(n).ms()[0];return monoAbs(m)};
+ if(bot.length){lines.push(E((sign<0?MINUS:'')+FR(top.map(absH).join(' × '),bot.map(absH).join(' × '))))}
+ else if(top.length>1){lines.push(E((sign<0?MINUS:'')+top.map(absH).join(' × ')))}
+ const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};
+}
+G['polynomial/multiply']=monoMD;G['polynomial/divide']=monoMD;G['polynomial/mixed']=monoMD;
+
+/* 方程式 */
+function linEq(p){
+ let h=p.q;const lines=[];
+ // 比
+ if(p.s==='ratio'){
+  const lt=split(toksOf(split(toksOf(h),['='])[0].map(t=>t).length?h.split('=')[0]:h),[':']);
+  const parts=h.split('=');const a=split(toksOf(parts[0]),[':']).map(nodeOf),b=split(toksOf(parts[1]),[':']).map(nodeOf);
+  const ad=ahPar(a[0])+' × '+ahPar(b[1]),bc=ahPar(a[1])+' × '+ahPar(b[0]);
+  lines.push(EQ(ad+' = '+bc));
+  const lp=val(a[0]).mul(val(b[1])),rp=val(a[1]).mul(val(b[0]));
+  if(ad!==ph(lp)||bc!==ph(rp))lines.push(EQ(ph(lp)+' = '+ph(rp)));
+  const sol=solveLinear(lp,rp,'x',lines);return {lines,vals:[P.c(sol)]};
+ }
+ const [Ln,Rn]=sides(h);
+ let [lp,rp,changed]=clearDen(Ln,Rn,lines);
+ if(!changed){
+  const hasBr=/\(/.test(h);
+  if(hasBr){const L2=termsHtml(termList(Ln)),R2=termsHtml(termList(Rn));lines.push(EQ(L2+' = '+R2))}
+ }
+ const dec=false;
+ const sol=solveLinear(lp,rp,'x',lines,dec);
+ return {lines,vals:[P.c(sol)]};
+}
+const ahPar=n=>{const s=ah(n,'',{});return val(n).ms().length>1?'('+s.replace(/^\(|\)$/g,'')+')':s.replace(/^\((.*)\)$/,'$1')};
+for(const s of ['one','two','both','bracket','fraction','decimal','ratio'])G['equation/'+s]=linEq;
+
+/* 等式の変形 */
+G['transform/linear']=G['transform/formula']=p=>{
+ const tv=(/([a-zA-Z])\s*について/.exec(p.ins)||[])[1];if(!tv)throw new Error('文字');
+ const h=p.q.replace(/（[^）]*）/g,'');const [Ln,Rn]=sides(h);
+ const lines=[];
+ let lp=val(Ln),rp=val(Rn);
+ // 目的の文字をふくむ側を左へ
+ let L=lp,R=rp;if(!lp.vars().includes(tv)){L=rp;R=lp;lines.push(EQ(ah(Rn)+' = '+ah(Ln)))}
+ const dens=L.denLcm();if(dens>1){L=L.scale(q(dens));R=R.scale(q(dens));lines.push(EQ(ph(L)+' = '+ph(R)))}
+ // 目的の文字の項だけ左に
+ const withV=L.ms().filter(m=>m.v[tv]),noV=L.ms().filter(m=>!m.v[tv]);
+ if(noV.length){R=R.sub(new P(noV));L=new P(withV);lines.push(EQ(ph(L)+' = '+ph(R)))}
+ // 係数（多項式のこともある）
+ const coef=L.coef(tv,1);if(L.deg(tv)!==1)throw new Error('次数');
+ const coefH=ph(coef);const multi=coef.ms().length>1;
+ const rhs=FR(ph(R),multi?coefH:coefH);
+ if(!(coef.isConst()&&coef.cv().eq(ONE)))lines.push(EQ(tv+' = '+(coef.isConst()?FR(ph(R),coefH):FR(ph(R),coefH))));
+ return {lines,check:{kind:'transform',tv,orig:[Ln,Rn],ans:p.a}};
+};
+
+/* 連立方程式 */
+function sysParts(h){const toks=toksOf(h);const eqs=split(toks,['sep']).filter(s=>s.some(t=>isSym(t,'=')));return eqs.map(t=>{const [a,b]=split(t,['=']);return [parse(a),parse(b)]})}
+function normLin(Ln,Rn,lines,label){
+ // ax + by = c の形へ
+ let lp=val(Ln),rp=val(Rn);const loc=[];
+ const [l2,r2,ch]=clearDen(Ln,Rn,loc);lp=l2;rp=r2;
+ if(!ch&&/\(/.test(ah(Ln)+ah(Rn))){loc.push(EQ(termsHtml(termList(Ln))+' = '+termsHtml(termList(Rn))))}
+ const d=lp.sub(rp);let a=d.coef('x',1).isZero()?ZERO:d.coef('x',1).cv();let b=d.coef('y',1).isZero()?ZERO:d.coef('y',1).cv();let c=d.coef('x',0).coef('y',0).isZero()?ZERO:d.coef('x',0).coef('y',0).cv().neg();
+ const std=ph(P.x('x').scale(a).add(P.x('y').scale(b)))+' = '+qHtml(c);
+ const orig=ah(Ln)+' = '+ah(Rn);
+ if(loc.length){const nt=loc.find(l=>l.k==='note');lines.push(N(label+(nt?' の'+nt.h:' を整理して')));lines.push(...loc.filter(l=>l.k!=='note'))}
+ else if(orig.replace(/\s/g,'')!==std.replace(/\s/g,''))lines.push(N(label+' を整理して'));
+ if(lines.length&&lines[lines.length-1].h!==std&&orig.replace(/\s/g,'')!==std.replace(/\s/g,''))lines.push(EQ(std));
+ const g=gcd(gcd(a.n,b.n),c.n);
+ if(g>1&&a.isInt()&&b.isInt()&&c.isInt()){a=a.div(q(g));b=b.div(q(g));c=c.div(q(g));lines.push(N('両辺を '+g+' でわって'));lines.push(EQ(ph(P.x('x').scale(a).add(P.x('y').scale(b)))+' = '+qHtml(c)))}
+ return {a,b,c};
+}
+G['simultaneous/same']=G['simultaneous/one']=G['simultaneous/both']=G['simultaneous/fraction']=G['simultaneous/prepare']=G['simultaneous/substitution']=p=>{
+ const eqs=sysParts(p.q);if(eqs.length!==2)throw new Error('2式でない');
+ const lines=[];
+ // 代入法：x = … / y = … の式があるとき
+ const iso=eqs.findIndex(([L,R])=>L.t==='var'&&!val(R).vars().includes(L.n));
+ if(iso>=0){
+  const [L,R]=eqs[iso],o=eqs[1-iso];const v=L.n,w=v==='x'?'y':'x';
+  const lab=iso===0?'①':'②',lab2=iso===0?'②':'①';
+  lines.push(N(lab+' を '+lab2+' に代入して'));
+  const sub=n=>n.t==='var'&&n.n===v?{t:'par',x:R}:(()=>{const y={...n};for(const k in y){if(Array.isArray(y[k]))y[k]=y[k].map(e=>e.x?{...e,x:sub(e.x)}:sub(e));else if(y[k]&&typeof y[k]==='object'&&y[k].t)y[k]=sub(y[k])}return y})();
+  const oL=sub(o[0]),oR=sub(o[1]);
+  lines.push(EQ(ahm(oL)+' = '+ahm(oR)));
+  const lp=val(oL),rp=val(oR);
+  lines.push(EQ(termsHtml(termList(oL))+' = '+termsHtml(termList(oR))));
+  const wv=solveLinear(lp,rp,w,lines);
+  lines.push(N(w+' = '+qHtml(wv)+' を '+lab+' に代入して'));
+  const rv=val(R).subst(w,P.c(wv));
+  lines.push(EQ(v+' = '+ahs(subNode(R,{[w]:wv}),false)));
+  const ar=arith(subNode(R,{[w]:wv}),false);ar.lines.forEach(l=>lines.push(EQ(v+' = '+l.h)));
+  const sol={[v]:rv.cv(),[w]:wv};
+  return {lines,vals:[P.c(sol.x),P.c(sol.y)],sys:{eqs,sol}};
+ }
+ // 加減法
+ const n1=normLin(eqs[0][0],eqs[0][1],lines,'①');const pre1=lines.length;
+ const n2=normLin(eqs[1][0],eqs[1][1],lines,'②');
+ const f=[n1,n2];
+ // y を消すか x を消すか：係数がそろっているほう、なければ小さい倍数ですむほう
+ const co=(e,v)=>v==='x'?e.a:e.b;
+ const cost=v=>{const a=co(f[0],v).abs(),b=co(f[1],v).abs();if(a.isZero()||b.isZero())return 1e9;const l=lcm(a.n,b.n);return (l/a.n>1?1:0)+(l/b.n>1?1:0)+l/1000};
+ const ev=cost('y')<=cost('x')?'y':'x',kv=ev==='y'?'x':'y';
+ const A=co(f[0],ev),B=co(f[1],ev);const l=lcm(A.abs().n,B.abs().n);
+ const m1=q(l).div(A.abs()),m2=q(l).div(B.abs());
+ const e1={a:f[0].a.mul(m1),b:f[0].b.mul(m1),c:f[0].c.mul(m1)},e2={a:f[1].a.mul(m2),b:f[1].b.mul(m2),c:f[1].c.mul(m2)};
+ const show=e=>ph(P.x('x').scale(e.a).add(P.x('y').scale(e.b)))+' = '+qHtml(e.c);
+ if(!m1.eq(ONE)){lines.push(N('① × '+qHtml(m1)));lines.push(EQ(show(e1)))}
+ if(!m2.eq(ONE)){lines.push(N('② × '+qHtml(m2)));lines.push(EQ(show(e2)))}
+ const same=co(e1,ev).eq(co(e2,ev));
+ const r={a:same?e1.a.sub(e2.a):e1.a.add(e2.a),b:same?e1.b.sub(e2.b):e1.b.add(e2.b),c:same?e1.c.sub(e2.c):e1.c.add(e2.c)};
+ const nm=(m,l)=>m.eq(ONE)?l:l+'′';
+ lines.push(N(nm(m1,'①')+(same?' − ':' + ')+nm(m2,'②')+' より'));
+ lines.push(EQ(show(r)));
+ const kc=co(r,kv);const kval=r.c.div(kc);
+ if(!kc.eq(ONE))lines.push(EQ(kv+' = '+qHtml(kval)));
+ // もう一方
+ lines.push(N(kv+' = '+qHtml(kval)+' を ① に代入して'));
+ const pE=P.x(ev).scale(co(f[0],ev)).add(P.c(co(f[0],kv).mul(kval)));
+ const tl=['x','y'].map(v=>v===kv?{c:co(f[0],v).mul(kval),v:{},r:1}:{c:co(f[0],v),v:{[v]:1},r:1}).filter(m=>!m.c.isZero());
+ lines.push(EQ(termsHtml(tl)+' = '+qHtml(f[0].c)));
+ const ov=solveLinear(pE,P.c(f[0].c),ev,lines);
+ const sol={[kv]:kval,[ev]:ov};
+ return {lines,vals:[P.c(sol.x),P.c(sol.y)],sys:{eqs,sol}};
+};
+function ahm(n){return ah(n,'',{}).replace(/\(\(([^()]*)\)\)/g,'($1)')}
+
+/* 関数 */
+function fnParts(h){const [f,...rest]=h.split(/，/);return {fx:f,rest:rest.join('，')}}
+function rhsOf(fx){const [,r]=sides(fx);return r}
+const ptOf=h=>{const m=/\(([^,，]+)[,，]\s*([\s\S]+)\)/.exec(h.replace(/<span class="given-condition">|<\/span>$/g,''));return [val(parseHtml(m[1])).cv(),val(parseHtml(m[2])).cv()]};
+function fnValue(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const env=envOf(cond(rest)||rest);const r=substitute(p,R,env);r.lines=r.lines.map(l=>({...l,h:'y = '+l.h,k:'eqv'}));return {lines:r.lines,vals:r.vals}}
+G['proportion/value']=G['inverse/value']=G['linear_function/value']=G['square_function/value']=fnValue;
+function fnCoef(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const [X,Y]=ptOf(cond(rest)||rest);
+ const subd=subNode(R,{x:X});const lines=[N('x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して')];
+ lines.push(EQ(qHtml(Y)+' = '+ahs(subd,false)));
+ const rp=val(subd);const lp=P.c(Y);
+ // a を含む1次方程式
+ if(rp.negExp()||R.t==='frac'){ // a/x
+  const a=Y.mul(X);lines.push(EQ('a = '+qHtml(Y.sgn()<0?Y:Y)+' × '+parC(X)));lines.push(EQ('a = '+qHtml(a)));return {lines,vals:[P.c(a)]};
+ }
+ lines.push(EQ(ph(rp)+' = '+qHtml(Y)));
+ const sol=solveLinear(rp,lp,'a',lines);return {lines,vals:[P.c(sol)]};}
+G['proportion/coefficient']=G['inverse/coefficient']=G['linear_function/coefficient']=G['square_function/coefficient']=fnCoef;
+function fnReverse(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const env=envOf(rest);const Y=env.y;const lines=[];
+ lines.push(EQ(qHtml(Y)+' = '+ah(R)));
+ const rp=val(R);
+ if(R.t==='frac'){const a=val(R.n).cv();const X=a.div(Y);lines.push(EQ('x = '+qHtml(a)+' ÷ '+parC(Y)));lines.push(EQ('x = '+qHtml(X)));return {lines,vals:[P.c(X)]}}
+ if(rp.deg('x')===2){const a=rp.coef('x',2).cv();const s=Y.div(a);lines.push(EQ('x'+SUP(2)+' = '+qHtml(s)));const root=P.sqrt(s);lines.push(EQ('x = ±'+ph(root)));return {lines,vals:[root,root.neg()]}}
+ const sol=solveLinear(rp,P.c(Y),'x',lines);return {lines,vals:[P.c(sol)]};}
+G['proportion/reverse']=G['inverse/reverse']=G['linear_function/reverse']=G['square_function/reverse']=fnReverse;
+function fnRange(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const parts=split(toksOf(rest),['≦']);const x1=val(parse(parts[0])).cv(),x2=val(parse(parts[2])).cv();
+ const f=x=>val(subNode(R,{x})).cv();const y1=f(x1),y2=f(x2);const lines=[];
+ lines.push(N('x = '+qHtml(x1)+' のとき y = '+qHtml(y1)+'、x = '+qHtml(x2)+' のとき y = '+qHtml(y2)));
+ let lo=y1.v<y2.v?y1:y2,hi=y1.v<y2.v?y2:y1;
+ const rp=val(R);if(rp.deg('x')===2&&x1.v<0&&x2.v>0){lines.push(N('x = 0 をふくむので、y = 0 も とる'));if(rp.coef('x',2).cv().sgn()>0)lo=ZERO;else hi=ZERO}
+ return {lines,vals:[P.c(lo),P.c(hi)]};}
+G['proportion/range']=G['inverse/range']=G['linear_function/range']=G['square_function/range']=fnRange;
+function fnRate(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const m=/x が (−?-?[\d.]+) から (−?-?[\d.]+) まで/.exec(rest.replace(/<[^>]+>/g,''));const x1=val(parseHtml(m[1])).cv(),x2=val(parseHtml(m[2])).cv();
+ const f=x=>val(subNode(R,{x})).cv();const y1=f(x1),y2=f(x2);const lines=[];
+ lines.push(N('x = '+qHtml(x1)+' のとき y = '+qHtml(y1)+'、x = '+qHtml(x2)+' のとき y = '+qHtml(y2)));
+ const r=y2.sub(y1).div(x2.sub(x1));
+ lines.push(N('変化の割合 = '+FR('(yの増加量)','(xの増加量)')+' = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = '+qHtml(r)));
+ return {lines,vals:[P.c(r)]};}
+G['linear_function/rate']=G['square_function/rate']=fnRate;
+G['linear_function/formula']=p=>{const t=p.q.replace(/<[^>]+>/g,'');const lines=[];let a,b;
+ const pts=[...t.matchAll(/\(([^,]+),\s*([^)]+)\)/g)].map(m=>[val(parseHtml(m[1])).cv(),val(parseHtml(m[2])).cv()]);
+ if(/傾き/.test(t)){a=val(parseHtml(/傾き\s*([^，,]+)/.exec(p.q)[1].trim())).cv()}
+ else{const [[x1,y1],[x2,y2]]=pts;a=y2.sub(y1).div(x2.sub(x1));lines.push(N('傾き = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = '+qHtml(a)))}
+ const [X,Y]=pts[0];lines.push(N('y = '+qHtml(a)+'x + b に x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));
+ lines.push(EQ(qHtml(Y)+' = '+qHtml(a)+' × '+parC(X)+' + b'));
+ b=Y.sub(a.mul(X));lines.push(EQ('b = '+qHtml(b)));
+ const res=P.x('x').scale(a).add(P.c(b));return {lines,vals:[res],cmpFn:true,sys:{eqs:[],sol:{b}}};};
+G['linear_function/intersection']=p=>{const [f1,f2]=p.q.split(/，/);const R1=rhsOf(f1),R2=rhsOf(f2);const lines=[N('2つの式から y を消して')];
+ lines.push(EQ(ah(R1)+' = '+ah(R2)));const x=solveLinear(val(R1),val(R2),'x',lines);
+ const y=val(subNode(R1,{x})).cv();lines.push(N('x = '+qHtml(x)+' を y = '+ah(R1)+' に代入して y = '+qHtml(y)));
+ return {lines,vals:[P.c(x),P.c(y)]};};
+
+/* 展開 */
+G['expansion/square']=p=>{const x=parseHtml(p.q);if(x.t!=='pow')throw new Error('形');const b=val(x.b);const ms=sortMs(b.ms());if(ms.length!==2)throw new Error('2項');
+ const a1=new P([ms[0]]),a2=new P([ms[1]]);const lines=[];
+ const t1=sqB(a1),t2=sqB(a2);
+ lines.push(E(t1+SUP(2)+' + 2 × '+t1+' × '+t2+' + '+t2+SUP(2)));
+ const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
+G['expansion/difference']=p=>{const x=parseHtml(p.q);const a=val(x.fs[0].x),b=val(x.fs[1].x);const s=a.add(b).scale(q(1,2)),d=a.sub(b).scale(q(1,2));
+ const lines=[E(sqB(s)+SUP(2)+' − '+sqB(d)+SUP(2))];const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
+G['expansion/combine']=p=>{const x=parseHtml(p.q);if(x.t!=='add')throw new Error('形');const lines=[];
+ const parts=x.terms.map(t=>{const v=val(t.x);const isProd=t.x.t==='mul'||t.x.t==='pow';return {s:t.s,v,isProd}});
+ const h=parts.map((pt,i)=>{const inner=ph(pt.v);const body=pt.isProd?(pt.s<0||i>0&&pt.v.ms().length>1?'('+inner+')':inner):inner.replace(/^−/,'');const sg=pt.isProd?(pt.s<0?' '+MINUS+' ':' + '):(pt.v.ms()[0].c.mul(q(pt.s)).sgn()<0?' '+MINUS+' ':' + ');return i===0?(pt.s<0?MINUS:'')+body:sg+body}).join('');
+ lines.push(E(h));
+ const list=[];parts.forEach(pt=>pt.v.ms().forEach(m=>list.push({...m,c:m.c.mul(q(pt.s))})));lines.push(E(termsHtml(list)));
+ const res=sumList(list);lines.push(E(ph(res)));return {lines,vals:[res]};};
+
+/* 因数分解 */
+function polyX(p){const ms=p.ms();return {a:p.coef('x',2).isZero()?ZERO:p.coef('x',2).cv(),b:p.coef('x',1).isZero()?ZERO:p.coef('x',1).cv(),c:p.coef('x',0).isZero()?ZERO:p.coef('x',0).cv()}}
+function pairFor(s,t){for(let i=-Math.abs(t.n)-1;i<=Math.abs(t.n)+1;i++){if(i===0&&t.n!==0)continue;if(i===0){if(s.isZero())return [0,0];continue}if(t.n%i===0){const j=t.n/i;if(i+j===s.n&&i<=j)return [i,j]}}return null}
+/* 2乗の底：係数つきの項・負の数は（）でかこむ */
+function sqB(p){const ms=p.ms();if(ms.length!==1)return '('+ph(p)+')';const m=ms[0];const h=ph(p);if(m.c.sgn()<0)return '('+h+')';if(m.r>1)return '('+h+')';const hasV=Object.keys(m.v).length;if(hasV&&!m.c.eq(ONE))return '('+h+')';return h}
+const uniqP=a=>a.filter((v,i)=>a.findIndex(w=>w.eq(v))===i);
+const lin=(k)=>ph(P.x('x').add(P.c(k)));
+G['factorization/common']=p=>{const x=parseHtml(p.q);const v=val(x);const ms=v.ms();const g=ms.reduce((a,m)=>gcd(a,m.c.n),0);const minx=Math.min(...ms.map(m=>m.v.x||0));
+ const cm=new P([{c:q(ms[0].c.sgn()<0&&ms.every(m=>m.c.sgn()<0)?-g:g),v:minx?{x:minx}:{},r:1}]);const rest=v.div(cm);const lines=[];
+ lines.push(E(ph(cm)+'('+ph(rest)+')'));
+ // さらに a² − b²
+ const r=polyX(rest);if(r.b.isZero()&&r.a.eq(ONE)&&r.c.sgn()<0){const k=Math.sqrt(-r.c.v);if(Number.isInteger(k)){lines.push(E(ph(cm)+'(x'+SUP(2)+' − '+k+SUP(2)+')'));lines.push(E(ph(cm)+'('+lin(q(k))+')('+lin(q(-k))+')'))}}
+ return {lines,vals:[v],factored:true};};
+G['factorization/product']=p=>{const x=parseHtml(p.q);const v=val(x);let {a,b,c}=polyX(v);const lines=[];let pre='';
+ if(!a.eq(ONE)){const g=gcd(gcd(a.n,b.n),c.n);pre=qHtml(q(g));lines.push(E(pre+'('+ph(v.scale(q(1,g)))+')'));a=a.div(q(g));b=b.div(q(g));c=c.div(q(g))}
+ const pr=pairFor(b,c);if(!pr)throw new Error('2数');
+ lines.push(N('たして '+qHtml(b)+'、かけて '+qHtml(c)+' になる2数は '+qHtml(q(pr[0]))+' と '+qHtml(q(pr[1]))));
+ lines.push(E(pre+'('+lin(q(pr[0]))+')('+lin(q(pr[1]))+')'));return {lines,vals:[v],factored:true};};
+G['factorization/square']=p=>{const x=parseHtml(p.q);const v=val(x);let {a,b,c}=polyX(v);const lines=[];let pre='',g=1;
+ const sqrt=z=>{const r=Math.sqrt(z.v);return Number.isInteger(r)?r:null};
+ if(!sqrt(a.abs())||(!b.isZero()&&!sqrt(c))||(b.isZero()&&!sqrt(c.abs()))){g=gcd(gcd(a.n,b.n),c.n);pre=String(g);a=a.div(q(g));b=b.div(q(g));c=c.div(q(g));lines.push(E(pre+'('+ph(v.scale(q(1,g)))+')'))}
+ const ra=sqrt(a),rc=sqrt(c.abs());if(!ra||!rc)throw new Error('平方');
+ const X=ra===1?'x':ra+'x';const XX=ra===1?'x':'('+X+')';
+ if(b.isZero()){lines.push(E(pre+(pre?'{':'')+XX+SUP(2)+' − '+rc+SUP(2)+(pre?'}':'')));lines.push(E(pre+'('+X+' + '+rc+')('+X+' − '+rc+')'))}
+ else{const sg=b.sgn()<0?'−':'+';lines.push(E(pre+(pre?'{':'')+XX+SUP(2)+' '+sg+' 2 × '+X+' × '+rc+' + '+rc+SUP(2)+(pre?'}':'')));lines.push(E(pre+'('+X+' '+sg+' '+rc+')'+SUP(2)))}
+ return {lines,vals:[v],factored:true};};
+G['factorization/group']=p=>{const x=parseHtml(p.q);const v=val(x);const lines=[];
+ // x(x+2) + 2(x+2) の形
+ if(x.t==='add'&&x.terms.length===2&&x.terms.every(t=>t.x.t==='mul')){
+  const f0=x.terms[0].x.fs,f1=x.terms[1].x.fs;const A=ph(val(f0[f0.length-1].x));
+  lines.push(N(A+' = A とおくと'));
+  const k0=val(f0[0].x),k1=val(f1[0].x).scale(q(x.terms[1].s));
+  lines.push(N(ph(k0)+'A '+(k1.ms()[0].c.sgn()<0?'− ':'+ ')+ph(k1.ms()[0].c.sgn()<0?k1.neg():k1)+'A = A('+ph(k0.add(k1))+')'));
+  const res='('+A+')('+ph(k0.add(k1))+')';lines.push(E(res));
+  return {lines,vals:[v],factored:true};
+ }
+ // (x+a)² − k² の形
+ if(x.t==='add'&&x.terms.length===2&&x.terms[0].x.t==='pow'){
+  const Ain=val(x.terms[0].x.b);const A=ph(Ain);const k2=val(x.terms[1].x).cv();const k=Math.sqrt(k2.v);
+  lines.push(N(A+' = A とおくと'));lines.push(N('A'+SUP(2)+' − '+k+SUP(2)+' = (A + '+k+')(A − '+k+')'));
+  lines.push(E('('+A+' + '+k+')('+A+' − '+k+')'));
+  lines.push(E('('+ph(Ain.add(P.c(k)))+')('+ph(Ain.sub(P.c(k)))+')'));
+  return {lines,vals:[v],factored:true};
+ }
+ throw new Error('形');};
+
+/* 平方根 */
+function sqrtSimp(n){const [k,r]=K.sqf(n);return {k,r}}
+function sqrtLine(nn){const {k,r}=sqrtSimp(nn);if(k===1)return null;return {mid:'√('+(r===1?k+SUP(2):k+SUP(2)+' × '+r)+')',res:r===1?String(k):k+'√'+r}}
+G['root/meaning']=p=>{const x=parseHtml(p.q);const lines=[];
+ if(/すべて/.test(p.ins)){const v=val(x).cv();const s=P.sqrt(v);
+  if(v.isInt()){const sl=sqrtLine(v.n);lines.push(N(qHtml(v)+' の平方根は ±√'+v.n+(sl?' = ±'+sl.res:'')))}
+  else{lines.push(N('±√('+qHtml(v)+') = ±'+FR('√'+v.n,'√'+v.d)+' = ±'+ph(s)))}
+  return {lines,vals:[s,s.neg()]};}
+ if(x.t==='sqrt'&&x.x.t==='num'){const sl=sqrtLine(x.x.v.n);if(sl)lines.push(E(sl.mid))}
+ return {lines,vals:[val(x)]};};
+G['root/simplify']=G['root/meaning'];
+G['root/add']=p=>{const x=parseHtml(p.q);const lines=[];
+ const terms=x.t==='add'?x.terms:[{s:1,x}];const list=[];let changed=false;
+ for(const t of terms){const v=val(t.x).scale(q(t.s));for(const m of v.ms())list.push(m);if(t.x.t==='mul'&&t.x.fs.some(f=>f.x.t==='sqrt'&&K.sqf(f.x.x.v?f.x.x.v.n:1)[0]>1))changed=true;if(t.x.t==='sqrt'&&K.sqf(t.x.x.v.n)[0]>1)changed=true}
+ if(changed)lines.push(E(termsHtml(list)));
+ const res=sumList(list);lines.push(E(ph(res)));return {lines,vals:[res]};};
+G['root/multiply']=p=>{const x=parseHtml(p.q);const lines=[];
+ if(x.t==='mul'){const coef=x.fs.map(f=>{const m=val(f.x).ms()[0];return {op:f.op,c:m.c,r:m.r}});
+  const C=coef.reduce((a,f,i)=>i===0?f.c:f.op==='÷'?a.div(f.c):a.mul(f.c),ONE);
+  const num=coef.filter((f,i)=>f.op!=='÷').map(f=>f.r).filter(r=>r>1),den=coef.filter(f=>f.op==='÷').map(f=>f.r).filter(r=>r>1);
+  const cH=C.eq(ONE)?'':qHtml(C);
+  const rad=den.length?'√'+FR(num.join(' × ')||'1',den.join(' × ')):'√('+num.join(' × ')+')';
+  if(num.length+den.length>=2)lines.push(E(cH+(C.eq(ONE)||!cH?'':' × ')+rad));
+  const R=num.reduce((a,b)=>a*b,1),D=den.reduce((a,b)=>a*b,1);
+  if(D===1&&num.length>=2){const sl=sqrtLine(R);lines.push(E(cH+(cH?' × ':'')+'√'+R));if(sl)lines.push(E(cH+(cH?' × ':'')+sl.res))}
+  if(D>1){const g=gcd(R,D);const r2=R/g,d2=D/g;if(d2>1)lines.push(E(cH+(cH?' × ':'')+FR('√'+r2+(r2===1?'':'')+' × √'+d2,'√'+d2+' × √'+d2)))}
+ }
+ const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
+G['root/rationalize']=p=>{const x=parseHtml(p.q);const lines=[];if(x.t!=='frac')throw new Error('形');
+ const d=val(x.d).ms()[0];const n=val(x.n);const rt='√'+d.r;
+ lines.push(E(FR(phPar(n)+' × '+rt,ph(val(x.d))+' × '+rt)));
+ lines.push(E(FR(ph(n.mul(P.sqrt(q(d.r)))),ph(val(x.d).mul(P.sqrt(q(d.r)))))));
+ const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
+G['root/mixed']=p=>{const x=parseHtml(p.q);const lines=[];
+ if(x.t==='pow'){const b=val(x.b);const ms=sortMs(b.ms());const a1=new P([ms[0]]),a2=new P([ms[1]]);lines.push(E(sqB(a1)+SUP(2)+' + 2 × '+sqB(a1)+' × '+sqB(a2)+' + '+sqB(a2)+SUP(2)))}
+ else if(x.t==='mul'&&x.fs.length===2){const a=val(x.fs[0].x),b=val(x.fs[1].x);
+  if(a.ms().length===2&&b.ms().length===2&&a.add(b).ms().length===1){const s=a.add(b).scale(q(1,2)),d=a.sub(b).scale(q(1,2));lines.push(E(sqB(s)+SUP(2)+' − '+sqB(d)+SUP(2)))}
+  else{const list=[];for(const m of a.ms())for(const n of b.ms())list.push(new P([m]).mul(new P([n])).ms()[0]);lines.push(E(termsHtml(list)))}}
+ const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
+
+/* 二次方程式 */
+function quadSolveFrom(lp,rp,lines,how){
+ const d=lp.sub(rp);let {a,b,c}=polyX(d);
+ const std=()=>EQ(ph(d)+' = 0');
+ // 整数に
+ const L=d.denLcm();let D=d;if(L>1||!a.isInt()){D=d.scale(q(L));lines.push(N('両辺に '+L+' をかけて'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
+ const g=gcd(gcd(a.n,b.n),c.n)*(a.sgn()<0?-1:1);if(g!==1){D=D.scale(q(1,g));lines.push(N('両辺を '+g+' でわって'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
+ if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
+ if(how==='complete'&&a.eq(ONE)){
+  lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' = '+qHtml(c.neg())));
+  const h=b.div(q(2));const hh=h.mul(h);
+  lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' + '+parC(hh)+' = '+qHtml(c.neg())+' + '+parC(hh)));
+  const r=c.neg().add(hh);lines.push(EQ('('+ph(P.x('x').add(P.c(h)))+')'+SUP(2)+' = '+qHtml(r)));
+  const s=P.sqrt(r);lines.push(EQ(ph(P.x('x').add(P.c(h)))+' = ±'+ph(s)));
+  if(s.isConst()){lines.push(EQ('x = '+qHtml(h.neg())+' ± '+qHtml(s.cv())));lines.push(N('x = '+qHtml(h.neg().add(s.cv()))+'、'+qHtml(h.neg().sub(s.cv()))))}
+  else if(!h.isZero())lines.push(EQ('x = '+qHtml(h.neg())+' ± '+ph(s)));
+  return [P.c(h.neg()).add(s),P.c(h.neg()).sub(s)];
+ }
+ // 解の公式
+ lines.push(N('解の公式に a = '+qHtml(a)+'、b = '+qHtml(b)+'、c = '+qHtml(c)+' を代入して'));
+ const disc=b.mul(b).sub(q(4).mul(a).mul(c));
+ lines.push(EQ('x = '+FR(MINUS+parC(b)+' ± √('+parC(b)+SUP(2)+' − 4 × '+parC(a)+' × '+parC(c)+')','2 × '+parC(a))));
+ lines.push(EQ('x = '+FR(qHtml(b.neg())+' ± √'+disc.n,qHtml(a.mul(q(2))))));
+ const s=P.sqrt(disc);const {k,r}=sqrtSimp(disc.n);
+ if(r===1){const r1=b.neg().add(q(k)).div(a.mul(q(2))),r2=b.neg().sub(q(k)).div(a.mul(q(2)));lines.push(EQ('x = '+FR(qHtml(b.neg())+' ± '+k,qHtml(a.mul(q(2))))));lines.push(N('x = '+qHtml(r1)+'、'+qHtml(r2)));return [P.c(r1),P.c(r2)]}
+ if(k>1){lines.push(EQ('x = '+FR(qHtml(b.neg())+' ± '+k+'√'+r,qHtml(a.mul(q(2))))))}
+ const den=a.mul(q(2));const gg=gcd(gcd(b.n,k),den.n);
+ if(gg>1){lines.push(EQ('x = '+(den.n/gg===1?qHtml(b.neg().div(q(gg)))+' ± '+(k/gg===1?'':k/gg)+'√'+r:FR(qHtml(b.neg().div(q(gg)))+' ± '+(k/gg===1?'':k/gg)+'√'+r,den.n/gg))))}
+ const base=P.c(b.neg().div(den)),sp=s.scale(ONE.div(den));return [base.add(sp),base.sub(sp)];
+}
+G['quadratic/root']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
+ // a(…)² + c = d  の形
+ let node=Ln,rhs=val(Rn).cv();let k=ONE,inner=null;
+ if(node.t==='add'&&node.terms.length===2&&val(node.terms[1].x).isConst()){const c=val(node.terms[1].x).cv().mul(q(node.terms[1].s));rhs=rhs.sub(c);node=node.terms[0].x;lines.push(EQ(ah(node)+' = '+qHtml(rhs)))}
+ if(node.t==='mul'&&val(node.fs[0].x).isConst()){k=val(node.fs[0].x).cv();node=node.fs.length===2?node.fs[1].x:{t:'mul',fs:node.fs.slice(1).map((f,i)=>i===0?{...f,op:''}:f)}}
+ if(node.t==='pow'){inner=val(node.b)}else{const v=val(node);if(v.deg('x')===2&&v.ms().length===1){k=k.mul(v.coef('x',2).cv());inner=P.x('x')}else throw new Error('形')}
+ const sq=rhs.div(k);const innerH=inner.ms().length>1?'('+ph(inner)+')':ph(inner);
+ if(!k.eq(ONE))lines.push(EQ(innerH+SUP(2)+' = '+qHtml(sq)));
+ const s=P.sqrt(sq);const sH=s.isConst()?qHtml(s.cv()):ph(s);
+ if(sq.isInt()&&sq.n>0&&!Number.isInteger(Math.sqrt(sq.n))&&K.sqf(sq.n)[0]>1)lines.push(EQ(ph(inner)+' = ±√'+sq.n));
+ lines.push(EQ(ph(inner)+' = ±'+sH));
+ // inner = mx + n
+ const m=inner.coef('x',1).cv(),n=inner.coef('x',0).isZero()?ZERO:inner.coef('x',0).cv();
+ if(!n.isZero()){lines.push(EQ(ph(P.x('x').scale(m))+' = '+(n.isZero()?'':qHtml(n.neg()))+' ± '+sH))}
+ if(!m.eq(ONE)&&!n.isZero())lines.push(EQ('x = '+FR(qHtml(n.neg())+' ± '+sH,qHtml(m))));
+ const base=P.c(n.neg().div(m)),sp=s.scale(ONE.div(m));
+ return {lines,vals:[base.add(sp),base.sub(sp)].filter((v,i,a)=>i===0||!v.eq(a[0]))};};
+G['quadratic/factor']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
+ if(Ln.t==='mul'&&val(Rn).isZero()&&Ln.fs.every(f=>f.x.t==='par')){lines.push(N(Ln.fs.map(f=>ah(f.x.x)+' = 0').join(' または ')));const vals=Ln.fs.map(f=>{const v=val(f.x);return P.c(v.coef('x',0).isZero()?ZERO:v.coef('x',0).cv().neg().div(v.coef('x',1).cv()))});return {lines,vals}}
+ return {lines,vals:quadSolveFrom(val(Ln),val(Rn),lines,'factor')};};
+G['quadratic/formula']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];const lp=val(Ln),rp=val(Rn);if(!rp.isZero())lines.push(EQ(ph(lp.sub(rp))+' = 0'));return {lines,vals:quadSolveFrom(lp,rp,lines,'formula')}};
+G['quadratic/complete']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];return {lines,vals:quadSolveFrom(val(Ln),val(Rn),lines,'complete')}};
+G['quadratic/prepare']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];const lp=val(Ln),rp=val(Rn);
+ if(/\(/.test(ah(Ln))){lines.push(EQ(termsHtml(termList(Ln))+' = '+ph(rp)))}
+ const d=lp.sub(rp);if(!K.hasDec(Ln))lines.push(EQ(ph(d)+' = 0'));
+ if(K.hasDec(Ln)){return {lines,vals:quadSolveFrom(lp,rp,lines,'factor')}}
+ return {lines,vals:quadSolveFrom(d,new P(),lines,'factor')};};
+
+/* ===== 検算 ===== */
+function evalF(x,env){
+ switch(x.t){case 'num':return x.v.v;case 'var':if(!(x.n in env))throw new Error('未定義 '+x.n);return env[x.n];
+  case 'add':return x.terms.reduce((s,t)=>s+t.s*evalF(t.x,env),0);
+  case 'mul':return x.fs.reduce((s,f,i)=>i===0?evalF(f.x,env):f.op==='÷'?s/evalF(f.x,env):s*evalF(f.x,env),1);
+  case 'neg':return -evalF(x.x,env);case 'par':return evalF(x.x,env);case 'pow':return Math.pow(evalF(x.b,env),evalF(x.e,env));
+  case 'sqrt':return Math.sqrt(evalF(x.x,env));case 'frac':return evalF(x.n,env)/evalF(x.d,env)}
+ throw new Error('?')}
+const near=(a,b)=>Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+function verify(p,r){
+ const why=s=>({ok:false,why:s});
+ // 答え
+ if(r.check&&r.check.kind==='transform'){
+  const {tv,orig,ans}=r.check;const ansR=sides(ans.replace(/^\s*/,''))[1];
+  const vars=[...new Set((JSON.stringify(orig).match(/"n":"[a-zA-Z]"/g)||[]).map(s=>s.slice(5,6)))];
+  for(let t=0;t<3;t++){const env={};vars.forEach((v,i)=>env[v]=1.37+i*0.71+t*0.53);
+   const myLast=r.lines.filter(l=>l.k==='eq').pop();const myR=myLast?sides(myLast.h)[1]:null;
+   env[tv]=evalF(ansR,env);const l=evalF(orig[0],env),rr=evalF(orig[1],env);if(!near(l,rr))return why('答えが式を満たさない');
+   for(const ln of r.lines.filter(l=>l.k==='eq')){const [A,B]=sides(ln.h);if(!near(evalF(A,env),evalF(B,env)))return why('途中の式 '+ln.h)}
+   if(myLast){const mL=sides(myLast.h)[0];if(!(mL.t==='var'&&mL.n===tv))return why('最後が '+tv+' = でない')}}
+  return {ok:true};
+ }
+ let ans;try{ans=answerVals(p.a)}catch(e){return why('答えが読めない '+e.message)}
+ if(r.cmpFn){// 一次関数の式 y = ax + b
+  const rhs=sides(p.a)[1];if(!val(rhs).eq(r.vals[0]))return why('式が違う');}
+ else if(r.cmp==='value'){const a=answerVals(p.a);if(!(a.length===1&&a[0].eq(r.vals[0])))return why('値が違う')}
+ else if(!sameVals(r.vals,ans))return why('答えが違う: '+r.vals.map(v=>ph(v)).join(',')+' / '+ans.map(v=>ph(v)).join(','));
+ // 途中の式
+ let start=null;try{start=val(parseHtml(p.s==='add'||p.u==='positive_negative'?eqOf(p.q):p.q))}catch(e){}
+ const sol=r.sys?r.sys.sol:null;
+ for(const l of r.lines){
+  if(l.k==='expr0'){let v;try{v=val(parseHtml(l.h))}catch(e){return why('途中式が読めない '+l.h)}if(!v.eq(r.start0))return why('途中式の値がちがう '+l.h)}
+  if(l.k==='expr'&&r.start)start=r.start;
+  if(l.k==='expr'){if(!start)return why('もとの式が読めない');let v;try{v=val(parseHtml(l.h))}catch(e){return why('途中式が読めない '+l.h+' '+e.message)}if(!v.eq(start))return why('途中式の値がちがう '+l.h)}
+  if(l.k==='eqv'){/* y = … の連鎖：右辺が答えと同じ値 */let v;try{v=val(sides(l.h)[1])}catch(e){return why('読めない '+l.h)}if(!v.eq(r.vals[0])&&!r.lines.every(x=>x.k!=='eqv'))return why('値の連鎖 '+l.h)}
+  if(l.k==='eq'){
+   const variants=l.h.includes('±')?[l.h.replace(/±/g,'+'),l.h.replace(/±/g,'−')]:[l.h];
+   const sols=sol?[sol]:r.vals.map(v=>({x:v}));
+   const vname=(l.h.match(/\b([a-z])\b/)||[])[1];
+   for(const hh of variants){
+    let A,B;try{[A,B]=sides(hh)}catch(e){return why('等式が読めない '+hh)}
+    const okAny=sols.some(s=>{try{const env={};for(const k in s){env[k]=s[k] instanceof P?s[k]:P.c(s[k])}
+      let d=val(A).sub(val(B));for(const k in env){if(k==='x'&&r.coefVar){}d=d.subst(k,env[k])}
+      // a の方程式（係数を求める）は a に答えを入れる
+      if(d.vars().includes('a'))d=d.subst('a',r.vals[0]);
+      return d.isZero()}catch(e){return false}});
+    if(!okAny)return why('等式が成り立たない '+hh);
+   }
+  }
+ }
+ return {ok:true};
+}
+const DROP_EQ_FOR_A=new Set(['proportion/coefficient','inverse/coefficient','linear_function/coefficient','square_function/coefficient']);
+function solve(p){
+ const key=p.u+'/'+p.s;const g=G[key];if(!g)return {ok:false,why:'未対応'};
+ let r;try{r=g(p)}catch(e){return {ok:false,why:'作れない '+e.message}}
+ if(p.u==='quadratic'&&r.vals)r.vals=uniqP(r.vals);
+ if(DROP_EQ_FOR_A.has(key)){r.sys={sol:{a:r.vals[0]}}}
+ if(key.startsWith('linear_function/intersection')){r.sys={sol:{x:r.vals[0],y:r.vals[1]}}}
+ r.lines=r.lines.filter((l,i,a)=>i===0||l.h!==a[i-1].h);
+ const v=verify(p,r);
+ if(!v.ok)return {ok:false,why:v.why,lines:r.lines};
+ return {ok:true,lines:r.lines};
+}
+return {solve};
+})();
+if(typeof module!=='undefined')module.exports=KSteps;
+
+/* ===== 解答ページ（解答と途中式）をつくる ===== */
+const KStepsPages=(function(){
+'use strict';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/[\s=]/g,'').replace(/-/g,'−');
+/* 1問ぶんの途中式（HTML） */
+function stepsFor(it){
+ let r={ok:false};
+ try{r=KSteps.solve({u:it.u,s:it.s,ins:it.ins||'',q:it.q,a:it.a})}catch(e){r={ok:false}}
+ if(!r.ok)return {ok:false,html:''};
+ let lines=r.lines.slice();
+ const ansP=plain(it.a);
+ // 最後の行が答えと同じなら、答えの行にまかせる
+ const last=lines[lines.length-1];
+ if(last&&(last.k==='expr'||last.k==='eq'||last.k==='eqv')&&plain(last.h)===ansP)lines.pop();
+ else if(last&&(last.k==='eq'||last.k==='eqv')&&plain(last.h).replace(/^[a-z]/,'')===ansP.replace(/^[a-z]/,''))lines.pop();
+ const html=lines.map(l=>l.k==='note'?'<div class="st-line st-note">'+l.h+'</div>':l.k==='expr'?'<div class="st-line"><span class="st-eq">=</span> '+l.h+'</div>':'<div class="st-line">'+l.h+'</div>').join('');
+ return {ok:true,html,n:lines.length};
+}
+function boxHtml(it){
+ if(it.heading)return '<div class="st-box st-heading">'+it.heading+'</div>';
+ const st=stepsFor(it);
+ return '<div class="st-box"><div class="st-q"><span class="st-no">'+esc(it.label)+'</span> '+it.q+'</div>'+(st.html?'<div class="st-steps">'+st.html+'</div>':'')+'<div class="st-ans"><span class="st-ans-mark">答</span> '+it.a+'</div></div>';
+}
+/* 実際の大きさで測りながら、2段組のページに詰める */
+function render(items,headerHtml,sheetClass){
+ if(typeof document==='undefined')return null;
+ const host=document.createElement('div');
+ host.style.cssText='position:fixed;left:-4000px;top:0;visibility:hidden;pointer-events:none;';
+ host.id='print-container-measure';document.body.appendChild(host);
+ const pages=[];
+ const newPage=(i)=>{
+  const sh=document.createElement('div');sh.className='sheet answer-sheet step-sheet '+(sheetClass||'');
+  sh.innerHTML=headerHtml(i)+'<div class="st-cols"><div class="st-col"></div><div class="st-col"></div></div>';
+  host.appendChild(sh);
+  const cs=getComputedStyle(sh);const inner=sh.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const head=sh.querySelector('.sheet-header');const hh=head?head.offsetHeight+parseFloat(getComputedStyle(head).marginBottom||0):0;
+  const avail=inner-hh-6;const cols=sh.querySelector('.st-cols');cols.style.height=avail+'px';
+  return {sh,cols:[...sh.querySelectorAll('.st-col')],avail};
+ };
+ try{
+  let pg=newPage(0),ci=0;pages.push(pg);
+  for(const it of items){
+   const tmp=document.createElement('div');tmp.innerHTML=boxHtml(it);const box=tmp.firstChild;
+   for(let guard=0;guard<6;guard++){
+    const col=pg.cols[ci];col.appendChild(box);
+    if(col.scrollHeight<=pg.avail+1||col.children.length===1)break;
+    col.removeChild(box);
+    const carry=col.lastElementChild&&col.lastElementChild.classList.contains('st-heading')&&col.children.length>1?col.lastElementChild:null;
+    if(carry)col.removeChild(carry);
+    if(ci===0)ci=1;else{pg=newPage(pages.length);pages.push(pg);ci=0}
+    if(carry)pg.cols[ci].appendChild(carry);
+   }
+  }
+  // 見出しだけが段の最後に残らないように
+  return pages.map(p=>{p.cols[0].parentNode.style.height='';return p.sh.outerHTML});
+ }finally{host.remove()}
+}
+return {render,stepsFor};
+})();
+if(typeof module!=='undefined')module.exports=KStepsPages;
+
+</script>
+<!-- steps:end -->
 <!-- kt-topics:start -->
 <style>
 /* 計算以外の単元の用紙 */
 .sheet.kt-sheet{display:flex;flex-direction:column;height:297mm;min-height:297mm;overflow:hidden;font-family:'MS Mincho','Hiragino Mincho ProN','Yu Mincho',serif;color:#000}
 .kt-sheet .sheet-header{flex:none;margin-bottom:5mm}
 .kt-sheet .sheet-header .title{font-size:19pt;letter-spacing:1px}
-.kt-sheet .drill-meta,.kt-sheet .drill-name{font-size:10.5pt;line-height:1.7;margin-top:1.5mm}
+.kt-sheet .drill-meta,.kt-sheet .drill-name{font-size:12.2pt;line-height:1.5;margin-top:1.2mm}
 .kt-sheet .kt-body{flex:1 1 auto;min-height:0;overflow:hidden;display:block}
 .kt-item{display:flex;gap:2.5mm;padding:3mm 0 3.5mm;border-bottom:0.3mm solid #bbb;break-inside:avoid;font-size:12.5pt;line-height:1.65}
 .kt-item:last-child{border-bottom:0}
-.kt-num{flex:none;width:7mm;height:7mm;border:0.35mm solid #000;border-radius:1mm;font:bold 11.5pt/7mm 'Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif;text-align:center;margin-top:0.6mm}
+.kt-num{flex:none;width:7mm;height:7mm;border:0.35mm solid #000;border-radius:1mm;font:bold 12.2pt/7mm 'Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif;text-align:center;margin-top:0.6mm}
 .kt-main{flex:1;min-width:0}
 .kt-row{display:flex;gap:5mm;align-items:flex-start}
 .kt-left{flex:1;min-width:0}
@@ -5687,20 +6755,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .kt-work{width:100%}
 .kt-ans{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2mm 5mm;margin-top:2mm}
 .kt-slot{display:inline-flex;align-items:flex-end;gap:1.5mm;white-space:nowrap}
-.kt-lab{font-size:11pt}
+.kt-lab{font-size:12.2pt}
 .kt-box{display:inline-block;width:26mm;height:8mm;border-bottom:0.35mm solid #000}
 .kt-box-w{width:46mm}
 .kt-proofbox{position:relative;height:84mm;border:0.35mm solid #000;margin-top:3mm;border-radius:1mm}
-.kt-proofbox span{position:absolute;left:2mm;top:1mm;font-size:10.5pt}
-.kt-table{border-collapse:collapse;font-size:11.5pt;line-height:1.35}
+.kt-proofbox span{position:absolute;left:2mm;top:1mm;font-size:12.2pt}
+.kt-table{border-collapse:collapse;font-size:12.2pt;line-height:1.35}
 .kt-table th,.kt-table td{border:0.3mm solid #000;padding:1mm 2.4mm;text-align:center;font-weight:normal;white-space:nowrap}
 .kt-data{display:inline-block;margin:1mm 0;padding:0.8mm 2mm;border:0.3mm solid #666;border-radius:1mm;line-height:1.6}
 .kt-proof{margin:1.5mm 0;padding:2mm 3mm;border:0.3mm solid #666;border-radius:1mm;line-height:1.9}
 .kt-blank,.kt-blank-w{display:inline-block;min-width:9mm;padding:0 1.2mm;border:0.3mm solid #000;text-align:center;line-height:1.3;margin:0 0.6mm}
 .kt-nb{white-space:nowrap}
-.kt-aitem{font-size:11.5pt;line-height:1.6;padding:2.5mm 0 3mm}
+.kt-aitem{font-size:12.2pt;line-height:1.6;padding:2.5mm 0 3mm}
 .kt-a{font-weight:bold;margin-bottom:1mm}
-.kt-ex{font-size:11pt;color:#222}
+.kt-ex{font-size:12.2pt;color:#222}
 .kt-a-sheet .kt-num{border-color:#555}
 /* 単元を選ぶ画面：計算とそれ以外を分けて見せる */
 .kai-unit-btns .kai-sub{flex-basis:100%;font-size:11px;color:#8d879b;margin:4px 0 -2px}
@@ -6563,7 +7631,7 @@ topic('t3_sample','中3','標本調査','標',[
 
 /* ===== 計算以外の単元：アプリへの組み込み（単元プリント・まとめテスト・生徒ごと） ===== */
 const KT_MAP=new Map(TOPICS.map(t=>[t.id,t]));
-const KT_DIFF={easy:'基本',medium:'標準',hard:'応用'};
+const KT_DIFF={easy:'基礎',medium:'標準',hard:'発展'};
 const KT_WORD=new Set(['t1_eqword','t2_simword','t3_quadword']);
 const $k=id=>document.getElementById(id);
 const ktIs=id=>KT_MAP.has(id);
@@ -6623,15 +7691,15 @@ function ktEstimate(html,answer){
  const d=document.createElement('div');d.innerHTML=html;const figs=[...d.querySelectorAll('.kt-fig')];
  let fh=0,fw=0,wideH=0;figs.forEach(f=>{const [w,h]=ktFigSize(f.innerHTML);if(f.classList.contains('kt-fig-wide'))wideH+=h+3;else{fh=Math.max(fh,h);fw=Math.max(fw,w)}});
  const textEl=d.querySelector(answer?'.kt-ex':'.kt-q');const txt=textEl?textEl.innerHTML.replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,''):'';
- const width=176-(fw?fw+6:0),per=Math.max(10,Math.floor(width/(answer?4.0:4.5)));
+ const width=176-(fw?fw+6:0),per=Math.max(10,Math.floor(width/(answer?4.3:4.5)));
  const lines=txt.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/per)),0)+(/class="frac"/.test(html)?1:0);
- const lh=answer?6.4:7.4;let left=lines*lh+wideH;
+ const lh=answer?6.9:7.4;let left=lines*lh+wideH;
  const work=d.querySelector('.kt-work');if(work)left+=parseFloat(work.style.minHeight)||0;
  if(d.querySelector('.kt-ans'))left+=10;if(answer)left+=8;
  let h=Math.max(left,fh+2)+6;if(d.querySelector('.kt-proofbox'))h+=86;return h;
 }
 function ktHeader(title,meta,answer){
- return '<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+meta+'</div>'+(answer?'':'<div class="drill-name">日付：____月____日　　氏名：________________　得点：________</div>')+'</div>';
+ return '<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+meta+'</div>'+(answer?'':'<div class="drill-name">日付：____月____日　名前：________________　点数：________</div>')+'</div>';
 }
 function ktSheet(cls,title,meta,answer){const s=document.createElement('div');s.className='sheet kt-sheet '+cls;s.innerHTML=ktHeader(title,meta,answer)+'<div class="kt-body"></div>';return s}
 let ktStage=null;
@@ -6683,7 +7751,7 @@ function ktRender(){
  if(manual){countWanted=Number($k('custom-count').value);if(!Number.isInteger(countWanted)||countWanted<1||countWanted>300)throw new Error('問題数は1〜300の整数で指定してください。');countWanted=Math.min(countWanted,60)}
  const sets=Math.max(1,Number($k('set_count').value)||1),box=$k('print-container');box.innerHTML='';
  const title=t.label;
- const what=mode==='review'?'まとめテスト（基本〜応用）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
+ const what=mode==='review'?'まとめテスト（基礎〜発展）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
  for(let set=0;set<sets;set++){
   const cands=ktCollect(t,mode,skillId,diff,manual?{count:countWanted}:{pages:pagesWanted});
   /* 問題用紙 */
@@ -6723,9 +7791,9 @@ function ktPaint(){
  const qh=$k('quantity-hint');if(qh)qh.textContent=qv==='manual'?'図や文章題は1問が大きいので、入りきらない分は次のページに続きます（60問まで）。':'図・文章題・書きこむ余白の大きさに合わせて、'+(qv==='1'?'1ページ':qv+'ページ')+'に入るだけ出します。解答と解説は別のページです。';
  const tt=$k('ticket-title'),td=$k('ticket-details'),bs=$k('bench-symbol');
  if(tt)tt.textContent=t.label+' · '+(mode==='review'?'まとめテスト':'単元別練習');
- if(td)td.textContent=t.grade+' / '+(mode==='review'?'基本〜応用':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
+ if(td)td.textContent=t.grade+' / '+(mode==='review'?'基礎〜発展':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
  if(bs)bs.textContent=t.sym;
- const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基本：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','応用：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
+ const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基礎：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','発展：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
 }
 function ktHook(){
  if(window.__ktHooked)return;window.__ktHooked=true;
@@ -6748,5 +7816,49 @@ window.KaiTopics={TOPICS,isTopic:ktIs,render:ktRender,paint:ktPaint};
 </script>
 <!-- kt-topics:end -->
 </body>
+<style id="touch-targets">
+@media screen{
+.kai-st-seg button,.kai-st-chips button{min-height:44px;font-size:14px}
+.kai-st-on{min-width:44px;min-height:44px;align-items:center;cursor:pointer}
+.kai-st-on input{width:24px;height:24px}
+.kai-st-row{grid-template-columns:44px minmax(0,1fr) 44px}
+.kai-st-row>input[type=text]{min-height:44px}
+.kai-st-combine{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.kai-st-combine input,#include-answers{width:22px;height:22px;flex:none;margin:0}
+label:has(>#include-answers){display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.kai-back{min-height:44px;padding:10px 16px;font-size:14px}
+#tab-problems,#tab-answers{min-height:44px;min-width:64px}
+#previous,#next{min-width:44px;min-height:44px}
+:focus-visible{outline:3px solid #7560c5;outline-offset:2px}
+.studio-tabs button,.studio-next,#difficulty-segments button,.segments[aria-labelledby=difficulty-label] button,button[data-paper],#kai-save{min-height:44px}
+button[data-paper]{min-width:44px}
+.studio-range>summary,details>summary{min-height:44px;box-sizing:border-box;padding-top:12px;padding-bottom:12px;line-height:20px}
+/* 文字の色（薄すぎる灰色を、読める濃さに統一） */
+:root{--muted:#56635e}
+body.studio-playful{--studio-accent:#6450b5}
+.studio-modes [data-mode=basic] .mode-icon{color:#9a6320}
+.studio-panel .segments [data-diff=medium][aria-pressed=true]{color:#4f48a3}
+#skill{min-height:44px}
+.studio-modes small,.studio-field-title span,.kai-st-del,.kai-kind button small,.kai-grade,.kai-unit-btns .kai-sub,.studio-range>summary,.studio-panel .recipe,.recipe-ticket small,.recipe-ticket #ticket-details,.studio-playful .empty-state p,.studio-tabs button,.kai-count,.kai-muted,.kai-score small,.kai-bar em,.kai-save-tip,.studio-next{color:#5f5873}
+.studio-modes small,.kai-kind button small,.recipe-ticket small,.recipe-ticket #ticket-details{font-size:11px}
+}
+</style>
+<style id="b5-print-rules">
+/* 数学プリント作成ルールに合わせる：B5に縮めても文字10.5pt以上・余白15mm前後になるように、A4の大きさで組む用紙を整える（B5では0.87倍） */
+.sheet:not(.tokyo-sheet){padding:17mm}
+.sheet-header .drill-meta,.sheet-header .drill-name,.sheet-header .worksheet-instruction,.sheet .print-time{font-size:12.2pt!important;line-height:1.45!important;margin-top:1.2mm}
+.sheet .print-time .time-note{font-size:12.2pt;color:#444;margin-left:2mm}
+.sheet .print-time{font-family:'Yu Gothic UI','Meiryo',sans-serif}
+.sheet-header .drill-name .kai-name{font-size:13pt}
+.sheet-header{margin-bottom:4mm}
+@media print{.sheet:not(.tokyo-sheet){padding:17mm}}
+/* 都立の用紙：B5で10.5pt以上・余白15mm前後 */
+.sheet.tokyo-sheet{padding:18mm 18mm!important;font-size:12.2pt}
+.sheet.tokyo-small-questions,.sheet.tokyo-activity-sheet{font-size:12.2pt}
+.tokyo-item-label,.tokyo-response-row,.tokyo-explanation-item,.tokyo-explanation-item h2,.tokyo-diagram figcaption,.tokyo-sheet table,.tokyo-major small{font-size:12.2pt}
+.tokyo-response-row.construction .tokyo-solution-answer{font-size:12.2pt}
+.tokyo-sheet .kai-tier{font-size:12.2pt}
+
+</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </html>

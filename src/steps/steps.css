@@ -1,0 +1,16 @@
+/* 解答と途中式のページ（A4の大きさで組み、B5では0.87倍になる。B5で10.5pt以上になるように12.5ptにする） */
+.step-sheet{display:flex;flex-direction:column}
+.step-sheet .st-cols{display:flex;gap:8mm;align-items:flex-start}
+.step-sheet .st-col{flex:1;min-width:0;overflow:hidden}
+.step-sheet .st-box{padding:1.8mm 0 2mm;border-bottom:.3mm dotted #888;font-size:12.5pt;line-height:1.38;break-inside:avoid}
+.step-sheet .st-heading{font-weight:700;border-bottom:.4mm solid #000;padding:2mm 0 1mm;font-family:"Yu Gothic","Meiryo",sans-serif}
+.step-sheet .st-q{font-weight:600}
+.step-sheet .st-no{font-weight:700;margin-right:1.5mm}
+.step-sheet .st-steps{padding-left:5mm;margin-top:.4mm}
+.step-sheet .st-line{margin:.15mm 0}
+.step-sheet .st-eq{display:inline-block;width:4.5mm}
+.step-sheet .st-note{font-family:"Yu Gothic","Meiryo",sans-serif;font-size:12.2pt;color:#333}
+.step-sheet .st-ans{padding-left:5mm;margin-top:.8mm;color:#c8102e;font-weight:700}
+.step-sheet .st-ans-mark{display:inline-block;border:.3mm solid #c8102e;border-radius:1mm;padding:0 1.2mm;margin-right:1.5mm;font-size:12.2pt;line-height:1.25;font-family:"Yu Gothic","Meiryo",sans-serif}
+.step-sheet .frac{font-size:max(.85em,12.2pt)}
+.step-sheet .power{font-size:10pt!important}

@@ -1,6 +1,6 @@
 /* ===== 計算以外の単元：アプリへの組み込み（単元プリント・まとめテスト・生徒ごと） ===== */
 const KT_MAP=new Map(TOPICS.map(t=>[t.id,t]));
-const KT_DIFF={easy:'基本',medium:'標準',hard:'応用'};
+const KT_DIFF={easy:'基礎',medium:'標準',hard:'発展'};
 const KT_WORD=new Set(['t1_eqword','t2_simword','t3_quadword']);
 const $k=id=>document.getElementById(id);
 const ktIs=id=>KT_MAP.has(id);
@@ -60,15 +60,15 @@ function ktEstimate(html,answer){
  const d=document.createElement('div');d.innerHTML=html;const figs=[...d.querySelectorAll('.kt-fig')];
  let fh=0,fw=0,wideH=0;figs.forEach(f=>{const [w,h]=ktFigSize(f.innerHTML);if(f.classList.contains('kt-fig-wide'))wideH+=h+3;else{fh=Math.max(fh,h);fw=Math.max(fw,w)}});
  const textEl=d.querySelector(answer?'.kt-ex':'.kt-q');const txt=textEl?textEl.innerHTML.replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,''):'';
- const width=176-(fw?fw+6:0),per=Math.max(10,Math.floor(width/(answer?4.0:4.5)));
+ const width=176-(fw?fw+6:0),per=Math.max(10,Math.floor(width/(answer?4.3:4.5)));
  const lines=txt.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/per)),0)+(/class="frac"/.test(html)?1:0);
- const lh=answer?6.4:7.4;let left=lines*lh+wideH;
+ const lh=answer?6.9:7.4;let left=lines*lh+wideH;
  const work=d.querySelector('.kt-work');if(work)left+=parseFloat(work.style.minHeight)||0;
  if(d.querySelector('.kt-ans'))left+=10;if(answer)left+=8;
  let h=Math.max(left,fh+2)+6;if(d.querySelector('.kt-proofbox'))h+=86;return h;
 }
 function ktHeader(title,meta,answer){
- return '<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+meta+'</div>'+(answer?'':'<div class="drill-name">日付：____月____日　　氏名：________________　得点：________</div>')+'</div>';
+ return '<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+meta+'</div>'+(answer?'':'<div class="drill-name">日付：____月____日　名前：________________　点数：________</div>')+'</div>';
 }
 function ktSheet(cls,title,meta,answer){const s=document.createElement('div');s.className='sheet kt-sheet '+cls;s.innerHTML=ktHeader(title,meta,answer)+'<div class="kt-body"></div>';return s}
 let ktStage=null;
@@ -120,7 +120,7 @@ function ktRender(){
  if(manual){countWanted=Number($k('custom-count').value);if(!Number.isInteger(countWanted)||countWanted<1||countWanted>300)throw new Error('問題数は1〜300の整数で指定してください。');countWanted=Math.min(countWanted,60)}
  const sets=Math.max(1,Number($k('set_count').value)||1),box=$k('print-container');box.innerHTML='';
  const title=t.label;
- const what=mode==='review'?'まとめテスト（基本〜応用）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
+ const what=mode==='review'?'まとめテスト（基礎〜発展）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
  for(let set=0;set<sets;set++){
   const cands=ktCollect(t,mode,skillId,diff,manual?{count:countWanted}:{pages:pagesWanted});
   /* 問題用紙 */
@@ -160,9 +160,9 @@ function ktPaint(){
  const qh=$k('quantity-hint');if(qh)qh.textContent=qv==='manual'?'図や文章題は1問が大きいので、入りきらない分は次のページに続きます（60問まで）。':'図・文章題・書きこむ余白の大きさに合わせて、'+(qv==='1'?'1ページ':qv+'ページ')+'に入るだけ出します。解答と解説は別のページです。';
  const tt=$k('ticket-title'),td=$k('ticket-details'),bs=$k('bench-symbol');
  if(tt)tt.textContent=t.label+' · '+(mode==='review'?'まとめテスト':'単元別練習');
- if(td)td.textContent=t.grade+' / '+(mode==='review'?'基本〜応用':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
+ if(td)td.textContent=t.grade+' / '+(mode==='review'?'基礎〜発展':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
  if(bs)bs.textContent=t.sym;
- const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基本：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','応用：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
+ const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基礎：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','発展：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
 }
 function ktHook(){
  if(window.__ktHooked)return;window.__ktHooked=true;
