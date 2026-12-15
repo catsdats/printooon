@@ -20,7 +20,9 @@ function stepsFor(it){
 function boxHtml(it){
  if(it.heading)return '<div class="st-box st-heading">'+it.heading+'</div>';
  const st=stepsFor(it);
- return '<div class="st-box"><div class="st-q"><span class="st-no">'+esc(it.label)+'</span> '+it.q+'</div>'+(st.html?'<div class="st-steps">'+st.html+'</div>':'')+'<div class="st-ans"><span class="st-ans-mark">答</span> '+it.a+'</div></div>';
+ /* 「… =」で終わる計算問題は、途中式の「=」と重ならないように末尾の「=」を外す */
+ const q=String(it.q).replace(/\s*=\s*$/,'');
+ return '<div class="st-box"><div class="st-q"><span class="st-no">'+esc(it.label)+'</span> '+q+'</div>'+(st.html?'<div class="st-steps">'+st.html+'</div>':'')+'<div class="st-ans"><span class="st-ans-mark">答</span> '+it.a+'</div></div>';
 }
 /* 実際の大きさで測りながら、2段組のページに詰める */
 function render(items,headerHtml,sheetClass){

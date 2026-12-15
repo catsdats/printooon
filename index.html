@@ -388,7 +388,7 @@ body.studio-playful button:not(:disabled):active{box-shadow:inset 0 2px 6px #4c3
 <div class="panel-heading"><span class="eyebrow">WORKSHEET BUILDER</span><h1>今日の練習を、<br>さっと一枚に。</h1><p>単元とレベルを選んで、問題・解答を作成。</p></div>
 <section class="setting-section"><h2><span class="step">1</span> 学習内容</h2>
 <label class="field-label" for="practice-mode">練習モード</label><select id="practice-mode"><option value="standard">中学生の単元別練習</option><option value="review">単元別まとめテスト</option><option value="basic">基礎計算・たっぷり練習</option><option value="fraction">分数集中練習</option><option value="mixed">選んだパターンを混ぜる</option></select>
-<div id="drill-options" hidden><label class="field-label" for="basic-type">練習する計算</label><select id="basic-type"><option value="add">足し算 ＋</option><option value="subtract">引き算 −</option><option value="multiply">掛け算 ×</option><option value="divide">割り算 ÷</option></select><label class="field-label" for="fraction-type">分数の練習内容</label><select id="fraction-type"><option value="reduce">約分だけの練習</option><option value="common">通分だけの練習</option><option value="same_add" selected>同じ分母の足し算</option><option value="same_sub">同じ分母の引き算</option><option value="multiple_add">分母が倍数関係の足し算</option><option value="multiple_sub">分母が倍数関係の引き算</option><option value="coprime_add">両方を通分する足し算</option><option value="coprime_sub">両方を通分する引き算</option><option value="unlike_add">違う分母の足し算（通分）</option><option value="unlike_sub">違う分母の引き算（通分）</option><option value="multiply_plain">約分不要の掛け算</option><option value="multiply_cancel">途中で約分できる掛け算</option><option value="multiply">分数の掛け算</option><option value="divide">分数の割り算</option><option value="mixed">四則混合（2つの分数）</option></select><p class="field-hint" id="drill-hint"></p></div><label id="unit-label" class="field-label" for="unit">単元</label><select id="unit"><option value="integer">中1｜整数の性質・素因数分解</option><option value="positive_negative">中1｜正負の数</option><option value="algebra">中1｜文字と式</option><option value="equation" selected>中1｜一次方程式</option><option value="proportion">中1｜比例</option><option value="inverse">中1｜反比例</option><option value="polynomial">中2｜式の計算</option><option value="transform">中2｜等式の変形</option><option value="simultaneous">中2｜連立方程式</option><option value="linear_function">中2｜一次関数</option><option value="expansion">中3｜式の展開</option><option value="factorization">中3｜因数分解</option><option value="root">中3｜平方根</option><option value="quadratic">中3｜二次方程式</option><option value="square_function">中3｜関数 y＝ax²</option></select><div id="skill-field"><label class="field-label" for="skill">練習範囲（任意）</label><select id="skill"><option value="one">等式の性質・一手順</option></select><p id="skill-hint" class="field-hint"></p><details class="review-example"><summary>今の範囲・難易度の問題例を見る</summary><p class="field-hint">代表例です。単元全体の全パターン一覧は別の資料でも確認できます。</p><div id="scope-examples"></div></details></div>
+<div id="drill-options" hidden><label class="field-label" for="basic-type">練習する計算</label><select id="basic-type"><optgroup label="小学校の計算"><option value="add">足し算 ＋</option><option value="subtract">引き算 −</option><option value="multiply">掛け算 ×</option><option value="divide">割り算 ÷</option></optgroup><optgroup label="中1の計算"><option value="jh_pn_addsub">正負の数（足し算・引き算）</option><option value="jh_pn_muldiv">正負の数（掛け算・割り算・累乗）</option><option value="jh_pn_order">正負の数（四則の混じった計算）</option><option value="jh_alg">文字式（一次式の計算）</option><option value="jh_eq">一次方程式</option></optgroup><optgroup label="中2の計算"><option value="jh_poly">多項式の加法・減法</option><option value="jh_mono">単項式の乗法・除法</option></optgroup><optgroup label="中3の計算"><option value="jh_exp">展開</option><option value="jh_fac">因数分解</option><option value="jh_root">平方根の計算</option><option value="jh_quad">二次方程式</option></optgroup></select><label class="field-label" for="fraction-type">分数の練習内容</label><select id="fraction-type"><option value="reduce">約分だけの練習</option><option value="common">通分だけの練習</option><option value="same_add" selected>同じ分母の足し算</option><option value="same_sub">同じ分母の引き算</option><option value="multiple_add">分母が倍数関係の足し算</option><option value="multiple_sub">分母が倍数関係の引き算</option><option value="coprime_add">両方を通分する足し算</option><option value="coprime_sub">両方を通分する引き算</option><option value="unlike_add">違う分母の足し算（通分）</option><option value="unlike_sub">違う分母の引き算（通分）</option><option value="multiply_plain">約分不要の掛け算</option><option value="multiply_cancel">途中で約分できる掛け算</option><option value="multiply">分数の掛け算</option><option value="divide">分数の割り算</option><option value="mixed">四則混合（2つの分数）</option></select><p class="field-hint" id="drill-hint"></p></div><label id="unit-label" class="field-label" for="unit">単元</label><select id="unit"><option value="integer">中1｜整数の性質・素因数分解</option><option value="positive_negative">中1｜正負の数</option><option value="algebra">中1｜文字と式</option><option value="equation" selected>中1｜一次方程式</option><option value="proportion">中1｜比例</option><option value="inverse">中1｜反比例</option><option value="polynomial">中2｜式の計算</option><option value="transform">中2｜等式の変形</option><option value="simultaneous">中2｜連立方程式</option><option value="linear_function">中2｜一次関数</option><option value="expansion">中3｜式の展開</option><option value="factorization">中3｜因数分解</option><option value="root">中3｜平方根</option><option value="quadratic">中3｜二次方程式</option><option value="square_function">中3｜関数 y＝ax²</option></select><div id="skill-field"><label class="field-label" for="skill">練習範囲（任意）</label><select id="skill"><option value="one">等式の性質・一手順</option></select><p id="skill-hint" class="field-hint"></p><details class="review-example"><summary>今の範囲・難易度の問題例を見る</summary><p class="field-hint">代表例です。単元全体の全パターン一覧は別の資料でも確認できます。</p><div id="scope-examples"></div></details></div>
 <div id="operation-field"><label class="field-label" for="op_type">計算の種類</label><select id="op_type"><option value="add_sub">加法・減法</option><option value="mul_div">乗法・除法</option><option value="mixed">四則混合</option></select></div>
 <div id="difficulty-field"><span class="field-label" id="difficulty-label">難易度</span><div class="segments" role="group" aria-labelledby="difficulty-label"><button type="button" data-diff="easy" aria-pressed="false">基礎</button><button type="button" data-diff="medium" aria-pressed="true">標準</button><button type="button" data-diff="hard" aria-pressed="false">発展</button></div><select id="diff_level" hidden><option value="easy">基礎</option><option value="medium" selected>標準</option><option value="hard">発展</option></select><p class="field-hint" id="difficulty-hint"></p></div></section>
 <section class="setting-section" id="review-settings" hidden><h2>まとめテストの出題範囲</h2><p class="field-hint">計算・式を扱う確認テストです。文章題・グラフ・証明は含みません。未習の内容はチェックを外してください。</p><div id="review-skills"></div><button class="small-button" id="review-all" type="button">この単元の内容をすべて選ぶ</button><p class="field-hint" id="review-plan" aria-live="polite"></p><details><summary>出題パターン・複数の例・問題数を見る</summary><p class="field-hint">各パターンを複数の例で示します。例は出題する形の見本です。作成時は同じ種類から問題を生成します。この出題例の欄は印刷されません。</p><div id="review-examples"></div></details></section>
@@ -408,11 +408,31 @@ body.studio-playful button:not(:disabled):active{box-shadow:inset 0 2px 6px #4c3
 
 function rawFraction(n,d){return '<span class="frac"><span class="top">'+n+'</span><span class="bottom">'+d+'</span></span>';}
 // Integer drill settings. Each generated problem carries its own immutable settings.
+/* たっぷり計算の中学の計算：単元プリントと同じ問題の作り方を使い、短い計算だけをぎっしり並べる */
+const JuniorDrills={
+ jh_pn_addsub:{label:'正負の数（足し算・引き算）',unit:'positive_negative',skills:['add','subtract'],answerWidth:[16,16],columns:[2,2]},
+ jh_pn_muldiv:{label:'正負の数（掛け算・割り算・累乗）',unit:'positive_negative',skills:['multiply','divide','power'],answerWidth:[16,16],columns:[2,2]},
+ jh_pn_order:{label:'正負の数（四則の混じった計算）',unit:'positive_negative',skills:['order'],answerWidth:[16,16],columns:[2,2]},
+ jh_alg:{label:'文字式（一次式の計算）',unit:'algebra',skills:['collect','distribute'],answerWidth:[22,22],columns:[2,2]},
+ jh_eq:{label:'一次方程式',unit:'equation',skills:['one','two','both','bracket'],answerWidth:[19,19],columns:[2,2]},
+ jh_poly:{label:'多項式の加法・減法',unit:'polynomial',skills:['collect','distribute'],answerWidth:[25,25],columns:[1,1]},
+ jh_mono:{label:'単項式の乗法・除法',unit:'polynomial',skills:['multiply','divide','mixed'],answerWidth:[20,20],columns:[2,2]},
+ jh_exp:{label:'展開',unit:'expansion',skills:['distribute','square','difference'],answerWidth:[31,43],columns:[2,1]},
+ jh_fac:{label:'因数分解',unit:'factorization',skills:['common','product','square'],answerWidth:[34,40],columns:[2,1]},
+ jh_root:{label:'平方根の計算',unit:'root',skills:['simplify','add','multiply'],answerWidth:[22,22],columns:[2,2]},
+ jh_quad:{label:'二次方程式',unit:'quadratic',skills:['root','factor'],answerWidth:[28,28],columns:[2,2]}
+};
+function isJuniorDrill(type){return Object.prototype.hasOwnProperty.call(JuniorDrills,type);}
+function juniorColumns(c){return JuniorDrills[c.type].columns[c.level==='medium'?1:0];}
+/* 1行に問題と答えの欄が並ぶように、決めた列の幅に入る問題だけを使う */
+function juniorFits(p){const c=p.basicConfig,cols=juniorColumns(c),width=(PRINT_W-8*(cols-1))/cols-JuniorDrills[c.type].answerWidth[c.level==='medium'?1:0]-5;return measureWrappedInk(p,14,60,width+40).width<=width;}
+function basicPlain(html){return String(html).replace(/<sup[^>]*>(\d+)<\/sup>/g,(m,d)=>d.replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();}
 function basicSettings(type=document.getElementById('basic-type')?.value||'add'){
  const value=(id,fallback)=>document.getElementById(id)?.value||fallback;
- return {type,left:Number(value('basic-left','1')),right:Number(value('basic-right','1')),carry:value('basic-carry','mixed'),remainder:value('basic-remainder','none'),density:value('basic-density','compact')};
+ return {type,left:Number(value('basic-left','1')),right:Number(value('basic-right','1')),carry:value('basic-carry','mixed'),remainder:value('basic-remainder','none'),density:value('basic-density','compact'),level:value('basic-level','easy')};
 }
 function basicSettingError(c){
+ if(isJuniorDrill(c.type)){if(!['easy','medium'].includes(c.level||'easy')||!['compact','standard','working'].includes(c.density))return '計算の条件を選び直してください。';return '';}
  if(!['add','subtract','multiply','divide'].includes(c.type)||![c.left,c.right].every(n=>Number.isInteger(n)&&n>=1&&n<=4))return '計算の種類と、1〜4桁の数を選んでください。';
  if(!['none','yes','mixed'].includes(c.carry)||!['none','yes','mixed'].includes(c.remainder)||!['compact','standard','working'].includes(c.density))return '計算の条件を選び直してください。';
  if(['subtract','divide'].includes(c.type)&&c.left<c.right)return c.type==='subtract'?'答えを0以上にするため、左の桁数を右以上にしてください。':'商が1以上の問題を作るため、割られる数の桁数を割る数以上にしてください。';
@@ -424,8 +444,16 @@ function basicTransfers(x,y,type){
  while(x>0||y>0){const a=x%10,b=y%10;transfer=type==='subtract'?Number(a-transfer<b):Number(a+b+transfer>=10);count+=transfer;x=Math.floor(x/10);y=Math.floor(y/10);}
  return count;
 }
+function makeJuniorDrill(c){
+ const d=JuniorDrills[c.type],level=c.level||'easy';let made=null;
+ for(let i=0;i<60;i++){const skill=d.skills[Math.floor(Math.random()*d.skills.length)],p=skillProblem(d.unit,skill,level);
+  made={q:p.q,a:p.a,answer:basicPlain(p.a),unit:d.unit,skillId:skill,diff:level,basicConfig:{...c,level,left:1,right:1},basicWorking:c.density==='working',group:'basic',practiceType:c.type};
+  if(made.basicWorking||typeof measureWrappedInk!=='function'||juniorFits(made))return made;}
+ return made;
+}
 function makeConfiguredBasic(c){
  const error=basicSettingError(c);if(error)throw new Error(error);
+ if(isJuniorDrill(c.type))return makeJuniorDrill(c);
  const low=d=>10**(d-1),high=d=>10**d-1,random=(a,b)=>getRnd(a,b);
  const wanted=c.carry==='mixed'?(Math.random()<.5?'none':'yes'):c.carry;
  const wantsRemainder=c.remainder==='mixed'?Math.random()<.5:c.remainder==='yes';
@@ -446,12 +474,14 @@ function makeConfiguredBasic(c){
    answer=c.type==='add'?x+y:c.type==='subtract'?x-y:x*y;
   }
   const op={add:'+',subtract:'−',multiply:'×',divide:'÷'}[c.type];
-  const working=c.density==='working'||(c.type==='multiply'&&(c.left>1||c.right>1))||(c.type==='divide'&&(c.left>2||c.right>1||(answer>=10&&y>1)))||Math.max(c.left,c.right)>=3;
+  // 筆算が要る大きさだけ、ぎっしりでも書く余白を取る（2桁×1桁・2桁÷1桁・3桁までの加減はぎっしりのまま）
+  const working=c.density==='working'||(c.type==='multiply'&&c.left>1&&c.right>1)||(c.type==='multiply'&&Math.max(c.left,c.right)>=3)||(c.type==='divide'&&(c.left>2||c.right>1))||Math.max(c.left,c.right)>=4;
   return {q:x+' '+op+' '+y+' =',a:String(answer)+(remainder?' あまり '+remainder:''),x,y,op,answer,remainder,transfers,basicConfig:{...c},basicWorking:working,group:'basic',practiceType:c.type};
  }
  throw new Error('指定条件の問題を作れませんでした。条件を変更してください。');
 }
 function basicDescription(c){
+ if(isJuniorDrill(c.type))return JuniorDrills[c.type].label+'・'+({easy:'基礎',medium:'標準'}[c.level]||'基礎');
  const op={add:'＋',subtract:'−',multiply:'×',divide:'÷'}[c.type];
  let label=c.left+'桁 '+op+' '+c.right+'桁';
  if(c.type==='add'||c.type==='subtract')label+='・'+(c.type==='add'?'繰り上がり':'繰り下がり')+({none:'なし',yes:'あり',mixed:'混合'}[c.carry]);
@@ -572,7 +602,7 @@ function timingType(p){return p.practiceType||p.type||p.patternId?.replace(/^(ba
 function problemTimeSeconds(p){
     const type=timingType(p),text=practiceText(p.q);let seconds;
     if(p.group==='basic'){
-        seconds=({add:4,subtract:5,multiply:4,divide:6})[type]||5;
+        seconds=({add:4,subtract:5,multiply:4,divide:6})[type]||(isJuniorDrill(type)?({jh_pn_addsub:10,jh_pn_muldiv:10,jh_pn_order:25,jh_alg:25,jh_eq:30,jh_poly:25,jh_mono:20,jh_exp:30,jh_fac:35,jh_root:25,jh_quad:40})[type]*(p.diff==='medium'?1.4:1):5);
         if(type==='add'&&p.x+p.y>=10)seconds+=1;
         if(type==='multiply'&&p.x>=6&&p.y>=6)seconds+=1;
         if(p.basicConfig){const c=p.basicConfig;seconds+=Math.max(0,c.left+c.right-2)*(type==='multiply'?8:type==='divide'?10:3)+(p.transfers||0)*2+(p.remainder?4:0);}
@@ -715,7 +745,8 @@ function practiceCellProfile(p,total=20){
  const level=({easy:0,medium:1,hard:2})[p.diff]||0,type=p.practiceType||p.type||'',skill=p.skillId||'',unit=p.unit||'';
  if(p.group==='basic'){
   if(p.basicConfig){const c=p.basicConfig,work=p.basicWorking||c.density==='working',digits=String(p.answer??0).length;
-   return {height:work?Math.max(25,(c.type==='multiply'?c.right+2:c.type==='divide'?c.left+1:3)*7):total<=20?18:c.density==='compact'?7.2:8.8,answerWidth:Math.max(16,digits*3.5+(p.remainder?21:0)),writingWidth:work?82:50};}
+   const juniorWidth=isJuniorDrill(c.type)?JuniorDrills[c.type].answerWidth[c.level==='medium'?1:0]:0;
+   return {height:work?Math.max(25,(c.type==='multiply'?c.right+2:c.type==='divide'?c.left+1:3)*7):total<=20&&!juniorWidth?18:c.density==='compact'?7.2:8.8,answerWidth:juniorWidth||Math.max(16,digits*3.5+(p.remainder?21:0)),writingWidth:work?82:50};}
   return {height:total>=40?8.8:total<=20?18:12,answerWidth:18,writingWidth:60};}
 
  if(p.group==='fraction'){const heights={reduce:20,common:26,same_add:18,same_sub:18,multiple_add:23,multiple_sub:23,coprime_add:26,coprime_sub:26,unlike_add:26,unlike_sub:26,multiply_plain:20,multiply_cancel:24,multiply:24,divide:26,mixed:26};return {height:heights[type]||24,answerWidth:type==='common'?36:28,writingWidth:82};}
@@ -749,14 +780,15 @@ var PRINT_W=176,PRINT_H=212;
 function practiceCellLayout(problems,showTypes=false,total=problems.length){
  const basic=problems.every(p=>p.group==='basic'),simultaneous=problems.some(p=>p.unit==='simultaneous'),profiles=problems.map(p=>practiceCellProfile(p,total)),compact=profiles.every(p=>p.height<=20);
  const dense=basic&&problems.every(p=>p.basicConfig?.density==='compact'&&!p.basicWorking),short=dense&&problems.every(p=>p.x<=9&&p.y<=9&&!p.remainder);
- let columns=problems.length===1?1:short&&total>=80?4:compact&&problems.length>30?3:2,font=columns>=3?14:16,columnWidth=(PRINT_W-8*(columns-1))/columns;
+ const juniorType=basic&&problems.length&&!problems.some(p=>p.basicWorking)&&problems.every(p=>isJuniorDrill(p.basicConfig?.type)&&p.basicConfig.type===problems[0].basicConfig.type&&p.basicConfig.level===problems[0].basicConfig.level)?problems[0].basicConfig:null;
+ let columns=juniorType?Math.min(problems.length,juniorColumns(juniorType)):problems.length===1?1:short&&total>=80?4:compact&&problems.length>30?3:2,font=juniorType||columns>=3?14:16,columnWidth=(PRINT_W-8*(columns-1))/columns;
  let metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));
- if(metrics.some(p=>p.overflow)&&font>14){font=14;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}
+ if(juniorType){}else if(metrics.some(p=>p.overflow)&&font>14){font=14;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}
  if(metrics.some(p=>p.overflow)&&columns>1){columns--;columnWidth=(PRINT_W-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));if(metrics.some(p=>p.overflow)&&columns>1){columns=1;columnWidth=PRINT_W;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
- if(basic){while(columns>1&&metrics.some((m,i)=>m.width+profiles[i].answerWidth+5>columnWidth)&&!problems.some(p=>p.basicWorking)){columns--;columnWidth=(PRINT_W-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
+ if(basic&&!juniorType){while(columns>1&&metrics.some((m,i)=>m.width+profiles[i].answerWidth+5>columnWidth)&&!problems.some(p=>p.basicWorking)){columns--;columnWidth=(PRINT_W-8*(columns-1))/columns;metrics=problems.map(p=>measureWrappedInk(p,font,total,columnWidth));}}
  const ink=Math.max(...metrics.map(p=>p.width)),inkHeight=Math.max(...metrics.map(p=>p.height)),answerWidth=Math.min(columnWidth-10,Math.max(...profiles.map(p=>p.answerWidth))),answerLeft=Math.min(columnWidth-answerWidth-2,basic?(problems.some(p=>p.basicWorking)?Math.max(25,ink*.65):ink+3):Math.max(30,Math.min(ink,columnWidth)*.72)),showAnswerReference=!basic,referenceFont=12.2,answerBottom=dense?.6:basic?1:1.5,labelHeight=showTypes?5:0;
  const answerInkHeight=basic&&!problems.some(p=>p.basicWorking)?0:Math.max(...problems.map(p=>measureProblemInk({q:p.displayA??p.a??'x = 1'},font,total).height));
- const gap=dense&&total>=40?.4:basic&&total>=40?1.5:2,answerReserve=basic&&!problems.some(p=>p.basicWorking)?0:Math.max(referenceFont*25.4/72,answerInkHeight)+1.3,cellHeight=Math.max(...profiles.map(p=>p.height),inkHeight+(dense?.7:1+answerBottom+answerReserve+.7))+labelHeight,rowHeight=cellHeight+gap;
+ const gap=dense&&(total>=40||juniorType)?.4:basic&&total>=40?1.5:2,answerReserve=basic&&!problems.some(p=>p.basicWorking)?0:Math.max(referenceFont*25.4/72,answerInkHeight)+1.3,cellHeight=Math.max(...profiles.map(p=>p.height),inkHeight+(dense?.7:1+answerBottom+answerReserve+.7))+labelHeight,rowHeight=cellHeight+gap;
  const capacity=columns*Math.max(1,Math.floor(PRINT_H/rowHeight)),pageCount=Math.ceil(problems.length/capacity),perPage=Math.ceil(problems.length/pageCount);
  const cellWidth=columns===1?Math.min(columnWidth,Math.max(90,Math.min(ink+2,columnWidth),answerLeft+answerWidth+2)):columnWidth;
  return {basic,simultaneous,perPage,capacity,columns,font,columnWidth,cellWidth,cellHeight,rowHeight,gap,answerWidth,answerLeft,answerBottom,showAnswerReference,referenceFont,numberWidth:(.64+.56*String(total).length)*font*25.4/72*1.05,inkWidth:ink,inkHeight,wrapLines:1,showTypes,measured:metrics.some(p=>p.measured)};
@@ -827,7 +859,7 @@ function measureProblemInk(p,font,total){
 }
 let previousPrintedSpacing=null;
 function commitPrintedProblem(state,p){const info=practiceIdentity(p);state.history.push(info);state.uses.set(info.key,(state.uses.get(info.key)||0)+1);info.numbers.forEach(n=>state.numberUses.set(n,(state.numberUses.get(n)||0)+1));if(info.rare)state.rareCount++;}
-function printReplacement(p){const broad=p.patternId&&PracticeCatalog.find(item=>item.id===p.patternId&&item.group==='standard'&&!item.skillId);if(broad)return {...p,...broad.generate(),patternId:p.patternId,label:p.label};if(p.skillId&&typeof skillProblem==='function')return {...p,...skillProblem(p.unit,p.skillId,p.diff||'medium')};if(p.patternId){const pattern=PracticeCatalog.find(item=>item.id===p.patternId);if(pattern)return {...p,...pattern.generate()};}if(p.group==='basic')return {...p,...makeBasicProblem(timingType(p),p.basicConfig)};if(p.group==='fraction')return {...p,...makeFractionProblem(timingType(p))};return {...p,...generateStandardProblem(p.unit,p.practiceOpType||'mixed',p.diff||'medium')};}
+function printReplacement(p){if(p.group==='basic')return {...p,...makeBasicProblem(timingType(p),p.basicConfig)};const broad=p.patternId&&PracticeCatalog.find(item=>item.id===p.patternId&&item.group==='standard'&&!item.skillId);if(broad)return {...p,...broad.generate(),patternId:p.patternId,label:p.label};if(p.skillId&&typeof skillProblem==='function')return {...p,...skillProblem(p.unit,p.skillId,p.diff||'medium')};if(p.patternId){const pattern=PracticeCatalog.find(item=>item.id===p.patternId);if(pattern)return {...p,...pattern.generate()};}if(p.group==='basic')return {...p,...makeBasicProblem(timingType(p),p.basicConfig)};if(p.group==='fraction')return {...p,...makeFractionProblem(timingType(p))};return {...p,...generateStandardProblem(p.unit,p.practiceOpType||'mixed',p.diff||'medium')};}
 function replacementWithInstruction(p){const key=practicePrompt(p).key;for(let attempt=0;attempt<64;attempt++){const candidate=printReplacement(p);if(practicePrompt(candidate).key===key)return candidate;}return p;}
 function repairPrintedSpacing(problems,layout,previous=null,showTypes=false){
     let items=problems.slice(),state;const signature=l=>JSON.stringify(l.pagePlan?.map(page=>page.segments.map(s=>[s.key,s.items.length,s.columns,s.rowHeight])));
@@ -882,7 +914,7 @@ function renderPracticeSheets(problems,setIndex,title,description,showTypes=fals
 function generateDrillWorksheet(){
     const mode=document.getElementById('practice-mode').value,type=document.getElementById(mode==='basic'?'basic-type':'fraction-type').value,count=Number(document.getElementById('count').value),sets=Number(document.getElementById('set_count').value),container=document.getElementById('print-container');container.innerHTML='';
     const label=mode==='basic'?basicDescription(basicSettings()):document.getElementById('fraction-type').selectedOptions[0].text,state=createPracticeState();
-    for(let s=0;s<sets;s++){const layout=practiceLayout(Array.from({length:count},()=>({group:mode,practiceType:type})));preparePracticePositions(state,count,layout.perPage,layout.columns,layout.pagePlan);renderPracticeSheets(Array.from({length:count},()=>choosePracticeProblem(()=>({... (mode==='basic'?makeBasicProblem(type):makeFractionProblem(type)),group:mode,practiceType:type,label}),state)),s,mode==='basic'?'基礎計算プリント':'分数集中プリント',label+' · '+count+'問');}container.style.display='block';
+    for(let s=0;s<sets;s++){const layout=practiceLayout(Array.from({length:count},()=>({group:mode,practiceType:type})));preparePracticePositions(state,count,layout.perPage,layout.columns,layout.pagePlan);renderPracticeSheets(Array.from({length:count},()=>choosePracticeProblem(()=>({... (mode==='basic'?makeBasicProblem(type):makeFractionProblem(type)),group:mode,practiceType:type,label}),state)),s,mode==='basic'?'たっぷり計算プリント':'分数集中プリント',label+' · '+count+'問');}container.style.display='block';
 }
 function generateMixedWorksheet(){
     const total=validatePracticeSelection(mixedSelection()),sets=Number(document.getElementById('set_count').value),order=document.getElementById('mix-order').value,container=document.getElementById('print-container');
@@ -2193,7 +2225,7 @@ function recommendQuantity(outline,target,showTypes){
  if(!outline.length||outline.some(p=>!Number.isFinite(p.weight)||p.weight<1))return null;
  const key=JSON.stringify(outline.map(p=>[p.id,p.group,p.practiceType,p.unit,p.diff,p.skillId,p.weight,p.basicConfig]))+'|'+$('op_type').value+'|'+target+'|'+showTypes;
  if(quantityCache.has(key))return quantityCache.get(key);
- const samples=outline.map(p=>Array.from({length:24},()=>({...p,...p.generate()})));let best=null;const visited=new Set();
+ const samples=outline.map(p=>Array.from({length:isJuniorDrill(p.practiceType)?160:24},()=>({...p,...p.generate()})));let best=null;const visited=new Set();
  for(let n=Math.max(1,outline.length);n<=300;n++){
   const candidate=quantityRowCandidate(outline,samples,n,showTypes);if(!candidate)continue;const signature=candidate.counts.join(',');if(visited.has(signature))continue;visited.add(signature);
   const layout=practiceLayout(candidate.problems,showTypes),pages=layout.pagePlan.length;if(pages!==target)continue;
@@ -2246,7 +2278,18 @@ function resolveQuantity(){
 }
 const quantityStandard=generateWorksheet,quantityDrill=generateDrillWorksheet,quantityMixed=generateMixedWorksheet;
 generateWorksheet=function(){resolveQuantity();return quantityStandard();};
-generateDrillWorksheet=function(){resolveQuantity();return quantityDrill();};
+generateDrillWorksheet=function(){resolveQuantity();let result=quantityDrill();
+ /* たっぷり計算の中学の計算は問題の幅がまちまちなので、指定した枚数をこえたら、1枚目に入った数をもとに減らして作り直す */
+ const target=Number($('page-quantity').value);
+ if($('practice-mode').value==='basic'&&isJuniorDrill($('basic-type').value)&&[1,2,3].includes(target)){
+  for(let tries=0;tries<4;tries++){
+   const sets=Number($('set_count').value)||1,sheets=[...document.querySelectorAll('#print-container .sheet:not(.answer-sheet)')];
+   if(sheets.length<=target*sets)break;
+   const n=Number($('count').value),perSet=Math.round(sheets.length/sets),over=sheets.slice(target,perSet).reduce((k,sh)=>k+sh.querySelectorAll('.drill-problem').length,0),next=Math.max(1,Math.min(n-1,n-over));
+   setQuantityCount(next);result=quantityDrill();
+  }
+ }
+ return result;};
 generateMixedWorksheet=function(){resolveQuantity();return quantityMixed();};
 $('page-quantity').addEventListener('change',changed);
 $('custom-count').addEventListener('input',()=>{if($('page-quantity').value==='manual')setQuantityCount(Number($('custom-count').value));changed();});
@@ -2677,22 +2720,23 @@ syncSettings();
 (function(){
  const host=document.getElementById('drill-options');if(!host||typeof host.insertAdjacentHTML!=='function'||typeof document.getElementById('basic-type')?.after!=='function')return;
  const digits='<option value="1">1桁</option><option value="2">2桁</option><option value="3">3桁</option><option value="4">4桁</option>';
- const box=document.createElement('div');box.id='basic-settings';box.innerHTML='<label class="field-label" for="basic-preset">おすすめセット</label><select id="basic-preset"><option value="custom">自由設定</option><option value="small">1桁の足し算</option><option value="carry">繰り上がりの足し算</option><option value="borrow">繰り下がりの引き算</option><option value="tables">九九</option><option value="inverse">2桁÷1桁（割り切れる）</option><option value="product">2桁×1桁</option><option value="remainder">余りのある割り算</option></select><div class="basic-digit-pair"><div><label class="field-label" id="basic-left-label" for="basic-left">左の数</label><select id="basic-left">'+digits+'</select></div><div><label class="field-label" id="basic-right-label" for="basic-right">右の数</label><select id="basic-right">'+digits+'</select></div></div><div id="basic-carry-field"><label class="field-label" id="basic-carry-label" for="basic-carry">繰り上がり</label><select id="basic-carry"><option value="mixed">なし・ありを混ぜる</option><option value="none">なし</option><option value="yes">あり（1回以上）</option></select></div><div id="basic-remainder-field"><label class="field-label" for="basic-remainder">割り算の余り</label><select id="basic-remainder"><option value="none">割り切れる</option><option value="yes">余りあり</option><option value="mixed">あり・なしを混ぜる</option></select></div><label class="field-label" for="basic-density">紙面の使い方</label><select id="basic-density"><option value="compact">ぎっしり（短い計算向け）</option><option value="standard">標準</option><option value="working">途中式のスペースを広く</option></select><p class="field-hint" id="basic-condition-note" role="status"></p><details><summary>この条件の問題例</summary><div id="basic-examples"></div></details>';
+ const box=document.createElement('div');box.id='basic-settings';box.innerHTML='<label class="field-label" for="basic-preset">おすすめセット</label><select id="basic-preset"><option value="custom">自由設定</option><option value="small">1桁の足し算</option><option value="carry">繰り上がりの足し算</option><option value="borrow">繰り下がりの引き算</option><option value="tables">九九</option><option value="inverse">2桁÷1桁（割り切れる）</option><option value="product">2桁×1桁</option><option value="remainder">余りのある割り算</option></select><div id="basic-level-field" hidden><label class="field-label" for="basic-level">難しさ</label><select id="basic-level"><option value="easy">基礎（1〜2手で解ける）</option><option value="medium">標準（少し長い計算）</option></select></div><div class="basic-digit-pair"><div><label class="field-label" id="basic-left-label" for="basic-left">左の数</label><select id="basic-left">'+digits+'</select></div><div><label class="field-label" id="basic-right-label" for="basic-right">右の数</label><select id="basic-right">'+digits+'</select></div></div><div id="basic-carry-field"><label class="field-label" id="basic-carry-label" for="basic-carry">繰り上がり</label><select id="basic-carry"><option value="mixed">なし・ありを混ぜる</option><option value="none">なし</option><option value="yes">あり（1回以上）</option></select></div><div id="basic-remainder-field"><label class="field-label" for="basic-remainder">割り算の余り</label><select id="basic-remainder"><option value="none">割り切れる</option><option value="yes">余りあり</option><option value="mixed">あり・なしを混ぜる</option></select></div><label class="field-label" for="basic-density">紙面の使い方</label><select id="basic-density"><option value="compact">ぎっしり（短い計算向け）</option><option value="standard">標準</option><option value="working">途中式のスペースを広く</option></select><p class="field-hint" id="basic-condition-note" role="status"></p><details><summary>この条件の問題例</summary><div id="basic-examples"></div></details>';
  document.getElementById('basic-type').after(box);
  const presets={small:['add',1,1,'mixed','none'],carry:['add',1,1,'yes','none'],borrow:['subtract',2,1,'yes','none'],tables:['multiply',1,1,'mixed','none'],inverse:['divide',2,1,'mixed','none'],product:['multiply',2,1,'mixed','none'],remainder:['divide',2,1,'mixed','yes']};
  function paint(){
   const c=basicSettings(),error=basicSettingError(c);box.hidden=$('practice-mode').value!=='basic';
+  const junior=isJuniorDrill(c.type);box.querySelector('.basic-digit-pair').style.display=junior?'none':'';$('basic-preset').style.display=junior?'none':'';box.querySelector('label[for="basic-preset"]').style.display=junior?'none':'';$('basic-level-field').hidden=!junior;
   $('basic-carry-field').hidden=!['add','subtract'].includes(c.type);$('basic-remainder-field').hidden=c.type!=='divide';
   $('basic-carry-label').textContent=c.type==='subtract'?'繰り下がり':'繰り上がり';$('basic-left-label').textContent=c.type==='divide'?'割られる数':'左の数';$('basic-right-label').textContent=c.type==='divide'?'割る数':'右の数';
-  $('basic-condition-note').textContent=error||'桁数の多い掛け算・割り算は、ぎっしりを選んでも途中式の余白を確保します。';
-  $('basic-examples').textContent=error?'条件を変更すると問題例が表示されます。':Array.from({length:3},()=>makeBasicProblem(c.type,c).q).join('　／　');
-  if(!box.hidden){$('recipe').textContent=basicDescription(c)+' · '+$('count').value+'問 × '+$('set_count').value+'セット';$('drill-hint').textContent='同じ問題が近くに並ぶのを抑え、答えが0になる引き算は少なめにします。条件によって問題の種類が少ない場合は、同じ問題が再登場します。';}
+  $('basic-condition-note').textContent=error||(junior?'答えを書く欄だけを並べます。途中式を書かせたいときは「途中式のスペースを広く」を選んでください。':'筆算が必要な大きさ（2桁×2桁、2桁で割る割り算など）は、ぎっしりでも書く余白を取ります。');
+  $('basic-examples').textContent=error?'条件を変更すると問題例が表示されます。':Array.from({length:3},()=>basicPlain(makeBasicProblem(c.type,c).q)).join('　／　');
+  if(!box.hidden){$('recipe').textContent=basicDescription(c)+' · '+$('count').value+'問 × '+$('set_count').value+'セット';$('drill-hint').textContent=junior?'同じ問題が近くに並ばないようにします。解答ページには途中式も付きます。':'同じ問題が近くに並ぶのを抑え、答えが0になる引き算は少なめにします。条件によって問題の種類が少ない場合は、同じ問題が再登場します。';}
  }
  const oldSync=syncSettings;syncSettings=function(){oldSync();paint();};
  const oldOutline=quantityOutline;quantityOutline=function(){if($('practice-mode').value!=='basic')return oldOutline();const c=basicSettings();return [{group:'basic',practiceType:c.type,basicConfig:c,weight:1,generate:()=>makeBasicProblem(c.type,c)}];};
  function refresh(){quantityCache.clear();clearEndpoint();changed();}
  $('basic-preset').addEventListener('change',()=>{const p=presets[$('basic-preset').value];if(p){['basic-type','basic-left','basic-right','basic-carry','basic-remainder'].forEach((id,i)=>$(id).value=String(p[i]));$('basic-density').value='compact';}refresh();});
- for(const id of ['basic-left','basic-right','basic-carry','basic-remainder','basic-density'])$(id).addEventListener('change',()=>{$('basic-preset').value='custom';refresh();});
+ for(const id of ['basic-left','basic-right','basic-carry','basic-remainder','basic-density','basic-level'])$(id).addEventListener('change',()=>{$('basic-preset').value='custom';refresh();});
  $('basic-type').addEventListener('change',()=>{$('basic-preset').value='custom';refresh();});
  const oldResolve=resolveQuantity;resolveQuantity=function(){if($('practice-mode').value==='basic'){const error=basicSettingError(basicSettings());if(error)throw new Error(error);}return oldResolve();};
  // Invalid combinations must remain editable without throwing from live recommendations.
@@ -6697,7 +6741,9 @@ function stepsFor(it){
 function boxHtml(it){
  if(it.heading)return '<div class="st-box st-heading">'+it.heading+'</div>';
  const st=stepsFor(it);
- return '<div class="st-box"><div class="st-q"><span class="st-no">'+esc(it.label)+'</span> '+it.q+'</div>'+(st.html?'<div class="st-steps">'+st.html+'</div>':'')+'<div class="st-ans"><span class="st-ans-mark">答</span> '+it.a+'</div></div>';
+ /* 「… =」で終わる計算問題は、途中式の「=」と重ならないように末尾の「=」を外す */
+ const q=String(it.q).replace(/\s*=\s*$/,'');
+ return '<div class="st-box"><div class="st-q"><span class="st-no">'+esc(it.label)+'</span> '+q+'</div>'+(st.html?'<div class="st-steps">'+st.html+'</div>':'')+'<div class="st-ans"><span class="st-ans-mark">答</span> '+it.a+'</div></div>';
 }
 /* 実際の大きさで測りながら、2段組のページに詰める */
 function render(items,headerHtml,sheetClass){
