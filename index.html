@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#7560c5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="プリント工房"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><title>プリント工房・改（都立入試対策つき）</title><meta name="claude:search" content="中学数学の計算プリントと都立入試対策プリントを作るツール。単元と難しさを選ぶか、生徒ごとに登録してまとめて作り、B5・A4・B4のPDFで保存する。問題用紙と解答・解説つきのワークシート作成ツール。">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#7560c5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="プリント工房"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><title>プリントぅーん</title><meta name="claude:search" content="中学数学の計算プリントと都立入試対策プリントを作るツール。単元と難しさを選ぶか、生徒ごとに登録してまとめて作り、B5・A4・B4のPDFで保存する。問題用紙と解答・解説つきのワークシート作成ツール。">
     <style>
         /* =========================================
            画面表示・プリントレイアウト
@@ -382,7 +382,7 @@ body.studio-playful button:not(:disabled):active{box-shadow:inset 0 2px 6px #4c3
 </head>
 <body>
 
-    <header class="app-header no-print"><a class="brand" href="#"><span class="brand-icon">▦</span> 計算プリント<span class="brand-sub">先生のためのプリント工房</span></a><span class="local-badge">登録不要・この端末で作成</span></header>
+    <header class="app-header no-print"><a class="brand" href="#"><span class="brand-icon">▦</span> プリントぅーん<span class="brand-sub">中学数学のプリントをつくる</span></a><span class="local-badge">登録不要・この端末で作成</span></header>
 <main class="workspace no-print">
 <aside class="settings">
 <div class="panel-heading"><span class="eyebrow">WORKSHEET BUILDER</span><h1>今日の練習を、<br>さっと一枚に。</h1><p>単元とレベルを選んで、問題・解答を作成。</p></div>
@@ -2713,7 +2713,7 @@ syncSettings();
  function freshTicket(){const [accent,soft,icon,name]=themes[modeSelect.value];document.body.style.setProperty('--studio-accent',accent);document.body.style.setProperty('--studio-soft',soft);$('ticket-icon').textContent=icon;const school=modeSelect.value==='standard'||modeSelect.value==='review',u=SkillUnits.find(u=>u.id===unit.value),diff={easy:'基礎',medium:'標準',hard:'発展'}[$('diff_level').value];$('ticket-title').textContent=school?u.label+' · '+name:name;const count=modeSelect.value==='mixed'?[...mixedConfig.values()].reduce((a,b)=>a+b,0):Number($('count').value);$('ticket-details').textContent=(school?u.grade+' / '+diff+' / ':'')+count+'問 × '+$('set_count').value+'セット';$('bench-symbol').textContent=school?symbols[u.id]:icon;}
  const paintSettings=syncSettings;syncSettings=function(){paintSettings();freshTicket();};freshTicket();
  panel.addEventListener('pointerdown',e=>{if(quiet||reduced.matches)return;const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),ink=document.createElement('span');ink.className='studio-ripple';ink.setAttribute('aria-hidden','true');ink.style.left=e.clientX-r.left+'px';ink.style.top=e.clientY-r.top+'px';b.append(ink);setTimeout(()=>ink.remove(),550);});
- function celebrate(){if(!uiState.made||uiState.dirty||$('print').disabled)return;clearTimeout(toastTimer);announce.textContent='✦ プリントができました。右の用紙で仕上がりを確認。';announce.classList.add('visible');toastTimer=setTimeout(()=>announce.classList.remove('visible'),2800);const paper=$('preview-paper');if(!quiet&&!reduced.matches){paper.animate([{opacity:.25,transform:'translateY(16px) rotate(.5deg)'},{opacity:1,transform:'translateY(0) rotate(0)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});const burst=document.createElement('div');burst.className='studio-burst';burst.setAttribute('aria-hidden','true');for(let i=0;i<9;i++){const bit=document.createElement('i');bit.style.setProperty('--i',i);burst.append(bit);}$('preview-stage').append(burst);setTimeout(()=>burst.remove(),850);}}
+ function celebrate(){if(!uiState.made||uiState.dirty||$('print').disabled)return;clearTimeout(toastTimer);announce.textContent='プリントができました。';announce.classList.add('visible');toastTimer=setTimeout(()=>announce.classList.remove('visible'),2800);const paper=$('preview-paper');if(!quiet&&!reduced.matches){paper.animate([{opacity:.25,transform:'translateY(16px) rotate(.5deg)'},{opacity:1,transform:'translateY(0) rotate(0)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});const burst=document.createElement('div');burst.className='studio-burst';burst.setAttribute('aria-hidden','true');for(let i=0;i<9;i++){const bit=document.createElement('i');bit.style.setProperty('--i',i);burst.append(bit);}$('preview-stage').append(burst);setTimeout(()=>burst.remove(),850);}}
  $('generate').addEventListener('click',celebrate);starter.addEventListener('click',celebrate);
 })();
 
@@ -5313,7 +5313,7 @@ function hook(){
  const g=$k('generate');if(g)g.addEventListener('click',()=>{current=null;timerReset();setTimeout(()=>{renderReview();renderTimer()},0)},true);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tab-answers,#tab-problems'))setTimeout(()=>{renderReview();renderTimer()},0)});
 }
-function init(){try{Object.defineProperty(window,'kaiActive',{value:()=>activeBundle,configurable:true})}catch(e){}setupPanel();setupSave();hook();document.title='プリント工房・改（都立入試対策つき）';}
+function init(){try{Object.defineProperty(window,'kaiActive',{value:()=>activeBundle,configurable:true})}catch(e){}setupPanel();setupSave();hook();document.title='プリントぅーん';}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0));else setTimeout(init,0);
 })();
 
@@ -7866,6 +7866,38 @@ window.KaiTopics={TOPICS,isTopic:ktIs,render:ktRender,paint:ktPaint};
 })();
 </script>
 <!-- kt-topics:end -->
+<!-- simple-ui:start -->
+<style id="simple-ui">
+/* 画面をシンプルに：同じことを2回聞く・言う所と、飾りだけの所を出さない */
+.paper-workbench,.recipe-ticket,#starter,.studio-motion,.studio-ripple,.studio-burst,.studio-next,.preview-heading .eyebrow,.preview-footer>span,#kai-save,.kai-save-tip{display:none!important}
+#empty-state h3{font-size:16px;margin:0 0 6px}
+#empty-state p{margin:0}
+/* まだ作っていない間は、ページ送り・問題/解答の切替・同じ案内文・「設定に戻る」を出さない */
+.preview-panel:has(#empty-state:not([hidden])) :is(#status,.preview-toolbar,.kai-back){display:none!important}
+@media (max-width:700px){.preview-heading{padding-inline:14px}}
+details.simple-time{margin-top:4px;border-top:1px solid #e3e0ea;padding-top:8px}
+details.simple-time>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+details.simple-time>summary small{font-weight:400;color:#5f5873}
+details.simple-time>summary::before{content:'▸';color:#5f5873;transition:transform .15s}
+details.simple-time[open]>summary::before{transform:rotate(90deg)}
+details.simple-time>summary::-webkit-details-marker{display:none}
+</style>
+<script id="simple-ui-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ /* 作る前の案内は一言だけにする */
+ const empty=$('empty-state');if(empty){const h=empty.querySelector('h3'),p=empty.querySelector('h3+p');if(h)h.textContent='まだプリントはありません';if(p)p.textContent='内容を選んで「プリントを作成」を押すと、ここに表示されます。';}
+ /* 目標タイムの細かい設定は、開いたときだけ見せる（印刷される目安の時間はそのまま） */
+ const pace=$('time-pace'),sec=pace&&pace.closest('section');
+ if(sec&&!sec.querySelector('details.simple-time')){
+  const h=sec.querySelector('h2'),d=document.createElement('details'),sum=document.createElement('summary');d.className='simple-time';
+  const now=()=>'<span>目標タイムの設定</span><small>'+(pace.selectedOptions[0]?pace.selectedOptions[0].text:'')+'</small>';
+  sum.innerHTML=now();d.append(sum);[...sec.children].filter(c=>c!==h).forEach(c=>d.append(c));if(h)h.hidden=true;sec.append(d);
+  pace.addEventListener('change',()=>{sum.innerHTML=now();});
+ }
+})();
+</script>
+<!-- simple-ui:end -->
 </body>
 <style id="touch-targets">
 @media screen{
