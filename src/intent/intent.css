@@ -1,0 +1,15 @@
+/* 「どんなプリント？」欄（画面だけ。プリントには出ない） */
+.kai-intent{margin:10px 12px 2px;padding:10px 12px 8px;border:1.5px solid #e2ddef;border-radius:14px;background:#fff}
+.kai-intent-h{display:block;font-size:14px;font-weight:700;color:#3f3a4d;margin:0 0 6px}
+.kai-intent-row{display:flex;gap:6px}
+.kai-intent-row input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid #c9c2dc;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;color:#2c2838;background:#fbfaff}
+.kai-intent-row input:focus{outline:2px solid var(--studio-accent,#7560c5);outline-offset:1px}
+.kai-intent .kai-intent-go,.kai-intent .kai-intent-go:focus,.kai-intent .kai-intent-go:active{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--studio-accent,#6a52c0);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.kai-intent-ex{display:flex;flex-wrap:nowrap;gap:6px;margin:8px -12px 0;padding:0 12px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.kai-intent-ex::-webkit-scrollbar{display:none}
+.kai-intent-ex button{min-height:44px;border:1px solid #d9d2f0;background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;color:#4a3d8f;cursor:pointer;white-space:nowrap;flex:none}
+.kai-intent-ex button:active{background:#f0ebff}
+.kai-intent-msg{margin:8px 2px 0;font-size:13px;line-height:1.5;color:#55506a;min-height:1.5em}
+.kai-intent-msg[data-state=ok]{color:#1f6b45;font-weight:600}
+.kai-intent-msg[data-state=warn]{color:#8a4b00}
+@media print{.kai-intent{display:none!important}}
