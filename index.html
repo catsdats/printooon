@@ -5440,7 +5440,7 @@ function setupUnits(){
   const all=units();const recent=store.get('kai-recent-units',[]).filter(id=>all.some(u=>u.id===id)).slice(0,4);
   const btn=u=>el('button',{type:'button','data-unit':u.id,'aria-pressed':String(unit.value===u.id),onclick:()=>{unit.value=u.id;unit.dispatchEvent(new Event('change',{bubbles:true}));paint()}},u.label);
   if(recent.length)box.append(el('div',{class:'kai-unit-row recent'},el('span',{class:'kai-grade',text:'最近'}),el('div',{class:'kai-unit-btns'},recent.map(id=>btn(all.find(u=>u.id===id))))));
-  for(const g of ['中1','中2','中3']){const us=all.filter(u=>u.grade===g);if(us.length)box.append(el('div',{class:'kai-unit-row'},el('span',{class:'kai-grade',text:g}),el('div',{class:'kai-unit-btns'},us.map(btn))))}
+  for(const g of ['中1','中2','中3']){const us=all.filter(u=>u.grade===g);if(!us.length)continue;const calc=us.filter(u=>!u.topic),other=us.filter(u=>u.topic);const kids=[];if(calc.length){if(other.length)kids.push(el('span',{class:'kai-sub',text:'計算'}));kids.push(...calc.map(btn))}if(other.length){kids.push(el('span',{class:'kai-sub',text:'文章題・関数・図形・データ'}));kids.push(...other.map(btn))}box.append(el('div',{class:'kai-unit-row'},el('span',{class:'kai-grade',text:g}),el('div',{class:'kai-unit-btns'},kids)))}
  };
  unit.addEventListener('change',paint);paint();
  const g=$s('generate');if(g)g.addEventListener('click',()=>{if(kind!=='unit'||batching)return;const ms=$s('practice-mode').value;if(ms!=='standard'&&ms!=='review')return;const r=store.get('kai-recent-units',[]).filter(x=>x!==unit.value);r.unshift(unit.value);store.set('kai-recent-units',r.slice(0,4));setTimeout(paint,0)});
@@ -5504,7 +5504,7 @@ function scopeOpts(unit){
  return out;
 }
 function sel(label,pairs,v,groups){const s=el('select',{'aria-label':label});
- if(groups){s.append(el('option',{value:''},'単元を選ぶ'));for(const g of ['中1','中2','中3']){const og=el('optgroup',{label:g});units().filter(u=>u.grade===g).forEach(u=>og.append(el('option',{value:u.id},u.label)));if(og.children.length)s.append(og)}}
+ if(groups){s.append(el('option',{value:''},'単元を選ぶ'));for(const g of ['中1','中2','中3'])for(const tp of [false,true]){const og=el('optgroup',{label:g+(tp?'（文章題・関数・図形・データ）':'（計算）')});units().filter(u=>u.grade===g&&!!u.topic===tp).forEach(u=>og.append(el('option',{value:u.id},u.label)));if(og.children.length)s.append(og)}}
  else pairs.forEach(([k,l])=>s.append(el('option',{value:k},l)));
  s.value=v==null?(pairs&&pairs[0]?pairs[0][0]:''):v;if(s.selectedIndex<0&&s.options.length)s.selectedIndex=0;return s}
 function itemSummary(it){
@@ -5666,6 +5666,1087 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<!-- kt-topics:start -->
+<style>
+/* 計算以外の単元の用紙 */
+.sheet.kt-sheet{display:flex;flex-direction:column;height:297mm;min-height:297mm;overflow:hidden;font-family:'MS Mincho','Hiragino Mincho ProN','Yu Mincho',serif;color:#000}
+.kt-sheet .sheet-header{flex:none;margin-bottom:5mm}
+.kt-sheet .sheet-header .title{font-size:19pt;letter-spacing:1px}
+.kt-sheet .drill-meta,.kt-sheet .drill-name{font-size:10.5pt;line-height:1.7;margin-top:1.5mm}
+.kt-sheet .kt-body{flex:1 1 auto;min-height:0;overflow:hidden;display:block}
+.kt-item{display:flex;gap:2.5mm;padding:3mm 0 3.5mm;border-bottom:0.3mm solid #bbb;break-inside:avoid;font-size:12.5pt;line-height:1.65}
+.kt-item:last-child{border-bottom:0}
+.kt-num{flex:none;width:7mm;height:7mm;border:0.35mm solid #000;border-radius:1mm;font:bold 11.5pt/7mm 'Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif;text-align:center;margin-top:0.6mm}
+.kt-main{flex:1;min-width:0}
+.kt-row{display:flex;gap:5mm;align-items:flex-start}
+.kt-left{flex:1;min-width:0}
+.kt-q{overflow-wrap:anywhere}
+.kt-fig{flex:none;padding-top:1mm}
+.kt-fig-wide{padding:2mm 0 0;display:flex;justify-content:center}
+.kt-fig svg,.kt-svg{display:block;overflow:visible}
+.kt-work{width:100%}
+.kt-ans{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2mm 5mm;margin-top:2mm}
+.kt-slot{display:inline-flex;align-items:flex-end;gap:1.5mm;white-space:nowrap}
+.kt-lab{font-size:11pt}
+.kt-box{display:inline-block;width:26mm;height:8mm;border-bottom:0.35mm solid #000}
+.kt-box-w{width:46mm}
+.kt-proofbox{position:relative;height:84mm;border:0.35mm solid #000;margin-top:3mm;border-radius:1mm}
+.kt-proofbox span{position:absolute;left:2mm;top:1mm;font-size:10.5pt}
+.kt-table{border-collapse:collapse;font-size:11.5pt;line-height:1.35}
+.kt-table th,.kt-table td{border:0.3mm solid #000;padding:1mm 2.4mm;text-align:center;font-weight:normal;white-space:nowrap}
+.kt-data{display:inline-block;margin:1mm 0;padding:0.8mm 2mm;border:0.3mm solid #666;border-radius:1mm;line-height:1.6}
+.kt-proof{margin:1.5mm 0;padding:2mm 3mm;border:0.3mm solid #666;border-radius:1mm;line-height:1.9}
+.kt-blank,.kt-blank-w{display:inline-block;min-width:9mm;padding:0 1.2mm;border:0.3mm solid #000;text-align:center;line-height:1.3;margin:0 0.6mm}
+.kt-nb{white-space:nowrap}
+.kt-aitem{font-size:11.5pt;line-height:1.6;padding:2.5mm 0 3mm}
+.kt-a{font-weight:bold;margin-bottom:1mm}
+.kt-ex{font-size:11pt;color:#222}
+.kt-a-sheet .kt-num{border-color:#555}
+/* 単元を選ぶ画面：計算とそれ以外を分けて見せる */
+.kai-unit-btns .kai-sub{flex-basis:100%;font-size:11px;color:#8d879b;margin:4px 0 -2px}
+.kai-unit-btns .kai-sub:first-child{margin-top:9px}
+</style>
+<script>
+/* 計算以外の単元（図形・関数・データ・文章題） */
+(function(){
+/* ===== 計算以外の単元（図形・関数・データなど）：問題の部品 ===== */
+let rnd=Math.random;
+const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const MI=s=>'<i>'+s+'</i>';
+const X=MI('x'),Y=MI('y');
+const mn=n=>n<0?'−'+Math.abs(n):String(n);            // 負の数の表示
+const pn=n=>n<0?'('+mn(n)+')':String(n);               // かっこつき
+function fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return mn(n);return (n<0?'−':'')+'<span class="frac"><span class="top">'+Math.abs(n)+'</span><span class="bottom">'+d+'</span></span>'}
+function frT(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?mn(n):mn(n)+'/'+d}
+const dec=(v,k=2)=>{const s=(Math.round(v*10**k)/10**k).toFixed(k);return s};
+/* 根号 √n を a√b に */
+function sq(n){let a=1,b=n;for(let k=2;k*k<=b;k++)while(b%(k*k)===0){a*=k;b/=k*k}return [a,b]}
+function rt(n,c=1){if(n===0)return '0';const [a,b]=sq(n);const k=a*c;return b===1?String(k):(k===1?'':k)+'√'+b}
+function rtT(n,c=1){return rt(n,c)}
+/* 一次式 ax+b の表示 */
+function lin(a,b,v='x',frac){ // a,b は [分子,分母] か整数
+ const F=t=>Array.isArray(t)?t:[t,1];const [an,ad]=F(a),[bn,bd]=F(b);let s='';
+ if(an){const g=gcd(an,ad),n=an/g,d=ad/g;s+=(d===1?(n===1?'':n===-1?'−':mn(n)):fr(n,d))+MI(v)}
+ if(bn){const g=gcd(bn,bd),n=bn/g,d=bd/g;const t=d===1?String(Math.abs(n)):fr(Math.abs(n),d);s+=s?(n<0?' − ':' + ')+t:(n<0?'−':'')+t}
+ return s||'0'}
+const strip=h=>String(h).replace(/<\/?i>/g,'').replace(/<span class="frac"><span class="top">([^<]*)<\/span><span class="bottom">([^<]*)<\/span><\/span>/g,'$1/$2').replace(/<sup>([^<]*)<\/sup>/g,'^$1').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+const cf=n=>n===1?'':n===-1?'−':mn(n);   // 文字の係数
+const sup=n=>'<sup>'+n+'</sup>';
+const ol=s=>s; // 線分の表記はそのまま
+const KANA=['ア','イ','ウ','エ','オ','カ','キ','ク'];
+
+/* ---------- 図（単位はmm。プレゼン属性で描くのでPDFでもそのまま） ---------- */
+const V=(x,y)=>({x,y});
+const vadd=(a,b)=>V(a.x+b.x,a.y+b.y),vsub=(a,b)=>V(a.x-b.x,a.y-b.y),vmul=(a,k)=>V(a.x*k,a.y*k);
+const vlen=a=>Math.hypot(a.x,a.y),vdist=(a,b)=>vlen(vsub(a,b)),vunit=a=>vmul(a,1/(vlen(a)||1)),vperp=a=>V(-a.y,a.x),vdot=(a,b)=>a.x*b.x+a.y*b.y;
+const vmid=(a,b)=>V((a.x+b.x)/2,(a.y+b.y)/2);
+const vrot=(a,deg)=>{const t=deg*Math.PI/180;return V(a.x*Math.cos(t)-a.y*Math.sin(t),a.x*Math.sin(t)+a.y*Math.cos(t))};
+function vint(p1,p2,p3,p4){const d1=vsub(p2,p1),d2=vsub(p4,p3);const den=d1.x*d2.y-d1.y*d2.x;if(Math.abs(den)<1e-9)return null;const t=((p3.x-p1.x)*d2.y-(p3.y-p1.y)*d2.x)/den;return vadd(p1,vmul(d1,t))}
+const r1=n=>Math.round(n*100)/100;
+const FONT="'Times New Roman','Hiragino Mincho ProN','Yu Mincho','MS Mincho',serif";
+class Fig{
+ constructor(){this.g=[];this.pts=[];this.top=[]}
+ /* 数学の座標(上が+)で作った点を画面座標(mm)へ：sc=1単位の長さ */
+ seg(a,b,o={}){this.g.push('<line x1="'+r1(a.x)+'" y1="'+r1(a.y)+'" x2="'+r1(b.x)+'" y2="'+r1(b.y)+'" stroke="'+(o.col||'#000')+'" stroke-width="'+(o.w||0.35)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+' stroke-linecap="round"/>');if(!o.nob)this.pts.push(a,b);return this}
+ poly(ps,o={}){this.g.push('<'+(o.open?'polyline':'polygon')+' points="'+ps.map(p=>r1(p.x)+','+r1(p.y)).join(' ')+'" fill="'+(o.fill||'none')+'" stroke="'+(o.col||'#000')+'" stroke-width="'+(o.w||0.35)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+' stroke-linejoin="round"/>');if(!o.nob)this.pts.push(...ps);return this}
+ path(d,o={}){this.g.push('<path d="'+d+'" fill="'+(o.fill||'none')+'" stroke="'+(o.col||'#000')+'" stroke-width="'+(o.w||0.35)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+'/>');return this}
+ circ(c,r,o={}){this.g.push('<circle cx="'+r1(c.x)+'" cy="'+r1(c.y)+'" r="'+r1(r)+'" fill="'+(o.fill||'none')+'" stroke="'+(o.col||'#000')+'" stroke-width="'+(o.w||0.35)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+'/>');this.pts.push(V(c.x-r,c.y-r),V(c.x+r,c.y+r));return this}
+ dot(p,o={}){this.g.push('<circle cx="'+r1(p.x)+'" cy="'+r1(p.y)+'" r="'+(o.r||0.75)+'" fill="'+(o.col||'#000')+'"/>');this.pts.push(p);return this}
+ text(p,s,o={}){const fs=o.size||3.6;s=String(s).replace(/<i>(.*?)<\/i>/g,'<tspan font-style="italic">$1</tspan>');this.top.push('<text x="'+r1(p.x)+'" y="'+r1(p.y+fs*0.36)+'" font-size="'+fs+'" font-family="'+FONT+'" text-anchor="'+(o.anchor||'middle')+'"'+(o.italic?' font-style="italic"':'')+(o.bold?' font-weight="bold"':'')+' fill="'+(o.col||'#000')+'">'+s+'</text>');const w=fs*0.55*String(s).replace(/<[^>]+>/g,'').length;const ax=o.anchor==='start'?0:o.anchor==='end'?-w:-w/2;this.pts.push(V(p.x+ax,p.y-fs*0.6),V(p.x+ax+w,p.y+fs*0.6));return this}
+ /* 点pのラベルを、from(点か点の配列)から離れる向きに置く */
+ lab(p,s,from,d=3.4,o={}){let dir;if(Array.isArray(from)){const c=V(sum(from.map(q=>q.x))/from.length,sum(from.map(q=>q.y))/from.length);dir=vunit(vsub(p,c))}else if(from&&from.x!==undefined)dir=vunit(vsub(p,from));else dir=from&&from.dir?from.dir:V(0,-1);if(!isFinite(dir.x)||vlen(dir)<0.5)dir=V(0,-1);return this.text(vadd(p,vmul(dir,d)),s,o)}
+ /* 頂点Vで A→B の小さい方の角に弧と文字 */
+ ang(Vt,A,B,s,o={}){const r=o.r||4.2;const a0=Math.atan2(A.y-Vt.y,A.x-Vt.x),a1=Math.atan2(B.y-Vt.y,B.x-Vt.x);let d=a1-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  const n=o.n||1;for(let k=0;k<n;k++){const rr=r+k*0.8;const s0=vadd(Vt,V(rr*Math.cos(a0),rr*Math.sin(a0))),e0=vadd(Vt,V(rr*Math.cos(a0+d),rr*Math.sin(a0+d)));this.g.push('<path d="M'+r1(s0.x)+' '+r1(s0.y)+' A'+r1(rr)+' '+r1(rr)+' 0 0 '+(d>0?1:0)+' '+r1(e0.x)+' '+r1(e0.y)+'" fill="none" stroke="#000" stroke-width="0.3"/>')}
+  if(s){const deg=Math.abs(d)*180/Math.PI;const rr=r+(o.td||(deg<30?4.6:deg<50?3.6:3));const m=a0+d/2;this.text(vadd(Vt,V(rr*Math.cos(m),rr*Math.sin(m))),s,{size:o.size||3.3,italic:/^[a-z]$/.test(s)})}return this}
+ right(Vt,A,B,s=2.2){const u=vunit(vsub(A,Vt)),w=vunit(vsub(B,Vt));const a=vadd(Vt,vmul(u,s)),b=vadd(a,vmul(w,s)),c=vadd(Vt,vmul(w,s));this.g.push('<polyline points="'+r1(a.x)+','+r1(a.y)+' '+r1(b.x)+','+r1(b.y)+' '+r1(c.x)+','+r1(c.y)+'" fill="none" stroke="#000" stroke-width="0.3"/>');return this}
+ /* 等しい長さの印（n本線） */
+ tick(a,b,n=1){const m=vmid(a,b),u=vunit(vsub(b,a)),p=vperp(u);for(let k=0;k<n;k++){const c=vadd(m,vmul(u,(k-(n-1)/2)*0.9));this.seg(vadd(c,vmul(p,1.4)),vsub(c,vmul(p,1.4)),{w:0.3,nob:1})}return this}
+ /* 線分の長さなどを線分の外側に書く（awayから離れる側） */
+ side(a,b,s,away,d=3.2,o={}){const m=vmid(a,b);let p=vperp(vunit(vsub(b,a)));if(away&&vdot(p,vsub(m,away))<0)p=vmul(p,-1);return this.text(vadd(m,vmul(p,d)),s,o)}
+ arcP(c,r,a0,a1,o={}){/* 角度は画面の向き（度、時計回りが+） */const t0=a0*Math.PI/180,t1=a1*Math.PI/180;const s=vadd(c,V(r*Math.cos(t0),r*Math.sin(t0))),e=vadd(c,V(r*Math.cos(t1),r*Math.sin(t1)));const large=Math.abs(a1-a0)>180?1:0;this.g.push('<path d="M'+r1(s.x)+' '+r1(s.y)+' A'+r1(r)+' '+r1(r)+' 0 '+large+' '+(a1>a0?1:0)+' '+r1(e.x)+' '+r1(e.y)+'" fill="'+(o.fill||'none')+'" stroke="'+(o.col||'#000')+'" stroke-width="'+(o.w||0.35)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+'/>');if(!o.nob){this.pts.push(s,e);for(let t=Math.ceil(Math.min(a0,a1)/90)*90;t<=Math.max(a0,a1);t+=90)this.pts.push(vadd(c,V(r*Math.cos(t*Math.PI/180),r*Math.sin(t*Math.PI/180))))}return this}
+ arrow(a,b,o={}){this.seg(a,b,o);const u=vunit(vsub(b,a)),p=vperp(u),h=o.h||1.8;this.poly([b,vadd(vsub(b,vmul(u,h)),vmul(p,h*0.45)),vsub(vsub(b,vmul(u,h)),vmul(p,h*0.45))],{fill:o.col||'#000',w:0.1,col:o.col||'#000',nob:1});return this}
+ svg(o={}){const pad=o.pad==null?1.6:o.pad;const xs=this.pts.map(p=>p.x),ys=this.pts.map(p=>p.y);const x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,W=Math.max(...xs)-x0+pad,H=Math.max(...ys)-y0+pad;
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="kt-svg" viewBox="'+r1(x0)+' '+r1(y0)+' '+r1(W)+' '+r1(H)+'" width="'+r1(W)+'mm" height="'+r1(H)+'mm" style="width:'+r1(W)+'mm;height:'+r1(H)+'mm">'+this.g.join('')+this.top.join('')+'</svg>'}
+}
+/* 座標平面（方眼つき）。xr=[最小,最大] u=1目盛りのmm */
+function plane(xr,yr,u=4.2,o={}){
+ const f=new Fig();const T=p=>V(p.x*u,-p.y*u);f.T=T;f.u=u;f.xr=xr;f.yr=yr;
+ if(o.grid!==false){for(let x=xr[0];x<=xr[1];x++)f.seg(T(V(x,yr[0])),T(V(x,yr[1])),{w:0.15,col:'#9a9a9a'});for(let y=yr[0];y<=yr[1];y++)f.seg(T(V(xr[0],y)),T(V(xr[1],y)),{w:0.15,col:'#9a9a9a'})}
+ f.arrow(T(V(xr[0]-0.4,0)),T(V(xr[1]+0.7,0)),{w:0.4});f.arrow(T(V(0,yr[0]-0.4)),T(V(0,yr[1]+0.7)),{w:0.4});
+ f.text(vadd(T(V(xr[1]+0.7,0)),V(1.8,2.6)),'x',{italic:1,size:3.4});f.text(vadd(T(V(0,yr[1]+0.7)),V(2.6,0.6)),'y',{italic:1,size:3.4});f.text(vadd(T(V(0,0)),V(-2,2.6)),'O',{italic:1,size:3.2});
+ const step=o.step||5;if(o.nums!==false){for(let x=xr[0];x<=xr[1];x++)if(x&&x%step===0)f.text(vadd(T(V(x,0)),V(0,3)),mn(x),{size:2.8});for(let y=yr[0];y<=yr[1];y++)if(y&&y%step===0)f.text(vadd(T(V(0,y)),V(-2.4,0)),mn(y),{size:2.8,anchor:'end'})}
+ return f}
+/* 関数 fn を [a,b] で描く（範囲外は切る） */
+function plot(f,fn,a,b,o={}){const T=f.T,[y0,y1]=[f.yr[0]-0.3,f.yr[1]+0.3];let pts=[],segs=[];const n=o.n||160;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);if(isFinite(y)&&y>=y0&&y<=y1)pts.push(T(V(x,y)));else{if(pts.length>1)segs.push(pts);pts=[]}}if(pts.length>1)segs.push(pts);for(const s of segs)f.poly(s,{open:1,w:o.w||0.5,col:o.col,dash:o.dash,nob:1});return f}
+
+/* ---------- 単元の登録 ---------- */
+const TOPICS=[];
+function topic(id,grade,label,sym,skills){TOPICS.push({id,grade,label,sym,skills:skills.map(([sid,slabel,why,gen])=>({id:sid,label:slabel,why,gen}))})}
+const LV=d=>({easy:0,medium:1,hard:2})[d]??(typeof d==='number'?d:1);
+
+/* ===== 中1 ===== */
+const P=(q,a,ex,o={})=>Object.assign({q,a,ex},o);
+const eqLines=(...l)=>l.join('<br>');
+const yen=n=>n.toLocaleString('ja-JP');
+const ITEMS=[['えんぴつ','本'],['あめ','個'],['色紙','枚'],['カード','枚']];
+
+topic('t1_eqword','中1','方程式の文章題','文',[
+ ['cost','代金の問題','個数を x とおいて代金の式を作る',d=>{
+  if(d===0){const a=pick([80,90,120,130,150]),n=R(3,8),b=pick([100,120,150]),T=a*n+b;
+   return P(`1個${a}円のパンを何個かと、${b}円のジュースを1本買ったら、代金は${yen(T)}円でした。パンを何個買いましたか。`,`${n}個`,eqLines(`パンを ${X} 個買ったとすると`,`${a}${X} + ${b} = ${T}`,`${a}${X} = ${T-b}`,`${X} = ${n}`))}
+  if(d===1){let a,b,n,x;do{a=pick([60,80,90,100,120,150]);b=pick([50,70,80,110,130,140]);n=R(8,15);x=R(2,n-2)}while(a===b);const T=a*x+b*(n-x);
+   return P(`1個${a}円のりんごと1個${b}円のみかんを合わせて${n}個買ったら、代金は${yen(T)}円でした。りんごを何個買いましたか。`,`${x}個`,eqLines(`りんごを ${X} 個買ったとすると、みかんは (${n} − ${X}) 個`,`${a}${X} + ${b}(${n} − ${X}) = ${T}`,`${a-b>0?'':'−'}${Math.abs(a-b)===1?'':Math.abs(a-b)}${X} = ${T-b*n}`,`${X} = ${x}`,`みかんは ${n-x} 個で、問題に合っている。`))}
+  let a,b,k,x,pay,T;do{a=pick([60,80,90,100,120]);b=pick([110,120,130,150,160]);k=R(1,3);x=R(2,5);T=a*(x+k)+b*x;pay=Math.ceil((T+1)/500)*500}while(a===b||pay-T<20);
+  return P(`1本${a}円のペンと1冊${b}円のノートを買います。ペンをノートより${k}本多く買い、${yen(pay)}円出したら、おつりは${pay-T}円でした。ノートを何冊買いましたか。`,`${x}冊`,eqLines(`ノートを ${X} 冊買ったとすると、ペンは (${X} + ${k}) 本`,`${a}(${X} + ${k}) + ${b}${X} = ${pay} − ${pay-T}`,`${a+b}${X} + ${a*k} = ${T}`,`${a+b}${X} = ${T-a*k}`,`${X} = ${x}`))}],
+ ['share','過不足の問題','配り方を2通り式にして等しいとおく',d=>{
+  const [it,u]=pick(ITEMS);let a,c,r1,r2,x;
+  for(;;){a=R(2,6);c=a+R(1,3);
+   if(d===0){r1=R(2,9);r2=-R(2,9)}else if(d===1){if(R(0,1)){r1=-R(2,9);r2=-R(r1*-1+1,r1*-1+12)}else{r1=R(2,9);r2=-R(1,12)}}else{r1=R(3,20);r2=R(1,r1-1)}
+   x=(r2-r1)/(a-c);if(Number.isInteger(x)&&x>=4&&x<=16)break}
+  const N=a*x+r1;const say=r=>r>0?`${r}${u}余り`:r<0?`${-r}${u}足りません`:'ちょうど配れます';
+  const say2=r=>r>0?`${r}${u}余ります`:r<0?`${-r}${u}足りません`:'ちょうど配れます';
+  const t=r=>r>0?` + ${r}`:r<0?` − ${-r}`:'';
+  return P(`何人かの子どもに${it}を配ります。1人に${a}${u}ずつ配ると${say(r1).replace('足りません','足りず')}、1人に${c}${u}ずつ配ると${say2(r2)}。子どもの人数と${it}の数を求めなさい。`,`子ども ${x}人、${it} ${N}${u}`,eqLines(`子どもの人数を ${X} 人とすると、${it}の数は2通りに表せる`,`${a}${X}${t(r1)} = ${c}${X}${t(r2)}`,`${cf(a-c)}${X} = ${mn(r2-r1)}`,`${X} = ${x}`,`${it}は ${a}×${x}${t(r1)} = ${N}（${u}）`),{blanks:['人数','数']})}],
+ ['speed','速さの問題','道のり＝速さ×時間、時間＝道のり÷速さ',d=>{
+  if(d===0){let a,b,x,t;do{a=pick([3,4,5,6]);b=pick([2,3,4,6,12]);x=R(2,12)*a*b/gcd(a,b);t=x/a+x/b}while(a===b||x>24||t>6||!Number.isInteger(t));
+   return P(`A地点とB地点の間を往復しました。行きは時速${a}km、帰りは時速${b}kmで歩いたら、往復で${t}時間かかりました。A地点とB地点の間の道のりを求めなさい。`,`${x}km`,eqLines(`道のりを ${X} km とすると`,`${fr(1,a).replace('1','<i>x</i>')} + ${fr(1,b).replace('1','<i>x</i>')} = ${t}`,`両辺に ${a*b/gcd(a,b)} をかけて ${a*b/gcd(a,b)/a===1?'':a*b/gcd(a,b)/a}${X} + ${a*b/gcd(a,b)/b===1?'':a*b/gcd(a,b)/b}${X} = ${t*a*b/gcd(a,b)}`,`${X} = ${x}`))}
+  if(d===1){let a,b,x,t;do{a=pick([50,60,70,80]);b=pick([150,180,200,240,250]);const L=a*b/gcd(a,b);x=L*R(1,4);t=x/a-x/b}while(!Number.isInteger(t)||x>3000||t<4);
+   const L=a*b/gcd(a,b);return P(`家から図書館まで、分速${a}mで歩くと、分速${b}mで自転車で行くより${t}分多くかかります。家から図書館までの道のりを求めなさい。`,`${yen(x)}m`,eqLines(`道のりを ${X} m とすると`,`${fr(1,a).replace('>1<','><i>x</i><')} − ${fr(1,b).replace('>1<','><i>x</i><')} = ${t}`,`両辺に ${L} をかけて ${L/a===1?'':L/a}${X} − ${L/b===1?'':L/b}${X} = ${t*L}`,`${X} = ${x}`))}
+  let a,b,t,x;do{a=pick([50,60,70,80]);b=pick([150,180,200,210,240]);t=R(5,15);x=a*t/(b-a)}while(!Number.isInteger(x)||x<2);
+  return P(`弟が家を出発してから${t}分後に、兄が同じ道を追いかけました。弟は分速${a}m、兄は分速${b}mで進むとき、兄は出発してから何分後に弟に追いつきますか。`,`${x}分後`,eqLines(`兄が出発してから ${X} 分後に追いつくとすると、2人の進んだ道のりは等しい`,`${a}(${X} + ${t}) = ${b}${X}`,`${a}${X} + ${a*t} = ${b}${X}`,`${b-a}${X} = ${a*t}`,`${X} = ${x}`,`このとき家から ${yen(b*x)}m の地点で、問題に合っている。`))}],
+ ['ratio','年齢・割合の問題','何年後・原価などを x とおく',d=>{
+  if(d===0){let p,c,k,x;do{c=R(3,12);k=pick([2,3,4]);p=R(28,48);x=(p-k*c)/(k-1)}while(!Number.isInteger(x)||x<1||x>20);
+   return P(`現在、父は${p}歳、子どもは${c}歳です。父の年齢が子どもの年齢の${k}倍になるのは何年後ですか。`,`${x}年後`,eqLines(`${X} 年後とすると`,`${p} + ${X} = ${k}(${c} + ${X})`,`${p} + ${X} = ${k*c} + ${k}${X}`,`${cf(1-k)}${X} = ${mn(k*c-p)}`,`${X} = ${x}`))}
+  if(d===1){let w,x,b;do{w=R(1,4);x=R(8,60)*100;b=x*(10-w)/10}while(!Number.isInteger(b));
+   return P(`ある品物を定価の${w}割引きで買ったら、代金は${yen(b)}円でした。この品物の定価を求めなさい。`,`${yen(x)}円`,eqLines(`定価を ${X} 円とすると`,`${X} × ${fr(10-w,10)} = ${b}`,`${X} = ${b} × ${fr(10,10-w)} = ${x}`))}
+  let up,off,x,pr;do{up=R(2,5);off=R(1,up-1);x=R(4,30)*100;pr=x*(10+up)*(10-off)/100-x}while(!Number.isInteger(pr)||pr<=0);
+  return P(`ある品物に、原価の${up}割の利益を見込んで定価をつけましたが、売れないので定価の${off}割引きで売ったところ、利益は${yen(pr)}円でした。この品物の原価を求めなさい。`,`${yen(x)}円`,eqLines(`原価を ${X} 円とすると、定価は ${fr(10+up,10)}${X} 円、売り値は ${fr(10+up,10)}${X} × ${fr(10-off,10)} 円`,`${fr((10+up)*(10-off),100)}${X} − ${X} = ${pr}`,`${fr((10+up)*(10-off)-100,100)}${X} = ${pr}`,`${X} = ${x}`))}]
+]);
+
+/* --- 比例と反比例（グラフ・利用） --- */
+function g1line(f,a,col){plot(f,x=>a*x,f.xr[0],f.xr[1],{w:0.55,col});return f}
+topic('t1_propg','中1','比例・反比例のグラフと利用','比',[
+ ['readgraph','グラフから式を求める','通る点の座標を読んで a を求める',d=>{
+  const f=plane([-6,6],[-6,6],4.2);let ans=[],ex=[];
+  const lines=[];
+  if(d<2){const p=d===0?pick([1,2]):pick([3,4,5]);let q;do{q=R(-6,6)}while(q===0||(d===1&&gcd(p,q)!==1)||(d===0&&q%p!==0));const q2=q;const a=[q2,p];
+   plot(f,x=>q2/p*x,-6,6,{w:0.55});f.dot(f.T(V(p,q2)));const lab=f.T(V(6,6*q2/p));
+   ans.push('<i>y</i> = '+lin(a,0));ex.push(`グラフは点 (${p}, ${mn(q2)}) を通るので、<i>y</i> = <i>ax</i> に代入して ${mn(q2)} = ${p===1?'':p}<i>a</i>、<i>a</i> = ${fr(q2,p)}`);
+   return P('右の図の直線は比例のグラフです。このグラフの式を求めなさい。',ans[0],ex.join('<br>'),{fig:f.svg()})}
+  const k=pick([4,6,8,12,-6,-8,-12]);const ps=[];for(let x=1;x<=6;x++)if(k%x===0&&Math.abs(k/x)<=6)ps.push(x);const px=pick(ps);
+  plot(f,x=>k/x,0.2,6.6,{w:0.55});plot(f,x=>k/x,-6.6,-0.2,{w:0.55});f.dot(f.T(V(px,k/px)));
+  let p;do{p=pick([1,2,3])}while(false);let q;do{q=R(-6,6)}while(!q||q*k>0===false&&false);q=k>0?-R(1,6):R(1,6);const g=gcd(p,q);
+  plot(f,x=>q/p*x,-6,6,{w:0.55});f.dot(f.T(V(p,q)));
+  f.text(vadd(f.T(V(5.4,k/5.4)),V(0,k>0?-3:3)),'②',{size:3.2});f.text(vadd(f.T(V(p*5/Math.max(p,Math.abs(q)*5/6),q*5/Math.max(p,Math.abs(q)*5/6))),V(3,0)),'①',{size:3.2});
+  return P('右の図で、①は比例のグラフ、②は反比例のグラフです。①、②の式をそれぞれ求めなさい。',`① <i>y</i> = ${lin([q,p],0)}　② <i>y</i> = ${k<0?'−':''}${fr(Math.abs(k),1)}/<i>x</i>`.replace(/(\d+)\/<i>x<\/i>/,'<span class="frac"><span class="top">$1</span><span class="bottom"><i>x</i></span></span>'),
+   `① 点 (${p}, ${mn(q)}) を通るので <i>a</i> = ${fr(q,p)}<br>② 点 (${px}, ${mn(k/px)}) を通るので <i>a</i> = ${px} × ${pn(k/px)} = ${mn(k)}`,{fig:f.svg(),blanks:['①','②']})}],
+ ['draw','グラフをかく','原点ともう1点（反比例は何点か）をとる',d=>{
+  const f=plane([-6,6],[-6,6],4.2);const g=plane([-6,6],[-6,6],4.2);let cases;
+  if(d===0){const a=pick([2,3,-1,-2]);let b;do{b=pick([1,-3,3,-1,2])}while(b===a);cases=[[a,1],[b,1]]}
+  else if(d===1){cases=shuffle([[2,3],[-3,2],[1,2],[-2,3],[3,4],[-1,3]]).slice(0,2)}
+  else cases=[[pick([1,-1])*pick([2,3]),pick([3,4])].map((v,i)=>v),'inv'];
+  const parts=[],ex=[];
+  if(cases[1]!=='inv'){cases.forEach(([n,dd],i)=>{plot(g,x=>n/dd*x,-6,6,{w:0.6});const ex2=dd===1?n:n;const lx=Math.min(6,6*dd/Math.abs(n))*0.9;g.text(vadd(g.T(V(lx,n/dd*lx)),V(3,0)),i?'(2)':'(1)',{size:3});parts.push(`(${i+1}) <i>y</i> = ${lin([n,dd],0)}`);ex.push(`(${i+1}) 原点と点 (${dd}, ${mn(n)}) を通る直線`)})}
+  else{const [n,dd]=cases[0];const k=pick([6,-6,12,-8,8]);plot(g,x=>n/dd*x,-6,6,{w:0.6});plot(g,x=>k/x,0.2,6.6,{w:0.6});plot(g,x=>k/x,-6.6,-0.2,{w:0.6});
+   const pts=[];for(let x=-6;x<=6;x++)if(x&&k%x===0&&Math.abs(k/x)<=6){pts.push(`(${mn(x)}, ${mn(k/x)})`);g.dot(g.T(V(x,k/x)),{r:0.6})}
+   parts.push(`(1) <i>y</i> = ${lin([n,dd],0)}`,`(2) <i>y</i> = ${k<0?'−':''}<span class="frac"><span class="top">${Math.abs(k)}</span><span class="bottom"><i>x</i></span></span>`);ex.push(`(1) 原点と点 (${dd}, ${mn(n)}) を通る直線`,`(2) 点 ${pts.join('、')} などを通るなめらかな曲線（2つに分かれる）`)}
+  return P('次の関数のグラフを右の図にかきなさい。<br>'+parts.join('　'),'右の図',ex.join('<br>'),{fig:f.svg(),afig:g.svg(),draw:1})}],
+ ['use','比例・反比例の利用','y を x の式で表してから考える',d=>{
+  if(d===0){const it=pick([['くぎ',20,'g'],['画びょう',50,'g'],['紙',100,'g']]);const n=it[1],w=R(2,9)*n/10*pick([1,2]);const W=w*R(8,30);const cnt=W/w*n;
+   if(!Number.isInteger(cnt)||!Number.isInteger(w*10))return null;
+   return P(`同じ${it[0]}${n}${it[0]==='紙'?'枚':'本'}の重さをはかったら${w}gでした。この${it[0]}全部の重さをはかったら${W}gでした。${it[0]}は全部で約何${it[0]==='紙'?'枚':'本'}ありますか。`,`約${cnt}${it[0]==='紙'?'枚':'本'}`,eqLines(`${X}${it[0]==='紙'?'枚':'本'}の重さを ${Y} g とすると、${Y} は ${X} に比例し、${Y} = ${fr(w*10,n*10)}${X}`,`${Y} = ${W} のとき ${W} = ${fr(w*10,n*10)}${X}、${X} = ${cnt}`))}
+  if(d===1){const a=pick([24,30,36,40,48]),b=pick([2,3,4,5]);const ab=a*b;const cs=[12,15,16,18,20,24,30,40,45,48,60].filter(c=>c!==a&&ab%c===0);const c=pick(cs);
+   return P(`歯の数が${a}の歯車Aが毎分${b}回転し、それにかみ合う歯車Bがあります。Bの歯の数を${X}、毎分の回転数を${Y}とするとき、${Y}を${X}の式で表しなさい。また、Bの歯の数が${c}のとき、Bは毎分何回転しますか。`,`${Y} = <span class="frac"><span class="top">${ab}</span><span class="bottom"><i>x</i></span></span>、毎分${ab/c}回転`,eqLines(`かみ合う歯の数は等しいので ${X}${Y} = ${a}×${b} = ${ab}`,`${Y} = ${ab}/${X}（反比例）`,`${X} = ${c} のとき ${Y} = ${ab/c}`),{blanks:['式','回転数']})}
+  const L=pick([1200,1500,1800,2400]);const vs=[40,50,60,75,80,100,120,150].filter(v=>L%v===0);const v=pick(vs);
+  return P(`家から${yen(L)}m離れた駅まで、分速${X} mで進むと${Y}分かかります。${Y}を${X}の式で表しなさい。また、${L/v}分で着くには分速何mで進めばよいですか。`,`${Y} = <span class="frac"><span class="top">${L}</span><span class="bottom"><i>x</i></span></span>、分速${v}m`,eqLines(`時間 ＝ 道のり ÷ 速さ より ${Y} = ${L}/${X}`,`${Y} = ${L/v} のとき ${L/v} = ${L}/${X}、${X} = ${v}`),{blanks:['式','速さ']})}],
+ ['coord','座標と点','x 座標、y 座標の順に書く',d=>{
+  if(d===0){const f=plane([-5,5],[-5,5],4.4);const names=['A','B','C','D'];const used=new Set();const pts=names.map(n=>{let x,y;do{x=R(-5,5);y=R(-5,5)}while(!x||!y||used.has(x+','+y));used.add(x+','+y);return [n,x,y]});
+   pts.forEach(([n,x,y])=>{f.dot(f.T(V(x,y)));f.text(vadd(f.T(V(x,y)),V(2.2,-2.2)),n,{size:3.3})});
+   return P('右の図の点A、B、C、Dの座標を答えなさい。',pts.map(([n,x,y])=>`${n}(${mn(x)}, ${mn(y)})`).join('　'),'点から x 軸、y 軸に垂直に下ろした目もりを読む。',{fig:f.svg(),blanks:['A','B','C','D']})}
+  if(d===1){let x,y;do{x=R(-6,6);y=R(-6,6)}while(!x||!y);const kinds=[['x軸',x,-y],['y軸',-x,y],['原点',-x,-y]];
+   return P(`点A(${mn(x)}, ${mn(y)}) について、次の点の座標を答えなさい。<br>(1) x軸について対称な点　(2) y軸について対称な点　(3) 原点について対称な点`,kinds.map((k,i)=>`(${i+1}) (${mn(k[1])}, ${mn(k[2])})`).join('　'),'x軸について対称 → y座標の符号が変わる。y軸について対称 → x座標の符号が変わる。原点について対称 → 両方の符号が変わる。',{blanks:['(1)','(2)','(3)']})}
+  const k=pick([6,8,12,16,18,20,24]);let c=0;for(let x=1;x<=k;x++)if(k%x===0)c++;
+  return P(`反比例 ${Y} = <span class="frac"><span class="top">${k}</span><span class="bottom"><i>x</i></span></span> のグラフ上の点で、x座標、y座標がともに整数である点は何個ありますか。`,`${2*c}個`,`${X}が ${k} の約数のとき ${Y} も整数になる。正の約数は ${c} 個（${range(1,k).filter(x=>k%x===0).join('、')}）で、負の数も同じ数あるので ${2*c} 個。`)}]
+]);
+
+/* --- 平面図形 --- */
+const ANGS=[30,45,60,72,90,120,135,144,150,210,240,270];
+function piCoef(n,d){const g=gcd(n,d);n/=g;d/=g;return (d===1?(n===1?'':n):fr(n,d))+'π'}
+function sectorFig(r,th,opt={}){const f=new Fig();const R0=26;const c=V(0,0);const a0=-90-th/2+ (opt.rot||0);const A=vadd(c,V(R0*Math.cos(a0*Math.PI/180),R0*Math.sin(a0*Math.PI/180))),B=vadd(c,V(R0*Math.cos((a0+th)*Math.PI/180),R0*Math.sin((a0+th)*Math.PI/180)));
+ f.seg(c,A).seg(c,B).arcP(c,R0,a0,a0+th,{w:0.45});f.dot(c,{r:0.6});f.lab(c,'O',th>180?vsub(c,vsub(vmid(A,B),c)):vmid(A,B),3.2,{italic:1});if(opt.rl)f.side(c,A,opt.rl,B);f.arcP(c,5,a0,a0+th,{w:0.3,nob:1});if(opt.al){const m=(a0+th/2)*Math.PI/180,rr=th<50?9.5:8.6;f.text(vadd(c,V(rr*Math.cos(m),rr*Math.sin(m))),opt.al,{size:3.3})}
+ if(opt.arc){opt.arc=strip(opt.arc);const m=(a0+th/2)*Math.PI/180;f.text(vadd(c,V((R0+5)*Math.cos(m),(R0+5)*Math.sin(m))),opt.arc,{size:3.2})}return f.svg()}
+topic('t1_plane','中1','平面図形（おうぎ形・移動・作図）','形',[
+ ['sector','おうぎ形の弧と面積','弧＝2πr×a/360、面積＝πr²×a/360',d=>{
+  if(d<=1){const th=d===0?pick([45,60,90,120,135,150]):pick([72,144,210,240,270,300]);const r=pick(d===0?[3,4,6,8,9,12]:[5,6,9,10,12,15]);
+   return P(`半径${r}cm、中心角${th}°のおうぎ形の弧の長さと面積を求めなさい。（円周率はπ）`,`弧 ${piCoef(2*r*th,360)} cm、面積 ${piCoef(r*r*th,360)} cm${sup(2)}`,eqLines(`弧 ＝ 2π × ${r} × ${fr(th,360)} = ${piCoef(2*r*th,360)}（cm）`,`面積 ＝ π × ${r}${sup(2)} × ${fr(th,360)} = ${piCoef(r*r*th,360)}（cm${sup(2)}）`),{fig:sectorFig(r,th,{rl:r+'cm',al:th+'°'}),blanks:['弧','面積']})}
+  let r,th,l;do{r=pick([3,4,5,6,8,9,10,12]);th=pick([40,60,72,80,90,100,108,120,135,144,150,160,200,216,240]);l=[2*r*th,360]}while(!Number.isInteger(2*r*th/360*2));
+  return P(`半径${r}cm、弧の長さ ${piCoef(l[0],l[1])} cm のおうぎ形の中心角と面積を求めなさい。`,`中心角 ${th}°、面積 ${piCoef(r*r*th,360)} cm${sup(2)}`,eqLines(`中心角を ${X}° とすると 2π × ${r} × ${fr(1,360).replace('>1<','><i>x</i><')} = ${piCoef(l[0],l[1])}`,`${X} = ${th}`,`面積 ＝ ${fr(1,2)} × 弧 × 半径 ＝ ${fr(1,2)} × ${piCoef(l[0],l[1])} × ${r} = ${piCoef(r*r*th,360)}（cm${sup(2)}）`),{fig:sectorFig(r,th,{rl:r+'cm',al:'?',arc:piCoef(l[0],l[1])+'cm'}),blanks:['中心角','面積']})}],
+ ['move','図形の移動','頂点を1つずつ移してから結ぶ',d=>{
+  const W=12,H=9,u=4.6;let tri,res,desc,mk;
+  for(let tries=0;tries<200;tries++){
+   const bx=d===0?R(1,4):R(1,5),by=R(1,H-4);tri=[[bx,by],[bx+R(1,3),by+R(2,3)],[bx+R(2,4),by+R(0,1)]].map(([x,y])=>[x,y]);
+   if(d===0){const dx=R(3,6),dy=R(-2,2);res=tri.map(([x,y])=>[x+dx,y+dy]);desc='矢印 PQ の向きと長さだけ平行移動';mk={dx,dy}}
+   else if(d===1){if(R(0,1)){const lx=Math.max(...tri.map(p=>p[0]))+R(1,2);res=tri.map(([x,y])=>[2*lx-x,y]);desc='直線 ℓ を対称の軸として対称移動';mk={lx}}else{const o=[Math.max(...tri.map(p=>p[0]))+1,R(2,H-2)];res=tri.map(([x,y])=>[2*o[0]-x,2*o[1]-y]);desc='点 O を中心として 180° 回転移動';mk={o}}}
+   else{const o=[R(4,8),R(2,7)];const cw=R(0,1);res=tri.map(([x,y])=>{const dx=x-o[0],dy=y-o[1];return cw?[o[0]+dy,o[1]-dx]:[o[0]-dy,o[1]+dx]});desc=`点 O を中心として時計の針の回転${cw?'と同じ':'と反対の'}向きに 90° 回転移動`;mk={o}}
+   const bb=a=>[Math.min(...a.map(p=>p[0])),Math.max(...a.map(p=>p[0])),Math.min(...a.map(p=>p[1])),Math.max(...a.map(p=>p[1]))];const [a0,a1,b0,b1]=bb(tri),[c0,c1,d0,d1]=bb(res);const apart=a1<c0||c1<a0||b1<d0||d1<b0;
+   if(apart&&res.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H)&&tri.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H))break}
+  const mkfig=(withRes)=>{const f=new Fig();const T=([x,y])=>V(x*u,(H-y)*u);for(let x=0;x<=W;x++)f.seg(T([x,0]),T([x,H]),{w:0.15,col:'#999'});for(let y=0;y<=H;y++)f.seg(T([0,y]),T([W,y]),{w:0.15,col:'#999'});
+   f.poly(tri.map(T),{w:0.5});['A','B','C'].forEach((n,i)=>f.lab(T(tri[i]),n,tri.map(T),3,{size:3.2}));
+   if(mk.dx!==undefined){const p=[0.5+0,H-0.5],q=[p[0]+mk.dx,p[1]+mk.dy];const pp=[p[0],Math.min(H,Math.max(0,p[1]))];f.arrow(T(pp),T([pp[0]+mk.dx,pp[1]+mk.dy]),{w:0.45});f.text(vadd(T(pp),V(-2,-2)),'P',{size:3});f.text(vadd(T([pp[0]+mk.dx,pp[1]+mk.dy]),V(2,-2)),'Q',{size:3})}
+   if(mk.lx!==undefined){f.seg(T([mk.lx,-0.3]),T([mk.lx,H+0.3]),{w:0.5});f.text(vadd(T([mk.lx,H]),V(2,-2)),'ℓ',{size:3.4,italic:1})}
+   if(mk.o){f.dot(T(mk.o),{r:0.8});f.text(vadd(T(mk.o),V(2.2,2.4)),'O',{size:3.2})}
+   if(withRes){f.poly(res.map(T),{w:0.5});["A'","B'","C'"].forEach((n,i)=>f.lab(T(res[i]),n,res.map(T),3,{size:3.2}))}
+   return f.svg()};
+  if(mk.dx!==undefined){/* 矢印は図形と重ならないよう左上に。重なる時も読みやすさ優先 */}
+  return P(`右の図の△ABCを、${desc}させた△A'B'C'をかきなさい。`,'右の図',`各頂点を同じきまりで移して、A'、B'、C' を結ぶ。`,{fig:mkfig(false),afig:mkfig(true),draw:1})}],
+ ['construct','基本の作図','コンパスで同じ長さをとって交点を作る',d=>conGen(d)]
+]);
+/* 作図：図は画面座標（mm） */
+function circX(c1,r1_,c2,r2_){const dd=vdist(c1,c2);const a=(r1_*r1_-r2_*r2_+dd*dd)/(2*dd);const h=Math.sqrt(Math.max(0,r1_*r1_-a*a));const m=vadd(c1,vmul(vsub(c2,c1),a/dd));const p=vperp(vunit(vsub(c2,c1)));return [vadd(m,vmul(p,h)),vsub(m,vmul(p,h))]}
+function arcAround(f,c,r,p,span=18){const a=Math.atan2(p.y-c.y,p.x-c.x)*180/Math.PI;f.arcP(c,r,a-span,a+span,{w:0.3,col:'#555',nob:1});return f}
+function perpBis(f,A,B){const r=vdist(A,B)*0.68;const [p,q]=circX(A,r,B,r);arcAround(f,A,r,p);arcAround(f,A,r,q);arcAround(f,B,r,p);arcAround(f,B,r,q);const u=vunit(vsub(q,p));return [vsub(p,vmul(u,6)),vadd(q,vmul(u,6)),p,q]}
+function conGen(d){
+ const rot=R(-25,25);const Rt=p=>vrot(p,rot);
+ const t=d===0?pick(['bis','ang']):d===1?pick(['perp','ang','bis']):pick(['eqd','tan','perpOn']);
+ const f=new Fig(),g=new Fig();const both=(fn)=>{fn(f);fn(g)};let q,ex;
+ const box=(pts)=>{for(const F of [f,g])F.pts.push(...pts)};
+ if(t==='bis'){const A=Rt(V(-17,4)),B=Rt(V(17,-4));both(F=>{F.seg(A,B,{w:0.45});F.dot(A).dot(B);F.lab(A,'A',B,3.4);F.lab(B,'B',A,3.4)});const [s,e]=perpBis(g,A,B);g.seg(s,e,{w:0.45});box([V(-22,-22),V(22,22)]);
+  q='線分ABの垂直二等分線を作図しなさい。';ex='A、Bを中心として等しい半径の円をかき、その2つの交点を通る直線をひく。'}
+ if(t==='ang'){const th=R(50,110);const O=V(-18,12);const X1=vadd(O,V(40,0)),Y1=vadd(O,vrot(V(40,0),-th));both(F=>{F.seg(O,X1,{w:0.45}).seg(O,Y1,{w:0.45});F.lab(O,'O',vmid(X1,Y1),3.4);F.text(vadd(X1,V(2.5,0)),'X',{size:3.4});F.text(vadd(Y1,vmul(vunit(vsub(Y1,O)),3)),'Y',{size:3.4})});
+  const r=14;const P1=vadd(O,V(r,0)),P2=vadd(O,vrot(V(r,0),-th));g.arcP(O,r,-th-8,8,{w:0.3,col:'#555',nob:1});const r2=r*0.9;const [z]=circX(P1,r2,P2,r2).sort((a,b)=>vdist(b,O)-vdist(a,O));arcAround(g,P1,r2,z,14);arcAround(g,P2,r2,z,14);g.seg(O,vadd(O,vmul(vunit(vsub(z,O)),42)),{w:0.45});
+  q='∠XOYの二等分線を作図しなさい。';ex='Oを中心とする円とOX、OYの交点をとり、その2点を中心として等しい半径の円をかく。その交点とOを結ぶ。'}
+ if(t==='perp'){const L1=V(-25,8),L2=V(25,8);const Pp=V(R(-8,8),-14);both(F=>{F.seg(L1,L2,{w:0.45});F.text(vadd(L2,V(2.5,-1)),'ℓ',{size:3.6,italic:1});F.dot(Pp);F.text(vadd(Pp,V(-3,-1.5)),'P',{size:3.4})});
+  const r=26;const [a,b]=[V(Pp.x-Math.sqrt(r*r-22*22),8),V(Pp.x+Math.sqrt(r*r-22*22),8)];g.arcP(Pp,r,90-35,90+35,{w:0.3,col:'#555',nob:1});const [z]=circX(a,r*0.9,b,r*0.9).sort((p,q2)=>q2.y-p.y);arcAround(g,a,r*0.9,z,12);arcAround(g,b,r*0.9,z,12);g.seg(vadd(Pp,V(0,-4)),vadd(z,V(0,3)),{w:0.45});
+  q='点Pを通り、直線ℓに垂直な直線を作図しなさい。';ex='Pを中心とする円とℓの交点を2つとり、その2点を中心として等しい半径の円をかく。その交点とPを通る直線をひく。'}
+ if(t==='eqd'){const L1=V(-28,10),L2=V(28,10);const A=V(R(-16,-6),R(-16,-8)),B=V(R(6,18),R(-6,2));both(F=>{F.seg(L1,L2,{w:0.45});F.text(vadd(L2,V(2.5,-1)),'ℓ',{size:3.6,italic:1});F.dot(A).dot(B);F.lab(A,'A',V(A.x,20),3.2);F.lab(B,'B',V(B.x,20),3.2)});
+  const [s,e,p,qq]=perpBis(g,A,B);const Px=vint(s,e,L1,L2);g.seg(p,Px,{w:0.3,dash:'1.2 1'});g.dot(Px);g.text(vadd(Px,V(0,3.6)),'P',{size:3.2});
+  q='直線ℓ上にあって、2点A、Bから等しい距離にある点Pを作図しなさい。';ex='2点から等しい距離にある点は、線分ABの垂直二等分線上にある。垂直二等分線とℓの交点がP。'}
+ if(t==='tan'){const O=V(0,0),r=15;const a=R(200,330);const A=V(r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180));both(F=>{F.circ(O,r,{w:0.45});F.dot(O).dot(A);F.text(vadd(O,V(-2.4,2.6)),'O',{size:3.2});F.lab(A,'A',vsub(A,vrot(vsub(A,O),40)),3.6)});
+  const u=vunit(vsub(A,O));const ext=vadd(A,vmul(u,15));g.seg(O,ext,{w:0.3,dash:'1.2 1'});const [s,e]=perpBis(g,vsub(A,vmul(u,9)),vadd(A,vmul(u,9)));g.seg(vsub(A,vmul(vperp(u),26)),vadd(A,vmul(vperp(u),26)),{w:0.45});box([V(-30,-30),V(30,30)]);
+  q='円Oの周上の点Aを接点とする接線を作図しなさい。';ex='直線OAをひき、点Aを通りOAに垂直な直線をひく（接線は接点を通る半径に垂直）。'}
+ if(t==='perpOn'){const A=V(-24,6),B=V(24,6);const Pp=V(R(-10,10),6);both(F=>{F.seg(A,B,{w:0.45});F.dot(Pp);F.text(vadd(Pp,V(0,3.6)),'P',{size:3.2});F.text(vadd(B,V(2.5,-1)),'ℓ',{size:3.6,italic:1})});
+  const r=9;const a=V(Pp.x-r,6),b=V(Pp.x+r,6);g.arcP(Pp,r,-185,5,{w:0.3,col:'#555',nob:1});const r2=15;const [z]=circX(a,r2,b,r2).sort((p,q2)=>p.y-q2.y);arcAround(g,a,r2,z,12);arcAround(g,b,r2,z,12);g.seg(Pp,vadd(z,V(0,-6)),{w:0.45});
+  const ang=pick([45,30]);
+  if(ang===45){/* 45° まで */const z2=vadd(Pp,V(0,-20));}
+  box([V(-28,-26),V(28,14)]);
+  q='直線ℓ上の点Pを通り、ℓに垂直な直線を作図しなさい。';ex='Pを中心とする円とℓの交点を2つとり、その2点を中心として等しい半径の円をかく。その交点とPを結ぶ（180°の角の二等分線）。'}
+ box([V(-24,-20),V(24,18)]);
+ return P(q,'右の図',ex,{fig:f.svg({pad:3}),afig:g.svg({pad:3}),draw:1})}
+
+/* --- 空間図形 --- */
+/* 斜投影（キャビネット図）：奥行き方向 (cos30,−sin30)*0.5 */
+function obl(x,y,z,s=1){return V((x+z*0.45*0.866)*s,(-y-z*0.45*0.5)*s)}
+function prismFig(base,h,s,lab=[]){/* base: [[x,z],...] in floor, 高さ h */const f=new Fig();const B=base.map(([x,z])=>obl(x,0,z,s)),T=base.map(([x,z])=>obl(x,h,z,s));
+ const n=base.length;/* 隠れる辺：奥側の頂点（zが最大）に接する辺を点線 */const zmax=Math.max(...base.map(p=>p[1]));const hid=i=>base[i][1]===zmax&&base.filter(p=>p[1]===zmax).length===1;
+ for(let i=0;i<n;i++){const j=(i+1)%n;f.seg(T[i],T[j],{w:0.4});f.seg(B[i],B[j],{w:0.4,dash:(hid(i)||hid(j))?'1.2 1':null});f.seg(B[i],T[i],{w:0.4,dash:hid(i)?'1.2 1':null})}
+ return {f,B,T}}
+function cylFig(r,h,s,cone){const f=new Fig();s=Math.max(s,10/r);if(h*s>52)s=Math.max(52/h,Math.min(s,10/r));const rx=r*s,ry=r*s*0.4,H=h*s;const c0=V(0,0),c1=V(0,-H);
+ f.path(`M${-rx} 0 A${rx} ${ry} 0 0 0 ${rx} 0`,{w:0.4});f.path(`M${-rx} 0 A${rx} ${ry} 0 0 1 ${rx} 0`,{w:0.35,dash:'1.2 1'});
+ if(cone){f.seg(V(-rx,0),c1,{w:0.4}).seg(V(rx,0),c1,{w:0.4})}else{f.path(`M${-rx} ${-H} A${rx} ${ry} 0 1 0 ${rx} ${-H} A${rx} ${ry} 0 1 0 ${-rx} ${-H}`,{w:0.4});f.seg(V(-rx,0),V(-rx,-H),{w:0.4}).seg(V(rx,0),V(rx,-H),{w:0.4})}
+ f.pts.push(V(-rx,ry),V(rx,-H-ry));return {f,rx,ry,H}}
+topic('t1_solid','中1','空間図形（体積・表面積・位置関係）','立',[
+ ['volume','体積','柱体＝底面積×高さ、錐体＝1/3×底面積×高さ',d=>{
+  if(d===0){if(R(0,1)){const a=R(3,8),b=R(3,7),h=R(4,10);const {f,B,T}=prismFig([[0,0],[a,0],[a,b],[0,b]],h,4.6);f.side(B[0],B[1],a+'cm',T[0]);f.side(B[1],B[2],b+'cm',B[0],3.2);f.side(B[0],T[0],h+'cm',B[1]);
+    return P('右の図の直方体の体積を求めなさい。',`${a*b*h} cm${sup(3)}`,`${a} × ${b} × ${h} = ${a*b*h}（cm${sup(3)}）`,{fig:f.svg()})}
+   const r=R(2,6),h=R(4,10);const {f,rx,H}=cylFig(r,h,3.4);f.seg(V(0,0),V(rx,0),{w:0.3});f.dot(V(0,0),{r:0.5});f.text(V(rx/2,-1.7),r+'cm',{size:3});f.text(V(rx+2,-H/2),h+'cm',{size:3.2,anchor:'start'});
+   return P('右の図の円柱の体積を求めなさい。（円周率はπ）',`${r*r*h}π cm${sup(3)}`,`π × ${r}${sup(2)} × ${h} = ${r*r*h}π（cm${sup(3)}）`,{fig:f.svg()})}
+  if(d===1){if(R(0,1)){const r=R(2,6),h=pick([3,4,5,6,8,9,12]);const {f,rx,H}=cylFig(r,h,3.4,1);f.seg(V(0,0),V(rx,0),{w:0.3});f.seg(V(0,0),V(0,-H),{w:0.3,dash:'1.2 1'});f.right(V(0,0),V(rx,0),V(0,-H),1.8);f.text(V(rx/2,-1.7),r+'cm',{size:3});f.text(V(-1.5,-H/2),h+'cm',{size:3.2,anchor:'end'});
+    return P('右の図の円錐の体積を求めなさい。（円周率はπ）',`${piCoef(r*r*h,3)} cm${sup(3)}`,`${fr(1,3)} × π × ${r}${sup(2)} × ${h} = ${piCoef(r*r*h,3)}（cm${sup(3)}）`,{fig:f.svg()})}
+   const a=pick([3,4,5,6,8]),h=pick([3,4,6,7,9,10]);const f=new Fig();const s=3.4;const b=[[0,0],[a,0],[a,a],[0,a]].map(([x,z])=>obl(x,0,z,s));const top=obl(a/2,h,a/2,s);
+   f.seg(b[0],b[1]).seg(b[1],b[2]).seg(b[2],b[3],{dash:'1.2 1'}).seg(b[3],b[0],{dash:'1.2 1'});b.forEach((p,i)=>f.seg(p,top,{dash:i===3?'1.2 1':null}));const foot=obl(a/2,0,a/2,s);f.seg(top,foot,{dash:'1.2 1',w:0.3});f.side(b[0],b[1],a+'cm',top);
+   return P(`右の図は、底面が1辺${a}cmの正方形で、高さが${h}cmの正四角錐です。体積を求めなさい。`,`${a*a*h/3===Math.round(a*a*h/3)?a*a*h/3:frT(a*a*h,3)} cm${sup(3)}`.replace(/(\d+)\/(\d+)/,(m,p,q)=>fr(+p,+q)),`${fr(1,3)} × ${a}${sup(2)} × ${h} = ${fr(a*a*h,3)}（cm${sup(3)}）`,{fig:f.svg()})}
+  const r=pick([3,6,9]);if(R(0,1))return P(`半径${r}cmの球の体積と表面積を求めなさい。（円周率はπ）`,`体積 ${4*r*r*r/3}π cm${sup(3)}、表面積 ${4*r*r}π cm${sup(2)}`,eqLines(`体積 ＝ ${fr(4,3)}π × ${r}${sup(3)} = ${4*r*r*r/3}π（cm${sup(3)}）`,`表面積 ＝ 4π × ${r}${sup(2)} = ${4*r*r}π（cm${sup(2)}）`),{blanks:['体積','表面積']});
+  const r2=pick([3,6]);const h=pick([4,5,8]);return P(`底面の半径が${r2}cm、高さが${h}cmの円柱の上に、同じ半径の半球をのせた立体の体積を求めなさい。（円周率はπ）`,`${r2*r2*h+2*r2*r2*r2/3}π cm${sup(3)}`,eqLines(`円柱：π × ${r2}${sup(2)} × ${h} = ${r2*r2*h}π`,`半球：${fr(4,3)}π × ${r2}${sup(3)} × ${fr(1,2)} = ${2*r2*r2*r2/3}π`,`合計 ${r2*r2*h+2*r2*r2*r2/3}π（cm${sup(3)}）`))}],
+ ['surface','表面積','展開図を考えて、底面積＋側面積',d=>{
+  if(d===0){const a=R(2,6),b=R(3,7),c=R(3,9);return P(`縦${a}cm、横${b}cm、高さ${c}cmの直方体の表面積を求めなさい。`,`${2*(a*b+b*c+c*a)} cm${sup(2)}`,`(${a}×${b} + ${b}×${c} + ${c}×${a}) × 2 = ${2*(a*b+b*c+c*a)}（cm${sup(2)}）`)}
+  if(d===1){const r=R(2,5),h=R(3,10);const {f,rx,H}=cylFig(r,h,3.4);f.seg(V(0,0),V(rx,0),{w:0.3});f.text(V(rx/2,-1.7),r+'cm',{size:3});f.text(V(rx+2,-H/2),h+'cm',{size:3.2,anchor:'start'});
+   return P('右の図の円柱の表面積を求めなさい。（円周率はπ）',`${2*r*r+2*r*h}π cm${sup(2)}`,eqLines(`底面積 π × ${r}${sup(2)} = ${r*r}π を2つ`,`側面は 縦 ${h}、横 2π × ${r} の長方形で ${2*r*h}π`,`${2*r*r}π + ${2*r*h}π = ${2*r*r+2*r*h}π（cm${sup(2)}）`),{fig:f.svg()})}
+  let r,l;do{r=R(2,6);l=R(r+2,15)}while(360*r%l!==0);const {f,rx,H}=cylFig(r,Math.sqrt(l*l-r*r),2.6,1);f.seg(V(0,0),V(rx,0),{w:0.3});f.text(V(rx/2,-1.7),r+'cm',{size:3});f.text(vadd(vmid(V(rx,0),V(0,-H)),V(2.5,0)),l+'cm',{size:3.2,anchor:'start'});
+  return P(`右の図は、母線の長さが${l}cm、底面の半径が${r}cmの円錐です。展開図で側面になるおうぎ形の中心角と、この円錐の表面積を求めなさい。（円周率はπ）`,`中心角 ${360*r/l}°、表面積 ${r*r+r*l}π cm${sup(2)}`,eqLines(`おうぎ形の弧 ＝ 底面の円周 ＝ ${2*r}π`,`中心角 ＝ 360° × ${fr(2*r,2*l)} = ${360*r/l}°`,`側面積 ＝ π × ${l}${sup(2)} × ${fr(r,l)} = ${r*l}π、底面積 ${r*r}π`,`表面積 ${r*r+r*l}π（cm${sup(2)}）`),{fig:f.svg(),blanks:['中心角','表面積']})}],
+ ['position','直線や平面の位置関係','平行・交わる・ねじれの位置を見分ける',d=>{
+  const cub=d<2;const s=4;let V3,E,names,faces;
+  if(cub){const a=6,b=4,c=4;names=['A','B','C','D','E','F','G','H'];V3=[[0,c,0],[a,c,0],[a,c,b],[0,c,b],[0,0,0],[a,0,0],[a,0,b],[0,0,b]];E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]}
+  else{names=['A','B','C','D','E','F'];V3=[[0,5,0],[6,5,0],[2,5,4],[0,0,0],[6,0,0],[2,0,4]];E=[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]];faces=[[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]]}
+  const f=new Fig();const Pp=V3.map(([x,y,z])=>obl(x,y,z,s));const hidV=cub?7:5;
+  E.forEach(([i,j])=>f.seg(Pp[i],Pp[j],{w:0.4,dash:(i===hidV||j===hidV)?'1.2 1':null}));const LD=cub?[[-1,-0.6],[0.75,0.75],[0.8,-0.8],[-0.3,-1],[-1,0.6],[0,1],[1,0.3],[0.8,-0.8]]:[[-1,-0.3],[1,-0.3],[0,-1],[-1,0.4],[1,0.4],[0.9,-0.7]];names.forEach((n,i)=>f.text(vadd(Pp[i],vmul(vunit(V(...LD[i])),3.4)),n,{size:3.3}));
+  const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const dir=([i,j])=>sub(V3[j],V3[i]);const par=(e1,e2)=>cross(dir(e1),dir(e2)).every(v=>Math.abs(v)<1e-9);const share=(e1,e2)=>e1.some(v=>e2.includes(v));
+  const eN=e=>'辺'+names[e[0]]+names[e[1]];const tgt=pick(E);
+  const lineInt=(e1,e2)=>{if(share(e1,e2))return true;if(par(e1,e2))return false;const n=cross(dir(e1),dir(e2));return Math.abs(dot3(sub(V3[e2[0]],V3[e1[0]]),n))<1e-9};
+  const kind=d===0?pick(['par','skew']):d===1?pick(['skew','perpF','parF']):pick(['skew','perpF','parE']);
+  let q,list;
+  if(kind==='par'){list=E.filter(e=>e!==tgt&&par(e,tgt)).map(eN);q=`${eN(tgt)}と平行な辺をすべて答えなさい。`}
+  if(kind==='skew'){list=E.filter(e=>e!==tgt&&!par(e,tgt)&&!lineInt(e,tgt)).map(eN);q=`${eN(tgt)}とねじれの位置にある辺をすべて答えなさい。`}
+  const nrm=fc=>cross(sub(V3[fc[1]],V3[fc[0]]),sub(V3[fc[2]],V3[fc[0]]));const fN=fc=>'面'+fc.map(i=>names[i]).join('');
+  let tf=pick(faces);
+  if(kind==='perpF'){list=E.filter(e=>cross(dir(e),nrm(tf)).every(v=>Math.abs(v)<1e-9)).map(eN);q=`${fN(tf)}に垂直な辺をすべて答えなさい。`}
+  if(kind==='parF'){list=E.filter(e=>Math.abs(dot3(dir(e),nrm(tf)))<1e-9&&!e.every(v=>tf.includes(v))&&!e.some(v=>tf.includes(v))).map(eN);q=`${fN(tf)}と平行な辺をすべて答えなさい。`}
+  if(kind==='parE'){list=faces.filter(fc=>Math.abs(dot3(dir(tgt),nrm(fc)))<1e-9&&!tgt.some(v=>fc.includes(v))).map(fN);q=`${eN(tgt)}と平行な面をすべて答えなさい。`}
+  if(!list.length)return null;
+  return P(`右の図は${cub?'直方体':'三角柱'}です。${q}`,list.join('、'),kind==='skew'?'平行でなく、交わらない辺がねじれの位置にある。':kind==='perpF'?'面のどの直線とも垂直に交わる辺を探す。':'面と交わらない辺（面）を探す。',{fig:f.svg()})}],
+ ['rotate','回転体','回転させると円柱・円錐になる',d=>{
+  const s=4.6;const f=new Fig();let a,b,c,ans,ex,q;
+  if(d===0){a=R(2,5);b=R(3,7);/* 長方形 横a 縦b を辺(縦)を軸に */const p=[V(0,0),V(a*s,0),V(a*s,-b*s),V(0,-b*s)];f.poly(p,{w:0.45});f.seg(V(0,2.5),V(0,-b*s-5),{w:0.4,dash:'3 1 0.6 1'});f.text(V(-2,-b*s-4),'ℓ',{size:3.4,italic:1});f.text(V(a*s/2+1,3.6),a+'cm',{size:3.2});f.side(p[1],p[2],b+'cm',p[0]);
+   q='右の図の長方形を、直線ℓを軸として1回転させてできる立体の体積を求めなさい。（円周率はπ）';ans=`${a*a*b}π cm${sup(3)}`;ex=`底面の半径 ${a}cm、高さ ${b}cm の円柱になる。π × ${a}${sup(2)} × ${b} = ${a*a*b}π（cm${sup(3)}）`}
+  else if(d===1){a=R(2,6);b=pick([3,4,5,6,9]);const p=[V(0,0),V(a*s,0),V(0,-b*s)];f.poly(p,{w:0.45});f.right(p[0],p[1],p[2],1.8);f.seg(V(0,2.5),V(0,-b*s-5),{w:0.4,dash:'3 1 0.6 1'});f.text(V(-2,-b*s-4),'ℓ',{size:3.4,italic:1});f.text(V(a*s/2+1,3.6),a+'cm',{size:3.2});f.text(V(-1.8,-b*s/2),b+'cm',{size:3.2,anchor:'end'});
+   q='右の図の直角三角形を、直線ℓを軸として1回転させてできる立体の体積を求めなさい。（円周率はπ）';ans=`${piCoef(a*a*b,3)} cm${sup(3)}`;ex=`底面の半径 ${a}cm、高さ ${b}cm の円錐になる。${fr(1,3)} × π × ${a}${sup(2)} × ${b} = ${piCoef(a*a*b,3)}（cm${sup(3)}）`}
+  else{a=R(2,5);b=R(2,5);c=pick([3,6]);/* 直角台形：下底a 上（円錐部分）: 長方形 a×b の上に高さ c の円錐 */const p=[V(0,0),V(a*s,0),V(a*s,-b*s),V(0,-(b+c)*s)];f.poly(p,{w:0.45});f.seg(V(0,2.5),V(0,-(b+c)*s-5),{w:0.4,dash:'3 1 0.6 1'});f.text(V(-2,-(b+c)*s-4),'ℓ',{size:3.4,italic:1});f.text(V(a*s/2+1,3.6),a+'cm',{size:3.2});f.side(p[1],p[2],b+'cm',p[0]);f.seg(p[2],V(0,-b*s),{w:0.25,dash:'1 1'});f.text(V(-1.5,-(b+c/2)*s),c+'cm',{size:3,anchor:'end'});
+   q='右の図の台形を、直線ℓを軸として1回転させてできる立体の体積を求めなさい。（円周率はπ）';ans=`${piCoef(3*a*a*b+a*a*c,3)} cm${sup(3)}`;ex=eqLines(`円柱（半径${a}、高さ${b}）と円錐（半径${a}、高さ${c}）を合わせた立体`,`π × ${a}${sup(2)} × ${b} + ${fr(1,3)} × π × ${a}${sup(2)} × ${c} = ${piCoef(3*a*a*b+a*a*c,3)}（cm${sup(3)}）`)}
+  return P(q,ans,ex,{fig:f.svg()})}]
+]);
+
+/* --- データの活用（中1） --- */
+function median(a){const s=a.slice().sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+const nice=v=>Number.isInteger(v)?String(v):String(Math.round(v*100)/100);
+function histFig(cls,freq,o={}){const f=new Fig();const bw=7,hu=o.hu||3;const n=freq.length;const mx=Math.max(...freq);
+ const top=Math.ceil(mx/2)*2;for(let y=0;y<=top;y+=2){f.seg(V(0,-y*hu),V(n*bw,-y*hu),{w:0.15,col:'#999',nob:1});f.text(V(-1.5,-y*hu),String(y),{size:2.8,anchor:'end'})}
+ freq.forEach((v,i)=>{if(v)f.poly([V(i*bw,0),V(i*bw,-v*hu),V((i+1)*bw,-v*hu),V((i+1)*bw,0)],{w:0.4,fill:'#e8e8e8'})});
+ f.seg(V(0,0),V(n*bw+2,0),{w:0.4});f.seg(V(0,0),V(0,-top*hu-2),{w:0.4});
+ for(let i=0;i<=n;i++)f.text(V(i*bw,3),String(cls[0]+cls[1]*i),{size:2.7});f.text(V(n*bw+2,6.5),o.unit||'',{size:2.8,anchor:'end'});f.text(V(-1,-top*hu-4.5),'(人)',{size:2.8});
+ f.pts.push(V(-6,-top*hu-6),V(n*bw+4,8));return f.svg()}
+function freqTable(rows,head){return '<table class="kt-table"><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'}
+topic('t1_data','中1','データの活用（代表値・度数分布）','デ',[
+ ['rep','代表値と範囲','平均値・中央値・最頻値・範囲',d=>{
+  let a,ok=false;const n=d===0?pick([7,9]):pick([8,10,12]);
+  for(let t=0;t<500&&!ok;t++){const base=R(10,30);a=Array.from({length:n},()=>base+R(-8,8));const m=pick(a);a[R(0,n-1)]=m;a[R(0,n-1)]=m;
+   const cnt={};a.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);ok=modes.length===1&&mx>=2&&(sum(a)*10)%n===0}
+  const cnt={};a.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mode=+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];const mean=sum(a)/n,med=median(a),rg=Math.max(...a)-Math.min(...a);
+  const ctx=pick([['あるクラスの'+n+'人の小テストの得点','点'],[n+'人のハンドボール投げの記録','m'],[n+'日間の最高気温','℃']]);
+  const s=a.slice().sort((x,y)=>x-y);
+  return P(`次のデータは、${ctx[0]}です。平均値、中央値、最頻値、範囲を求めなさい。<br><span class="kt-data">${a.join('、')}</span>（${ctx[1]}）`,`平均値 ${nice(mean)}${ctx[1]}、中央値 ${nice(med)}${ctx[1]}、最頻値 ${mode}${ctx[1]}、範囲 ${rg}${ctx[1]}`,eqLines(`小さい順：${s.join('、')}`,`平均値 ${sum(a)} ÷ ${n} = ${nice(mean)}`,n%2?`中央値は ${(n+1)/2} 番目の ${med}`:`中央値は ${n/2} 番目と ${n/2+1} 番目の平均 (${s[n/2-1]} + ${s[n/2]}) ÷ 2 = ${nice(med)}`,`最頻値 ${mode}（${cnt[mode]}回）、範囲 ${Math.max(...a)} − ${Math.min(...a)} = ${rg}`),{blanks:['平均値','中央値','最頻値','範囲'],wide:1})}],
+ ['table','度数分布表','相対度数＝度数÷合計、累積度数は上から足す',d=>{
+  const ag=R(0,1);const w=5;const st=ag?pick([15,20,25]):pick([10,15]);const k=5;let fq;
+  for(;;){const T=pick([20,25,40]);fq=Array.from({length:k},()=>R(1,T===40?12:8));fq[2]+=T-sum(fq);if(fq[2]>=1&&fq[2]<=16&&fq.filter(v=>v===Math.max(...fq)).length===1)break}
+  const T=sum(fq);const hid=R(0,k-1);const cum=fq.map((_,i)=>sum(fq.slice(0,i+1)));const unit=ag?'kg':'m';
+  const rows=fq.map((v,i)=>[`${st+w*i} 以上 ${st+w*(i+1)} 未満`,i===hid?'<i>ア</i>':v]);rows.push(['計',T]);
+  const ri=R(0,k-1);const mi=fq.indexOf(Math.max(...fq));const medi=cum.findIndex(c=>c>=T/2+(T%2?0.5:0.5));
+  const qs=[`(1) <i>ア</i> にあてはまる数`,`(2) ${st+w*ri}${unit}以上${st+w*(ri+1)}${unit}未満の階級の相対度数`,`(3) ${st+w*(k-2)}${unit}未満の累積度数`,`(4) 最頻値`];
+  const midIdx=(()=>{const a=T/2;/* 中央値はT/2番目とT/2+1番目 → 同じ階級か */const i1=cum.findIndex(c=>c>=Math.ceil(a)),i2=cum.findIndex(c=>c>=Math.floor(a)+1);return i1===i2?i1:-1})();
+  return P(`右の表は、ある${T}人の${ag?'握力':'ボール投げ'}の記録をまとめたものです。<br>${qs.join('<br>')}`,`(1) ${fq[hid]}　(2) ${dec(fq[ri]/T)}　(3) ${cum[k-3]}人　(4) ${st+w*mi+w/2}${unit}`,eqLines(`(1) ${T} − (${fq.filter((_,i)=>i!==hid).join(' + ')}) = ${fq[hid]}`,`(2) ${fq[ri]} ÷ ${T} = ${dec(fq[ri]/T)}`,`(3) ${fq.slice(0,k-2).join(' + ')} = ${cum[k-3]}`,`(4) 度数がいちばん多い階級の階級値 (${st+w*mi} + ${st+w*(mi+1)}) ÷ 2 = ${st+w*mi+w/2}`),{fig:freqTable(rows,[`記録(${unit})`,'度数(人)']),blanks:['(1)','(2)','(3)','(4)']})}],
+ ['hist','ヒストグラム','柱の高さが度数',d=>{
+  const w=5,st=pick([10,15,20,25]);const k=6;let fq;do{fq=Array.from({length:k},(_,i)=>Math.max(0,R(0,4)+(i>0&&i<k-1?R(1,4):0)))}while(sum(fq)<18||sum(fq)>32||fq.filter(v=>v===Math.max(...fq)).length>1);
+  const T=sum(fq);const cum=fq.map((_,i)=>sum(fq.slice(0,i+1)));const th=R(2,k-2);const over=sum(fq.slice(th));const mi=fq.indexOf(Math.max(...fq));
+  const i1=cum.findIndex(c=>c>=Math.ceil(T/2)),i2=cum.findIndex(c=>c>=Math.floor(T/2)+1);if(i1!==i2)return null;
+  const pct=over/T;
+  return P(`右のヒストグラムは、あるクラスの生徒の通学時間を表したものです。<br>(1) 生徒は全部で何人ですか。<br>(2) 通学時間が${st+w*th}分以上の生徒は全体の何%ですか（小数第1位を四捨五入）。<br>(3) 中央値がふくまれる階級を答えなさい。`,`(1) ${T}人　(2) 約${Math.round(pct*100)}%　(3) ${st+w*i1}分以上${st+w*(i1+1)}分未満`,eqLines(`(1) ${fq.join(' + ')} = ${T}`,`(2) ${over} ÷ ${T} = ${dec(pct,3)} … 約 ${Math.round(pct*100)}%`,`(3) 小さい方から ${T%2?(T+1)/2:T/2+'、'+(T/2+1)} 番目がふくまれる階級`),{fig:histFig([st,w],fq,{unit:'(分)'}),blanks:['(1)','(2)','(3)']})}],
+ ['relfreq','相対度数と確率','多数回の結果から確率を考える',d=>{
+  const p=pick([0.42,0.38,0.55,0.61,0.28]);const ns=[100,200,500,1000,2000];const xs=ns.map(n=>Math.round(n*(p+(rnd()-0.5)*(0.12*100/n+0.01))));const rel=ns.map((n,i)=>xs[i]/n);
+  const thing=pick(['ペットボトルのキャップを投げたとき、上向きになった','画びょうを投げたとき、針が上を向いた']);
+  return P(`右の表は、${thing}回数を記録したものです。相対度数を小数第2位まで求め、上向きになる確率はおよそいくつと考えられるか答えなさい。`,`相対度数 ${rel.map(r=>dec(r)).join('、')}　確率 およそ ${dec(rel[4])}`,`回数が多くなるほど相対度数は一定の値に近づく。その値を確率と考える。いちばん多い ${ns[4]} 回のときの ${dec(rel[4])}。`,{fig:freqTable(ns.map((n,i)=>[n,xs[i],'']),['投げた回数','上向き','相対度数']),wide:1})}]
+]);
+
+/* ===== 中2 ===== */
+topic('t2_simword','中2','連立方程式の文章題','連',[
+ ['cost','代金・個数の問題','個数の式と代金の式を2つ作る',d=>{
+  if(d<2){let a,b,n,x;do{a=pick(d===0?[80,100,120,150]:[500,800,1000,1200]);b=pick(d===0?[50,60,70,90]:[200,300,400,600]);n=R(8,20);x=R(2,n-2)}while(a===b);const y=n-x,T=a*x+b*y;
+   const [A,B,u,w]=d===0?['りんご','みかん','個','買い']:['大人','子ども','人','入館し'];
+   return P(d===0?`1個${a}円の${A}と1個${b}円の${B}を合わせて${n}個買ったら、代金は${yen(T)}円でした。${A}と${B}をそれぞれ何個買いましたか。`:`ある美術館の入館料は大人1人${yen(a)}円、子ども1人${yen(b)}円です。大人と子ども合わせて${n}人が入館し、入館料の合計は${yen(T)}円でした。大人と子どもはそれぞれ何人ですか。`,
+    `${A} ${x}${u}、${B} ${y}${u}`,eqLines(`${A}を ${X} ${u}、${B}を ${Y} ${u}とすると`,`${X} + ${Y} = ${n}`,`${a}${X} + ${b}${Y} = ${T}`,`これを解いて ${X} = ${x}、${Y} = ${y}`),{blanks:[A,B]})}
+  let a,b,p,q,r,s,T1,T2;do{a=R(8,20)*10;b=R(5,15)*10;p=R(2,5);q=R(2,6);r=R(1,5);s=R(2,6);T1=p*a+q*b;T2=r*a+s*b}while(a===b||p*s===q*r);
+  return P(`ノート${p}冊と鉛筆${q}本を買うと${yen(T1)}円、ノート${r}冊と鉛筆${s}本を買うと${yen(T2)}円です。ノート1冊、鉛筆1本の値段をそれぞれ求めなさい。`,`ノート ${a}円、鉛筆 ${b}円`,eqLines(`ノート1冊を ${X} 円、鉛筆1本を ${Y} 円とすると`,`${cf(p)}${X} + ${cf(q)}${Y} = ${T1}`,`${cf(r)}${X} + ${cf(s)}${Y} = ${T2}`,`これを解いて ${X} = ${a}、${Y} = ${b}`),{blanks:['ノート','鉛筆']})}],
+ ['speed','速さ・道のりの問題','道のりの式と時間の式を作る',d=>{
+  let a,b,x,y,t,L;
+  if(d===0){do{a=pick([3,4,5]);b=pick([6,8,10,12,15]);x=R(1,4)*a;y=R(1,4)*b;t=x/a+y/b}while(a>=b||!Number.isInteger(t)||t>5);L=x+y;
+   return P(`A町から${L}km離れたC町まで行くのに、途中のB町までは時速${a}kmで歩き、B町からC町までは時速${b}kmで自転車に乗ったら、全体で${t}時間かかりました。A町からB町、B町からC町の道のりをそれぞれ求めなさい。`,`AB ${x}km、BC ${y}km`,eqLines(`AB を ${X} km、BC を ${Y} km とすると`,`${X} + ${Y} = ${L}`,`${fr(1,a).replace('>1<','><i>x</i><')} + ${fr(1,b).replace('>1<','><i>y</i><')} = ${t}`,`これを解いて ${X} = ${x}、${Y} = ${y}`),{blanks:['AB','BC']})}
+  a=pick([60,70,80]);b=pick([150,160,180,200]);const tw=R(4,12),tr=R(2,8);x=a*tw;y=b*tr;t=tw+tr;L=x+y;
+  return P(`家から${yen(L)}m離れた駅まで行くのに、はじめは分速${a}mで歩き、途中から分速${b}mで走ったら、${t}分で着きました。歩いた道のりと走った道のりをそれぞれ求めなさい。`,`歩いた道のり ${yen(x)}m、走った道のり ${yen(y)}m`,eqLines(`歩いた道のりを ${X} m、走った道のりを ${Y} m とすると`,`${X} + ${Y} = ${L}`,`${fr(1,a).replace('>1<','><i>x</i><')} + ${fr(1,b).replace('>1<','><i>y</i><')} = ${t}`,`これを解いて ${X} = ${x}、${Y} = ${y}`),{blanks:['歩いた','走った']})}],
+ ['percent','割合の問題','去年の人数を x、y とおき、増減を式にする',d=>{
+  let N,x,y,p,q,k,up;do{x=R(5,20)*20;y=R(5,20)*20;p=pick([5,10,15,20]);q=pick([5,10,15,20]);up=d===0?1:R(0,1);k=(p*x*(up?1:1)-q*y)/100}while(!Number.isInteger(k)||k===0||!Number.isInteger(p*x/100)||!Number.isInteger(q*y/100));N=x+y;
+  const X1=x+p*x/100,Y1=y-q*y/100;const kk=k>0?`${k}人増えて`:`${-k}人減って`;
+  return P(`ある中学校の昨年の生徒数は${N}人でした。今年は、昨年と比べて男子が${p}%増え、女子が${q}%減ったので、全体では${kk}${N+k}人になりました。今年の男子と女子の人数をそれぞれ求めなさい。`,`男子 ${X1}人、女子 ${Y1}人`,eqLines(`昨年の男子を ${X} 人、女子を ${Y} 人とすると`,`${X} + ${Y} = ${N}`,`${fr(p,100)}${X} − ${fr(q,100)}${Y} = ${mn(k)}`,`これを解いて ${X} = ${x}、${Y} = ${y}`,`今年は 男子 ${x} × ${fr(100+p,100)} = ${X1}、女子 ${y} × ${fr(100-q,100)} = ${Y1}`),{blanks:['男子','女子']})}],
+ ['digits','整数の問題','2けたの整数は 10x + y と表す',d=>{
+  let a,b;do{a=R(1,9);b=R(1,9)}while(a===b);const s=a+b,k=9*(b-a);const n=10*a+b;
+  if(d===2){let m;do{a=R(1,9);b=R(0,9);m=R(2,6)}while(!(10*a+b===m*(a+b)+R(0,0))&&true?(()=>{const r=10*a+b-m*(a+b);return r<0||r>=a+b||b===a})():false);const n2=10*a+b,r=n2-m*(a+b);const k2=9*(b-a);
+   return P(`2けたの正の整数があります。この整数は、十の位の数と一の位の数の和の${m}倍より${r}大きく、十の位の数と一の位の数を入れかえてできる整数は、もとの整数より${k2>=0?k2+'大きく':-k2+'小さく'}なります。もとの整数を求めなさい。`.replace('より0大きく','と等しく'),`${n2}`,eqLines(`十の位を ${X}、一の位を ${Y} とすると`,`10${X} + ${Y} = ${m}(${X} + ${Y})${r?' + '+r:''}`,`10${Y} + ${X} = 10${X} + ${Y}${k2>=0?' + '+k2:' − '+(-k2)}`,`これを解いて ${X} = ${a}、${Y} = ${b}`))}
+  return P(`2けたの正の整数があります。十の位の数と一の位の数の和は${s}で、十の位の数と一の位の数を入れかえてできる整数は、もとの整数より${Math.abs(k)}${k>0?'大きく':'小さく'}なります。もとの整数を求めなさい。`,`${n}`,eqLines(`十の位を ${X}、一の位を ${Y} とすると`,`${X} + ${Y} = ${s}`,`10${Y} + ${X} = 10${X} + ${Y} ${k>0?'+':'−'} ${Math.abs(k)}`,`これを解いて ${X} = ${a}、${Y} = ${b}`))}]
+]);
+
+/* --- 一次関数 --- */
+const linEq=(n,dd,b)=>`<i>y</i> = ${lin([n,dd],b)}`;
+topic('t2_linf','中2','一次関数（グラフ・利用）','一',[
+ ['readgraph','グラフから式を求める','切片と傾きを読む',d=>{
+  const f=plane([-6,6],[-6,6],4.2);
+  if(d<2){let n,dd,b;do{dd=d===0?1:pick([2,3]);n=R(-3,3);b=R(-4,4)}while(!n||!b||(d===1&&gcd(n,dd)!==1)||Math.abs(n*4/dd+b)>6&&Math.abs(-n*4/dd+b)>6);
+   plot(f,x=>n/dd*x+b,-6,6,{w:0.55});f.dot(f.T(V(0,b)));f.dot(f.T(V(dd,n+b)));
+   return P('右の図の直線の式を求めなさい。',linEq(n,dd,b),`切片は ${mn(b)}。点 (0, ${mn(b)}) から右へ ${dd} 進むと ${n>0?'上':'下'}へ ${Math.abs(n)} 進むので、傾きは ${fr(n,dd)}`,{fig:f.svg()})}
+  let L;for(;;){const n1=R(-3,3),b1=R(-4,4),n2=R(-3,3),b2=R(-4,4);if(!n1||!n2||n1===n2||b1===b2)continue;const x=(b2-b1)/(n1-n2);L=[n1,b1,n2,b2,x];if(Math.abs(x)<=5&&Math.abs(n1*x+b1)<=5)break}
+  const [n1,b1,n2,b2,x]=L;plot(f,t=>n1*t+b1,-6,6,{w:0.55});plot(f,t=>n2*t+b2,-6,6,{w:0.55});f.dot(f.T(V(0,b1)));f.dot(f.T(V(0,b2)));
+  const lx1=[6,-6].find(t=>Math.abs(n1*t+b1)<=6)??(6-b1)/n1,lx2=[6,-6].find(t=>Math.abs(n2*t+b2)<=6)??(6*Math.sign(n2)-b2)/n2;
+  const e1=Math.abs(n1*6+b1)<=6?V(6,n1*6+b1):V((6*Math.sign(n1)-b1)/n1,6*Math.sign(n1)),e2=Math.abs(n2*6+b2)<=6?V(6,n2*6+b2):V((6*Math.sign(n2)-b2)/n2,6*Math.sign(n2));
+  f.text(vadd(f.T(e1),V(2.4,-1.6)),'ℓ',{size:3.4,italic:1});f.text(vadd(f.T(e2),V(2.4,1.8)),'m',{size:3.4,italic:1});
+  const [xn,xd]=[b2-b1,n1-n2];
+  return P('右の図の2直線ℓ、mの式をそれぞれ求めなさい。また、ℓとmの交点の座標を求めなさい。',`ℓ：${linEq(n1,1,b1)}　m：${linEq(n2,1,b2)}　交点 (${fr(xn,xd)}, ${fr(n1*xn+b1*xd,xd)})`,eqLines(`ℓ は切片 ${mn(b1)}、傾き ${mn(n1)}。m は切片 ${mn(b2)}、傾き ${mn(n2)}`,`連立方程式 ${linEq(n1,1,b1)}、${linEq(n2,1,b2)} を解いて ${X} = ${fr(xn,xd)}、${Y} = ${fr(n1*xn+b1*xd,xd)}`),{fig:f.svg(),blanks:['ℓ','m','交点']})}],
+ ['area','2直線と三角形の面積','交点を求め、y軸上の辺を底辺にする',d=>{
+  let n1,b1,n2,b2,px,py;for(;;){n1=R(-3,3);n2=R(-3,3);b1=R(2,6);b2=R(-5,-2);if(!n1||!n2||n1===n2)continue;px=(b2-b1)/(n1-n2);py=n1*px+b1;if(Number.isInteger(px)&&px!==0&&Math.abs(px)<=5&&Math.abs(py)<=6)break}
+  const f=plane([-6,6],[-6,7],3.9,{grid:false,nums:false});plot(f,t=>n1*t+b1,-6,6,{w:0.5});plot(f,t=>n2*t+b2,-6,6,{w:0.5});const A=f.T(V(0,b1)),B=f.T(V(0,b2)),Pp=f.T(V(px,py));
+  f.poly([A,B,Pp],{fill:'#e6e6e6',w:0.1,nob:1});f.dot(A).dot(B).dot(Pp);f.text(vadd(A,V(px>0?-2.6:2.6,-1.6)),'A',{size:3.3});f.text(vadd(B,V(px>0?-2.6:2.6,1.6)),'B',{size:3.3});f.text(vadd(Pp,V(0,-3)),'P',{size:3.3});
+  const S=Math.abs(b1-b2)*Math.abs(px)/2;
+  const q=`右の図のように、直線ℓ：${linEq(n1,1,b1)} と直線m：${linEq(n2,1,b2)} が点Pで交わり、ℓ、mとy軸との交点をそれぞれA、Bとします。`;
+  if(d===0)return P(q+'点Pの座標を求めなさい。',`P(${mn(px)}, ${mn(py)})`,eqLines(`${lin(n1,b1)} = ${lin(n2,b2)} を解いて ${X} = ${mn(px)}`,`${Y} = ${mn(py)}`),{fig:f.svg()});
+  if(d===1)return P(q+'△PABの面積を求めなさい。ただし、座標の1目もりを1cmとします。',`${nice(S)} cm${sup(2)}`,eqLines(`交点 P(${mn(px)}, ${mn(py)})`,`AB = ${b1} − ${pn(b2)} = ${b1-b2} を底辺とすると、高さは P の x 座標の絶対値 ${Math.abs(px)}`,`${fr(1,2)} × ${b1-b2} × ${Math.abs(px)} = ${nice(S)}`),{fig:f.svg()});
+  const m=b1+b2;/* 中点 M(0,m/2) */const sl=[2*py-m,2*px];
+  return P(q+'点Pを通り、△PABの面積を2等分する直線の式を求めなさい。',`<i>y</i> = ${lin(sl,[m,2])}`,eqLines(`ABの中点 M(0, ${fr(m,2)}) を通る直線は △PAB を2等分する`,`P(${mn(px)}, ${mn(py)}) と M を通るので 傾き ＝ (${mn(py)} − ${fr(m,2)}) ÷ ${pn(px)} = ${fr(sl[0],sl[1])}`,`<i>y</i> = ${lin(sl,[m,2])}`),{fig:f.svg()})}],
+ ['draw','グラフをかく','切片の点から傾きの分だけ進む',d=>{
+  const f=plane([-6,6],[-6,6],4.2),g=plane([-6,6],[-6,6],4.2);const parts=[],ex=[];
+  if(d<2){const cs=[];while(cs.length<2){const dd=d===0?1:pick([2,3]),n=R(-3,3),b=R(-4,4);if(n&&(d===0||gcd(n,dd)===1)&&!cs.some(c=>c[0]===n&&c[1]===dd))cs.push([n,dd,b])}
+   cs.forEach(([n,dd,b],i)=>{plot(g,x=>n/dd*x+b,-6,6,{w:0.6});g.dot(g.T(V(0,b)),{r:0.6});g.dot(g.T(V(dd,n+b)),{r:0.6});const tx=[5.5,5,4.5,4,3.5,3,2.5,2,-5.5,-5,-4.5,-4,-3.5,-3].find(t=>Math.abs(n/dd*t+b)<=5.4);if(tx!==undefined)g.text(vadd(g.T(V(tx,n/dd*tx+b)),V(3.2,0)),`(${i+1})`,{size:3});parts.push(`(${i+1}) ${linEq(n,dd,b)}`);ex.push(`(${i+1}) 点 (0, ${mn(b)}) と点 (${dd}, ${mn(n+b)}) を通る直線`)})}
+  else{const a=pick([2,3]),bb=pick([3,-3,2]);const c=a*bb*pick([1,2]);/* a x + b y = c */parts.push(`(1) ${a}<i>x</i> ${bb>0?'+':'−'} ${Math.abs(bb)}<i>y</i> = ${c}`);const n=-a,dd=bb,b0=[c,bb];plot(g,x=>(c-a*x)/bb,-6,6,{w:0.6});ex.push(`(1) <i>y</i> = ${lin([-a,bb],[c,bb])} の直線`);
+   const k=pick([3,-2,4,-4]);const v=R(0,1);parts.push(v?`(2) <i>y</i> = ${mn(k)}`:`(2) <i>x</i> = ${mn(k)}`);if(v)g.seg(g.T(V(-6,k)),g.T(V(6,k)),{w:0.6});else g.seg(g.T(V(k,-6)),g.T(V(k,6)),{w:0.6});ex.push(v?`(2) 点 (0, ${mn(k)}) を通り x 軸に平行な直線`:`(2) 点 (${mn(k)}, 0) を通り y 軸に平行な直線`)}
+  return P('次の式のグラフを右の図にかきなさい。<br>'+parts.join('　'),'右の図',ex.join('<br>'),{fig:f.svg(),afig:g.svg(),draw:1})}],
+ ['use','一次関数の利用','変化の割合を読んで式にする',d=>{
+  if(d===0){const L=R(12,30),k=pick([0.5,1,1.5,2]);const end=L/k;if(!Number.isInteger(end))return null;const x=R(2,Math.floor(end)-1);
+   return P(`長さ${L}cmのろうそくに火をつけると、1分間に${k}cmずつ短くなります。火をつけてから${X}分後のろうそくの長さを${Y} cmとして、${Y}を${X}の式で表しなさい。また、${X}の変域と、${x}分後の長さを求めなさい。`,`${Y} = ${k===1?'−':'−'+k}${X} + ${L}、0 ≦ ${X} ≦ ${end}、${nice(L-k*x)}cm`,eqLines(`1分に ${k}cm 短くなるので ${Y} = −${k===1?'':k}${X} + ${L}`,`${Y} = 0 のとき ${X} = ${end} なので 0 ≦ ${X} ≦ ${end}`,`${X} = ${x} のとき ${Y} = ${nice(L-k*x)}`),{blanks:['式','変域','長さ']})}
+  if(d===1){const t0=R(5,15),v0=R(10,30)*10;const k=pick([20,30,40,50]);const t1=R(t0+3,t0+15);const v1=v0+k*(t1-t0);const tq=R(t0+1,t1+10);
+   const f=new Fig();/* 表 */
+   return P(`水が入っている水そうに、一定の割合で水を入れます。水を入れ始めてから${t0}分後の水の量は${v0}L、${t1}分後は${v1}Lでした。水を入れ始めてから${X}分後の水の量を${Y} Lとして、${Y}を${X}の式で表しなさい。また、${tq}分後の水の量を求めなさい。`,`${Y} = ${lin(k,v0-k*t0)}、${v0+k*(tq-t0)}L`,eqLines(`変化の割合 ＝ (${v1} − ${v0}) ÷ (${t1} − ${t0}) = ${k}`,`${Y} = ${k}${X} + <i>b</i> に ${X} = ${t0}、${Y} = ${v0} を代入して <i>b</i> = ${mn(v0-k*t0)}`,`${X} = ${tq} のとき ${Y} = ${v0+k*(tq-t0)}`),{blanks:['式','水の量']})}
+  const a=R(3,6),b=R(4,8);const s=4.6;const f=new Fig();const A=V(0,0),B=V(0,a*s),C=V(b*s,a*s),D=V(b*s,0);f.poly([A,B,C,D],{w:0.45});const t=R(1,b-1);const Pp=V(t*s,a*s);f.poly([A,B,Pp],{fill:'#e6e6e6',w:0.35});f.dot(Pp);
+  f.lab(A,'A',[A,B,C,D]);f.lab(B,'B',[A,B,C,D]);f.lab(C,'C',[A,B,C,D]);f.lab(D,'D',[A,B,C,D]);f.text(vadd(Pp,V(0,3.4)),'P',{size:3.3});f.side(A,B,a+'cm',C);f.side(A,D,b+'cm',B);
+  const xq=R(1,b-1),xr=R(b+1,a+b-1);
+  return P(`右の図の長方形ABCDで、点PはBを出発し、辺BC、CD上をDまで毎秒1cmで動きます。Pが出発してから${X}秒後の△ABPの面積を${Y} cm${sup(2)}とします。<br>(1) Pが辺BC上にあるとき、${Y}を${X}の式で表しなさい。<br>(2) ${X} = ${xr} のときの${Y}の値を求めなさい。`,`(1) ${Y} = ${fr(a,2)}${X}（0 ≦ ${X} ≦ ${b}）　(2) ${nice(a*b/2)}`,eqLines(`(1) 底辺 AB = ${a}、高さ BP = ${X} なので ${Y} = ${fr(1,2)} × ${a} × ${X} = ${fr(a,2)}${X}`,`(2) ${X} = ${xr} のとき P は辺CD上にあり、高さは BC = ${b} で一定。${Y} = ${fr(1,2)} × ${a} × ${b} = ${nice(a*b/2)}`),{fig:f.svg(),blanks:['(1)','(2)']})}]
+]);
+
+/* --- 平行線と角・多角形 --- */
+function angText(v){return v+'°'}
+topic('t2_angle','中2','平行線と角・多角形の角','角',[
+ ['parallel','平行線と角','同位角・錯角は等しい',d=>{
+  const f=new Fig();const h=12,W=34;
+  if(d===0){const a=R(40,80)*1;const tilt=R(0,1)?a:180-a;/* 直線の傾き */const dir=V(Math.cos(tilt*Math.PI/180),-Math.sin(tilt*Math.PI/180));
+   const L1=[V(-W/2,-h),V(W/2,-h)],L2=[V(-W/2,h),V(W/2,h)];f.seg(...L1,{w:0.45}).seg(...L2,{w:0.45});f.text(vadd(L1[1],V(2.6,0)),'ℓ',{size:3.6,italic:1});f.text(vadd(L2[1],V(2.6,0)),'m',{size:3.6,italic:1});
+   const P1=V(h/Math.tan(tilt*Math.PI/180),-h),P2=V(-h/Math.tan(tilt*Math.PI/180),h);const e1=vadd(P1,vmul(dir,10)),e2=vsub(P2,vmul(dir,10));f.seg(e1,e2,{w:0.45});
+   /* 角の位置：P1で右上(0)、右下(1)、左上(2)、左下(3) */
+   const R1=V(1,0),Up=dir,Dn=vmul(dir,-1),Lf=V(-1,0);const pos=[[R1,Up],[R1,Dn],[Lf,Up],[Lf,Dn]];
+   const i=R(0,3);let j;const kind=pick(['同位角','錯角','その他']);
+   if(kind==='同位角')j=i;else if(kind==='錯角')j=[3,2,1,0][i];else j=[2,3,0,1][i];/* その他＝同側内角などでは180-a */
+   const val=(k)=>{const [u,w]=pos[k];const t=Math.acos(vdot(vunit(vmul(u,1)),vunit(V(w.x,w.y))))*180/Math.PI;return Math.round(t)};
+   const known=val(i),ans=val(j);
+   const mk=(Pc,k,s)=>{const [u,w]=pos[k];f.ang(Pc,vadd(Pc,vmul(u,5)),vadd(Pc,vmul(w,5)),s,{r:3.6})};
+   mk(P1,i,angText(known));mk(P2,j,'x');
+   return P('右の図で、ℓ ∥ m のとき、∠x の大きさを求めなさい。',angText(ans),kind==='同位角'?'平行線の同位角は等しい。':kind==='錯角'?'平行線の錯角は等しい。':`平行線の同位角（錯角）と、一直線の角 180° を使う。180° − ${known}° = ${ans}°`,{fig:f.svg()})}
+  if(d===1){const a=R(25,60),b=R(25,60);const P0=V(10,0);const A=vadd(P0,V(-h/Math.tan(a*Math.PI/180),-h)),B=vadd(P0,V(-h/Math.tan(b*Math.PI/180),h));
+   const L1=[V(Math.min(A.x,B.x)-8,-h),V(P0.x+8,-h)],L2=[V(Math.min(A.x,B.x)-8,h),V(P0.x+8,h)];f.seg(...L1,{w:0.45}).seg(...L2,{w:0.45});f.text(vadd(L1[1],V(2.6,0)),'ℓ',{size:3.6,italic:1});f.text(vadd(L2[1],V(2.6,0)),'m',{size:3.6,italic:1});
+   f.seg(A,P0,{w:0.45}).seg(P0,B,{w:0.45});f.ang(A,vadd(A,V(5,0)),P0,angText(a),{r:4});f.ang(B,vadd(B,V(5,0)),P0,angText(b),{r:4});f.ang(P0,A,B,'x',{r:3.6});
+   return P('右の図で、ℓ ∥ m のとき、∠x の大きさを求めなさい。',angText(a+b),`点を通り ℓ に平行な直線をひくと、錯角が等しいので ∠x = ${a}° + ${b}° = ${a+b}°`,{fig:f.svg()})}
+  let t1,t2,t3;do{t1=R(25,65);t2=R(115,160);t3=R(25,65)}while(180+t1-t2<35||180-t2+t3<35);
+  const D=t=>V(Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180));const A=V(0,0);const s1=R(13,17),s2=R(9,12);const Pp=vadd(A,vmul(D(t1),s1)),Q=vadd(Pp,vmul(D(t2),s2));const yB=Q.y+R(8,11);const B=vadd(Q,vmul(D(t3),(yB-Q.y)/Math.sin(t3*Math.PI/180)));
+  const xs=[A.x,Pp.x,Q.x,B.x];const x0=Math.min(...xs)-8,x1=Math.max(...xs)+8;f.seg(V(x0,A.y),V(x1,A.y),{w:0.45}).seg(V(x0,B.y),V(x1,B.y),{w:0.45});f.text(V(x1+2.6,A.y),'ℓ',{size:3.6,italic:1});f.text(V(x1+2.6,B.y),'m',{size:3.6,italic:1});
+  f.poly([A,Pp,Q,B],{open:1,w:0.45});const aA=t1,aP=180+t1-t2,aQ=180-t2+t3,aB=t3;
+  f.ang(A,vadd(A,V(5,0)),Pp,angText(aA),{r:4});f.ang(Pp,A,Q,'x',{r:3.6});f.ang(Q,Pp,B,angText(aQ),{r:3.6});f.ang(B,vadd(B,V(-5,0)),Q,angText(aB),{r:4});
+  return P('右の図で、ℓ ∥ m のとき、∠x の大きさを求めなさい。',angText(aP),`折れ曲がった点を通り ℓ に平行な直線をそれぞれひいて、錯角を順に移す。右向きの角の和と左向きの角の和は等しいので ∠x + ${aB}° = ${aA}° + ${aQ}°、∠x = ${aP}°`,{fig:f.svg()})}],
+ ['triangle','三角形の内角と外角','外角＝となりにない2つの内角の和',d=>{
+  const f=new Fig();
+  if(d===0){let b,c;do{b=R(35,80);c=R(35,80)}while(b+c>140);const Bv=V(0,0),Cv=V(32,0);const A=vint(Bv,vadd(Bv,V(Math.cos(b*Math.PI/180),-Math.sin(b*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(c*Math.PI/180),-Math.sin(c*Math.PI/180))));const Dv=V(46,0);
+   f.poly([A,Bv,Cv]).seg(Cv,Dv);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',V(Cv.x,-10));f.lab(Dv,'D',Cv);
+   const ask=R(0,1);f.ang(A,Bv,Cv,ask?angText(180-b-c):'',{r:4});f.ang(Bv,Cv,A,angText(b),{r:4});f.ang(Cv,A,Dv,ask?'x':angText(180-c),{r:4});if(!ask)f.ang(A,Bv,Cv,'x',{r:4});
+   return P('右の図で、∠x の大きさを求めなさい。',angText(ask?180-c:180-b-c),ask?`外角は、となりにない2つの内角の和に等しい。∠x = ${180-b-c}° + ${b}° = ${180-c}°`:`∠x = ${180-c}° − ${b}° = ${180-b-c}°（外角の性質）`,{fig:f.svg()})}
+  if(d===1){let a,B2,C2;do{a=R(30,100);B2=R(30,120)}while(180-a-B2<30);C2=180-a-B2;const Bv=V(0,0),Cv=V(40,0);const A=vint(Bv,vadd(Bv,V(Math.cos(B2*Math.PI/180),-Math.sin(B2*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(C2*Math.PI/180),-Math.sin(C2*Math.PI/180))));
+   const ib=vadd(Bv,V(Math.cos(B2/2*Math.PI/180),-Math.sin(B2/2*Math.PI/180))),ic=vadd(Cv,V(-Math.cos(C2/2*Math.PI/180),-Math.sin(C2/2*Math.PI/180)));const Pp=vint(Bv,ib,Cv,ic);
+   f.poly([A,Bv,Cv]).seg(Bv,Pp).seg(Cv,Pp);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.lab(Pp,'P',V(Pp.x,0),3.2);f.ang(A,Bv,Cv,angText(a),{r:4});f.ang(Bv,Cv,Pp,'',{r:5});f.ang(Bv,Pp,A,'',{r:5.6});f.ang(Cv,Bv,Pp,'',{r:5,n:2});f.ang(Cv,Pp,A,'',{r:5.6,n:2});f.ang(Pp,Bv,Cv,'x',{r:3.4});
+   return P(`右の図の△ABCで、点Pは∠Bの二等分線と∠Cの二等分線の交点です。∠A = ${a}° のとき、∠x の大きさを求めなさい。`,angText(90+a/2),eqLines(`∠B + ∠C = 180° − ${a}° = ${180-a}°`,`∠PBC + ∠PCB = ${180-a}° ÷ 2 = ${(180-a)/2}°`,`∠x = 180° − ${(180-a)/2}° = ${90+a/2}°`),{fig:f.svg()})}
+  let b,g2,bb,cc;do{b=R(50,72);g2=R(50,72);bb=R(12,28);cc=R(12,28)}while(b+g2>140||b-bb<22||g2-cc<22);const a=180-b-g2;
+  const Bv=V(0,0),Cv=V(38,0);const A=vint(Bv,vadd(Bv,V(Math.cos(b*Math.PI/180),-Math.sin(b*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(g2*Math.PI/180),-Math.sin(g2*Math.PI/180))));
+  const Dv=vint(Bv,vadd(Bv,V(Math.cos((b-bb)*Math.PI/180),-Math.sin((b-bb)*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos((g2-cc)*Math.PI/180),-Math.sin((g2-cc)*Math.PI/180))));
+  f.poly([A,Bv,Dv,Cv]);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.text(vadd(Dv,V(0,-3.6)),'D',{size:3.3});
+  f.ang(A,Bv,Cv,angText(a),{r:4});f.ang(Bv,A,Dv,angText(bb),{r:7,td:4.5});f.ang(Cv,Dv,A,angText(cc),{r:7,td:4.5});f.ang(Dv,Bv,Cv,'x',{r:3.4});
+  return P('右の図で、∠x の大きさを求めなさい。',angText(a+bb+cc),`ADを延長して考えると、外角の性質を2回使って ∠x = ${a}° + ${bb}° + ${cc}° = ${a+bb+cc}°`,{fig:f.svg()})}],
+ ['polygon','多角形の角','n角形の内角の和 180°×(n−2)、外角の和 360°',d=>{
+  if(d===0){const n=R(5,12);const reg=R(0,1)&&360%n===0;
+   if(reg)return P(`正${n}角形の1つの内角と1つの外角の大きさを求めなさい。`,`内角 ${180-360/n}°、外角 ${360/n}°`,eqLines(`外角の和は 360° なので 1つの外角は 360° ÷ ${n} = ${360/n}°`,`内角は 180° − ${360/n}° = ${180-360/n}°`),{blanks:['内角','外角']});
+   return P(`${n}角形の内角の和を求めなさい。`,`${180*(n-2)}°`,`180° × (${n} − 2) = ${180*(n-2)}°`)}
+  if(d===1){const n=pick([5,6,8,9,10,12,15,18,20]);const k=R(0,1);
+   return P(k?`1つの外角が${360/n}°である正多角形は正何角形ですか。`:`1つの内角が${180-360/n}°である正多角形は正何角形ですか。`,`正${n}角形`,k?`360° ÷ ${360/n}° = ${n}`:`1つの外角は 180° − ${180-360/n}° = ${360/n}°。360° ÷ ${360/n}° = ${n}`)}
+  /* 五角形：内角を決めて閉じるように辺の長さを解く */
+  for(let t=0;t<400;t++){const ang=[R(85,135),R(85,135),R(85,135),R(85,135)];const last=540-sum(ang);if(last<80||last>145)continue;const A5=[...ang,last];
+   const s=[R(22,30),R(22,30),R(22,30)];let dir=0;const u=[];for(let i=0;i<5;i++){u.push(V(Math.cos(dir*Math.PI/180),Math.sin(dir*Math.PI/180)));dir+=180-A5[(i+1)%5]}
+   const Sx=s[0]*u[0].x+s[1]*u[1].x+s[2]*u[2].x,Sy=s[0]*u[0].y+s[1]*u[1].y+s[2]*u[2].y;const det=u[3].x*u[4].y-u[3].y*u[4].x;const s4=(-Sx*u[4].y+Sy*u[4].x)/det,s5=(-u[3].x*Sy+u[3].y*Sx)/det;if(!(s4>17&&s5>17&&s4<36&&s5<36))continue;
+   const S=[...s,s4,s5];const pts=[V(0,0)];for(let i=0;i<4;i++)pts.push(vadd(pts[i],vmul(u[i],S[i])));
+   const f=new Fig();f.poly(pts,{w:0.45});const xi=R(0,4);const ext=R(0,1);
+   pts.forEach((p,i)=>{const pr=pts[(i+4)%5],nx=pts[(i+1)%5];if(i===xi)f.ang(p,pr,nx,'x',{r:4});else f.ang(p,pr,nx,angText(A5[i]),{r:4.4})});
+   return P('右の図で、∠x の大きさを求めなさい。',angText(A5[xi]),`五角形の内角の和は 180° × 3 = 540°。∠x = 540° − (${A5.filter((_,i)=>i!==xi).join('° + ')}°) = ${A5[xi]}°`,{fig:f.svg()})}
+  return null}]
+]);
+
+/* --- 合同と証明 --- */
+function parMark(f,a,b,n=1){const m=vmid(a,b),u=vunit(vsub(b,a)),p=vperp(u);for(let k=0;k<n;k++){const c=vadd(m,vmul(u,(k-(n-1)/2)*1.3+0.8));f.poly([vadd(vsub(c,vmul(u,1.4)),vmul(p,1.1)),c,vsub(vsub(c,vmul(u,1.4)),vmul(p,1.1))],{open:1,w:0.35,nob:1})}}
+const PF=[
+ {lv:0,id:'vert',setup:'線分ABと線分CDが点Oで交わっていて、AO = BO、CO = DO です。',goal:'AC = BD',tri:'△AOC と △BOD',cond:'2組の辺とその間の角',
+  fig(){const f=new Fig();const A=V(-22,6),B=V(22,-6),C=V(-12,-12),D=V(12,12),O=V(0,0);f.seg(A,B).seg(C,D).seg(A,C).seg(B,D);f.lab(A,'A',O);f.lab(B,'B',O);f.lab(C,'C',O);f.lab(D,'D',O);f.text(V(3.2,-1.4),'O',{size:3.3});f.tick(A,O,1).tick(O,B,1).tick(C,O,2).tick(O,D,2);return f.svg()},
+  lines:['△AOC と △BOD において','仮定より　AO = BO　…①','仮定より　CO = DO　…②',[{b:'対頂角'},' は等しいから　∠AOC = ',{b:'∠BOD'},'　…③'],['①、②、③より、',{b:'2組の辺とその間の角'},' がそれぞれ等しいので'],'△AOC ≡ △BOD',['合同な図形の ',{b:'対応する辺'},' は等しいので　AC = BD']]},
+ {lv:0,id:'iso',setup:'AB = AC の二等辺三角形ABCで、∠Aの二等分線と辺BCの交点をDとします。',goal:'BD = CD',tri:'△ABD と △ACD',cond:'2組の辺とその間の角',
+  fig(){const f=new Fig();const A=V(0,-30),B=V(-15,0),C=V(15,0),D=V(0,0);f.poly([A,B,C]).seg(A,D);f.lab(A,'A',D);f.lab(B,'B',A);f.lab(C,'C',A);f.text(V(0,3.6),'D',{size:3.3});f.tick(A,B,1).tick(A,C,1);f.ang(A,B,D,'',{r:6});f.ang(A,D,C,'',{r:6});return f.svg()},
+  lines:['△ABD と △ACD において','仮定より　AB = AC　…①',['ADは∠Aの二等分線だから　∠BAD = ',{b:'∠CAD'},'　…②'],[{b:'共通'},' な辺だから　AD = AD　…③'],['①、②、③より、',{b:'2組の辺とその間の角'},' がそれぞれ等しいので'],'△ABD ≡ △ACD',['合同な図形の対応する辺は等しいので　',{b:'BD = CD'}]]},
+ {lv:0,id:'kite',setup:'四角形ABCDで、AB = AD、CB = CD です。',goal:'∠ABC = ∠ADC',tri:'△ABC と △ADC',cond:'3組の辺',
+  fig(){const f=new Fig();const A=V(-22,0),C=V(22,0),B=V(-4,-15),D=V(-4,15);f.poly([A,B,C,D]).seg(A,C);f.lab(A,'A',C);f.lab(C,'C',A);f.lab(B,'B',D);f.lab(D,'D',B);f.tick(A,B,1).tick(A,D,1).tick(C,B,2).tick(C,D,2);return f.svg()},
+  lines:['△ABC と △ADC において','仮定より　AB = AD　…①','仮定より　CB = CD　…②',['共通な辺だから　',{b:'AC = AC'},'　…③'],['①、②、③より、',{b:'3組の辺'},' がそれぞれ等しいので'],'△ABC ≡ △ADC',['合同な図形の ',{b:'対応する角'},' は等しいので　∠ABC = ∠ADC']]},
+ {lv:1,id:'alt',setup:'線分ADと線分BCが点Oで交わっていて、AB ∥ CD、AO = DO です。',goal:'AB = DC',tri:'△ABO と △DCO',cond:'1組の辺とその両端の角',
+  fig(){const f=new Fig();const A=V(-22,6),B=V(-8,-10),C=V(8,10),D=V(22,-6),O=V(0,0);f.seg(A,B).seg(C,D).seg(A,D).seg(B,C);f.lab(A,'A',O);f.lab(B,'B',O);f.lab(C,'C',O);f.lab(D,'D',O);f.text(V(0,-3.4),'O',{size:3.3});f.tick(A,O,1).tick(O,D,1);parMark(f,A,B);parMark(f,C,D);return f.svg()},
+  lines:['△ABO と △DCO において','仮定より　AO = DO　…①',['対頂角は等しいから　∠AOB = ',{b:'∠DOC'},'　…②'],['AB ∥ CD より、',{b:'錯角'},' は等しいから　∠BAO = ∠CDO　…③'],['①、②、③より、',{b:'1組の辺とその両端の角'},' がそれぞれ等しいので'],'△ABO ≡ △DCO','合同な図形の対応する辺は等しいので　AB = DC']},
+ {lv:1,id:'right',setup:'∠XOYの二等分線上の点Pから、辺OX、OYにそれぞれ垂線PA、PBをひきます。',goal:'PA = PB',tri:'△POA と △POB',cond:'直角三角形の斜辺と1つの鋭角',
+  fig(){const f=new Fig();const O=V(0,0),th=25*Math.PI/180;const ux=V(Math.cos(th),Math.sin(th)),uy=V(Math.cos(th),-Math.sin(th));const Pp=V(32,0);const A=vmul(ux,vdot(Pp,ux)),B=vmul(uy,vdot(Pp,uy));f.seg(O,vmul(ux,44)).seg(O,vmul(uy,44)).seg(O,Pp,{dash:'1.4 1'}).seg(Pp,A).seg(Pp,B);
+   f.text(vadd(vmul(ux,44),V(2.4,1)),'X',{size:3.3});f.text(vadd(vmul(uy,44),V(2.4,-1)),'Y',{size:3.3});f.text(V(-3,0),'O',{size:3.3});f.text(vadd(Pp,V(3,0)),'P',{size:3.3});f.lab(A,'A',Pp,3.4);f.lab(B,'B',Pp,3.4);f.right(A,O,Pp,1.8);f.right(B,O,Pp,1.8);f.ang(O,A,Pp,'',{r:9});f.ang(O,Pp,B,'',{r:10});return f.svg()},
+  lines:['△POA と △POB において',['仮定より　∠PAO = ∠PBO = ',{b:'90°'},'　…①'],['OPは∠XOYの二等分線だから　∠POA = ',{b:'∠POB'},'　…②'],'共通な辺だから　OP = OP　…③',['①、②、③より、直角三角形の ',{b:'斜辺と1つの鋭角'},' がそれぞれ等しいので'],'△POA ≡ △POB','合同な図形の対応する辺は等しいので　PA = PB']},
+ {lv:2,id:'equi',setup:'線分BE上に点Cをとり、BC、CEをそれぞれ1辺とする正三角形ABC、DCEを、BEについて同じ側につくります。',goal:'AE = BD',tri:'△ACE と △BCD',cond:'2組の辺とその間の角',
+  fig(){const f=new Fig();const s3=Math.sqrt(3)/2;const B=V(0,0),C=V(26,0),E=V(42,0);const A=V(13,-26*s3),D=V(34,-16*s3);f.poly([A,B,C]).poly([D,C,E]).seg(A,E).seg(B,D);f.lab(A,'A',V(A.x,0));f.lab(B,'B',V(30,-5));f.text(V(26,3.6),'C',{size:3.3});f.lab(D,'D',V(D.x,0));f.lab(E,'E',V(20,-5));return f.svg()},
+  lines:['△ACE と △BCD において',['△ABCは正三角形だから　AC = ',{b:'BC'},'　…①'],['△DCEは正三角形だから　CE = ',{b:'CD'},'　…②'],['∠ACE = ∠ACD + 60°、∠BCD = 60° + ∠ACD だから　∠ACE = ',{b:'∠BCD'},'　…③'],['①、②、③より、',{b:'2組の辺とその間の角'},' がそれぞれ等しいので'],'△ACE ≡ △BCD','合同な図形の対応する辺は等しいので　AE = BD']},
+ {lv:2,id:'para',setup:'平行四辺形ABCDの対角線の交点をOとし、Oを通る直線が辺AD、BCと交わる点をそれぞれP、Qとします。',goal:'OP = OQ',tri:'△OAP と △OCQ',cond:'1組の辺とその両端の角',
+  fig(){const f=new Fig();const A=V(8,-18),B=V(0,0),C=V(36,0),D=V(44,-18);const O=vmid(A,C);const Pp=V(18,-18),Q=V(26,0);f.poly([A,B,C,D]).seg(A,C,{w:0.3}).seg(B,D,{w:0.3}).seg(Pp,Q);f.lab(A,'A',O);f.lab(B,'B',O);f.lab(C,'C',O);f.lab(D,'D',O);f.text(vadd(Pp,V(0,-3.4)),'P',{size:3.3});f.text(vadd(Q,V(0,3.6)),'Q',{size:3.3});f.text(vadd(O,V(-3.2,0.2)),'O',{size:3.3});return f.svg()},
+  lines:['△OAP と △OCQ において',['平行四辺形の ',{b:'対角線'},' はそれぞれの中点で交わるから　OA = OC　…①'],['AD ∥ BC より、',{b:'錯角'},' は等しいから　∠OAP = ∠OCQ　…②'],['対頂角は等しいから　∠AOP = ',{b:'∠COQ'},'　…③'],['①、②、③より、',{b:'1組の辺とその両端の角'},' がそれぞれ等しいので'],'△OAP ≡ △OCQ','合同な図形の対応する辺は等しいので　OP = OQ']}
+];
+function pfPick(d){return pick(PF.filter(t=>t.lv===d))}
+function pfLines(t,mode){/* mode: full | blanks(set of indexes) */let k=0;const keys=[];const out=t.lines.map(l=>{const parts=Array.isArray(l)?l:[l];return parts.map(p=>{if(typeof p==='string')return p;const i=k++;if(mode&&mode.has(i)){const lab=KANA[keys.length];keys.push([lab,p.b]);return `<span class="kt-blank">${lab}</span>`}return p.b}).join('')});return {html:out.join('<br>'),keys,count:k}}
+topic('t2_proof','中2','合同と証明','証',[
+ ['cond','合同条件を見つける','等しい辺・角を3つ見つけて合同条件を選ぶ',d=>{const t=pfPick(d);const full=pfLines(t);
+  return P(`右の図で、${t.setup}このとき、${t.goal} であることを証明するには、どの三角形とどの三角形が合同であることを示せばよいですか。また、そのときに使う合同条件を答えなさい。`,`${t.tri}、${t.cond} がそれぞれ等しい`,'【証明の例】<br>'+full.html,{fig:t.fig(),blanks:['三角形','合同条件'],wide:0})}],
+ ['fill','証明の穴うめ','仮定・根拠・合同条件を順にそろえる',d=>{const t=pfPick(d);const n=pfLines(t).count;const pickN=Math.min(n,d===0?3:4);const idx=new Set(shuffle(range(0,n-1)).slice(0,pickN));const r=pfLines(t,idx);
+  return P(`右の図で、${t.setup}このとき、${t.goal} となることを次のように証明しました。<span class="kt-blank-w">ア</span>〜<span class="kt-blank-w">${KANA[r.keys.length-1]}</span>にあてはまることばや式を答えなさい。<div class="kt-proof">${r.html}</div>`,r.keys.map(([k,v])=>`${k}：${v}`).join('　'),'【証明】<br>'+pfLines(t).html,{fig:t.fig(),blanks:r.keys.map(x=>x[0]),wide:1})}],
+ ['write','証明を書く','「〜において」から書き始め、根拠を必ず書く',d=>{const t=pfPick(d);
+  return P(`右の図で、${t.setup}このとき、${t.goal} であることを証明しなさい。`,'下の証明','【証明の例】<br>'+pfLines(t).html,{fig:t.fig(),space:'proof'})}]
+]);
+
+/* --- 三角形と四角形 --- */
+function isoTri(apex,base=30){const h=base/2/Math.tan(apex/2*Math.PI/180);const sc=h>34?34/h:1;return [V(0,-h*sc),V(-base/2*sc,0),V(base/2*sc,0)]}
+topic('t2_quad','中2','三角形と四角形','四',[
+ ['iso','二等辺三角形の角','底角は等しい',d=>{const f=new Fig();
+  if(d===0){const a=2*R(15,60);const [A,B,C]=isoTri(a);f.poly([A,B,C]);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.tick(A,B).tick(A,C);const k=R(0,1);
+   if(k){f.ang(A,B,C,a+'°',{r:5});f.ang(B,C,A,'x',{r:4});return P('右の図で、AB = AC のとき、∠x の大きさを求めなさい。',(180-a)/2+'°',`二等辺三角形の底角は等しいので ∠x = (180° − ${a}°) ÷ 2 = ${(180-a)/2}°`,{fig:f.svg()})}
+   f.ang(A,B,C,'x',{r:5});f.ang(B,C,A,(180-a)/2+'°',{r:4});return P('右の図で、AB = AC のとき、∠x の大きさを求めなさい。',a+'°',`底角は等しいので ∠C = ${(180-a)/2}°。∠x = 180° − ${(180-a)/2}° × 2 = ${a}°`,{fig:f.svg()})}
+  if(d===1){const e=R(100,140);const a=2*e-180;const [A,B,C]=isoTri(a);const D=vadd(C,V(14,0));f.poly([A,B,C]).seg(C,D);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.text(vadd(C,V(0,3.6)),'C',{size:3.3});f.lab(D,'D',C);f.tick(A,B).tick(A,C);f.ang(C,A,D,e+'°',{r:4.2});f.ang(A,B,C,'x',{r:5});
+   return P('右の図で、AB = AC、点Dは辺BCをCの方に延長した直線上の点です。∠x の大きさを求めなさい。',a+'°',eqLines(`∠ACB = 180° − ${e}° = ${180-e}°`,`AB = AC より ∠ABC = ∠ACB = ${180-e}°`,`∠x = 180° − ${180-e}° × 2 = ${a}°`),{fig:f.svg()})}
+  const a=2*R(10,27);const b=(180-a)/2;const [A,B,C]=isoTri(a,26);/* D on AC with BD=BC */const u=vunit(vsub(A,C));const t=2*vdot(vsub(B,C),u);const D=vadd(C,vmul(u,t));
+  f.poly([A,B,C]).seg(B,D);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(D,'D',B,3.2);f.tick(A,B).tick(A,C);f.tick(B,D,2).tick(B,C,2);f.ang(A,B,C,a+'°',{r:5});f.ang(B,D,A,'x',{r:6});
+  return P('右の図で、AB = AC、BD = BC です。∠x の大きさを求めなさい。',(b-a)+'°',eqLines(`∠ABC = ∠ACB = (180° − ${a}°) ÷ 2 = ${b}°`,`BD = BC より ∠BDC = ∠BCD = ${b}° なので ∠DBC = 180° − ${b}° × 2 = ${180-2*b}°`,`∠x = ${b}° − ${180-2*b}° = ${b-a}°`),{fig:f.svg()})}],
+ ['para','平行四辺形の性質','対辺・対角は等しい、となりの角の和は180°',d=>{const f=new Fig();
+  if(d===0){const a=R(50,80);const Bv=V(0,0),Cv=V(34,0);const sk=V(18*Math.cos(a*Math.PI/180),-18*Math.sin(a*Math.PI/180));const A=vadd(Bv,sk),D=vadd(Cv,sk);f.poly([A,Bv,Cv,D]);[['A',A],['B',Bv],['C',Cv],['D',D]].forEach(([n,p])=>f.lab(p,n,[A,Bv,Cv,D]));f.ang(Bv,Cv,A,a+'°',{r:5});f.ang(D,A,Cv,'x',{r:4.5});f.ang(A,D,Bv,'y',{r:4.5});
+   return P('右の平行四辺形ABCDで、∠x、∠y の大きさを求めなさい。',`∠x = ${a}°、∠y = ${180-a}°`,`対角は等しいので ∠x = ∠B = ${a}°。となりあう角の和は 180° なので ∠y = ${180-a}°`,{fig:f.svg(),blanks:['∠x','∠y']})}
+  if(d===1){let p,q;do{p=R(4,9);q=R(p+2,14)}while(false);const a=R(55,75);const s=2.7;const Bv=V(0,0),Cv=V(q*s,0);const sk=V(p*s*Math.cos(a*Math.PI/180),-p*s*Math.sin(a*Math.PI/180));const A=vadd(Bv,sk),D=vadd(Cv,sk);const E=vadd(A,V(p*s,0));
+   f.poly([A,Bv,Cv,D]).seg(Bv,E);[['A',A],['B',Bv],['C',Cv],['D',D]].forEach(([n,pp])=>f.lab(pp,n,[A,Bv,Cv,D]));f.text(vadd(E,V(0,-3.4)),'E',{size:3.3});f.ang(Bv,Cv,E,'',{r:6});f.ang(Bv,E,A,'',{r:6.8});f.side(A,Bv,p+'cm',Cv);f.side(Bv,Cv,q+'cm',A);
+   return P(`右の平行四辺形ABCDで、AB = ${p}cm、BC = ${q}cm です。∠Bの二等分線と辺ADの交点をEとするとき、EDの長さを求めなさい。`,`${q-p}cm`,eqLines(`AD ∥ BC より錯角が等しいので ∠AEB = ∠EBC`,`∠ABE = ∠EBC だから ∠ABE = ∠AEB で、△ABE は二等辺三角形`,`AE = AB = ${p}cm、ED = ${q} − ${p} = ${q-p}（cm）`),{fig:f.svg()})}
+  const dd=2*R(28,40);const Bv=V(0,0),Cv=V(38,0);const sk=V(20*Math.cos(dd*Math.PI/180),-20*Math.sin(dd*Math.PI/180));const A=vadd(Bv,sk),D=vadd(Cv,sk);const half=(180-dd)/2;const E=vint(A,vadd(A,V(Math.cos(half*Math.PI/180),Math.sin(half*Math.PI/180))),Bv,Cv);
+  if(!E||E.x>Cv.x-2)return null;f.poly([A,Bv,Cv,D]).seg(A,E);[['A',A],['B',Bv],['C',Cv],['D',D]].forEach(([n,pp])=>f.lab(pp,n,[A,Bv,Cv,D]));f.text(vadd(E,V(0,3.6)),'E',{size:3.3});f.ang(D,A,Cv,dd+'°',{r:4.5});f.ang(E,Bv,A,'x',{r:4});
+  return P(`右の平行四辺形ABCDで、∠Aの二等分線と辺BCの交点をEとします。∠D = ${dd}° のとき、∠x の大きさを求めなさい。`,half+'°',eqLines(`∠BAD = 180° − ${dd}° = ${180-dd}°（となりあう角の和）`,`∠DAE = ${180-dd}° ÷ 2 = ${half}°`,`AD ∥ BC より錯角は等しいので ∠x = ∠DAE = ${half}°`),{fig:f.svg()})}],
+ ['special','特別な平行四辺形','対角線の性質で見分ける',d=>{
+  if(d<2){const items=shuffle([['AB = BC','ひし形'],['∠A = 90°','長方形'],['AC = BD','長方形'],['AC ⊥ BD','ひし形'],['AC = BD、AC ⊥ BD','正方形'],['AB = BC、∠A = 90°','正方形']]).slice(0,d===0?3:5);
+   return P(`平行四辺形ABCDに次の条件を加えると、どんな四角形になりますか。<br>`+items.map((it,i)=>`(${i+1}) ${it[0]}`).join('　'),items.map((it,i)=>`(${i+1}) ${it[1]}`).join('　'),'となりあう辺が等しい・対角線が垂直 → ひし形。1つの角が直角・対角線の長さが等しい → 長方形。両方 → 正方形。',{blanks:items.map((_,i)=>`(${i+1})`)})}
+  const all=[['AB ∥ DC、AD ∥ BC',1],['AB = DC、AD = BC',1],['AB ∥ DC、AB = DC',1],['∠A = ∠C、∠B = ∠D',1],['対角線ACとBDがそれぞれの中点で交わる',1],['AB ∥ DC、AD = BC',0],['∠A = ∠B、∠C = ∠D',0],['AB = AD、CB = CD',0],['AC = BD',0]];const items=shuffle(all).slice(0,6);if(!items.some(x=>x[1])||items.every(x=>x[1]))return null;
+  return P(`四角形ABCDが平行四辺形になるものを、次のア〜カからすべて選びなさい。<br>`+items.map((it,i)=>`${KANA[i]}　${it[0]}`).join('<br>'),items.map((it,i)=>it[1]?KANA[i]:null).filter(Boolean).join('、'),'平行四辺形になる条件：2組の対辺がそれぞれ平行／2組の対辺がそれぞれ等しい／2組の対角がそれぞれ等しい／対角線がそれぞれの中点で交わる／1組の対辺が平行でその長さが等しい。'+items.filter(x=>!x[1]).map(x=>`「${x[0]}」は平行四辺形とは限らない（等脚台形やたこ形など）。`).join(''))}],
+ ['area','平行線と面積','底辺が共通で平行なら面積は等しい',d=>{const f=new Fig();const A=V(8,-20),D=V(26,-20),Bv=V(0,0),Cv=V(40,0);const O=vint(A,Cv,Bv,D);
+  const base=()=>{f.poly([A,Bv,Cv,D]).seg(A,Cv,{w:0.3}).seg(Bv,D,{w:0.3});[['A',A],['B',Bv],['C',Cv],['D',D]].forEach(([n,p])=>f.lab(p,n,[A,Bv,Cv,D]));f.text(vadd(O,V(0,3.8)),'O',{size:3.2});parMark(f,A,D);parMark(f,Bv,Cv)};
+  if(d===0){base();const k=R(0,2);const q=[['△ABC','△DBC','底辺BCが共通で、AD ∥ BC より高さが等しい'],['△ABD','△ACD','底辺ADが共通で、AD ∥ BC より高さが等しい'],['△ABO','△DCO','△ABC = △DBC から、共通な△OBCをひくと等しい']][k];
+   return P(`右の図のように、AD ∥ BC の台形ABCDの対角線の交点をOとします。${q[0]}と面積が等しい三角形を答えなさい。`,q[1],q[2],{fig:f.svg()})}
+  if(d===1){base();const s1=R(2,8)*2,s2=R(3,10)*2;return P(`右の図のように、AD ∥ BC の台形ABCDの対角線の交点をOとします。△AOD = ${s1}cm${sup(2)}、△ABO = ${s2}cm${sup(2)} のとき、△DCOと△ACDの面積をそれぞれ求めなさい。`,`△DCO ${s2}cm${sup(2)}、△ACD ${s1+s2}cm${sup(2)}`,eqLines(`△ABD = △ACD（底辺ADが共通で高さが等しい）`,`△DCO = △ACD − △AOD = △ABD − △AOD = △ABO = ${s2}`,`△ACD = ${s1} + ${s2} = ${s1+s2}`),{fig:f.svg(),blanks:['△DCO','△ACD']})}
+  const g=new Fig();const A2=V(6,-24),B2=V(0,0),C2=V(26,0),D2=V(32,-14);const E=vint(D2,vadd(D2,vsub(C2,A2)),B2,C2);
+  for(const F of [f,g]){F.poly([A2,B2,C2,D2]);F.seg(C2,vadd(C2,V(E.x-C2.x+6,0)),{w:0.35});[['A',A2],['B',B2],['C',C2],['D',D2]].forEach(([n,p])=>F.lab(p,n,[A2,B2,C2,D2]))}
+  g.seg(A2,C2,{dash:'1.2 1',w:0.3});g.seg(D2,E,{dash:'1.2 1',w:0.3});g.seg(A2,E,{w:0.45});g.dot(E);g.text(vadd(E,V(0,3.6)),'E',{size:3.3});
+  return P('右の四角形ABCDと面積が等しい△ABEを、辺BCをCの方へ延長した直線上に点Eをとってかきなさい。','右の図',eqLines('対角線ACをひき、点Dを通りACに平行な直線をひいて、BCの延長との交点をEとする。','AC ∥ DE より △ACD = △ACE なので、四角形ABCD = △ABC + △ACD = △ABC + △ACE = △ABE'),{fig:f.svg({pad:2}),afig:g.svg({pad:2}),draw:1})}]
+]);
+
+/* --- 確率 --- */
+function frP(a,b){return fr(a,b)}
+topic('t2_prob','中2','確率','確',[
+ ['dice','2つのさいころ','36通りの表をかいて数える',d=>{
+  const ev=d===0?[['出る目の数の和が',k=>[k,s=>s[0]+s[1]===k],[5,6,7,8,9]],['出る目の数の和が',k=>[k,s=>s[0]+s[1]===k],[4,10,11]]]
+   :d===1?[['出る目の数の和が',k=>[k,s=>(s[0]+s[1])%k===0],[3,4,5]],['出る目の数の積が奇数',()=>['',s=>(s[0]*s[1])%2===1],[0]],['出る目の数の差が',k=>[k,s=>Math.abs(s[0]-s[1])===k],[1,2,3]],['少なくとも1つは',k=>[k,s=>s[0]===k||s[1]===k],[1,6]]]
+   :[['大きいさいころの目をa、小さいさいころの目をbとするとき、<span class="kt-nb">a/b</span> が整数になる',()=>['',s=>s[0]%s[1]===0],[0]],['大きいさいころの目をa、小さいさいころの目をbとするとき、2a + b が',k=>[k,s=>(2*s[0]+s[1])%k===0],[3,4,5]],['大きいさいころの目をa、小さいさいころの目をbとするとき、点(a, b)が直線 y = x − ',k=>[k,s=>s[1]===s[0]-k],[1,2]],['大きいさいころの目をa、小さいさいころの目をbとするとき、√(ab) が整数になる',()=>['',s=>Number.isInteger(Math.sqrt(s[0]*s[1]))],[0]]];
+  const [txt,fn,ks]=pick(ev);const k=pick(ks);const [kk,cond]=fn(k);
+  const all=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)all.push([a,b]);const ok=all.filter(cond);
+  let phrase=txt;if(txt.endsWith('和が')&&d===0)phrase+=k+'になる';else if(txt.endsWith('和が'))phrase+=k+'の倍数になる';else if(txt.endsWith('差が'))phrase+=k+'になる';else if(txt.endsWith('少なくとも1つは'))phrase+=k+'の目が出る';else if(txt.endsWith('2a + b が'))phrase+=k+'の倍数になる';else if(txt.endsWith('x − '))phrase+=k+' 上にある';else phrase+=txt.endsWith('奇数')?'になる':'';
+  const lst=ok.length<=8?'（'+ok.map(s=>`(${s[0]}, ${s[1]})`).join('、')+'）':'';
+  const qs=d===2?`大小2つのさいころを同時に投げ、${phrase.replace('とするとき、','とします。')}確率を求めなさい。`:`大小2つのさいころを同時に投げるとき、${phrase}確率を求めなさい。`;
+  return P(qs,fr(ok.length,36),`目の出方は全部で 6 × 6 = 36 通り。あてはまるのは ${ok.length} 通り${lst}。確率は ${fr(ok.length,36)}`)}],
+ ['cards','カードの並べ方・取り出し方','樹形図で全部の場合を書き出す',d=>{
+  const n=d===0?4:5;const cards=d===2?range(0,n-1):range(1,n);const L=d===2?3:2;const seqs=[];const rec=(cur,rest)=>{if(cur.length===L){if(cur[0]!==0)seqs.push(cur.slice());return}rest.forEach((c,i)=>rec([...cur,c],rest.filter((_,j)=>j!==i)))};rec([],cards);
+  const nums=seqs.map(s=>+s.join(''));const ev=pick(d===0?[['偶数',v=>v%2===0],['3の倍数',v=>v%3===0],[`${nums.slice().sort((a,b)=>a-b)[Math.floor(nums.length/2)]}以上`,v=>v>=nums.slice().sort((a,b)=>a-b)[Math.floor(nums.length/2)]]]:[['3の倍数',v=>v%3===0],['4の倍数',v=>v%4===0],['5の倍数',v=>v%5===0],['奇数',v=>v%2===1]]);
+  const ok=nums.filter(ev[1]);if(!ok.length)return null;
+  return P(`${cards.join('、')} の数字を1つずつ書いた${n}枚のカードがあります。このカードをよくきって、1枚ずつ${L}回続けてひき、ひいた順に左から並べて${L===2?'2':'3'}けたの整数をつくります。この整数が${ev[0]}になる確率を求めなさい。`,fr(ok.length,nums.length),`できる整数は全部で ${nums.length} 通り${d===2?'（百の位に0は使えない）':''}。${ev[0]}は ${ok.length} 通り${ok.length<=10?'（'+ok.join('、')+'）':''}。確率は ${fr(ok.length,nums.length)}`)}],
+ ['balls','玉の取り出し','同じ色の玉にも番号をつけて区別する',d=>{
+  const r=R(2,3),w=R(1,3),b=d===2?R(1,2):0;const balls=[...range(1,r).map(i=>'赤'+i),...range(1,w).map(i=>'白'+i),...range(1,b).map(i=>'青'+i)];const N=balls.length;
+  const pairs=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)pairs.push([balls[i],balls[j]]);
+  const c=s=>s[0];const evs=[['2個とも赤玉である',p=>c(p[0])==='赤'&&c(p[1])==='赤'],['赤玉と白玉が1個ずつである',p=>new Set(p.map(c)).size===2&&p.some(x=>c(x)==='赤')&&p.some(x=>c(x)==='白')],['少なくとも1個は白玉である',p=>p.some(x=>c(x)==='白')],['2個が同じ色である',p=>c(p[0])===c(p[1])]];
+  const [t,fn]=pick(d===0?evs.slice(0,2):evs);const ok=pairs.filter(fn);
+  const desc=`赤玉${r}個、白玉${w}個${b?'、青玉'+b+'個':''}`;
+  return P(`袋の中に${desc}が入っています。この袋から同時に2個の玉を取り出すとき、${t}確率を求めなさい。`,fr(ok.length,pairs.length),`玉を ${balls.join('、')} と区別すると、取り出し方は全部で ${pairs.length} 通り。${t.replace('である','')}のは ${ok.length} 通り。確率は ${fr(ok.length,pairs.length)}`+(t.startsWith('少なくとも')?`（「1個も白玉でない」確率を 1 からひいてもよい）`:''))}],
+ ['choose','くじ・硬貨・選び方','すべての場合が同様に確からしいか確かめる',d=>{
+  if(d===0){const n=R(3,4);const all=[];for(let m=0;m<2**n;m++)all.push(m);const k=R(1,n-1);const ok=all.filter(m=>m.toString(2).split('').filter(c=>c==='1').length===k);const ev=pick([[`ちょうど${k}枚が表`,ok.length],['少なくとも1枚は裏',all.length-1]]);
+   return P(`${n}枚の硬貨を同時に投げるとき、${ev[0]}になる確率を求めなさい。`,fr(ev[1],all.length),`表裏の出方は全部で 2${sup(n)} = ${all.length} 通り。${ev[0]}になるのは ${ev[1]} 通り。確率は ${fr(ev[1],all.length)}`)}
+  if(d===1){const n=R(4,6);const names=['A','B','C','D','E','F'].slice(0,n);const pairs=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pairs.push(names[i]+names[j]);const ok=pairs.filter(p=>p.includes('A'));const k=R(0,1);
+   if(k)return P(`${names.join('、')} の${n}人の中から、くじびきで2人の代表を選びます。Aが選ばれる確率を求めなさい。`,fr(ok.length,pairs.length),`選び方は ${pairs.join('、')} の ${pairs.length} 通り。Aがふくまれるのは ${ok.length} 通り。確率は ${fr(ok.length,pairs.length)}`);
+   const ok2=pairs.filter(p=>p.includes('A')&&p.includes('B'));return P(`${names.join('、')} の${n}人の中から、くじびきで2人の代表を選びます。AとBの2人が選ばれる確率を求めなさい。`,fr(1,pairs.length),`選び方は全部で ${pairs.length} 通り（${pairs.join('、')}）。AとBが選ばれるのは 1 通り。確率は ${fr(1,pairs.length)}`)}
+  const n=5,h=2;const total=n*(n-1);const ev=pick([['Aさんだけが当たる',h*(n-h)],['2人とも当たる',h*(h-1)],['少なくとも1人が当たる',total-(n-h)*(n-h-1)]]);
+  return P(`${n}本のうち${h}本が当たりのくじがあります。このくじを、Aさん、Bさんの順に1本ずつひきます（ひいたくじはもどさない）。${ev[0]}確率を求めなさい。`,fr(ev[1],total),`当たりを①②、はずれを③④⑤として、2人のひき方は ${n} × ${n-1} = ${total} 通り。${ev[0]}のは ${ev[1]} 通り。確率は ${fr(ev[1],total)}`)}]
+]);
+
+/* --- 箱ひげ図 --- */
+function quart(a){const s=a.slice().sort((x,y)=>x-y),n=s.length;const lo=s.slice(0,Math.floor(n/2)),hi=s.slice(Math.ceil(n/2));return [s[0],median(lo),median(s),median(hi),s[n-1]]}
+function boxFig(rows,ax,o={}){/* rows: [[label,[min,q1,m,q3,max]]]; ax: [lo,hi,step] */const f=new Fig();const u=o.u||(70/(ax[1]-ax[0]));const X=v=>(v-ax[0])*u;const rh=9;
+ rows.forEach(([lab,q],i)=>{const y=i*rh+4;if(!q)return;f.seg(V(X(q[0]),y),V(X(q[1]),y),{w:0.4}).seg(V(X(q[3]),y),V(X(q[4]),y),{w:0.4});f.poly([V(X(q[1]),y-3),V(X(q[3]),y-3),V(X(q[3]),y+3),V(X(q[1]),y+3)],{w:0.45,fill:'#fff'});f.seg(V(X(q[2]),y-3),V(X(q[2]),y+3),{w:0.45});f.seg(V(X(q[0]),y-1.6),V(X(q[0]),y+1.6),{w:0.4}).seg(V(X(q[4]),y-1.6),V(X(q[4]),y+1.6),{w:0.4})});
+ rows.forEach(([lab],i)=>f.text(V(-2,i*rh+4),lab,{size:3.1,anchor:'end'}));const yb=rows.length*rh+1;f.seg(V(0,yb),V(X(ax[1]),yb),{w:0.4});for(let v=ax[0];v<=ax[1];v+=ax[2]){f.seg(V(X(v),yb),V(X(v),yb+1.2),{w:0.35});f.text(V(X(v),yb+3.6),String(v),{size:2.8})}
+ if(o.minor)for(let v=ax[0];v<=ax[1];v+=o.minor){f.seg(V(X(v),-1),V(X(v),yb),{w:0.12,col:'#aaa',nob:1})}
+ if(o.unit)f.text(V(X(ax[1])+2,yb+3.6),o.unit,{size:2.8,anchor:'start'});f.pts.push(V(-14,-1),V(X(ax[1])+8,yb+5));return f.svg()}
+function genData(n,lo,hi){return Array.from({length:n},()=>R(lo,hi))}
+topic('t2_box','中2','データの活用（箱ひげ図）','箱',[
+ ['quart','四分位数を求める','データを小さい順に並べて半分に分ける',d=>{
+  const n=d===0?pick([8,10]):d===1?pick([9,11]):pick([12,13,15]);let a,q;do{a=genData(n,1,30);q=quart(a)}while(q.some(v=>!Number.isInteger(v*2)));
+  const s=a.slice().sort((x,y)=>x-y);const half=Math.floor(n/2);
+  return P(`次のデータは、${n}人の生徒が1か月に図書室で借りた本の冊数です。第1四分位数、第2四分位数（中央値）、第3四分位数と、四分位範囲を求めなさい。<br><span class="kt-data">${a.join('、')}</span>`,`第1四分位数 ${nice(q[1])}、第2四分位数 ${nice(q[2])}、第3四分位数 ${nice(q[3])}、四分位範囲 ${nice(q[3]-q[1])}`,eqLines(`小さい順：${s.join('、')}`,`中央値（第2四分位数）は ${nice(q[2])}`,`前半 ${s.slice(0,half).join('、')} の中央値 ${nice(q[1])} が第1四分位数`,`後半 ${s.slice(Math.ceil(n/2)).join('、')} の中央値 ${nice(q[3])} が第3四分位数`+(n%2?`（${n}個なので、中央値は前半にも後半にも入れない）`:''),`四分位範囲 ${nice(q[3])} − ${nice(q[1])} = ${nice(q[3]-q[1])}`),{blanks:['Q1','Q2','Q3','範囲'],wide:1})}],
+ ['read','箱ひげ図を読む','箱は真ん中の約半分のデータ',d=>{
+  const mk=()=>{let q;do{const a=genData(R(20,35),R(2,8),R(14,20)).map(v=>v*1);q=quart(a)}while(q.some(v=>!Number.isInteger(v)));return q};const A=mk(),B=mk(),C=mk();
+  const ax=[0,20,2];
+  if(d===0)return P('右の箱ひげ図は、A組の生徒の上体起こしの回数を表したものです。最小値、第1四分位数、中央値、第3四分位数、最大値を読みとりなさい。（目もりは1回ごと）',`最小値 ${A[0]}、第1四分位数 ${A[1]}、中央値 ${A[2]}、第3四分位数 ${A[3]}、最大値 ${A[4]}（回）`,'左のひげの端から順に、最小値・第1四分位数・中央値・第3四分位数・最大値。',{fig:boxFig([['A組',A]],ax,{minor:1,unit:'(回)'}),blanks:['最小','Q1','中央','Q3','最大'],wide:1});
+  const rows=[['A組',A],['B組',B],['C組',C]];const stm=[];
+  const rg=q=>q[4]-q[0],iq=q=>q[3]-q[1];const nm=['A組','B組','C組'];const Q=[A,B,C];
+  const i1=R(0,2);let j1;do{j1=R(0,2)}while(j1===i1);stm.push([`${nm[i1]}は${nm[j1]}より範囲が大きい`,rg(Q[i1])>rg(Q[j1])]);
+  const i2=R(0,2);let j2;do{j2=R(0,2)}while(j2===i2);stm.push([`${nm[i2]}は${nm[j2]}より四分位範囲が大きい`,iq(Q[i2])>iq(Q[j2])]);
+  const i3=R(0,2);const th=Q[i3][2];stm.push([`${nm[i3]}では、${th}回以上の生徒が半分以上いる`,true]);
+  const i4=R(0,2);const v4=Q[i4][3];stm.push([`${nm[i4]}では、${v4}回より多い生徒は全体の約25%以下である`,true]);
+  if(d===2){const i5=R(0,2);stm.push([`${nm[i5]}の平均値は${Q[i5][2]}回である`,null])}
+  const st=shuffle(stm);
+  return P('右の箱ひげ図は、3つの組の上体起こしの回数を表したものです。次の文が正しければ○、正しくなければ×、この図からはわからなければ△を書きなさい。<br>'+st.map((s,i)=>`(${i+1}) ${s[0]}`).join('<br>'),st.map((s,i)=>`(${i+1}) ${s[1]===null?'△':s[1]?'○':'×'}`).join('　'),eqLines('範囲＝最大値−最小値、四分位範囲＝箱の長さ。',...rows.map(([n,q])=>`${n}：最小 ${q[0]}、Q1 ${q[1]}、中央値 ${q[2]}、Q3 ${q[3]}、最大 ${q[4]}`),'平均値は箱ひげ図からはわからない。'),{fig:boxFig(rows,ax,{minor:1,unit:'(回)'}),blanks:st.map((_,i)=>`(${i+1})`)})}],
+ ['draw','箱ひげ図をかく','5つの値を求めてから図にする',d=>{
+  const n=d===0?10:d===1?11:14;let a,q;do{a=genData(n,2,20);q=quart(a)}while(q.some(v=>!Number.isInteger(v)));const ax=[0,20,2];
+  const blank=boxFig([['',null]],ax,{minor:1,unit:'(点)'}),ans=boxFig([['',q]],ax,{minor:1,unit:'(点)'});
+  return P(`次のデータは、${n}人の小テストの得点です。このデータの箱ひげ図を右の図にかきなさい。<br><span class="kt-data">${a.join('、')}</span>`,'右の図',eqLines(`小さい順：${a.slice().sort((x,y)=>x-y).join('、')}`,`最小値 ${q[0]}、第1四分位数 ${q[1]}、中央値 ${q[2]}、第3四分位数 ${q[3]}、最大値 ${q[4]}`),{fig:blank,afig:ans,draw:1})}]
+]);
+
+/* ===== 中3 ===== */
+function rootTerm(n,d,k){const g=gcd(n,d);n/=g;d/=g;const [a,b]=sq(k);n*=a;const g2=gcd(n,d);n/=g2;d/=g2;if(b===1)return frT(n,d)===String(n)?String(n):fr(n,d);return d===1?(n===1?'':n)+'√'+b:'<span class="frac"><span class="top">'+(n===1?'':n)+'√'+b+'</span><span class="bottom">'+d+'</span></span>'}
+const fp=(n,d=1)=>n<0?'('+fr(n,d)+')':fr(n,d);
+/* --- 二次方程式の利用 --- */
+function rectFig(w,h,s,labW,labH){const f=new Fig();const A=V(0,0),B=V(w*s,0),C=V(w*s,h*s),D=V(0,h*s);f.poly([A,B,C,D]);if(labW)f.side(A,B,labW,C);if(labH)f.side(A,D,labH,B);return f}
+topic('t3_quadword','中3','二次方程式の利用','利',[
+ ['num','数の問題','求めた解が問題に合うか確かめる',d=>{
+  if(d===0){const n=R(4,15),N=n*(n+1);
+   return P(`連続する2つの正の整数があります。この2つの数の積は${N}です。2つの整数を求めなさい。`,`${n} と ${n+1}`,eqLines(`小さい方の数を ${X} とすると、大きい方は ${X} + 1`,`${X}(${X} + 1) = ${N}`,`${X}${sup(2)} + ${X} − ${N} = 0`,`(${X} − ${n})(${X} + ${n+1}) = 0`,`${X} = ${n}、${X} = −${n+1}`,`${X} は正の整数なので ${X} = ${n}。2つの数は ${n} と ${n+1}`),{blanks:['2つの整数']})}
+  if(d===1){const n=R(4,10),c=n*n-2*n-4;
+   return P(`連続する3つの自然数があります。最も小さい数と最も大きい数の積は、真ん中の数の4倍より${c}大きくなります。この3つの自然数を求めなさい。`,`${n}、${n+1}、${n+2}`,eqLines(`真ん中の数を ${X} とすると、3つの数は ${X} − 1、${X}、${X} + 1`,`(${X} − 1)(${X} + 1) = 4${X} + ${c}`,`${X}${sup(2)} − 4${X} − ${c+1} = 0`,`(${X} − ${n+1})(${X} + ${c+1>0?(c+1)/(n+1):0}) = 0`,`${X} = ${n+1}、${X} = −${(c+1)/(n+1)}`,`${X} は自然数なので ${X} = ${n+1}。3つの数は ${n}、${n+1}、${n+2}`),{blanks:['3つの自然数']})}
+  const x=2*R(2,8),N=x*x+(x+2)*(x+2),k=(N-4)/2;
+  return P(`連続する2つの正の偶数があります。それぞれの数を2乗した数の和は${N}です。この2つの偶数を求めなさい。`,`${x} と ${x+2}`,eqLines(`小さい方の偶数を ${X} とすると、大きい方は ${X} + 2`,`${X}${sup(2)} + (${X} + 2)${sup(2)} = ${N}`,`2${X}${sup(2)} + 4${X} + 4 = ${N}`,`${X}${sup(2)} + 2${X} − ${k} = 0`,`(${X} − ${x})(${X} + ${x+2}) = 0`,`${X} = ${x}、${X} = −${x+2}`,`${X} は正の偶数なので ${X} = ${x}。2つの数は ${x} と ${x+2}`),{blanks:['2つの偶数']})}],
+ ['land','面積・道幅の問題','残りの部分を寄せて長方形と見る',d=>{
+  if(d===0){const a=R(2,6),x=R(4,12),S=x*(x+a);const f=rectFig(x+a,x,Math.min(5,44/(x+a)),`(${X} + ${a}) cm`,`${X} cm`);
+   return P(`縦の長さより横の長さが${a}cm長い長方形があります。この長方形の面積が${S}cm${sup(2)}のとき、縦の長さを求めなさい。`,`${x}cm`,eqLines(`縦を ${X} cm とすると、横は (${X} + ${a}) cm`,`${X}(${X} + ${a}) = ${S}`,`${X}${sup(2)} + ${a}${X} − ${S} = 0`,`(${X} − ${x})(${X} + ${x+a}) = 0`,`${X} > 0 なので ${X} = ${x}`),{fig:f.svg()})}
+  if(d===1){let W,H,x,S;do{W=R(10,30);H=R(8,W-2);x=R(1,4);S=(W-x)*(H-x)}while(W+H-x<=Math.max(W,H)+1);const s=Math.min(1.6,48/W);const f=new Fig();const w=W*s,h=H*s,xx=Math.max(x*s,2.2);
+   f.poly([V(0,0),V(w,0),V(w,h),V(0,h)]);const cx=w*0.42,cy=h*0.38;f.poly([V(cx,0),V(cx+xx,0),V(cx+xx,h),V(cx,h)],{fill:'#e8e8e8'});f.poly([V(0,cy),V(w,cy),V(w,cy+xx),V(0,cy+xx)],{fill:'#e8e8e8'});f.seg(V(cx,0),V(cx,h)).seg(V(cx+xx,0),V(cx+xx,h)).seg(V(0,cy),V(w,cy)).seg(V(0,cy+xx),V(w,cy+xx));
+   f.side(V(0,0),V(w,0),W+'m',V(0,h));f.side(V(0,0),V(0,h),H+'m',V(w,0));
+   const W2=W-x,H2=H-x,big=W+H-x;
+   return P(`横${W}m、縦${H}mの長方形の土地に、右の図のように、同じ幅の道を縦と横に1本ずつつくり、残りを花だんにします。花だんの面積を${S}m${sup(2)}にするには、道の幅を何mにすればよいですか。`,`${x}m`,eqLines(`道の幅を ${X} m とする。道を端に寄せると、花だんは横 (${W} − ${X}) m、縦 (${H} − ${X}) m の長方形になる`,`(${W} − ${X})(${H} − ${X}) = ${S}`,`${X}${sup(2)} − ${W+H}${X} + ${W*H-S} = 0`,`(${X} − ${x})(${X} − ${big}) = 0`,`${X} = ${x}、${X} = ${big}`,`0 < ${X} < ${H} なので ${X} = ${x}`),{fig:f.svg()})}
+  let c,a,x,V0;do{c=R(2,4);a=R(3,8);x=a+2*c;V0=c*a*a}while(V0>600);
+  const s=Math.min(4.2,40/x);const f=new Fig();const L=x*s,cc=c*s;f.poly([V(0,0),V(L,0),V(L,L),V(0,L)]);
+  for(const [px,py] of [[0,0],[L-cc,0],[0,L-cc],[L-cc,L-cc]])f.poly([V(px,py),V(px+cc,py),V(px+cc,py+cc),V(px,py+cc)],{fill:'#e8e8e8',w:0.3});
+  f.seg(V(cc,cc),V(L-cc,cc),{dash:'1.2 1',w:0.3}).seg(V(L-cc,cc),V(L-cc,L-cc),{dash:'1.2 1',w:0.3}).seg(V(L-cc,L-cc),V(cc,L-cc),{dash:'1.2 1',w:0.3}).seg(V(cc,L-cc),V(cc,cc),{dash:'1.2 1',w:0.3});
+  f.side(V(0,0),V(cc,0),c+'cm',V(0,L),2.8,{size:3});f.side(V(0,0),V(0,L),`${X} cm`,V(L,0));
+  return P(`正方形の厚紙の四すみから、1辺が${c}cmの正方形を切り取り、ふたのない箱をつくります。箱の容積が${V0}cm${sup(3)}になるとき、もとの厚紙の1辺の長さを求めなさい。`,`${x}cm`,eqLines(`もとの1辺を ${X} cm とすると、箱の底面は1辺 (${X} − ${2*c}) cm の正方形、高さは ${c} cm`,`${c}(${X} − ${2*c})${sup(2)} = ${V0}`,`(${X} − ${2*c})${sup(2)} = ${a*a}`,`${X} − ${2*c} = ±${a}`,`${X} = ${x}、${X} = ${2*c-a}`,`${X} > ${2*c} なので ${X} = ${x}`),{fig:f.svg()})}],
+ ['move','動く点と面積','○秒後の長さを x で表す',d=>{
+  const L=pick([8,10,12,14,16]);const s=Math.min(3,38/L);const f=new Fig();const A=V(0,0),B=V(0,L*s),C=V(L*s,L*s),D=V(L*s,0);f.poly([A,B,C,D]);f.lab(A,'A',C);f.lab(B,'B',D);f.lab(C,'C',A);f.lab(D,'D',B);
+  if(d===0){const x=R(2,L/2-1),S=x*x;const Pp=V(0,(L-x)*s),Q=V(2*x*s,L*s);f.poly([Pp,B,Q],{fill:'#e8e8e8'});f.dot(Pp).dot(Q);f.text(vadd(Pp,V(-3,0)),'P',{size:3.3});f.text(vadd(Q,V(0,3.6)),'Q',{size:3.3});
+   return P(`1辺${L}cmの正方形ABCDがあります。点PはBを出発して辺BA上をAまで毎秒1cmで、点QはPと同時にBを出発して辺BC上をCまで毎秒2cmで動きます。△PBQの面積が${S}cm${sup(2)}になるのは、出発してから何秒後ですか。`,`${x}秒後`,eqLines(`${X} 秒後に BP = ${X} cm、BQ = 2${X} cm`,`${fr(1,2)} × ${X} × 2${X} = ${S}`,`${X}${sup(2)} = ${S}`,`${X} = ±${x}`,`0 < ${X} ≦ ${L/2} なので ${X} = ${x}`),{fig:f.svg()})}
+  let r1,r2;do{r1=R(1,L-1);r2=L-r1}while(r1>=r2||(r1*r2)%2);
+  if(d===1){const S=r1*r2/2;const x=r1;const P1=V(0,x*s),Q=V(x*s,L*s);f.poly([P1,B,Q],{fill:'#e8e8e8'});f.dot(P1).dot(Q);f.text(vadd(P1,V(-3,0)),'P',{size:3.3});f.text(vadd(Q,V(0,3.6)),'Q',{size:3.3});
+   return P(`1辺${L}cmの正方形ABCDがあります。点PはAを出発して辺AB上をBまで、点QはPと同時にBを出発して辺BC上をCまで、どちらも毎秒1cmで動きます。△PBQの面積が${S}cm${sup(2)}になるのは、出発してから何秒後ですか。すべて答えなさい。`,`${r1}秒後と${r2}秒後`,eqLines(`${X} 秒後に AP = ${X} cm だから PB = (${L} − ${X}) cm、BQ = ${X} cm`,`${fr(1,2)}(${L} − ${X})${X} = ${S}`,`${X}${sup(2)} − ${L}${X} + ${2*S} = 0`,`(${X} − ${r1})(${X} − ${r2}) = 0`,`${X} = ${r1}、${r2}（どちらも 0 ≦ ${X} ≦ ${L} に合う）`),{fig:f.svg()})}
+  const S=(L*L-r1*r2)/2;if(!Number.isInteger(S))return null;const P1=V(0,r1*s),Q=V(r1*s,L*s);f.poly([D,P1,Q],{fill:'#e8e8e8'});f.dot(P1).dot(Q);f.text(vadd(P1,V(-3,0)),'P',{size:3.3});f.text(vadd(Q,V(0,3.6)),'Q',{size:3.3});
+  return P(`1辺${L}cmの正方形ABCDがあります。点PはAを出発して辺AB上をBまで、点QはPと同時にBを出発して辺BC上をCまで、どちらも毎秒1cmで動きます。△DPQの面積が${S}cm${sup(2)}になるのは、出発してから何秒後ですか。すべて答えなさい。`,`${r1}秒後と${r2}秒後`,eqLines(`${X} 秒後に AP = BQ = ${X} cm、PB = QC = (${L} − ${X}) cm`,`△DPQ = 正方形 − △DAP − △PBQ − △QCD`,`= ${L*L} − ${fr(1,2)}×${L}×${X} − ${fr(1,2)}(${L} − ${X})${X} − ${fr(1,2)}×${L}(${L} − ${X})`,`= ${fr(1,2)}${X}${sup(2)} − ${L/2}${X} + ${L*L/2}`,`${fr(1,2)}${X}${sup(2)} − ${L/2}${X} + ${L*L/2} = ${S}　→　${X}${sup(2)} − ${L}${X} + ${L*L-2*S} = 0`,`(${X} − ${r1})(${X} − ${r2}) = 0`,`${X} = ${r1}、${r2}（どちらも 0 ≦ ${X} ≦ ${L} に合う）`),{fig:f.svg()})}]
+]);
+
+/* --- 関数 y = ax² --- */
+const AQ=[[1,1],[1,2],[2,1],[1,4],[1,3],[3,1],[2,3],[3,4]];
+function aStr(a,v='x'){const [n,dd]=a;return (n<0?'−':'')+(Math.abs(n)===1&&dd===1?'':dd===1?Math.abs(n):fr(Math.abs(n),dd))+MI(v)+sup(2)}
+function yeq(a){return Y+' = '+aStr(a)}
+const av=(a,x)=>a[0]*x*x/a[1];
+function parabFig(a,xr,yr,u,o={}){const f=plane(xr,yr,u,{grid:o.grid!==false,nums:o.nums,step:o.step||(o.grid===false?100:5)});plot(f,x=>av(a,x),xr[0]-0.2,xr[1]+0.2,{w:0.5});return f}
+topic('t3_parab','中3','関数y＝ax²（グラフ・利用）','放',[
+ ['graph','式とグラフ','通る1点の座標を代入して a を求める',d=>{
+  if(d===0){const a=pick([[1,1],[2,1],[1,2],[-1,1],[-1,2]]);const p=pick(a[1]===2?[2,-2]:a[0]===2?[1,2,-1,-2]:[1,2,-1,-2]);const q=av(a,p);if(!Number.isInteger(q)||Math.abs(q)>8)return null;const ylo=Math.min(0,q)-1,yhi=Math.max(0,q)+1;
+   const f=parabFig(a,[-4,4],[a[0]<0?-9:-1,a[0]<0?1:9],3.3,{step:2});const Pt=f.T(V(p,q));f.dot(Pt);f.seg(Pt,f.T(V(p,0)),{dash:'1 0.8',w:0.25,nob:1}).seg(Pt,f.T(V(0,q)),{dash:'1 0.8',w:0.25,nob:1});f.lab(Pt,'A',f.T(V(0,0)),3.2);
+   return P(`右の図は、関数 ${Y} = ${MI('a')}${X}${sup(2)} のグラフで、点Aの座標は (${mn(p)}, ${mn(q)}) です。${MI('a')} の値を求めなさい。`,`${MI('a')} = ${fr(a[0],a[1])}`,eqLines(`${Y} = ${MI('a')}${X}${sup(2)} に ${X} = ${mn(p)}、${Y} = ${mn(q)} を代入`,`${mn(q)} = ${MI('a')} × ${pn(p)}${sup(2)} = ${p*p}${MI('a')}`,`${MI('a')} = ${fr(a[0],a[1])}`),{fig:f.svg()})}
+  if(d===1){const a=pick(AQ.concat([[-1,2],[-2,1],[-1,3]]));const p=pick([2,3,4,6,-2,-3,-4,-6]);const q=av(a,p);if(!Number.isInteger(q))return null;const r=pick([1,2,3,4,5,6,-1,-2,-3,-4,-5,-6].filter(t=>Math.abs(t)!==Math.abs(p)));const yr=a[0]*r*r;
+   return P(`${Y} は ${X} の2乗に比例し、${X} = ${mn(p)} のとき ${Y} = ${mn(q)} です。${Y} を ${X} の式で表しなさい。また、${X} = ${mn(r)} のときの ${Y} の値を求めなさい。`,`${yeq(a)}、${Y} = ${fr(yr,a[1])}`,eqLines(`${Y} = ${MI('a')}${X}${sup(2)} とおき、${mn(q)} = ${MI('a')} × ${p*p} より ${MI('a')} = ${fr(a[0],a[1])}`,`${yeq(a)}`,`${X} = ${mn(r)} のとき ${Y} = ${fr(a[0],a[1])} × ${pn(r)}${sup(2)} = ${fr(yr,a[1])}`),{blanks:['式','yの値']})}
+  const a=pick(AQ);let m,n;do{m=R(-4,3);n=R(m+1,6)}while(m===0||n===0||m+n===0);const k=a[0]*(m+n);
+  return P(`関数 ${Y} = ${MI('a')}${X}${sup(2)} について、${X} の値が ${mn(m)} から ${mn(n)} まで増加するときの変化の割合は ${fr(k,a[1])} です。${MI('a')} の値を求めなさい。`,`${MI('a')} = ${fr(a[0],a[1])}`,eqLines(`${X} = ${mn(m)} のとき ${Y} = ${m*m}${MI('a')}、${X} = ${mn(n)} のとき ${Y} = ${n*n}${MI('a')}`,`変化の割合 = (${n*n}${MI('a')} − ${m*m}${MI('a')}) ÷ (${mn(n)} − ${pn(m)}) = ${cf((n*n-m*m)/(n-m))}${MI('a')}`,`${cf(m+n)}${MI('a')} = ${fr(k,a[1])} より ${MI('a')} = ${fr(a[0],a[1])}`),{})}],
+ ['range','変域と変化の割合','グラフをかいて最大・最小を読む（0をふくむときに注意）',d=>{
+  const a=pick(d===0?[[1,1],[2,1],[1,2],[-1,1],[-2,1]]:AQ.concat([[-1,1],[-1,2],[-2,1],[-1,4]]));
+  if(d<2){let m,n;if(d===0){m=R(1,4);n=R(m+1,6);if(R(0,1)){[m,n]=[-n,-m]}}else{m=R(-5,-1);n=R(1,5)}
+   const y1=av(a,m),y2=av(a,n);if(!Number.isInteger(y1*a[1])||!Number.isInteger(y2*a[1]))return null;let lo,hi;if(m<0&&n>0){const e=Math.abs(m)>Math.abs(n)?m:n;if(a[0]>0){lo=[0,1];hi=[a[0]*e*e,a[1]]}else{hi=[0,1];lo=[a[0]*e*e,a[1]]}}else{const v=[[a[0]*m*m,a[1]],[a[0]*n*n,a[1]]].sort((p,q)=>p[0]-q[0]);lo=v[0];hi=v[1]}
+   const rate=[a[0]*(m+n),a[1]];
+   return P(`関数 ${yeq(a)} について、次の問いに答えなさい。<br>(1) ${X} の変域が ${mn(m)} ≦ ${X} ≦ ${mn(n)} のとき、${Y} の変域を求めなさい。<br>(2) ${X} の値が ${mn(m)} から ${mn(n)} まで増加するときの変化の割合を求めなさい。`,`(1) ${fr(...lo)} ≦ ${Y} ≦ ${fr(...hi)}　(2) ${fr(...rate)}`,eqLines(m<0&&n>0?`(1) ${X} = 0 をふくむので、${a[0]>0?'最小値':'最大値'}は ${X} = 0 のときの 0。${a[0]>0?'最大値':'最小値'}は、絶対値の大きい ${X} = ${mn(Math.abs(m)>Math.abs(n)?m:n)} のときの ${fr(a[0]>0?hi[0]:lo[0],a[1])}`:`(1) ${X} = ${mn(m)} のとき ${Y} = ${fr(a[0]*m*m,a[1])}、${X} = ${mn(n)} のとき ${Y} = ${fr(a[0]*n*n,a[1])}`,`(2) (${fr(a[0]*n*n,a[1])} − ${fp(a[0]*m*m,a[1])}) ÷ (${mn(n)} − ${pn(m)}) = ${fr(...rate)}`),{blanks:['(1)','(2)']})}
+  let m=R(-6,-1),n=R(1,6);const e=Math.abs(m)>Math.abs(n)?m:n;const sgn=pick([1,1,-1]);const A0=pick([[1,1],[1,2],[1,3],[1,4],[2,1],[3,1]]);const a2=[sgn*A0[0],A0[1]];const top=a2[0]*e*e;if(top%a2[1])return null;const Q=top/a2[1];
+  return P(`関数 ${Y} = ${MI('a')}${X}${sup(2)} について、${X} の変域が ${mn(m)} ≦ ${X} ≦ ${mn(n)} のとき、${Y} の変域は ${sgn>0?`0 ≦ ${Y} ≦ ${Q}`:`${mn(Q)} ≦ ${Y} ≦ 0`} です。${MI('a')} の値を求めなさい。`,`${MI('a')} = ${fr(...a2)}`,eqLines(`${X} = 0 をふくむので ${sgn>0?'最小値':'最大値'}が 0。${sgn>0?'最大値':'最小値'} ${mn(Q)} は、絶対値の大きい ${X} = ${mn(e)} のとき`,`${mn(Q)} = ${MI('a')} × ${pn(e)}${sup(2)}`,`${MI('a')} = ${fr(...a2)}`),{})}],
+ ['cross','放物線と直線','交点の座標 → 直線の式 → 面積の順に求める',d=>{
+  const a=pick([[1,1],[1,2],[1,4]]);const st=a[1]===1?1:2;let p,q;do{p=-st*R(1,a[1]===1?3:a[1]===2?2:3);q=st*R(1,a[1]===1?3:a[1]===2?2:3)}while(p===-q||(d===2&&p+q===0));
+  const yp=av(a,p),yq=av(a,q);const m=a[0]*(p+q)/a[1],b=-a[0]*p*q/a[1];if(!Number.isInteger(m*2)||!Number.isInteger(b))return null;
+  const ymax=Math.max(yp,yq),xr=[Math.min(p,-1)-1,Math.max(q,1)+1];const u=Math.min(4.2,40/(ymax+2),56/(xr[1]-xr[0]));
+  const f=plane(xr,[-1,Math.ceil(ymax)+1],u,{grid:false,nums:false});plot(f,x=>av(a,x),xr[0],xr[1],{w:0.5});plot(f,x=>m*x+b,xr[0],xr[1],{w:0.4});
+  const A=f.T(V(p,yp)),B=f.T(V(q,yq)),O=f.T(V(0,0));f.dot(A).dot(B);f.text(vadd(A,V(-3,-1.5)),'A',{size:3.3});f.text(vadd(B,V(3,-1.5)),'B',{size:3.3});
+  const mS=Number.isInteger(m)?m:[m*2,2];const lineStr=Y+' = '+(Array.isArray(mS)?lin([mS[0],2],b):lin(mS,b));
+  const head=`右の図のように、関数 ${yeq(a)} のグラフ上に2点A、Bがあり、点Aの ${X} 座標は ${mn(p)}、点Bの ${X} 座標は ${mn(q)} です。`;
+  const s1=eqLines(`A(${mn(p)}, ${fr(a[0]*p*p,a[1])})、B(${mn(q)}, ${fr(a[0]*q*q,a[1])})`,`傾き = (${fr(a[0]*q*q,a[1])} − ${fr(a[0]*p*p,a[1])}) ÷ (${mn(q)} − ${pn(p)}) = ${frT(m*2,2)}`,`${Y} = ${Number.isInteger(m)?cf(m):fr(m*2,2)}${X} + ${MI('b')} に B の座標を代入して ${MI('b')} = ${mn(b)}`);
+  if(d===0)return P(head+'2点A、Bを通る直線の式を求めなさい。',lineStr,s1,{fig:f.svg()});
+  f.seg(O,A,{w:0.35}).seg(O,B,{w:0.35});const S=Math.abs(b)*(q-p)/2;
+  if(d===1)return P(head+'△OABの面積を求めなさい。ただし、座標の1目もりを1cmとします。',`${dec(S,S%1?1:0)}cm${sup(2)}`,eqLines(s1,`直線ABと ${Y} 軸の交点を C(0, ${mn(b)}) とすると`,`△OAB = △OAC + △OBC = ${fr(1,2)} × ${b} × ${Math.abs(p)} + ${fr(1,2)} × ${b} × ${q} = ${dec(S,S%1?1:0)}（cm${sup(2)}）`),{fig:f.svg()});
+  const Mx=(p+q)/2,My=(yp+yq)/2;const k=[My*2*a[1],Mx*2*a[1]];
+  return P(head+'原点Oを通り、△OABの面積を2等分する直線の式を求めなさい。',`${Y} = ${k[0]%k[1]===0?cf(k[0]/k[1]):fr(k[0],k[1])}${X}`,eqLines(s1,'原点を通り△OABの面積を2等分する直線は、辺ABの中点Mを通る',`M の座標は ((${mn(p)} + ${mn(q)}) ÷ 2, (${fr(a[0]*p*p,a[1])} + ${fr(a[0]*q*q,a[1])}) ÷ 2) = (${frT(p+q,2)}, ${frT(My*2*a[1],2*a[1])})`,`傾きは ${frT(My*2*a[1],2*a[1])} ÷ ${frT(p+q,2)} = ${frT(k[0],k[1])}`),{fig:f.svg()})}],
+ ['use','y＝ax²の利用','表の数をよみ、式にあてはめる',d=>{
+  if(d===0){const t=R(2,6),D=5*t*t;return P(`物を落とすとき、落ち始めてから ${X} 秒間に落ちる距離を ${Y} m とすると、${Y} = 5${X}${sup(2)} という関係があります。${D}m 落ちるのは、落ち始めてから何秒後ですか。`,`${t}秒後`,eqLines(`${D} = 5${X}${sup(2)}`,`${X}${sup(2)} = ${t*t}`,`${X} > 0 なので ${X} = ${t}`))}
+  if(d===1){const a=pick([[2,1],[3,1],[1,2],[1,4]]);let t1,t2;do{t1=R(0,4);t2=R(t1+1,8)}while(!Number.isInteger(a[0]*(t1+t2)/a[1]*2));const v=a[0]*(t1+t2)/a[1];
+   return P(`ボールが斜面を転がり始めてから ${X} 秒間に転がる距離を ${Y} m とすると、${yeq(a)} という関係があります。転がり始めて${t1}秒後から${t2}秒後までの平均の速さを求めなさい。`,`秒速 ${dec(v,v%1?1:0)}m`,eqLines(`${X} = ${t1} のとき ${Y} = ${fr(a[0]*t1*t1,a[1])}、${X} = ${t2} のとき ${Y} = ${fr(a[0]*t2*t2,a[1])}`,`平均の速さ = 進んだ距離 ÷ 時間 = (${fr(a[0]*t2*t2,a[1])} − ${fr(a[0]*t1*t1,a[1])}) ÷ (${t2} − ${t1}) = ${dec(v,v%1?1:0)}（m/秒）`))}
+  const a=pick([[1,2],[1,1],[1,4]]);let x0,v,D0;do{x0=R(4,16);v=R(1,4);D0=a[0]*x0*x0/a[1]-v*x0}while(D0<=0||!Number.isInteger(D0)||D0>80);
+  const c=a[1]*v,e=a[1]*D0;
+  return P(`ボールが斜面を転がり始めてから ${X} 秒間に転がる距離を ${Y} m とすると、${yeq(a)} という関係があります。ボールが転がり始めると同時に、ボールより${D0}m 先の地点を、自転車が同じ向きに秒速${v}m で通過しました。ボールが自転車に追いつくのは、転がり始めてから何秒後ですか。`,`${x0}秒後`,eqLines(`${X} 秒後に、ボールは ${aStr(a)} m、自転車はボールの出発点から (${v}${X} + ${D0}) m のところにいる`,`${aStr(a)} = ${v}${X} + ${D0}`,`${X}${sup(2)} − ${c}${X} − ${e} = 0`,`(${X} − ${x0})(${X} + ${e/x0}) = 0`,`${X} > 0 なので ${X} = ${x0}`))}]
+]);
+
+/* --- 相似 --- */
+function triPts(b,c,angB,s){/* BC=b（底辺）, AB=c, ∠B=angB(度)。B左下 */const B=V(0,0),C=V(b*s,0);const t=angB*Math.PI/180;const A=V(c*s*Math.cos(t),-c*s*Math.sin(t));return {A,B,C}}
+topic('t3_sim','中3','相似な図形','相',[
+ ['cond','相似な三角形と辺の長さ','対応する頂点の順に辺の比をとる',d=>{
+  if(d===0){const T=pick([[3,4,5],[4,5,6],[2,3,4],[5,6,8],[3,5,6],[4,6,7]]);const k=pick([[3,2],[2,1],[5,2],[3,1],[4,3]]);const [ab,bc,ca]=T.map(v=>v*k[1]);const [de,ef,fd]=T.map(v=>v*k[0]);
+   const g=(t,s0,x0,lab)=>{const angB=Math.acos((t[0]*t[0]+t[1]*t[1]-t[2]*t[2])/(2*t[0]*t[1]))*180/Math.PI;const {A,B,C}=triPts(t[1],t[0],angB,s0);return [A,B,C].map(p=>vadd(p,V(x0,0)))};
+   const s=Math.min(4,52/(bc+ef));const f=new Fig();const P1=g([ab,bc,ca],s,0),P2=g([de,ef,fd],s,bc*s+14);
+   f.poly(P1).poly(P2);['A','B','C'].forEach((n,i)=>f.lab(P1[i],n,P1));['D','E','F'].forEach((n,i)=>f.lab(P2[i],n,P2));
+   f.side(P1[0],P1[1],ab+'cm',P1[2],3,{size:3});f.side(P1[1],P1[2],bc+'cm',P1[0],3,{size:3});f.side(P2[0],P2[1],de+'cm',P2[2],3,{size:3});f.side(P2[1],P2[2],MI('x')+'cm',P2[0],3,{size:3});
+   return P(`右の図で、△ABC ∽ △DEF です。${X} の値を求めなさい。`,`${X} = ${frT(ef*1,1)}`,eqLines(`AB : DE = BC : EF より`,`${ab} : ${de} = ${bc} : ${X}`,`${ab}${X} = ${de*bc}`,`${X} = ${frT(ef,1)}`),{fig:f.svg()})}
+  if(d===1){let ac,ab;do{ac=R(4,9);ab=R(ac+1,14)}while((ac*ac)%ab!==0||ac*ac/ab>=ab-1);const ad=ac*ac/ab;
+   const s=Math.min(4.5,44/ab);const angA=R(50,70);const A=V(0,0),B=V(ab*s,0),t=-angA*Math.PI/180,C=V(ac*s*Math.cos(t),ac*s*Math.sin(t)),D=V(ad*s,0);const f=new Fig();f.poly([A,B,C]).seg(C,D);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.text(vadd(D,V(0,3.6)),'D',{size:3.3});
+   f.ang(B,C,A,'',{r:5});f.ang(C,A,D,'',{r:5});f.side(A,C,ac+'cm',B,3,{size:3});f.text(V(ab*s/2,7.5),`AB = ${ab}cm`,{size:3});
+   return P(`右の図の△ABCで、点Dは辺AB上の点で、∠ACD = ∠ABC です。AB = ${ab}cm、AC = ${ac}cm のとき、ADの長さを求めなさい。`,`${frT(ad,1)}cm`,eqLines(`△ACD と △ABC で、∠ACD = ∠ABC（仮定）、∠A は共通`,`2組の角がそれぞれ等しいので △ACD ∽ △ABC`,`AD : AC = AC : AB　→　AD : ${ac} = ${ac} : ${ab}`,`AD = ${ac*ac} ÷ ${ab} = ${frT(ad,1)}（cm）`),{fig:f.svg()})}
+  const [p,q,h]=pick([[1,4,2],[2,8,4],[4,9,6],[1,9,3],[3,12,6],[4,16,8],[9,16,12],[2,18,6]]);const s=Math.min(4.2,50/(p+q));const A=V(0,0),B=V((p+q)*s,0),H=V(p*s,0),C=V(p*s,-h*s);const f=new Fig();f.poly([A,B,C]).seg(C,H);f.right(H,B,C,1.8);f.right(C,A,B,1.8);f.lab(A,'A',C);f.lab(B,'B',C);f.lab(C,'C',H);f.text(vadd(H,V(0,3.6)),'H',{size:3.3});f.side(A,H,p+'cm',C,5.6,{size:3});f.side(H,B,q+'cm',C,5.6,{size:3});
+  return P(`右の図のように、∠ACB = 90° の直角三角形ABCの頂点Cから辺ABに垂線CHをひきます。AH = ${p}cm、HB = ${q}cm のとき、CHの長さを求めなさい。`,`${h}cm`,eqLines(`△ACH と △CBH で、∠AHC = ∠CHB = 90°`,`∠CAH = 90° − ∠ACH = ∠BCH`,`2組の角がそれぞれ等しいので △ACH ∽ △CBH`,`AH : CH = CH : BH　→　CH${sup(2)} = ${p} × ${q} = ${p*q}`,`CH > 0 なので CH = ${h}（cm）`),{fig:f.svg()})}],
+ ['para','平行線と線分の比','DE∥BC なら AD : AB = AE : AC = DE : BC',d=>{const f=new Fig();
+  if(d<2){let m,n,k;do{m=R(2,6);n=R(1,6);k=R(1,3)}while(gcd(m,n)!==1||n*k<2||m*k>12);const AD=m*k,DB=n*k;let de,bc;for(let t=0;t<30;t++){de=m*R(1,4);bc=de*(m+n)/m;if(bc>=0.7*(AD+DB)&&bc<=1.5*(AD+DB))break}if(!(bc>=0.7*(AD+DB)&&bc<=1.5*(AD+DB))){if(d===0)return null;bc=(AD+DB)*1.1}if(!Number.isInteger(bc*2)&&d===0)return null;
+   const AB=AD+DB;const s=Math.min(4.2,40/Math.max(AB,bc));const angB=R(55,72);const {A,B,C}=triPts(bc,AB,angB,s);const t=AD/AB;const D=vadd(A,vmul(vsub(B,A),t)),E=vadd(A,vmul(vsub(C,A),t));
+   f.poly([A,B,C]).seg(D,E);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(D,'D',E,3.2);f.lab(E,'E',D,3.2);parMark(f,D,E);parMark(f,B,C);
+   f.side(A,D,AD+'cm',C,3,{size:3});f.side(D,B,DB+'cm',C,3,{size:3});
+   if(d===0){f.side(D,E,de+'cm',A,2.6,{size:3});f.side(B,C,MI('x')+'cm',A,3,{size:3});
+    return P(`右の図で、DE ∥ BC です。${X} の値を求めなさい。`,`${X} = ${frT(bc*2,2)}`,eqLines(`DE ∥ BC より △ADE ∽ △ABC`,`AD : AB = DE : BC`,`${AD} : ${AB} = ${de} : ${X}`,`${AD}${X} = ${AB*de}`,`${X} = ${frT(bc*2,2)}`),{fig:f.svg()})}
+   const ae=m*R(1,3),ec=ae*n/m;if(!Number.isInteger(ec*2))return null;f.side(A,E,ae+'cm',B,3,{size:3});f.side(E,C,MI('x')+'cm',B,3,{size:3});
+   return P(`右の図で、DE ∥ BC です。${X} の値を求めなさい。`,`${X} = ${frT(ec*2,2)}`,eqLines(`DE ∥ BC より AD : DB = AE : EC`,`${AD} : ${DB} = ${ae} : ${X}`,`${AD}${X} = ${DB*ae}`,`${X} = ${frT(ec*2,2)}`),{fig:f.svg()})}
+  let a,b,c;do{a=R(2,8);b=R(2,9);c=R(2,9)}while(a===b||!Number.isInteger(b*c/a*2)||b*c/a>16);const x=b*c/a;
+  const hs=Math.min(3,44/(a+b));const H1=a*hs,H2=b*hs;const y0=0,y1=H1,y2=H1+H2;const L1=y=>V(12-0.3*y,y);
+  const pA=L1(y0),pB=L1(y1),pC=L1(y2);const q0=V(32,y0);const dir=vunit(V(0.32,1));const q1=vadd(q0,vmul(dir,H1/dir.y)),q2=vadd(q0,vmul(dir,(H1+H2)/dir.y));
+  for(const yy of [y0,y1,y2])f.seg(V(-8,yy),V(56,yy),{w:0.4});f.text(V(59,y0),'ℓ',{size:3.4,italic:1});f.text(V(59,y1),'m',{size:3.4,italic:1});f.text(V(59,y2),'n',{size:3.4,italic:1});
+  f.seg(vadd(pA,vmul(vsub(pB,pA),-0.25)),vadd(pC,vmul(vsub(pC,pB),0.25)),{w:0.35});f.seg(vadd(q0,vmul(dir,-5)),vadd(q2,vmul(dir,5)),{w:0.35});
+  f.side(pA,pB,a+'cm',q0,3.2,{size:3});f.side(pB,pC,b+'cm',q0,3.2,{size:3});f.side(q0,q1,c+'cm',pA,3.2,{size:3});f.side(q1,q2,MI('x')+'cm',pA,3.2,{size:3});
+  return P(`右の図で、3つの直線 ℓ、m、n は平行です。${X} の値を求めなさい。`,`${X} = ${frT(x*2,2)}`,eqLines(`平行線で区切られた線分の比は等しいので`,`${a} : ${b} = ${c} : ${X}`,`${a}${X} = ${b*c}`,`${X} = ${frT(x*2,2)}`),{fig:f.svg()})}],
+ ['mid','中点連結定理','中点を結ぶ線分は、残りの辺に平行で長さは半分',d=>{const f=new Fig();
+  if(d===0){const bc=2*R(3,9),angB=R(55,75),ang=R(40,70);const AB=R(8,14);const s=Math.min(4.2,40/Math.max(bc,AB));const {A,B,C}=triPts(bc,AB,angB,s);const D=vmid(A,B),E=vmid(A,C);f.poly([A,B,C]).seg(D,E);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(D,'D',E);f.lab(E,'E',D);f.tick(A,D).tick(D,B).tick(A,E,2).tick(E,C,2);f.side(B,C,bc+'cm',A,3,{size:3});
+   const angC=Math.round(Math.acos(vdot(vunit(vsub(A,C)),vunit(vsub(B,C))))*180/Math.PI);
+   return P(`右の図の△ABCで、点D、Eはそれぞれ辺AB、ACの中点です。BC = ${bc}cm のとき、DEの長さを求めなさい。また、DEとBCの位置の関係を記号で表しなさい。`,`DE = ${bc/2}cm、DE ∥ BC`,eqLines(`中点連結定理より`,`DE = ${fr(1,2)}BC = ${fr(1,2)} × ${bc} = ${bc/2}（cm）`,`DE ∥ BC`),{fig:f.svg(),blanks:['DEの長さ','位置の関係']})}
+  let ad,bc;do{ad=R(3,10);bc=R(ad+2,18)}while((ad+bc)%2||(bc-ad)%2);const s=Math.min(4.2,48/bc);const h=R(10,14)*s/2.4*2;const off=R(1,(bc-ad))*s*0.5;
+  const B=V(0,0),C=V(bc*s,0),A=V(off,-h),D=V(off+ad*s,-h);const E=vmid(A,B),F=vmid(D,C);f.poly([A,B,C,D]).seg(E,F);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,D]);f.lab(C,'C',[A,D]);f.lab(D,'D',[B,C]);f.lab(E,'E',F);f.lab(F,'F',E);f.tick(A,E).tick(E,B).tick(D,F,2).tick(F,C,2);parMark(f,A,D);parMark(f,B,C);
+  f.side(A,D,ad+'cm',B,2.8,{size:3});f.side(B,C,bc+'cm',A,3,{size:3});
+  if(d===1){f.seg(A,C,{w:0.3});const G=vint(E,F,A,C);f.lab(G,'G',B,3);
+   return P(`右の図で、四角形ABCDは AD ∥ BC の台形で、点E、Fはそれぞれ辺AB、DCの中点です。AD = ${ad}cm、BC = ${bc}cm のとき、EFの長さを求めなさい。`,`${(ad+bc)/2}cm`,eqLines(`対角線ACとEFの交点をGとする`,`△ABC で中点連結定理より EG = ${fr(1,2)}BC = ${fr(bc,2)}（cm）`,`△CDA で中点連結定理より GF = ${fr(1,2)}AD = ${fr(ad,2)}（cm）`,`EF = ${fr(bc,2)} + ${fr(ad,2)} = ${(ad+bc)/2}（cm）`),{fig:f.svg()})}
+  f.seg(A,C,{w:0.3}).seg(B,D,{w:0.3});const G=vint(E,F,B,D),H=vint(E,F,A,C);f.text(vadd(G,V(-0.6,-2.8)),'G',{size:3.1});f.text(vadd(H,V(0.6,-2.8)),'H',{size:3.1});
+  return P(`右の図で、四角形ABCDは AD ∥ BC の台形で、点E、Fはそれぞれ辺AB、DCの中点です。EFと対角線BD、ACとの交点をそれぞれG、Hとします。AD = ${ad}cm、BC = ${bc}cm のとき、GHの長さを求めなさい。`,`${(bc-ad)/2}cm`,eqLines(`△ABC で中点連結定理より EH = ${fr(1,2)}BC = ${fr(bc,2)}（cm）`,`△BDA で中点連結定理より EG = ${fr(1,2)}AD = ${fr(ad,2)}（cm）`,`GH = EH − EG = ${fr(bc,2)} − ${fr(ad,2)} = ${(bc-ad)/2}（cm）`),{fig:f.svg()})}],
+ ['ratio','面積比と体積比','相似比 m : n → 面積比 m² : n²、体積比 m³ : n³',d=>{
+  if(d===0){const m=R(1,4),n=R(m+1,6);if(gcd(m,n)!==1)return null;const S=m*m*R(1,4);const T=S/(m*m)*n*n;
+   return P(`相似な2つの図形F、Gがあり、相似比は ${m} : ${n} です。Fの面積が${S}cm${sup(2)}のとき、Gの面積を求めなさい。`,`${T}cm${sup(2)}`,eqLines(`面積比は ${m}${sup(2)} : ${n}${sup(2)} = ${m*m} : ${n*n}`,`${S} : G = ${m*m} : ${n*n}`,`G = ${S} × ${n*n} ÷ ${m*m} = ${T}（cm${sup(2)}）`))}
+  if(d===1){let m,n;do{m=R(1,4);n=R(1,4)}while(gcd(m,n)!==1);const S=m*m*R(1,5);const big=S/(m*m)*(m+n)**2,trap=big-S;
+   const f=new Fig();const AB=(m+n)*3,s=Math.min(4.2,40/AB);const {A,B,C}=triPts(AB*1.1,AB,R(58,70),s);const t=m/(m+n);const D=vadd(A,vmul(vsub(B,A),t)),E=vadd(A,vmul(vsub(C,A),t));f.poly([D,B,C,E],{fill:'#e8e8e8'});f.poly([A,B,C]).seg(D,E);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(D,'D',E,3.2);f.lab(E,'E',D,3.2);parMark(f,D,E);parMark(f,B,C);
+   return P(`右の図で、DE ∥ BC、AD : DB = ${m} : ${n} です。△ADE の面積が${S}cm${sup(2)}のとき、四角形DBCE（色のついた部分）の面積を求めなさい。`,`${trap}cm${sup(2)}`,eqLines(`△ADE ∽ △ABC で、相似比は AD : AB = ${m} : ${m+n}`,`面積比は ${m*m} : ${(m+n)**2}`,`△ABC = ${S} × ${(m+n)**2} ÷ ${m*m} = ${big}（cm${sup(2)}）`,`四角形DBCE = ${big} − ${S} = ${trap}（cm${sup(2)}）`),{fig:f.svg()})}
+  let m,n;do{m=R(1,3);n=R(1,3)}while(gcd(m,n)!==1);const V0=m**3*R(1,4)*pick([1,2,3]);const big=V0/m**3*(m+n)**3,fr2=big-V0;
+  const {f,rx,ry,H}=cylFig(4,8,4.2,1);const t=m/(m+n);const yc=-H*(1-t),rc=rx*t,ryc=ry*t;f.path(`M${-rc} ${yc} A${rc} ${ryc} 0 0 0 ${rc} ${yc}`,{w:0.4});f.path(`M${-rc} ${yc} A${rc} ${ryc} 0 0 1 ${rc} ${yc}`,{w:0.3,dash:'1.2 1'});f.text(V(rx+3,-H*(1-t/2)),`${m}`,{size:3,anchor:'start'});f.text(V(rx+3,-H*(1-t)/2),`${n}`,{size:3,anchor:'start'});f.seg(V(rx+1.5,-H),V(rx+1.5,0),{w:0.2,dash:'0.8 0.8'});f.seg(V(rx+0.5,yc),V(rx+2.5,yc),{w:0.25});
+  return P(`右の図のように、円錐を、高さを頂点から ${m} : ${n} に分ける点を通り底面に平行な平面で切り、2つの立体に分けました。上の小さい円錐の体積が${V0}cm${sup(3)}のとき、下の立体の体積を求めなさい。`,`${fr2}cm${sup(3)}`,eqLines(`小さい円錐ともとの円錐は相似で、相似比は ${m} : ${m+n}`,`体積比は ${m**3} : ${(m+n)**3}`,`もとの円錐 = ${V0} × ${(m+n)**3} ÷ ${m**3} = ${big}（cm${sup(3)}）`,`下の立体 = ${big} − ${V0} = ${fr2}（cm${sup(3)}）`),{fig:f.svg()})}]
+]);
+
+/* --- 円周角 --- */
+const CR=19;const cp=deg=>V(CR*Math.cos(deg*Math.PI/180),-CR*Math.sin(deg*Math.PI/180));
+function circBase(){const f=new Fig();f.circ(V(0,0),CR,{w:0.4});return f}
+function cl(f,p,s){f.lab(p,s,V(0,0),3.4)}
+topic('t3_circ','中3','円周角の定理','円',[
+ ['angle','円周角と中心角','同じ弧の円周角は中心角の半分',d=>{const f=circBase();const O=V(0,0);
+  if(d===0){const x=R(25,70);const tA=-90-x-R(0,20),tB=tA+2*x;const tC=tA+2*x+R(60,(360-2*x)-60);const A=cp(tA),B=cp(tB),C=cp(tC);f.seg(O,A).seg(O,B).seg(C,A).seg(C,B);f.dot(O,{r:0.6});f.lab(O,'O',vmid(A,B),4.6,{size:3.2});cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');
+   if(R(0,1)){f.ang(O,A,B,(2*x)+'°',{r:4});f.ang(C,A,B,'x',{r:5});return P('右の図で、点Oは円の中心です。∠x の大きさを求めなさい。',x+'°',`∠x は弧ABに対する円周角なので、中心角 ∠AOB の半分。∠x = ${2*x}° ÷ 2 = ${x}°`,{fig:f.svg()})}
+   f.ang(O,A,B,'x',{r:4});f.ang(C,A,B,x+'°',{r:5});return P('右の図で、点Oは円の中心です。∠x の大きさを求めなさい。',(2*x)+'°',`中心角は同じ弧に対する円周角の2倍。∠x = ${x}° × 2 = ${2*x}°`,{fig:f.svg()})}
+  if(d===1){if(R(0,1)){const a=R(20,65);const A=cp(180),B=cp(0);const tC=180-2*(90-a);const C=cp(tC);f.seg(A,B).seg(A,C).seg(C,B);f.dot(O,{r:0.6});f.text(V(0,3.4),'O',{size:3.2});cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');f.ang(A,C,B,a+'°',{r:6});f.ang(B,A,C,'x',{r:5});
+    return P('右の図で、線分ABは円Oの直径です。∠x の大きさを求めなさい。',(90-a)+'°',eqLines('直径に対する円周角は 90° なので ∠ACB = 90°',`∠x = 180° − 90° − ${a}° = ${90-a}°`),{fig:f.svg()})}
+   const a=R(20,65);const c=180-2*a;const tA=-90-c/2-R(-15,15),tB=tA+c;if(c>150)return null;const tC=tB+R(50,Math.max(55,360-c-50));const A=cp(tA),B=cp(tB),C=cp(tC);f.seg(O,A).seg(O,B).seg(A,B).seg(C,A).seg(C,B);f.dot(O,{r:0.6});f.lab(O,'O',vmid(A,B),3.2,{size:3.2});cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');f.ang(A,O,B,a+'°',{r:5});f.ang(C,A,B,'x',{r:5.4});
+   return P('右の図で、点Oは円の中心です。∠x の大きさを求めなさい。',(90-a)+'°',eqLines(`OA = OB より △OAB は二等辺三角形なので ∠OBA = ${a}°`,`∠AOB = 180° − ${a}° × 2 = ${c}°`,`∠x = ${c}° ÷ 2 = ${90-a}°`),{fig:f.svg()})}
+  if(R(0,1)){const al=R(20,45),be=R(20,45);/* A,B,C,D 反時計回り。弧BC=2al, 弧AD=2be */const tA=210,tB=tA+R(70,100),tC=tB+2*al;const tD2=tA+360-2*be;if(tD2<tC+40)return null;
+   const A=cp(tA),B=cp(tB),C=cp(tC),D=cp(tD2);const Pp=vint(A,C,B,D);f.poly([A,B,C,D]).seg(A,C).seg(B,D);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');f.lab(Pp,'P',vmid(A,B),3.2,{size:3.2});f.ang(D,B,C,al+'°',{r:6});f.ang(B,A,D,be+'°',{r:6});f.ang(Pp,B,C,'x',{r:3.6});
+   return P('右の図で、4点A、B、C、Dは円周上にあり、線分ACとBDの交点をPとします。∠x の大きさを求めなさい。',(al+be)+'°',eqLines(`弧BCに対する円周角は等しいので ∠BAC = ∠BDC = ${al}°`,`△ABP で、∠x は ∠BAP と ∠ABP の和（外角）`,`∠x = ${al}° + ${be}° = ${al+be}°`),{fig:f.svg()})}
+  const A2=cp(180),B2=cp(0);const tC=2*R(105,125),tD=R(50,130);const C=cp(tC);const D=cp(tD);const angB=(tC-180)/2;
+  f.seg(A2,B2).seg(A2,C).seg(B2,C).seg(A2,D).seg(D,C);f.dot(O,{r:0.6});f.text(V(0,-3),'O',{size:3.2});cl(f,A2,'A');cl(f,B2,'B');cl(f,C,'C');cl(f,D,'D');f.ang(D,A2,C,angB+'°',{r:6});f.ang(A2,B2,C,'x',{r:6.5});
+  return P('右の図で、線分ABは円Oの直径で、点C、Dは円周上の点です。∠x の大きさを求めなさい。',(90-angB)+'°',eqLines(`弧ACに対する円周角なので ∠ABC = ∠ADC = ${angB}°`,`ABは直径なので ∠ACB = 90°`,`△ABC で ∠x = ∠BAC = 180° − 90° − ${angB}° = ${90-angB}°`),{fig:f.svg()})}],
+ ['arc','弧と円周角','円周角の大きさは弧の長さに比例する',d=>{const f=circBase();
+  if(d===0){const a=R(20,40);const tA=200,tB=tA+2*a,tC=tB+R(30,60),tD=tC+2*a;if(tD>tA+300)return null;const tE=(tD+tA+360)/2;const [A,B,C,D,E]=[tA,tB,tC,tD,tE].map(cp);f.seg(E,A).seg(E,B).seg(E,C).seg(E,D);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');cl(f,E,'E');f.ang(E,A,B,a+'°',{r:7});f.ang(E,C,D,'x',{r:7});
+   return P('右の図で、5点A〜Eは円周上にあり、弧AB = 弧CD です。∠x の大きさを求めなさい。',a+'°','等しい弧に対する円周角は等しいので、∠x = ∠AEB = '+a+'°',{fig:f.svg()})}
+  if(d===1){let m,n,a;do{m=R(1,3);n=R(1,4);a=pick([12,14,15,16,18,20,24])}while(m===n||gcd(m,n)!==1||a*n%m||a*n/m<12||2*a*(m+n)/m>250);const b=a*n/m;const tA=230,tB=tA+2*a,tC=tB+2*b;const tD=(tC+tA+360)/2;const [A,B,C,D]=[tA,tB,tC,tD].map(cp);f.seg(D,A).seg(D,B).seg(D,C);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');f.ang(D,A,B,a+'°',{r:8});f.ang(D,B,C,'x',{r:6});
+   return P(`右の図で、4点A、B、C、Dは円周上にあり、弧AB : 弧BC = ${m} : ${n} です。∠x の大きさを求めなさい。`,b+'°',eqLines('円周角の大きさは弧の長さに比例する',`${a}° : ∠x = ${m} : ${n}`,`∠x = ${a}° × ${n} ÷ ${m} = ${b}°`),{fig:f.svg()})}
+  const n=pick([9,10,12]);const u=180/n;let i,j,k,l;for(let t=0;t<50;t++){const ids=shuffle(range(0,n-1)).slice(0,4).sort((p,q)=>p-q);[i,j,k,l]=ids;if(((j-i)+(l-k))*u%1===0&&j-i>=1&&l-k>=1&&k-j>=1)break}
+  const ang=((j-i)+(l-k))*u;if(ang%1)return null;const names='ABCDEFGHIJKL'.split('');const pts=range(0,n-1).map(t=>cp(90-t*360/n));
+  for(let t=0;t<n;t++){f.dot(pts[t],{r:0.55});cl(f,pts[t],names[t])}f.seg(pts[i],pts[k]).seg(pts[j],pts[l]);const Pp=vint(pts[i],pts[k],pts[j],pts[l]);f.ang(Pp,pts[i],pts[j],'x',{r:3.4});
+  return P(`右の図のように、円周を${n}等分する点A〜${names[n-1]}があります。線分${names[i]}${names[k]}と${names[j]}${names[l]}の交わってできる ∠x の大きさを求めなさい。`,ang+'°',eqLines(`1つの弧に対する円周角は 180° ÷ ${n} = ${dec(u,u%1?1:0)}°`,`線分${names[i]}${names[k]}と${names[j]}${names[l]}の交点をPとし、線分${names[i]}${names[l]}をひく`,`∠${names[j]}${names[l]}${names[i]}は弧${names[i]}${names[j]}（${j-i}つ分）の円周角で ${dec((j-i)*u,1).replace(/\.0$/,'')}°`,`∠${names[k]}${names[i]}${names[l]}は弧${names[k]}${names[l]}（${l-k}つ分）の円周角で ${dec((l-k)*u,1).replace(/\.0$/,'')}°`,`△${names[i]}P${names[l]}の外角なので ∠x = ${dec((j-i)*u,1).replace(/\.0$/,'')}° + ${dec((l-k)*u,1).replace(/\.0$/,'')}° = ${ang}°`),{fig:f.svg()})}],
+ ['simc','円と相似','円周角で等しい角を見つけて相似を使う',d=>{const f=circBase();const O=V(0,0);
+  if(d<2){let a,b,c,dd,best=null;for(let t=0;t<300&&!best;t++){a=R(2,9);c=R(2,9);b=R(2,9);dd=a*c/b;if(!((d===1?Number.isInteger(dd)&&dd>b:Number.isInteger(dd*2))&&dd>=2&&dd<=12&&b!==a))continue;
+    for(let p=1;p<=15;p+=0.5){const s=Math.sqrt((CR*CR-p*p)/(a*c));const c1=-(a-c)*s/(2*p),c2=-(b-dd)*s/(2*p);if(Math.abs(c1)>0.97||Math.abs(c2)>0.97)continue;const f1=Math.acos(c1),f2=-Math.acos(c2);let dl=Math.abs(f1-f2)*180/Math.PI%180;dl=Math.min(dl,180-dl);if(dl>=50&&(!best||Math.abs(dl-75)<Math.abs(best.dl-75)))best={p,s,f1,f2,dl}}}
+   if(!best)return null;const {p,s}=best;const Pp=V(p,0);const u1=V(Math.cos(best.f1),Math.sin(best.f1)),u2=V(Math.cos(best.f2),Math.sin(best.f2));
+   const A=vadd(Pp,vmul(u1,a*s)),C=vadd(Pp,vmul(u1,-c*s)),B=vadd(Pp,vmul(u2,b*s)),D=vadd(Pp,vmul(u2,-dd*s));
+   f.seg(A,C).seg(B,D);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');f.lab(Pp,'P',vsub(vmul(Pp,2),vmid(A,B)),3.2,{size:3.2});
+   if(d===0){f.side(Pp,A,a+'cm',B,2.8,{size:3});f.side(Pp,C,c+'cm',B,2.8,{size:3});f.side(Pp,B,b+'cm',A,2.8,{size:3});f.side(Pp,D,MI('x')+'cm',A,2.8,{size:3});
+    return P('右の図のように、円周上の4点A、B、C、Dについて、線分ACとBDが点Pで交わっています。'+X+' の値を求めなさい。',`${X} = ${frT(dd*2,2)}`,eqLines('線分AB、DCをひくと、△PAB と △PDC で',`∠PAB = ∠PDC（弧BCに対する円周角）、∠APB = ∠DPC（対頂角）`,`2組の角がそれぞれ等しいので △PAB ∽ △PDC`,`PA : PD = PB : PC　→　${a} : ${X} = ${b} : ${c}`,`${b}${X} = ${a*c}　→　${X} = ${frT(dd*2,2)}`),{fig:f.svg()})}
+   if(!Number.isInteger(dd)||dd<=b)return null;const Lc=b+dd;f.side(Pp,A,a+'cm',B,2.8,{size:3});f.side(Pp,C,c+'cm',B,2.8,{size:3});f.side(Pp,B,MI('x')+'cm',A,2.8,{size:3});
+   return P(`右の図のように、円周上の4点A、B、C、Dについて、線分ACとBDが点Pで交わっています。PA = ${a}cm、PC = ${c}cm、BD = ${Lc}cm で、PB < PD です。PB = ${X} cm として、${X} の値を求めなさい。`,`${X} = ${b}`,eqLines('△PAB ∽ △PDC（弧BCに対する円周角と対頂角が等しい）より PA : PD = PB : PC',`PA × PC = PB × PD　→　${a} × ${c} = ${X}(${Lc} − ${X})`,`${X}${sup(2)} − ${Lc}${X} + ${a*c} = 0`,`(${X} − ${b})(${X} − ${dd}) = 0`,`PB < PD なので ${X} = ${b}`),{fig:f.svg()})}
+  let a,ab,c;for(let t=0;t<200;t++){a=R(2,8);ab=R(2,10);c=R(2,9);const pb=a+ab,pd=a*pb/c;if(Number.isInteger(pd*2)&&pd-c>=2&&pd-c<=14&&c!==a)break;c=0}if(!c)return null;const pb=a+ab,pd=a*pb/c,cd=pd-c;
+  const p=CR+R(10,16);const s=Math.sqrt((p*p-CR*CR)/(a*pb));const Pp=V(-p,0);
+  const dirFor=(x,y,sg)=>{const cs=(x+y)*s/(2*p);if(cs>0.999)return null;const ph=Math.acos(cs)*sg;return V(Math.cos(ph),Math.sin(ph))};const u1=dirFor(a,pb,1),u2=dirFor(c,pd,-1);if(!u1||!u2)return null;
+  const A=vadd(Pp,vmul(u1,a*s)),B=vadd(Pp,vmul(u1,pb*s)),C=vadd(Pp,vmul(u2,c*s)),D=vadd(Pp,vmul(u2,pd*s));if(vdot(u1,u2)>0.985)return null;
+  f.seg(Pp,B).seg(Pp,D).seg(A,D).seg(C,B);f.lab(A,'A',vsub(vmul(A,2),O),3.4);cl(f,B,'B');f.lab(C,'C',vsub(vmul(C,2),O),3.4);cl(f,D,'D');f.text(vadd(Pp,V(-3,0)),'P',{size:3.3});
+  f.side(Pp,A,a+'cm',C,2.8,{size:3});f.side(A,B,ab+'cm',C,2.8,{size:3});f.side(Pp,C,c+'cm',A,2.8,{size:3});f.side(C,D,MI('x')+'cm',A,2.8,{size:3});
+  return P('右の図のように、円の外の点Pから2本の直線をひき、円との交点をA、BとC、Dとします。'+X+' の値を求めなさい。',`${X} = ${frT(cd*2,2)}`,eqLines('△PAD と △PCB で',`∠PDA = ∠PBC（弧ACに対する円周角）、∠P は共通`,`2組の角がそれぞれ等しいので △PAD ∽ △PCB`,`PA : PC = PD : PB　→　${a} : ${c} = PD : ${pb}`,`PD = ${frT(pd*2,2)}　→　${X} = PD − PC = ${frT(pd*2,2)} − ${c} = ${frT(cd*2,2)}`),{fig:f.svg()})}]
+]);
+
+/* --- 三平方の定理 --- */
+const TRIP=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];
+function rtri(a,b,lab){/* 直角はC。CA=a（縦）, CB=b（横） */const s=Math.min(6,36/Math.max(a,b));const C=V(0,0),B=V(b*s,0),A=V(0,-a*s);const f=new Fig();f.poly([A,B,C]);f.right(C,A,B,2);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.side(C,A,lab[0],B,3.2,{size:3});f.side(C,B,lab[1],A,3.2,{size:3});f.side(A,B,lab[2],C,3.2,{size:3});return f}
+topic('t3_pyth','中3','三平方の定理','三',[
+ ['side','直角三角形の辺','a² + b² = c²（c は斜辺）',d=>{
+  if(d===0){const [a,b,c]=pick(TRIP);const k=pick([1,1,2]);const [A,B,C]=[a*k,b*k,c*k];const ask=R(0,2);const lab=[A+'cm',B+'cm',C+'cm'];lab[ask]=MI('x')+'cm';const f=rtri(A,B,lab);
+   const ex=ask===2?eqLines(`${X}${sup(2)} = ${A}${sup(2)} + ${B}${sup(2)} = ${A*A+B*B}`,`${X} > 0 なので ${X} = ${C}`):eqLines(`${X}${sup(2)} + ${ask?A:B}${sup(2)} = ${C}${sup(2)}`,`${X}${sup(2)} = ${C*C-(ask?A:B)**2}`,`${X} > 0 なので ${X} = ${ask?B:A}`);
+   return P(`右の直角三角形で、${X} の値を求めなさい。`,`${X} = ${[A,B,C][ask]}`,ex,{fig:f.svg()})}
+  if(d===1){let a,b;do{a=R(1,8);b=R(a,9)}while(Number.isInteger(Math.sqrt(a*a+b*b)));const ask=R(0,1);
+   if(ask){const f=rtri(a,b,[a+'cm',b+'cm',MI('x')+'cm']);return P(`右の直角三角形で、${X} の値を求めなさい。`,`${X} = ${rt(a*a+b*b)}`,eqLines(`${X}${sup(2)} = ${a}${sup(2)} + ${b}${sup(2)} = ${a*a+b*b}`,`${X} > 0 なので ${X} = ${rt(a*a+b*b)}`),{fig:f.svg()})}
+   const c=b+R(1,3);const k=c*c-a*a;const f=rtri(a,Math.sqrt(k),[a+'cm',MI('x')+'cm',c+'cm']);return P(`右の直角三角形で、${X} の値を求めなさい。`,`${X} = ${rt(k)}`,eqLines(`${X}${sup(2)} + ${a}${sup(2)} = ${c}${sup(2)}`,`${X}${sup(2)} = ${k}`,`${X} > 0 なので ${X} = ${rt(k)}`),{fig:f.svg()})}
+  const [p,q,h]=pick([[5,9,12],[9,5,12],[5,16,12],[16,5,12],[6,15,8],[9,16,12],[16,9,12],[15,6,8]]);/* AH=p, HC=q, BH=h → AB=√(p²+h²) */const AB=Math.sqrt(p*p+h*h),BC=Math.sqrt(q*q+h*h);if(!Number.isInteger(AB)||!Number.isInteger(BC))return null;
+  const s=Math.min(2.6,48/(p+q));const A=V(0,0),C=V((p+q)*s,0),H=V(p*s,0),B=V(p*s,-h*s);const f=new Fig();f.poly([A,B,C]).seg(B,H,{dash:'1.2 1'});f.right(H,C,B,1.8);f.lab(A,'A',B);f.lab(B,'B',H);f.lab(C,'C',B);f.text(vadd(H,V(0,3.6)),'H',{size:3.3});f.side(A,B,AB+'cm',C,3,{size:3});f.side(B,C,BC+'cm',A,3,{size:3});f.text(V((p+q)*s/2,8),`AC = ${p+q}cm`,{size:3});
+  return P(`右の図の△ABCで、AB = ${AB}cm、BC = ${BC}cm、AC = ${p+q}cm です。頂点Bから辺ACに垂線BHをひくとき、BHの長さと△ABCの面積を求めなさい。`,`BH = ${h}cm、面積 ${(p+q)*h/2}cm${sup(2)}`,eqLines(`AH = ${X} cm とすると HC = (${p+q} − ${X}) cm`,`△ABH で BH${sup(2)} = ${AB}${sup(2)} − ${X}${sup(2)}、△CBH で BH${sup(2)} = ${BC}${sup(2)} − (${p+q} − ${X})${sup(2)}`,`${AB*AB} − ${X}${sup(2)} = ${BC*BC} − ${(p+q)**2} + ${2*(p+q)}${X} − ${X}${sup(2)}`,`${2*(p+q)}${X} = ${AB*AB-BC*BC+(p+q)**2}　→　${X} = ${p}`,`BH${sup(2)} = ${AB*AB} − ${p*p} = ${h*h}　→　BH = ${h}（cm）`,`△ABC = ${fr(1,2)} × ${p+q} × ${h} = ${(p+q)*h/2}（cm${sup(2)}）`),{fig:f.svg(),blanks:['BH','面積']})}],
+ ['special','特別な直角三角形','1 : 1 : √2 と 1 : 2 : √3',d=>{
+  if(d===0){const k=R(2,9);const f=new Fig();if(R(0,1)){const s=Math.min(3.4,30/k);const C=V(0,0),B=V(k*s,0),A=V(0,-k*s);f.poly([A,B,C]);f.right(C,A,B,2);f.ang(B,A,C,'45°',{r:5});f.side(C,B,k+'cm',A,3,{size:3});f.side(A,B,MI('x')+'cm',C,3,{size:3});
+    return P(`右の直角二等辺三角形で、${X} の値を求めなさい。`,`${X} = ${rt(2,k)}`,eqLines(`直角二等辺三角形の辺の比は 1 : 1 : √2`,`${X} = ${k} × √2 = ${rt(2,k)}`),{fig:f.svg()})}
+   const s=Math.min(3,36/(2*k));const C=V(0,0),B=V(k*Math.sqrt(3)*s,0),A=V(0,-k*s);f.poly([A,B,C]);f.right(C,A,B,2);f.ang(B,A,C,'30°',{r:7});f.side(A,B,2*k+'cm',C,3,{size:3});f.side(C,A,MI('x')+'cm',B,3,{size:3});f.side(C,B,MI('y')+'cm',A,3,{size:3});
+   return P(`右の図で、${X}、${Y} の値を求めなさい。`,`${X} = ${k}、${Y} = ${rt(3,k)}`,eqLines(`30°、60°、90° の直角三角形の辺の比は 1 : 2 : √3`,`${X} = ${2*k} ÷ 2 = ${k}`,`${Y} = ${k} × √3 = ${rt(3,k)}`),{fig:f.svg(),blanks:['x','y']})}
+  if(d===1){const a=2*R(2,6);const f=new Fig();const s=Math.min(3,36/a);const B=V(0,0),C=V(a*s,0),A=V(a*s/2,-a*s*Math.sqrt(3)/2),H=V(a*s/2,0);f.poly([A,B,C]).seg(A,H,{dash:'1.2 1'});f.right(H,C,A,1.6);f.lab(A,'A',H);f.lab(B,'B',A);f.lab(C,'C',A);f.text(vadd(H,V(0,3.6)),'H',{size:3.3});f.side(B,C,a+'cm',A,6,{size:3});
+   return P(`1辺が${a}cmの正三角形ABCの高さAHと、面積を求めなさい。`,`AH = ${rt(3,a/2)}cm、面積 ${rt(3,a*a/4)}cm${sup(2)}`,eqLines(`△ABH は 30°、60°、90° の直角三角形で、BH = ${a/2} cm`,`AH = ${a/2} × √3 = ${rt(3,a/2)}（cm）`,`面積 = ${fr(1,2)} × ${a} × ${rt(3,a/2)} = ${rt(3,a*a/4)}（cm${sup(2)}）`),{fig:f.svg(),blanks:['AH','面積']})}
+  const ang=pick([60,45,30]);const b=2*R(ang===30?3:2,6),c=R(Math.max(3,b/2+1),10);const s=Math.min(5,40/Math.max(b,c));const B=V(0,0),C=V(c*s,0),A=V(b*s*Math.cos(ang*Math.PI/180),-b*s*Math.sin(ang*Math.PI/180));const H=V(A.x,0);const f=new Fig();f.poly([A,B,C]).seg(A,H,{dash:'1.2 1'});if(H.x>C.x||H.x<0)return null;f.right(H,C,A,1.6);f.ang(B,C,A,ang+'°',{r:5});f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.text(vadd(H,V(0,3.6)),'H',{size:3.3});f.side(A,B,b+'cm',C,3,{size:3});f.text(V(c*s/2,8.4),`BC = ${c}cm`,{size:3});
+  const kk=ang===30?1:ang===45?2:3;const hS=rootTerm(b,2,kk);const areaS=rootTerm(c*b,4,kk);
+  return P(`右の図の△ABCで、AB = ${b}cm、BC = ${c}cm、∠B = ${ang}° です。頂点Aから辺BCに垂線AHをひくとき、AHの長さと△ABCの面積を求めなさい。`,`AH = ${hS}cm、面積 ${areaS}cm${sup(2)}`,eqLines(ang===30?`△ABH は 30°、60°、90° の直角三角形なので AH = ${b} ÷ 2 = ${b/2}（cm）`:ang===45?`△ABH は直角二等辺三角形なので AH = ${b} ÷ √2 = ${rt(2,b/2)}（cm）`:`△ABH は 30°、60°、90° の直角三角形で BH = ${b/2} cm、AH = ${b/2} × √3 = ${rt(3,b/2)}（cm）`,`△ABC = ${fr(1,2)} × ${c} × ${hS} = ${areaS}（cm${sup(2)}）`),{fig:f.svg(),blanks:['AH','面積']})}],
+ ['plane','平面図形への利用','直角三角形を見つけて三平方の定理を使う',d=>{
+  if(d===0){let x1,y1,x2,y2;do{x1=R(-4,4);y1=R(-4,4);x2=R(-4,4);y2=R(-4,4)}while(x1===x2||y1===y2);const k=(x1-x2)**2+(y1-y2)**2;
+   const f=plane([-6,6],[-6,6],3.4,{step:2});const A=f.T(V(x1,y1)),B=f.T(V(x2,y2));f.dot(A).dot(B).seg(A,B,{w:0.4});f.lab(A,'A',B,3);f.lab(B,'B',A,3);
+   return P(`2点A(${mn(x1)}, ${mn(y1)})、B(${mn(x2)}, ${mn(y2)}) の間の距離を求めなさい。`,rt(k),eqLines(`${X} 座標の差は ${Math.abs(x1-x2)}、${Y} 座標の差は ${Math.abs(y1-y2)}`,`AB${sup(2)} = ${Math.abs(x1-x2)}${sup(2)} + ${Math.abs(y1-y2)}${sup(2)} = ${k}`,`AB = ${rt(k)}`),{fig:f.svg()})}
+  if(d===1){let r,dd;do{r=R(4,10);dd=R(2,r-1)}while(false);const k=r*r-dd*dd;const s=Math.min(2.6,22/r);const f=new Fig();const O=V(0,0);f.circ(O,r*s,{w:0.4});const H=V(0,dd*s),half=Math.sqrt(k)*s;const A=V(-half,dd*s),B=V(half,dd*s);f.seg(A,B).seg(O,H,{dash:'1.2 1'}).seg(O,B);f.right(H,B,O,1.6);f.dot(O,{r:0.6});f.text(V(-2.6,-1.6),'O',{size:3.2});f.lab(A,'A',O,3);f.lab(B,'B',O,3);f.text(vadd(H,V(0,3.4)),'H',{size:3.1});
+   return P(`半径${r}cmの円Oで、中心Oからの距離が${dd}cmである弦ABの長さを求めなさい。`,`${rt(k*4)}cm`,eqLines(`中心から弦に垂線OHをひくと、Hは弦ABの中点`,`△OHB で HB${sup(2)} = ${r}${sup(2)} − ${dd}${sup(2)} = ${k}`,`HB = ${rt(k)}　→　AB = 2 × ${rt(k)} = ${rt(k*4)}（cm）`),{fig:f.svg()})}
+  const [a,b]=pick([[6,8],[4,8],[6,9],[8,10],[4,6],[6,12],[8,12],[3,6]]);/* AB=a(縦), BC=b(横)。CがAに重なるよう折る。ADとの交点E */const xn=a*a+b*b,xd=2*b;
+  const s=Math.min(3,44/b);const A=V(0,0),B=V(0,a*s),C=V(b*s,a*s),D=V(b*s,0);const ex=xn/xd;const E=V(ex*s,0),F=V(b*s-ex*s,a*s);const f=new Fig();f.poly([A,B,C,D]);f.seg(E,F,{dash:'1.4 1'}).seg(A,F,{w:0.3}).seg(E,C,{w:0.3});f.lab(A,'A',C);f.lab(B,'B',D);f.lab(C,'C',A);f.lab(D,'D',B);f.text(vadd(E,V(0,-3.2)),'E',{size:3.2});f.text(vadd(F,V(0,3.6)),'F',{size:3.2});f.side(A,B,a+'cm',D,3,{size:3});f.side(B,C,b+'cm',A,3,{size:3});
+  return P(`右の図のように、AB = ${a}cm、BC = ${b}cm の長方形ABCDを、頂点Cが頂点Aに重なるように折ります。折り目の線と辺ADの交点をEとするとき、AEの長さを求めなさい。`,`${frT(xn,xd)}cm`,eqLines(`折り返したので AE = CE。AE = ${X} cm とすると ED = (${b} − ${X}) cm`,`△CDE で CE${sup(2)} = ED${sup(2)} + DC${sup(2)}`,`${X}${sup(2)} = (${b} − ${X})${sup(2)} + ${a}${sup(2)}`,`${2*b}${X} = ${xn}`,`${X} = ${frT(xn,xd)}`),{fig:f.svg()})}],
+ ['space','空間図形への利用','立体の中に直角三角形をとり出す',d=>{
+  if(d===0){const a=R(2,8),b=R(2,8),c=R(2,8);const k=a*a+b*b+c*c;const s=Math.min(5,28/Math.max(a,b,c));const {f,B,T}=prismFig([[0,0],[a,0],[a,b],[0,b]],c,s);f.seg(B[0],T[2],{w:0.35,dash:'1.2 1'});const L=['A','B','C','D'],U=['E','F','G','H'];
+   f.lab(B[0],'E',vmid(B[0],T[2]),3);f.lab(T[2],'C',vmid(B[0],T[2]),3);f.side(B[0],B[1],a+'cm',T[2],3,{size:3});f.side(B[1],B[2],b+'cm',B[0],3,{size:3});f.side(B[1],T[1],c+'cm',B[0],3,{size:3});
+   return P(`右の図の直方体で、対角線ECの長さを求めなさい。`,`${rt(k)}cm`,eqLines(`底面の対角線の長さの2乗は ${a}${sup(2)} + ${b}${sup(2)} = ${a*a+b*b}`,`EC${sup(2)} = ${a*a+b*b} + ${c}${sup(2)} = ${k}`,`EC = ${rt(k)}（cm）`),{fig:f.svg()})}
+  if(d===1){const [r,h,l]=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[4,3,5]]);const {f,rx,H}=cylFig(r,h,Math.min(3.4,24/r),1);f.seg(V(0,0),V(rx,0),{w:0.3});f.seg(V(0,0),V(0,-H),{w:0.3,dash:'1.2 1'});f.right(V(0,0),V(rx,0),V(0,-H),1.6);f.text(V(rx/2,-1.7),r+'cm',{size:3});f.side(V(rx,0),V(0,-H),l+'cm',V(0,0),3,{size:3});
+   return P(`底面の半径が${r}cm、母線の長さが${l}cmの円錐があります。この円錐の高さと体積を求めなさい。ただし、円周率は π とします。`,`高さ ${h}cm、体積 ${r*r*h/3===Math.round(r*r*h/3)?cf(r*r*h/3):fr(r*r*h,3)}πcm${sup(3)}`,eqLines(`高さを ${MI('h')} cm とすると ${MI('h')}${sup(2)} = ${l}${sup(2)} − ${r}${sup(2)} = ${h*h}　→　${MI('h')} = ${h}`,`体積 = ${fr(1,3)} × π × ${r}${sup(2)} × ${h} = ${(r*r*h)%3===0?cf(r*r*h/3):fr(r*r*h,3)}π（cm${sup(3)}）`),{fig:f.svg(),blanks:['高さ','体積']})}
+  const [a,e]=pick([[4,6],[6,5],[4,3],[2,3],[6,9],[8,6],[6,7],[4,5]]);const h2=e*e-a*a/2;if(h2<=0)return null;const half=a*a/2;
+  const s=Math.min(5,30/a);const pj=(x,y,z)=>V((x+z*0.55)*s,(-y-z*0.42)*s);const base=[[0,0],[a,0],[a,a],[0,a]].map(([x,z])=>pj(x,0,z));const Hc=pj(a/2,0,a/2);const Ot=pj(a/2,Math.sqrt(h2),a/2);const f=new Fig();
+  f.seg(base[0],base[1],{w:0.4}).seg(base[1],base[2],{w:0.4}).seg(base[2],base[3],{w:0.35,dash:'1.2 1'}).seg(base[3],base[0],{w:0.35,dash:'1.2 1'});[0,1,2].forEach(i=>f.seg(Ot,base[i],{w:0.4}));f.seg(Ot,base[3],{w:0.35,dash:'1.2 1'});f.seg(Ot,Hc,{w:0.3,dash:'1.2 1'}).seg(base[0],base[2],{w:0.25,dash:'1.2 1'});
+  f.lab(Ot,'O',Hc,3);f.lab(base[0],'A',Hc,3);f.lab(base[1],'B',Hc,3);f.lab(base[2],'C',Hc,3);f.lab(base[3],'D',Hc,3);f.text(vadd(Hc,V(1.8,1.6)),'H',{size:3});f.side(base[0],base[1],a+'cm',Ot,3,{size:3});f.side(Ot,base[0],e+'cm',base[1],3,{size:3});
+  const hS=rt(h2);const volS=rootTerm(a*a,3,h2);
+  return P(`右の図は、底面が1辺${a}cmの正方形で、他の辺がすべて${e}cmの正四角錐O-ABCDです。この正四角錐の高さOHと体積を求めなさい。`,`OH = ${hS}cm、体積 ${volS}cm${sup(3)}`,eqLines(`Hは底面の対角線の交点。AC = ${rt(2,a)}cm なので AH = ${rt(half)}cm`,`△OAH で OH${sup(2)} = ${e}${sup(2)} − (${rt(half)})${sup(2)} = ${h2}　→　OH = ${hS}（cm）`,`体積 = ${fr(1,3)} × ${a}${sup(2)} × ${hS} = ${volS}（cm${sup(3)}）`),{fig:f.svg(),blanks:['OH','体積']})}]
+]);
+
+/* --- 標本調査 --- */
+topic('t3_sample','中3','標本調査','標',[
+ ['kind','全数調査と標本調査','全部調べられない・調べると困る → 標本調査',d=>{
+  const all=[['国勢調査','全数'],['学校で行う健康診断','全数'],['入学試験','全数'],['テレビ番組の視聴率調査','標本'],['工場で作った電球の寿命調査','標本'],['新聞社が行う世論調査','標本'],['ある湖にいる魚の数の調査','標本'],['かんづめの品質検査','標本'],['クラス全員の通学時間の調査','全数'],['飛行機に乗る前の手荷物検査','全数']];
+  const items=shuffle(all).slice(0,d===0?4:6);
+  if(d<2)return P('次の調査は、全数調査と標本調査のどちらが適していますか。'+items.map((t,i)=>`<br>(${i+1}) ${t[0]}`).join(''),items.map((t,i)=>`(${i+1}) ${t[1]}調査`).join('　'),eqLines('全部を調べる必要があるもの → 全数調査','全部を調べると時間や費用がかかりすぎる、または製品がなくなるもの → 標本調査',...items.map((t,i)=>`(${i+1}) ${t[0]}：${t[1]}調査`)),{blanks:items.map((_,i)=>`(${i+1})`)});
+  const N=pick([320,450,540,600,720,800]),n=pick([30,40,50,60]);const what=pick([['ある中学校の全校生徒','人の生徒を無作為に選んで、1日の睡眠時間を調べた'],['ある市の中学生','人を無作為に選んで、通学方法を調べた']]);
+  return P(`${what[0]}${N}人から、${n}${what[1]}。<br>(1) 母集団は何ですか。<br>(2) 標本の大きさを答えなさい。<br>(3) 標本を選ぶとき、無作為に選ぶのはなぜですか。`,`(1) ${what[0]}${N}人　(2) ${n}　(3) 母集団の性質をかたよりなく表すようにするため`,eqLines('調査の対象全体が母集団、取り出した一部が標本',`標本の大きさは取り出した数で ${n}`,'かたよりのない標本にしないと、母集団の性質を正しく推定できない'),{blanks:['(1)','(2)','(3)'],space:'proof'})}],
+ ['est','母集団の推定','標本の割合 ＝ 母集団の割合 と考える',d=>{
+  if(d===0){const n=pick([20,25,40,50]);const k=R(1,Math.floor(n/8));const N=pick([500,1000,2000,600,800]);const est=N*k/n;if(!Number.isInteger(est))return null;
+   return P(`ある工場で作った製品${N}個の中から、${n}個を無作為に取り出して調べたところ、${k}個が不良品でした。この工場で作った${N}個の製品のうち、不良品はおよそ何個あると考えられますか。`,`およそ${est}個`,eqLines(`標本で不良品の割合は ${fr(k,n)}`,`母集団でも同じ割合と考えて ${N} × ${fr(k,n)} = ${est}`,`およそ ${est} 個`))}
+  if(d===1){let red,n,k,W;for(let t=0;t<100;t++){red=pick([30,40,50,60,80,100]);n=pick([30,40,50,60]);k=R(3,12);W=red*(n-k)/k;if(Number.isInteger(W))break;W=0}if(!W)return null;
+   return P(`袋の中に白玉だけがたくさん入っています。この袋に赤玉${red}個を入れてよくかき混ぜ、${n}個の玉を無作為に取り出したところ、赤玉が${k}個ふくまれていました。袋の中の白玉はおよそ何個と考えられますか。`,`およそ${W}個`,eqLines(`取り出した玉では、白玉 : 赤玉 = ${n-k} : ${k}`,`袋の中の白玉を ${X} 個とすると ${X} : ${red} = ${n-k} : ${k}`,`${k}${X} = ${red*(n-k)}　→　${X} = ${W}`,`およそ ${W} 個`))}
+  let mk,n,k,est;for(let t=0;t<200;t++){mk=pick([40,50,60,80,100,120]);n=pick([40,50,60,70,80]);k=R(3,15);est=mk*n/k;if(!Number.isInteger(est)&&est>150)break;est=0}if(!est)return null;const ro=Math.round(est/10)*10;
+  return P(`ある池にいるコイの数を調べるため、${mk}匹をつかまえて印をつけて池にもどしました。数日後に${n}匹をつかまえたところ、印のついたコイが${k}匹いました。池にいるコイはおよそ何匹と考えられますか。一の位を四捨五入して答えなさい。`,`およそ${ro}匹`,eqLines(`池のコイを ${X} 匹とすると、印のついたコイの割合は等しいと考えて`,`${X} : ${mk} = ${n} : ${k}`,`${X} = ${mk} × ${n} ÷ ${k} = ${dec(est,1)}…`,`一の位を四捨五入して およそ ${ro} 匹`))}]
+]);
+
+/* ===== 計算以外の単元：アプリへの組み込み（単元プリント・まとめテスト・生徒ごと） ===== */
+const KT_MAP=new Map(TOPICS.map(t=>[t.id,t]));
+const KT_DIFF={easy:'基本',medium:'標準',hard:'応用'};
+const KT_WORD=new Set(['t1_eqword','t2_simword','t3_quadword']);
+const $k=id=>document.getElementById(id);
+const ktIs=id=>KT_MAP.has(id);
+const ktMode=()=>($k('practice-mode')||{}).value;
+const ktUnit=()=>($k('unit')||{}).value;
+const ktActive=()=>ktIs(ktUnit())&&(ktMode()==='standard'||ktMode()==='review');
+
+/* 1問つくる（作れないときは作り直す） */
+function ktMake(t,s,d){for(let i=0;i<400;i++){let p=null;try{p=s.gen(d)}catch(e){p=null}if(p&&p.q)return Object.assign({},p,{unit:t.id,skill:s.id,skillLabel:s.label,d})}throw new Error(t.label+'（'+s.label+'）の問題を作れませんでした。もう一度お試しください。')}
+const ktKey=p=>p.q+'|'+(p.fig||'');
+
+/* ---------- 既存の単元一覧へ登録 ---------- */
+function ktRegister(){
+ if(typeof SkillUnits==='undefined')return;
+ for(const t of TOPICS){
+  if(!SkillUnits.some(u=>u.id===t.id))SkillUnits.push({id:t.id,label:t.label,grade:t.grade,height:40,topic:true,
+   skills:t.skills.map(s=>({id:s.id,label:s.label,why:s.why,generate:diff=>{const p=ktMake(t,s,LV(diff));const S=x=>strip(x).replace(/\^2/g,'²').replace(/\^3/g,'³');return {q:S(p.q),a:S(p.a),topic:true}}}))});
+  try{if(!practiceScopes[t.id])practiceScopes[t.id]=[]}catch(e){}
+ }
+ /* 学年ごと：計算の単元のあとに並べる */
+ const order=['中1','中2','中3'];
+ SkillUnits.sort((a,b)=>order.indexOf(a.grade)-order.indexOf(b.grade)||(a.topic?1:0)-(b.topic?1:0));
+ const sel=$k('unit');
+ if(sel){for(const g of order){const mine=TOPICS.filter(t=>t.grade===g&&!sel.querySelector('option[value="'+t.id+'"]'));if(!mine.length)continue;
+   const same=[...sel.options].filter(o=>o.text.startsWith(g+'｜'));let after=same[same.length-1]||null;
+   for(const t of mine){const o=document.createElement('option');o.value=t.id;o.textContent=g+'｜'+t.label;if(after)after.after(o);else sel.append(o);after=o}}}
+}
+
+/* ---------- 用紙をつくる ---------- */
+const KT_PAGE_BODY=226;   /* 見出しを除いた本文の高さ（mm）。実際の画面では測って決める */
+const KT_FIG=1.12;        /* 図の拡大率（B5に縮めても文字が読める大きさ） */
+function ktFigHtml(svg,scale){if(!svg)return '';if(!/^<svg/.test(svg))return svg;return svg.replace(/width="([\d.]+)mm" height="([\d.]+)mm" style="width:[\d.]+mm;height:[\d.]+mm"/,(m,w,h)=>{let k=scale;const W=+w*k;if(W>82)k=82/+w;const H=+h*k;const maxH=scale>1.2?96:54;if(H>maxH)k=Math.min(k,maxH/+h);return 'width="'+r1(+w*k)+'mm" height="'+r1(+h*k)+'mm" style="width:'+r1(+w*k)+'mm;height:'+r1(+h*k)+'mm"'})}
+function ktFigSize(html){const m=/width="([\d.]+)mm" height="([\d.]+)mm"/.exec(html||'');if(m)return [+m[1],+m[2]];if(/kt-table/.test(html||'')){const rows=(html.match(/<tr>/g)||[]).length;return [90,rows*8+2]}return [0,0]}
+function ktWork(p){if(p.space==='proof')return 0;if(p.draw)return 6;const base=KT_WORD.has(p.unit)?30:22;return base+p.d*(KT_WORD.has(p.unit)?5:7)}
+function ktSlots(p){
+ if(p.space==='proof'||p.draw)return '';
+ let labs=p.blanks&&p.blanks.length?p.blanks.slice():null;
+ if(!labs){const m=strip(p.q).match(/\((\d)\)/g);if(m&&m.length>1){const n=Math.max(...m.map(x=>+x[1]));labs=range(1,n).map(i=>'('+i+')')}}
+ if(!labs)return '<div class="kt-ans"><span class="kt-slot"><span class="kt-lab">答</span><span class="kt-box kt-box-w"></span></span></div>';
+ return '<div class="kt-ans">'+labs.map(l=>'<span class="kt-slot"><span class="kt-lab">'+l+'</span><span class="kt-box"></span></span>').join('')+'</div>';
+}
+function ktQItem(p,n){
+ let fig=p.fig||'',wide=!!p.wide;
+ const scale=p.draw?1.35:KT_FIG;fig=ktFigHtml(fig,scale);const [fw]=ktFigSize(fig);
+ if(fw>78||/kt-table/.test(fig)&&fw>70)wide=true;
+ let q=p.q.replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
+ const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
+ const left='<div class="kt-left"><div class="kt-q">'+q+'</div>'+(wide&&fig?'<div class="kt-fig kt-fig-wide">'+fig+'</div>':'')+(work?'<div class="kt-work" style="min-height:'+work+'mm"></div>':'')+ktSlots(p)+'</div>';
+ return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
+}
+function ktAItem(p,n){
+ const afig=p.afig?ktFigHtml(p.afig,1):'';
+ return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+p.a+'</div><div class="kt-row"><div class="kt-left kt-ex">'+p.ex+'</div>'+(afig?'<div class="kt-fig">'+afig+'</div>':'')+'</div></div></div>';
+}
+/* 測れない環境（テストなど）での高さの見積もり（mm） */
+function ktEstimate(html,answer){
+ const d=document.createElement('div');d.innerHTML=html;const figs=[...d.querySelectorAll('.kt-fig')];
+ let fh=0,fw=0,wideH=0;figs.forEach(f=>{const [w,h]=ktFigSize(f.innerHTML);if(f.classList.contains('kt-fig-wide'))wideH+=h+3;else{fh=Math.max(fh,h);fw=Math.max(fw,w)}});
+ const textEl=d.querySelector(answer?'.kt-ex':'.kt-q');const txt=textEl?textEl.innerHTML.replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,''):'';
+ const width=176-(fw?fw+6:0),per=Math.max(10,Math.floor(width/(answer?4.0:4.5)));
+ const lines=txt.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/per)),0)+(/class="frac"/.test(html)?1:0);
+ const lh=answer?6.4:7.4;let left=lines*lh+wideH;
+ const work=d.querySelector('.kt-work');if(work)left+=parseFloat(work.style.minHeight)||0;
+ if(d.querySelector('.kt-ans'))left+=10;if(answer)left+=8;
+ let h=Math.max(left,fh+2)+6;if(d.querySelector('.kt-proofbox'))h+=86;return h;
+}
+function ktHeader(title,meta,answer){
+ return '<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+meta+'</div>'+(answer?'':'<div class="drill-name">日付：____月____日　　氏名：________________　得点：________</div>')+'</div>';
+}
+function ktSheet(cls,title,meta,answer){const s=document.createElement('div');s.className='sheet kt-sheet '+cls;s.innerHTML=ktHeader(title,meta,answer)+'<div class="kt-body"></div>';return s}
+let ktStage=null;
+function ktStageHost(){if(!ktStage){ktStage=document.createElement('div');ktStage.className='kt-stage';ktStage.style.cssText='position:fixed;left:-30000px;top:0;width:210mm;visibility:hidden;pointer-events:none;z-index:-1';}if(!ktStage.isConnected)document.body.append(ktStage);return ktStage}
+/* 用紙に積む。ok=false なら入らなかった */
+function ktPacker(make){
+ const host=ktStageHost();const pages=[];let cur=null,used=0,count=0,measure=null;
+ function open(){cur=make(pages.length);host.append(cur);pages.push(cur);used=0;count=0;
+  const sh=cur.getBoundingClientRect().height,bd=cur.querySelector('.kt-body');measure=sh>50&&bd.clientHeight>50?bd:null}
+ return {pages,
+  add(html,answer,allowNew){
+   if(!cur)open();
+   const body=cur.querySelector('.kt-body');const w=document.createElement('div');w.innerHTML=html;const el=w.firstElementChild;
+   const tryHere=()=>{body.append(el);if(measure){if(measure.scrollHeight<=measure.clientHeight+1)return true;el.remove();return false}
+    const h=ktEstimate(html,answer);if(used+h<=KT_PAGE_BODY){used+=h;return true}el.remove();return false};
+   if(tryHere()){count++;return true}
+   if(count===0){body.append(el);count++;used=KT_PAGE_BODY;return true}  /* 1問で1ページを超えるときはそのまま */
+   if(!allowNew(pages.length))return false;
+   open();return this.add(html,answer,()=>false);
+  },
+  done(){pages.forEach(p=>p.remove());return pages}};
+}
+
+/* 出す問題の順番（候補を作る関数を返す） */
+function ktPlan(t,mode,skillId,diff){
+ const skills=t.skills;
+ if(mode==='review'){
+  const order=shuffle(skills);const ns=order.length;let round=0,i=0;
+  return ()=>{const s=order[i];const d=Math.min(2,Math.floor(i*3/ns)+round)%3;i++;if(i>=ns){i=0;round++}return {s,d:round?d:Math.min(2,Math.floor((i-1+ns)%ns*3/ns))}};
+ }
+ const d=LV(diff);
+ if(skillId&&skillId!=='all'){const s=skills.find(x=>x.id===skillId)||skills[0];return ()=>({s,d})}
+ let bag=[];return ()=>{if(!bag.length)bag=shuffle(skills);return {s:bag.shift(),d}};
+}
+function ktCollect(t,mode,skillId,diff,target){
+ /* target: {pages:n} か {count:n}。問題を作って用紙に入るだけ選ぶ */
+ const next=ktPlan(t,mode,skillId,diff);const seen=new Set(),list=[];
+ const want=target.count||60;let miss=0;
+ while(list.length<want&&miss<80){const {s,d}=next();const p=ktMake(t,s,d);const k=ktKey(p);if(seen.has(k)){miss++;continue}seen.add(k);list.push(p)}
+ if(mode==='review')list.sort((a,b)=>a.d-b.d);
+ return list;
+}
+function ktRender(){
+ const t=KT_MAP.get(ktUnit()),mode=ktMode()==='review'?'review':'standard';
+ const diff=$k('diff_level').value,skillSel=$k('skill'),skillId=mode==='standard'&&skillSel?skillSel.value:'all';
+ const sk=t.skills.find(s=>s.id===skillId);
+ const qv=$k('page-quantity').value,manual=qv==='manual';
+ let pagesWanted=manual?99:Math.max(1,Number(qv)||1),countWanted=0;
+ if(manual){countWanted=Number($k('custom-count').value);if(!Number.isInteger(countWanted)||countWanted<1||countWanted>300)throw new Error('問題数は1〜300の整数で指定してください。');countWanted=Math.min(countWanted,60)}
+ const sets=Math.max(1,Number($k('set_count').value)||1),box=$k('print-container');box.innerHTML='';
+ const title=t.label;
+ const what=mode==='review'?'まとめテスト（基本〜応用）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
+ for(let set=0;set<sets;set++){
+  const cands=ktCollect(t,mode,skillId,diff,manual?{count:countWanted}:{pages:pagesWanted});
+  /* 問題用紙 */
+  const qp=ktPacker(i=>ktSheet('question-sheet kt-q-sheet',title,t.grade+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',false));
+  const used=[];let skip=0;
+  for(const p of cands){if(manual&&used.length>=countWanted)break;
+   const ok=qp.add(ktQItem(p,used.length+1),false,n=>n<pagesWanted);
+   if(ok)used.push(p);else{if(++skip>=3)break}}
+  if(!used.length)throw new Error('問題を作れませんでした。');
+  const qpages=qp.done();
+  /* 解答用紙 */
+  const ap=ktPacker(i=>ktSheet('answer-sheet kt-a-sheet','解答・解説',title+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',true));
+  used.forEach((p,i)=>ap.add(ktAItem(p,i+1),true,()=>true));
+  const apages=ap.done();
+  [qpages,apages].forEach(list=>list.forEach((pg,i)=>{const s=pg.querySelector('.kt-pg');if(s&&list.length>1)s.textContent='　（'+(i+1)+' / '+list.length+'）'}));
+  qpages.concat(apages).forEach(pg=>box.append(pg));
+ }
+ try{latestTiming={layout:{pagePlan:[]},kt:true}}catch(e){}
+ return true;
+}
+
+/* ---------- 画面の表示をこの単元に合わせる ---------- */
+function ktSkillOptions(){
+ const unit=ktUnit(),t=KT_MAP.get(unit),s=$k('skill');if(!t||!s)return;
+ if(s.dataset.unit!==unit){s.innerHTML='<option value="all">単元全体（いろいろな形をまぜる）</option><optgroup label="練習する内容をしぼる">'+t.skills.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('')+'</optgroup>';s.value='all';s.dataset.unit=unit}
+}
+function ktPaint(){
+ if(!ktActive()){document.body.classList.remove('kt-on');return}
+ document.body.classList.add('kt-on');
+ const t=KT_MAP.get(ktUnit()),mode=ktMode(),diff=$k('diff_level').value,skill=$k('skill');
+ ktSkillOptions();
+ const sk=t.skills.find(s=>skill&&s.id===skill.value);
+ const hint=$k('skill-hint');if(hint)hint.textContent=sk?sk.why+'。この内容だけを出します。':'この単元の問題（'+t.skills.map(s=>s.label).join('・')+'）をまぜて出します。';
+ const qv=$k('page-quantity').value;
+ const amount=qv==='manual'?Math.min(60,Number($k('custom-count').value)||0)+'問':qv+'ページ分';
+ const r=$k('recipe');if(r&&!r.dataset.kai)r.textContent=t.grade+'｜'+t.label+'・'+(mode==='review'?'まとめテスト':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff])+' · '+amount+' × '+$k('set_count').value+'セット';
+ const qh=$k('quantity-hint');if(qh)qh.textContent=qv==='manual'?'図や文章題は1問が大きいので、入りきらない分は次のページに続きます（60問まで）。':'図・文章題・書きこむ余白の大きさに合わせて、'+(qv==='1'?'1ページ':qv+'ページ')+'に入るだけ出します。解答と解説は別のページです。';
+ const tt=$k('ticket-title'),td=$k('ticket-details'),bs=$k('bench-symbol');
+ if(tt)tt.textContent=t.label+' · '+(mode==='review'?'まとめテスト':'単元別練習');
+ if(td)td.textContent=t.grade+' / '+(mode==='review'?'基本〜応用':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
+ if(bs)bs.textContent=t.sym;
+ const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基本：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','応用：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
+}
+function ktHook(){
+ if(window.__ktHooked)return;window.__ktHooked=true;
+ const gw=generateWorksheet;generateWorksheet=function(){return ktActive()?ktRender():gw.apply(this,arguments)};
+ const gr=generateReviewWorksheet;generateReviewWorksheet=function(){return ktActive()?ktRender():gr.apply(this,arguments)};
+ const to=toggleOptions;toggleOptions=function(){if(ktActive()||ktIs(ktUnit())){ktSkillOptions();try{$k('op_type').disabled=true}catch(e){}return}return to.apply(this,arguments)};
+ try{const ts=showTimingSummary;showTimingSummary=function(){if(ktActive()){const x=$k('time-summary');if(x)x.textContent='';return}return ts.apply(this,arguments)}}catch(e){}
+ try{const pe=practiceEmptyCells;practiceEmptyCells=function(l){if(!l||ktActive())return 0;return pe.apply(this,arguments)}}catch(e){}
+ try{const qo=quantityOutline;quantityOutline=function(){if(ktActive())return [];return qo.apply(this,arguments)}}catch(e){}
+ try{const rq=resolveQuantity;resolveQuantity=function(){if(ktActive())return;return rq.apply(this,arguments)}}catch(e){}
+ ktWrapSync();
+}
+function ktWrapSync(){const prev=syncSettings;if(prev&&prev.__kt)return;const f=function(){let err=null;try{prev.apply(this,arguments)}catch(e){err=e}try{ktPaint()}catch(e){}if(err&&!ktActive())throw err};f.__kt=true;syncSettings=f}
+try{ktRegister();ktHook();}catch(e){console.error(e)}
+const ktLate=()=>setTimeout(()=>{try{ktWrapSync();ktPaint()}catch(e){}},200);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ktLate);else ktLate();
+window.KaiTopics={TOPICS,isTopic:ktIs,render:ktRender,paint:ktPaint};
+
+})();
+</script>
+<!-- kt-topics:end -->
 </body>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </html>

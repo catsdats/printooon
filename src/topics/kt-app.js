@@ -1,0 +1,182 @@
+/* ===== 計算以外の単元：アプリへの組み込み（単元プリント・まとめテスト・生徒ごと） ===== */
+const KT_MAP=new Map(TOPICS.map(t=>[t.id,t]));
+const KT_DIFF={easy:'基本',medium:'標準',hard:'応用'};
+const KT_WORD=new Set(['t1_eqword','t2_simword','t3_quadword']);
+const $k=id=>document.getElementById(id);
+const ktIs=id=>KT_MAP.has(id);
+const ktMode=()=>($k('practice-mode')||{}).value;
+const ktUnit=()=>($k('unit')||{}).value;
+const ktActive=()=>ktIs(ktUnit())&&(ktMode()==='standard'||ktMode()==='review');
+
+/* 1問つくる（作れないときは作り直す） */
+function ktMake(t,s,d){for(let i=0;i<400;i++){let p=null;try{p=s.gen(d)}catch(e){p=null}if(p&&p.q)return Object.assign({},p,{unit:t.id,skill:s.id,skillLabel:s.label,d})}throw new Error(t.label+'（'+s.label+'）の問題を作れませんでした。もう一度お試しください。')}
+const ktKey=p=>p.q+'|'+(p.fig||'');
+
+/* ---------- 既存の単元一覧へ登録 ---------- */
+function ktRegister(){
+ if(typeof SkillUnits==='undefined')return;
+ for(const t of TOPICS){
+  if(!SkillUnits.some(u=>u.id===t.id))SkillUnits.push({id:t.id,label:t.label,grade:t.grade,height:40,topic:true,
+   skills:t.skills.map(s=>({id:s.id,label:s.label,why:s.why,generate:diff=>{const p=ktMake(t,s,LV(diff));const S=x=>strip(x).replace(/\^2/g,'²').replace(/\^3/g,'³');return {q:S(p.q),a:S(p.a),topic:true}}}))});
+  try{if(!practiceScopes[t.id])practiceScopes[t.id]=[]}catch(e){}
+ }
+ /* 学年ごと：計算の単元のあとに並べる */
+ const order=['中1','中2','中3'];
+ SkillUnits.sort((a,b)=>order.indexOf(a.grade)-order.indexOf(b.grade)||(a.topic?1:0)-(b.topic?1:0));
+ const sel=$k('unit');
+ if(sel){for(const g of order){const mine=TOPICS.filter(t=>t.grade===g&&!sel.querySelector('option[value="'+t.id+'"]'));if(!mine.length)continue;
+   const same=[...sel.options].filter(o=>o.text.startsWith(g+'｜'));let after=same[same.length-1]||null;
+   for(const t of mine){const o=document.createElement('option');o.value=t.id;o.textContent=g+'｜'+t.label;if(after)after.after(o);else sel.append(o);after=o}}}
+}
+
+/* ---------- 用紙をつくる ---------- */
+const KT_PAGE_BODY=226;   /* 見出しを除いた本文の高さ（mm）。実際の画面では測って決める */
+const KT_FIG=1.12;        /* 図の拡大率（B5に縮めても文字が読める大きさ） */
+function ktFigHtml(svg,scale){if(!svg)return '';if(!/^<svg/.test(svg))return svg;return svg.replace(/width="([\d.]+)mm" height="([\d.]+)mm" style="width:[\d.]+mm;height:[\d.]+mm"/,(m,w,h)=>{let k=scale;const W=+w*k;if(W>82)k=82/+w;const H=+h*k;const maxH=scale>1.2?96:54;if(H>maxH)k=Math.min(k,maxH/+h);return 'width="'+r1(+w*k)+'mm" height="'+r1(+h*k)+'mm" style="width:'+r1(+w*k)+'mm;height:'+r1(+h*k)+'mm"'})}
+function ktFigSize(html){const m=/width="([\d.]+)mm" height="([\d.]+)mm"/.exec(html||'');if(m)return [+m[1],+m[2]];if(/kt-table/.test(html||'')){const rows=(html.match(/<tr>/g)||[]).length;return [90,rows*8+2]}return [0,0]}
+function ktWork(p){if(p.space==='proof')return 0;if(p.draw)return 6;const base=KT_WORD.has(p.unit)?30:22;return base+p.d*(KT_WORD.has(p.unit)?5:7)}
+function ktSlots(p){
+ if(p.space==='proof'||p.draw)return '';
+ let labs=p.blanks&&p.blanks.length?p.blanks.slice():null;
+ if(!labs){const m=strip(p.q).match(/\((\d)\)/g);if(m&&m.length>1){const n=Math.max(...m.map(x=>+x[1]));labs=range(1,n).map(i=>'('+i+')')}}
+ if(!labs)return '<div class="kt-ans"><span class="kt-slot"><span class="kt-lab">答</span><span class="kt-box kt-box-w"></span></span></div>';
+ return '<div class="kt-ans">'+labs.map(l=>'<span class="kt-slot"><span class="kt-lab">'+l+'</span><span class="kt-box"></span></span>').join('')+'</div>';
+}
+function ktQItem(p,n){
+ let fig=p.fig||'',wide=!!p.wide;
+ const scale=p.draw?1.35:KT_FIG;fig=ktFigHtml(fig,scale);const [fw]=ktFigSize(fig);
+ if(fw>78||/kt-table/.test(fig)&&fw>70)wide=true;
+ let q=p.q.replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
+ const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
+ const left='<div class="kt-left"><div class="kt-q">'+q+'</div>'+(wide&&fig?'<div class="kt-fig kt-fig-wide">'+fig+'</div>':'')+(work?'<div class="kt-work" style="min-height:'+work+'mm"></div>':'')+ktSlots(p)+'</div>';
+ return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
+}
+function ktAItem(p,n){
+ const afig=p.afig?ktFigHtml(p.afig,1):'';
+ return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+p.a+'</div><div class="kt-row"><div class="kt-left kt-ex">'+p.ex+'</div>'+(afig?'<div class="kt-fig">'+afig+'</div>':'')+'</div></div></div>';
+}
+/* 測れない環境（テストなど）での高さの見積もり（mm） */
+function ktEstimate(html,answer){
+ const d=document.createElement('div');d.innerHTML=html;const figs=[...d.querySelectorAll('.kt-fig')];
+ let fh=0,fw=0,wideH=0;figs.forEach(f=>{const [w,h]=ktFigSize(f.innerHTML);if(f.classList.contains('kt-fig-wide'))wideH+=h+3;else{fh=Math.max(fh,h);fw=Math.max(fw,w)}});
+ const textEl=d.querySelector(answer?'.kt-ex':'.kt-q');const txt=textEl?textEl.innerHTML.replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,''):'';
+ const width=176-(fw?fw+6:0),per=Math.max(10,Math.floor(width/(answer?4.0:4.5)));
+ const lines=txt.split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/per)),0)+(/class="frac"/.test(html)?1:0);
+ const lh=answer?6.4:7.4;let left=lines*lh+wideH;
+ const work=d.querySelector('.kt-work');if(work)left+=parseFloat(work.style.minHeight)||0;
+ if(d.querySelector('.kt-ans'))left+=10;if(answer)left+=8;
+ let h=Math.max(left,fh+2)+6;if(d.querySelector('.kt-proofbox'))h+=86;return h;
+}
+function ktHeader(title,meta,answer){
+ return '<div class="sheet-header"><div class="title">'+title+'</div><div class="drill-meta">'+meta+'</div>'+(answer?'':'<div class="drill-name">日付：____月____日　　氏名：________________　得点：________</div>')+'</div>';
+}
+function ktSheet(cls,title,meta,answer){const s=document.createElement('div');s.className='sheet kt-sheet '+cls;s.innerHTML=ktHeader(title,meta,answer)+'<div class="kt-body"></div>';return s}
+let ktStage=null;
+function ktStageHost(){if(!ktStage){ktStage=document.createElement('div');ktStage.className='kt-stage';ktStage.style.cssText='position:fixed;left:-30000px;top:0;width:210mm;visibility:hidden;pointer-events:none;z-index:-1';}if(!ktStage.isConnected)document.body.append(ktStage);return ktStage}
+/* 用紙に積む。ok=false なら入らなかった */
+function ktPacker(make){
+ const host=ktStageHost();const pages=[];let cur=null,used=0,count=0,measure=null;
+ function open(){cur=make(pages.length);host.append(cur);pages.push(cur);used=0;count=0;
+  const sh=cur.getBoundingClientRect().height,bd=cur.querySelector('.kt-body');measure=sh>50&&bd.clientHeight>50?bd:null}
+ return {pages,
+  add(html,answer,allowNew){
+   if(!cur)open();
+   const body=cur.querySelector('.kt-body');const w=document.createElement('div');w.innerHTML=html;const el=w.firstElementChild;
+   const tryHere=()=>{body.append(el);if(measure){if(measure.scrollHeight<=measure.clientHeight+1)return true;el.remove();return false}
+    const h=ktEstimate(html,answer);if(used+h<=KT_PAGE_BODY){used+=h;return true}el.remove();return false};
+   if(tryHere()){count++;return true}
+   if(count===0){body.append(el);count++;used=KT_PAGE_BODY;return true}  /* 1問で1ページを超えるときはそのまま */
+   if(!allowNew(pages.length))return false;
+   open();return this.add(html,answer,()=>false);
+  },
+  done(){pages.forEach(p=>p.remove());return pages}};
+}
+
+/* 出す問題の順番（候補を作る関数を返す） */
+function ktPlan(t,mode,skillId,diff){
+ const skills=t.skills;
+ if(mode==='review'){
+  const order=shuffle(skills);const ns=order.length;let round=0,i=0;
+  return ()=>{const s=order[i];const d=Math.min(2,Math.floor(i*3/ns)+round)%3;i++;if(i>=ns){i=0;round++}return {s,d:round?d:Math.min(2,Math.floor((i-1+ns)%ns*3/ns))}};
+ }
+ const d=LV(diff);
+ if(skillId&&skillId!=='all'){const s=skills.find(x=>x.id===skillId)||skills[0];return ()=>({s,d})}
+ let bag=[];return ()=>{if(!bag.length)bag=shuffle(skills);return {s:bag.shift(),d}};
+}
+function ktCollect(t,mode,skillId,diff,target){
+ /* target: {pages:n} か {count:n}。問題を作って用紙に入るだけ選ぶ */
+ const next=ktPlan(t,mode,skillId,diff);const seen=new Set(),list=[];
+ const want=target.count||60;let miss=0;
+ while(list.length<want&&miss<80){const {s,d}=next();const p=ktMake(t,s,d);const k=ktKey(p);if(seen.has(k)){miss++;continue}seen.add(k);list.push(p)}
+ if(mode==='review')list.sort((a,b)=>a.d-b.d);
+ return list;
+}
+function ktRender(){
+ const t=KT_MAP.get(ktUnit()),mode=ktMode()==='review'?'review':'standard';
+ const diff=$k('diff_level').value,skillSel=$k('skill'),skillId=mode==='standard'&&skillSel?skillSel.value:'all';
+ const sk=t.skills.find(s=>s.id===skillId);
+ const qv=$k('page-quantity').value,manual=qv==='manual';
+ let pagesWanted=manual?99:Math.max(1,Number(qv)||1),countWanted=0;
+ if(manual){countWanted=Number($k('custom-count').value);if(!Number.isInteger(countWanted)||countWanted<1||countWanted>300)throw new Error('問題数は1〜300の整数で指定してください。');countWanted=Math.min(countWanted,60)}
+ const sets=Math.max(1,Number($k('set_count').value)||1),box=$k('print-container');box.innerHTML='';
+ const title=t.label;
+ const what=mode==='review'?'まとめテスト（基本〜応用）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
+ for(let set=0;set<sets;set++){
+  const cands=ktCollect(t,mode,skillId,diff,manual?{count:countWanted}:{pages:pagesWanted});
+  /* 問題用紙 */
+  const qp=ktPacker(i=>ktSheet('question-sheet kt-q-sheet',title,t.grade+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',false));
+  const used=[];let skip=0;
+  for(const p of cands){if(manual&&used.length>=countWanted)break;
+   const ok=qp.add(ktQItem(p,used.length+1),false,n=>n<pagesWanted);
+   if(ok)used.push(p);else{if(++skip>=3)break}}
+  if(!used.length)throw new Error('問題を作れませんでした。');
+  const qpages=qp.done();
+  /* 解答用紙 */
+  const ap=ktPacker(i=>ktSheet('answer-sheet kt-a-sheet','解答・解説',title+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',true));
+  used.forEach((p,i)=>ap.add(ktAItem(p,i+1),true,()=>true));
+  const apages=ap.done();
+  [qpages,apages].forEach(list=>list.forEach((pg,i)=>{const s=pg.querySelector('.kt-pg');if(s&&list.length>1)s.textContent='　（'+(i+1)+' / '+list.length+'）'}));
+  qpages.concat(apages).forEach(pg=>box.append(pg));
+ }
+ try{latestTiming={layout:{pagePlan:[]},kt:true}}catch(e){}
+ return true;
+}
+
+/* ---------- 画面の表示をこの単元に合わせる ---------- */
+function ktSkillOptions(){
+ const unit=ktUnit(),t=KT_MAP.get(unit),s=$k('skill');if(!t||!s)return;
+ if(s.dataset.unit!==unit){s.innerHTML='<option value="all">単元全体（いろいろな形をまぜる）</option><optgroup label="練習する内容をしぼる">'+t.skills.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('')+'</optgroup>';s.value='all';s.dataset.unit=unit}
+}
+function ktPaint(){
+ if(!ktActive()){document.body.classList.remove('kt-on');return}
+ document.body.classList.add('kt-on');
+ const t=KT_MAP.get(ktUnit()),mode=ktMode(),diff=$k('diff_level').value,skill=$k('skill');
+ ktSkillOptions();
+ const sk=t.skills.find(s=>skill&&s.id===skill.value);
+ const hint=$k('skill-hint');if(hint)hint.textContent=sk?sk.why+'。この内容だけを出します。':'この単元の問題（'+t.skills.map(s=>s.label).join('・')+'）をまぜて出します。';
+ const qv=$k('page-quantity').value;
+ const amount=qv==='manual'?Math.min(60,Number($k('custom-count').value)||0)+'問':qv+'ページ分';
+ const r=$k('recipe');if(r&&!r.dataset.kai)r.textContent=t.grade+'｜'+t.label+'・'+(mode==='review'?'まとめテスト':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff])+' · '+amount+' × '+$k('set_count').value+'セット';
+ const qh=$k('quantity-hint');if(qh)qh.textContent=qv==='manual'?'図や文章題は1問が大きいので、入りきらない分は次のページに続きます（60問まで）。':'図・文章題・書きこむ余白の大きさに合わせて、'+(qv==='1'?'1ページ':qv+'ページ')+'に入るだけ出します。解答と解説は別のページです。';
+ const tt=$k('ticket-title'),td=$k('ticket-details'),bs=$k('bench-symbol');
+ if(tt)tt.textContent=t.label+' · '+(mode==='review'?'まとめテスト':'単元別練習');
+ if(td)td.textContent=t.grade+' / '+(mode==='review'?'基本〜応用':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
+ if(bs)bs.textContent=t.sym;
+ const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基本：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','応用：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
+}
+function ktHook(){
+ if(window.__ktHooked)return;window.__ktHooked=true;
+ const gw=generateWorksheet;generateWorksheet=function(){return ktActive()?ktRender():gw.apply(this,arguments)};
+ const gr=generateReviewWorksheet;generateReviewWorksheet=function(){return ktActive()?ktRender():gr.apply(this,arguments)};
+ const to=toggleOptions;toggleOptions=function(){if(ktActive()||ktIs(ktUnit())){ktSkillOptions();try{$k('op_type').disabled=true}catch(e){}return}return to.apply(this,arguments)};
+ try{const ts=showTimingSummary;showTimingSummary=function(){if(ktActive()){const x=$k('time-summary');if(x)x.textContent='';return}return ts.apply(this,arguments)}}catch(e){}
+ try{const pe=practiceEmptyCells;practiceEmptyCells=function(l){if(!l||ktActive())return 0;return pe.apply(this,arguments)}}catch(e){}
+ try{const qo=quantityOutline;quantityOutline=function(){if(ktActive())return [];return qo.apply(this,arguments)}}catch(e){}
+ try{const rq=resolveQuantity;resolveQuantity=function(){if(ktActive())return;return rq.apply(this,arguments)}}catch(e){}
+ ktWrapSync();
+}
+function ktWrapSync(){const prev=syncSettings;if(prev&&prev.__kt)return;const f=function(){let err=null;try{prev.apply(this,arguments)}catch(e){err=e}try{ktPaint()}catch(e){}if(err&&!ktActive())throw err};f.__kt=true;syncSettings=f}
+try{ktRegister();ktHook();}catch(e){console.error(e)}
+const ktLate=()=>setTimeout(()=>{try{ktWrapSync();ktPaint()}catch(e){}},200);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ktLate);else ktLate();
+window.KaiTopics={TOPICS,isTopic:ktIs,render:ktRender,paint:ktPaint};
