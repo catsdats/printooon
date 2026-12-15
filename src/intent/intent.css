@@ -13,3 +13,8 @@
 .kai-intent-msg[data-state=ok]{color:#1f6b45;font-weight:600}
 .kai-intent-msg[data-state=warn]{color:#8a4b00}
 @media print{.kai-intent{display:none!important}}
+.kai-intent-unread{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0;padding:8px 0 0;border-top:1px dashed #e2ddef;font-size:13px;color:#55506a}
+.kai-intent-unread[hidden],.kai-intent-unread button[hidden]{display:none}
+.kai-intent-unread span{flex:1 1 12em;line-height:1.5}
+.kai-intent .kai-intent-unread button{min-height:44px;padding:0 14px;border:1.5px solid var(--studio-accent,#6a52c0);border-radius:10px;background:#fff;color:var(--studio-accent,#6a52c0);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kai-intent .kai-intent-unread .kai-intent-clear{border-color:#c9c2dc;color:#55506a;font-weight:400}

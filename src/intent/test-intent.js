@@ -36,6 +36,11 @@ ok('正負の数 5枚',{qty:'3'});
 ok('文字式 500問',{qty:'300'});
 ok('',{entry:null});
 ok('小学生の割り算をたっぷり',{entry:'unit',mode:'basic',basicType:'divide'});
+
+// 読めなかった部分
+const W=t=>PrintIntent.unread(t,U,S);
+for(const t of ['中1 正負の数 苦手な子向け','中2 連立方程式 テスト前','中3 因数分解 たっぷり','中3 都立 予想セット','中2 都立 大問1 3回分','平方根 ルートの計算 2枚','二次方程式 解の公式','明日の宿題','因数分解 難しめ 20問','小学生の割り算をたっぷり']){try{assert.deepStrictEqual(W(t),[])}catch(e){console.error('NG unread',t,W(t));process.exitCode=1}n++}
+for(const [t,w] of [['中2 連立 ちょいむず',['ちょいむず']],['中3 平方根 ガチ勢向け',['ガチ勢']],['一次関数の変域',['変域']]]){try{assert.deepStrictEqual(W(t),w)}catch(e){console.error('NG unread',t,W(t));process.exitCode=1}n++}
 // 要約
 const r=P('中1 正負の数 苦手な子向け');assert.ok(/正負の数/.test(r.summary)&&/基礎/.test(r.summary),r.summary);
 assert.ok(P('明日の宿題').notes.some(x=>/単元/.test(x)));

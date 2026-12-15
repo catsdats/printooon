@@ -165,6 +165,25 @@ function parse(text,units,scopes){
  return r;
 }
 
+/* 読めなかった部分：知っている言葉と、意味のない言葉（の・プリント など）を消して残ったもの */
+const FILLER=/プリント|セット|問題集|問題|練習|演習|対策|向け|向き|用意|生徒|子ども|子供|の子|ため|ください|下さい|作って|作りたい|作る|欲しい|ほしい|お願い|して|する|やつ|もの|中心|メイン|だけ|のみ|ぐらい|くらい|程度|ほど|前|後|明日|今日|来週|今週|授業|宿題|まで|から|について|計算|大問|回分|分|用|子|\d+\s*(枚|ページ|問|回)?|[、。,.!！?？・\/()（）「」『』〜~～\-=+]/g;
+const PARTICLE=/^(の|を|で|に|と|は|が|な|も|や|へ|ね|よ|って|て|た|い)+|(の|を|で|に|と|は|が|な|も|や|へ|ね|よ|って|て|た|い)+$/g;
+const KNOWN_RE=[...RULES.map(x=>x[0]),WORD_RE,...SCOPE_ALIAS.map(x=>x[0]),EASY,HARD,MEDIUM,REVIEW,TORITSU,MOCK,BASIC,DRILL,...BASIC_OP.map(x=>x[0]),
+ /中[123](まで)?/,/たくさん|多め|多く|大量|たっぷり|いっぱい|少なめ|少し|軽め|軽く|ちょっと/,/足し算|引き算|掛け算|割り算|加法|減法|乗法|除法|累乗|四則/,/文章題|利用|グラフ/];
+function unread(text,units,scopes){
+ let t=norm(text);if(!t)return [];
+ const words=[];
+ for(const u of units||[]){words.push(u.label);u.label.split(/[・（）()、\s]/).forEach(x=>{if(x.length>=2)words.push(x)})}
+ for(const list of Object.values(scopes||{}))for(const [,label] of list)label.split('・').forEach(x=>{x=x.replace(/(の練習|の考えで解く|で解く|の意味|が必要な.*|の方程式)$/,'');if(x.length>=2)words.push(x)});
+ words.sort((a,b)=>b.length-a.length);
+ for(const w of words)t=t.split(w).join(' ');
+ for(const re of KNOWN_RE)t=t.replace(new RegExp(re.source,'g'),' ');
+ t=t.replace(FILLER,' ');
+ const out=[];
+ for(let x of t.split(/\s+/)){x=x.replace(PARTICLE,'');if(x.length>=2&&!out.includes(x))out.push(x)}
+ return out;
+}
+
 /* ---------- 画面に反映する ---------- */
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(res=>setTimeout(res,ms));
@@ -202,6 +221,42 @@ async function apply(r){
 const EXAMPLES=['中1 正負の数 苦手な子向け','中2 連立方程式 テスト前','中3 因数分解 たっぷり','中3 都立 予想セット','中2 都立 大問1 3回分'];
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}e.append(...kids);return e}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+/* 読めなかった言い方をためて、ボタン1つで Claude に送る */
+const UNREAD_KEY='kai-intent-unread';
+function loadUnread(){try{const a=JSON.parse(localStorage.getItem(UNREAD_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function saveUnread(a){try{localStorage.setItem(UNREAD_KEY,JSON.stringify(a.slice(-40)))}catch(e){}}
+function remember(text,words){
+ text=String(text||'').trim();if(!text)return;
+ const a=loadUnread().filter(x=>x.t!==text);a.push({t:text,w:words});saveUnread(a);showUnread();
+}
+function unreadText(a){
+ return 'プリントぅーんの「どんなプリント？」欄で読めなかった言い方です。読み取りの表（src/intent/intent.js）に足してください。\n'+
+  a.map(x=>'・「'+x.t+'」'+(x.w&&x.w.length?'（読めなかった言葉：'+x.w.join('、')+'）':'（単元が読めませんでした）')).join('\n');
+}
+function showUnread(note){
+ const box=$('kai-intent-unread');if(!box)return;
+ const a=loadUnread();
+ box.hidden=!a.length&&!note;
+ const c=$('kai-intent-unread-n');if(c)c.textContent=note||('読めなかった言い方：'+a.length+'件');
+ const b=$('kai-intent-send');if(b)b.hidden=!a.length;
+ const k=$('kai-intent-clear');if(k)k.hidden=!(a.length&&box.dataset.copied==='1');
+}
+function copyText(text){
+ if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text);
+ return new Promise((res,rej)=>{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{document.execCommand('copy')?res():rej(new Error('copy'))}catch(e){rej(e)}finally{ta.remove()}});
+}
+async function sendUnread(){
+ const a=loadUnread();if(!a.length)return;
+ const text=unreadText(a);const box=$('kai-intent-unread');
+ if(navigator.share){
+  try{await navigator.share({text});saveUnread([]);box.dataset.copied='';showUnread('送りました。表に足したら、次の版から読めるようになります。');return}
+  catch(e){if(e&&e.name==='AbortError')return}
+ }
+ try{await copyText(text);box.dataset.copied='1';showUnread('コピーしました。Claudeとのチャットに貼って送ってください。送ったら「消す」を押してください。')}
+ catch(e){showUnread('コピーできませんでした。もう一度押してください。')}
+}
+function clearUnread(){saveUnread([]);const box=$('kai-intent-unread');if(box)box.dataset.copied='';showUnread()}
+
 let busy=false;
 function setup(){
  if($('kai-intent'))return true;
@@ -213,17 +268,22 @@ function setup(){
  const chips=el('div',{class:'kai-intent-ex','aria-label':'書き方の例'},...EXAMPLES.map(x=>el('button',{type:'button',onclick:()=>{input.value=x;input.focus();preview()}},x)));
  const box=el('section',{id:'kai-intent',class:'kai-intent','aria-labelledby':'kai-intent-h'},
   el('label',{id:'kai-intent-h',for:'kai-intent-text',class:'kai-intent-h'},'どんなプリント？'),
-  el('div',{class:'kai-intent-row'},input,go),chips,msg);
+  el('div',{class:'kai-intent-row'},input,go),chips,msg,
+  el('div',{id:'kai-intent-unread',class:'kai-intent-unread',hidden:''},
+   el('span',{id:'kai-intent-unread-n'}),
+   el('button',{type:'button',id:'kai-intent-send',onclick:sendUnread},'Claudeに送る'),
+   el('button',{type:'button',id:'kai-intent-clear',class:'kai-intent-clear',onclick:clearUnread,hidden:''},'消す')));
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run()}});
  input.addEventListener('input',()=>{store('kai-intent-text',input.value);preview()});
- anchor.before(box);preview();
+ anchor.before(box);preview();showUnread();
  return true;
 }
-function current(){
+function ctx(){
  const units=typeof SkillUnits!=='undefined'?SkillUnits:[];
  let scopes={};try{scopes=practiceScopes}catch(e){}
- return parse(($('kai-intent-text')||{}).value,units,scopes);
+ return [units,scopes];
 }
+function current(){return parse(($('kai-intent-text')||{}).value,...ctx())}
 function preview(){
  const m=$('kai-intent-msg');if(!m)return;
  const v=($('kai-intent-text')||{}).value;
@@ -234,18 +294,21 @@ function preview(){
 }
 async function run(){
  if(busy)return;const r=current();preview();
- if(!r.entry){const i=$('kai-intent-text');if(i)i.focus();return}
+ const text=($('kai-intent-text')||{}).value||'';
+ const left=unread(text,...ctx());
+ if(!r.entry){if(text.trim()){remember(text,left);const m=$('kai-intent-msg');if(m)m.textContent=r.notes.join('')+'この言い方は送るリストに入れました。'}const i=$('kai-intent-text');if(i)i.focus();return}
+ if(left.length)remember(text,left);
  busy=true;
  try{
   await apply(r);await wait(60);
   const g=$('generate');if(g)g.click();
   const extra=r.notes.join('')+(window.__kaiQtyNote||'');
-  const m=$('kai-intent-msg');if(m){m.textContent='「'+r.summary+'」で作りました。'+extra+'下の設定で直して作り直せます。';m.dataset.state='ok'}
+  const m=$('kai-intent-msg');if(m){m.textContent='「'+r.summary+'」で作りました。'+(left.length?'「'+left.join('」「')+'」は読めなかったので、送るリストに入れました。':'')+extra+'下の設定で直して作り直せます。';m.dataset.state='ok'}
  }catch(e){const m=$('kai-intent-msg');if(m){m.textContent='うまく設定できませんでした。下の設定から選んでください。';m.dataset.state='warn'}}
  finally{busy=false}
 }
 
-const api={parse,apply,norm,setup};
+const api={parse,apply,norm,setup,unread};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else{
  root.PrintIntent=api;
