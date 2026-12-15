@@ -8579,6 +8579,57 @@ else{
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- intent:end -->
+<!-- work-space:start -->
+<style id="work-space-css">
+#work-space-field{margin-top:14px}
+#work-space-field .segments button{min-height:44px}
+#work-space-field .segments button[aria-pressed="true"]{background:rgb(234,234,253);border-color:rgb(165,155,215);color:rgb(79,72,163);font-weight:700}
+</style>
+<script id="work-space-js">
+/* 途中式を書くスペース：単元別・まとめテスト・分数・ミックスの計算問題で、問題の下に書く余白をとる。
+   たっぷり計算（速さ勝負）は自分の「詰め方」設定のまま。文章題・図形は前から余白がある。 */
+(function(){
+ const KEY='printooon-work-space',$=id=>document.getElementById(id);
+ const on=()=>{try{return localStorage.getItem(KEY)!=='off'}catch(e){return true}};
+ const orig=practiceCellProfile;
+ practiceCellProfile=function(p,total){
+  const r=orig(p,total);
+  if(!on()||!p||(p.group!=='standard'&&p.group!=='fraction'))return r;
+  const level=({easy:0,medium:1,hard:2})[p.diff]||0;
+  return {...r,height:r.height+6+level*2};
+ };
+ /* 余白をとると問題の高さが増えるので、指定した枚数をこえたら、はみ出した分だけ減らして作り直す */
+ const fit=(gen,again,modes)=>function(){let r=gen.apply(this,arguments);
+  const target=Number(($('page-quantity')||{}).value),mode=($('practice-mode')||{}).value;
+  if(!on()||![1,2,3].includes(target)||!modes.includes(mode))return r;
+  let changedCount=false;
+  for(let tries=0;tries<10;tries++){
+   const sets=Number(($('set_count')||{}).value)||1,sheets=[...document.querySelectorAll('#print-container .question-sheet')];
+   if(sheets.length<=target*sets)break;
+   const n=Number($('count').value);if(n<=2)break;
+   setQuantityCount(n-2);changedCount=true;r=again();
+  }
+  if(changedCount){const n=$('count').value;['status','recipe'].forEach(id=>{const el=$(id);if(el)el.textContent=el.textContent.replace(/\d+問 ×/,n+'問 ×');});}
+  return r;};
+ if(typeof generateWorksheet==='function'&&typeof quantityStandard==='function')generateWorksheet=fit(generateWorksheet,()=>quantityStandard(),['standard']);
+ if(typeof generateDrillWorksheet==='function'&&typeof quantityDrill==='function')generateDrillWorksheet=fit(generateDrillWorksheet,()=>quantityDrill(),['fraction']);
+ const diff=$('difficulty-field');if(!diff||$('work-space-field'))return;
+ const f=document.createElement('div');f.id='work-space-field';
+ f.innerHTML='<span class="field-label" id="work-space-label">途中式を書くスペース</span>'+
+  '<div class="segments" role="group" aria-labelledby="work-space-label"><button type="button" data-ws="on">あり</button><button type="button" data-ws="off">なし</button></div>'+
+  '<p class="field-hint" id="work-space-hint"></p>';
+ diff.after(f);
+ const paint=()=>{const v=on()?'on':'off';f.querySelectorAll('[data-ws]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ws===v)));
+  $('work-space-hint').textContent=v==='on'?'問題の下に途中式を書く余白をとります。1枚に入る問題数は少し減ります。':'余白を減らして、1枚に多く入れます。';
+  const mode=$('practice-mode');f.hidden=!!mode&&mode.value==='basic';};
+ f.addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(!b)return;try{localStorage.setItem(KEY,b.dataset.ws)}catch(err){}
+  paint();try{quantityCache.clear()}catch(err){}if(typeof changed==='function')changed();});
+ const mode=$('practice-mode');if(mode)mode.addEventListener('change',paint);
+ document.addEventListener('click',()=>setTimeout(paint,0));
+ paint();
+})();
+</script>
+<!-- work-space:end -->
 </body>
 <style id="touch-targets">
 @media screen{
