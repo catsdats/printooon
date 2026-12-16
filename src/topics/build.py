@@ -3,7 +3,7 @@ import sys,re,os
 here=os.path.dirname(os.path.abspath(__file__))
 path=sys.argv[1]
 s=open(path,encoding='utf8').read()
-js='\n'.join(open(os.path.join(here,f),encoding='utf8').read() for f in ['kt-core.js','kt-g1.js','kt-g2.js','kt-g2b.js','kt-g3.js','kt-more1.js','kt-more2.js','kt-more3.js','kt-more4.js','kt-more5.js','kt-more6.js','kt-app.js'])
+js='\n'.join(open(os.path.join(here,f),encoding='utf8').read() for f in ['kt-core.js','kt-g1.js','kt-g2.js','kt-g2b.js','kt-g3.js','kt-more1.js','kt-more2.js','kt-more3.js','kt-more4.js','kt-more5.js','kt-more6.js','kt-more7.js','kt-app.js'])
 css=open(os.path.join(here,'kt-style.css'),encoding='utf8').read()
 assert '</script' not in js
 block='<!-- kt-topics:start -->\n<style>\n'+css+'</style>\n<script>\n/* 計算以外の単元（図形・関数・データ・文章題） */\n(function(){\n'+js+'\n})();\n</script>\n<!-- kt-topics:end -->\n'
