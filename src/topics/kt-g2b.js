@@ -86,8 +86,8 @@ topic('t2_prob','中2','確率','確',[
   const qs=d===2?`大小2つのさいころを同時に投げ、${phrase.replace('とするとき、','とします。')}確率を求めなさい。`:`大小2つのさいころを同時に投げるとき、${phrase}確率を求めなさい。`;
   return P(qs,fr(ok.length,36),`目の出方は全部で 6 × 6 = 36 通り。あてはまるのは ${ok.length} 通り${lst}。確率は ${fr(ok.length,36)}`)}],
  ['cards','カードの並べ方・取り出し方','樹形図で全部の場合を書き出す',d=>{
-  const n=d===0?4:5;const cards=d===2?range(0,n-1):range(1,n);const L=d===2?3:2;const seqs=[];const rec=(cur,rest)=>{if(cur.length===L){if(cur[0]!==0)seqs.push(cur.slice());return}rest.forEach((c,i)=>rec([...cur,c],rest.filter((_,j)=>j!==i)))};rec([],cards);
-  const nums=seqs.map(s=>+s.join(''));const ev=pick(d===0?[['偶数',v=>v%2===0],['3の倍数',v=>v%3===0],[`${nums.slice().sort((a,b)=>a-b)[Math.floor(nums.length/2)]}以上`,v=>v>=nums.slice().sort((a,b)=>a-b)[Math.floor(nums.length/2)]]]:[['3の倍数',v=>v%3===0],['4の倍数',v=>v%4===0],['5の倍数',v=>v%5===0],['奇数',v=>v%2===1]]);
+  const n=d===0?4:5;const cards=d===2?range(0,n-1):(R(0,2)?range(1,n):shuffle(range(1,9)).slice(0,n).sort((a,b)=>a-b));const L=d===2?3:2;const seqs=[];const rec=(cur,rest)=>{if(cur.length===L){if(cur[0]!==0)seqs.push(cur.slice());return}rest.forEach((c,i)=>rec([...cur,c],rest.filter((_,j)=>j!==i)))};rec([],cards);
+  const nums=seqs.map(s=>+s.join(''));const ev=pick(d===0?[['偶数',v=>v%2===0],['奇数',v=>v%2===1],['3の倍数',v=>v%3===0],[`${nums.slice().sort((a,b)=>a-b)[Math.floor(nums.length/2)]}以上`,v=>v>=nums.slice().sort((a,b)=>a-b)[Math.floor(nums.length/2)]]]:[['3の倍数',v=>v%3===0],['4の倍数',v=>v%4===0],['5の倍数',v=>v%5===0],['奇数',v=>v%2===1]]);
   const ok=nums.filter(ev[1]);if(!ok.length)return null;
   return P(`${cards.join('、')} の数字を1つずつ書いた${n}枚のカードがあります。このカードをよくきって、1枚ずつ${L}回続けてひき、ひいた順に左から並べて${L===2?'2':'3'}けたの整数をつくります。この整数が${ev[0]}になる確率を求めなさい。`,fr(ok.length,nums.length),`できる整数は全部で ${nums.length} 通り${d===2?'（百の位に0は使えない）':''}。${ev[0]}は ${ok.length} 通り${ok.length<=10?'（'+ok.join('、')+'）':''}。確率は ${fr(ok.length,nums.length)}`)}],
  ['balls','玉の取り出し','同じ色の玉にも番号をつけて区別する',d=>{
