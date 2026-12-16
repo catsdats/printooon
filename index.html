@@ -7214,7 +7214,7 @@ topic('t2_linf','中2','一次関数（グラフ・利用）','一',[
  ['draw','グラフをかく','切片の点から傾きの分だけ進む',d=>{
   const f=plane([-6,6],[-6,6],4.2),g=plane([-6,6],[-6,6],4.2);const parts=[],ex=[];
   if(d<2){const cs=[];while(cs.length<2){const dd=d===0?1:pick([2,3]),n=R(-3,3),b=R(-4,4);if(n&&(d===0||gcd(n,dd)===1)&&!cs.some(c=>c[0]===n&&c[1]===dd))cs.push([n,dd,b])}
-   cs.forEach(([n,dd,b],i)=>{plot(g,x=>n/dd*x+b,-6,6,{w:0.6});g.dot(g.T(V(0,b)),{r:0.6});g.dot(g.T(V(dd,n+b)),{r:0.6});const tx=[5.5,5,4.5,4,3.5,3,2.5,2,-5.5,-5,-4.5,-4,-3.5,-3].find(t=>Math.abs(n/dd*t+b)<=5.4);if(tx!==undefined)g.text(vadd(g.T(V(tx,n/dd*tx+b)),V(3.2,0)),`(${i+1})`,{size:3});parts.push(`(${i+1}) ${linEq(n,dd,b)}`);ex.push(`(${i+1}) 点 (0, ${mn(b)}) と点 (${dd}, ${mn(n+b)}) を通る直線`)})}
+   cs.forEach(([n,dd,b],i)=>{plot(g,x=>n/dd*x+b,-6,6,{w:0.6});g.dot(g.T(V(0,b)),{r:0.6});const sp=Math.abs(n+b)<=6?[dd,n+b]:[-dd,b-n];g.dot(g.T(V(sp[0],sp[1])),{r:0.6});const [n2,d2,b2]=cs[1-i];const tx=[5.5,5,4.5,4,3.5,3,2.5,2,1.5,-5.5,-5,-4.5,-4,-3.5,-3,-2.5,-2,-1.5].find(t=>{const y=n/dd*t+b;return Math.abs(y)<=5.2&&Math.abs(y)>=1&&Math.abs(y-(n2/d2*t+b2))>=2.2})??[5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,-5.5,-5,-4.5,-4,-3.5,-3,-2.5,-2,-1.5,-1].find(t=>Math.abs(n/dd*t+b)<=5.4&&Math.abs(n/dd*t+b-(n2/d2*t+b2))>=1.2)??[5.5,5,4.5,4,3.5,3,2.5,2,-5.5,-5,-4.5,-4,-3.5,-3].find(t=>Math.abs(n/dd*t+b)<=5.4);if(tx!==undefined){const k=n/dd,ln=Math.hypot(k,1);g.text(vadd(g.T(V(tx,k*tx+b)),V(-k/ln*3.4,-1/ln*3.4)),`(${i+1})`,{size:3})}parts.push(`(${i+1}) ${linEq(n,dd,b)}`);ex.push(`(${i+1}) 点 (0, ${mn(b)}) と点 (${mn(sp[0])}, ${mn(sp[1])}) を通る直線`)})}
   else{const a=pick([2,3]),bb=pick([3,-3,2]);const c=a*bb*pick([1,2]);/* a x + b y = c */parts.push(`(1) ${a}<i>x</i> ${bb>0?'+':'−'} ${Math.abs(bb)}<i>y</i> = ${c}`);const n=-a,dd=bb,b0=[c,bb];plot(g,x=>(c-a*x)/bb,-6,6,{w:0.6});ex.push(`(1) <i>y</i> = ${lin([-a,bb],[c,bb])} の直線`);
    const k=pick([3,-2,4,-4]);const v=R(0,1);parts.push(v?`(2) <i>y</i> = ${mn(k)}`:`(2) <i>x</i> = ${mn(k)}`);if(v)g.seg(g.T(V(-6,k)),g.T(V(6,k)),{w:0.6});else g.seg(g.T(V(k,-6)),g.T(V(k,6)),{w:0.6});ex.push(v?`(2) 点 (0, ${mn(k)}) を通り x 軸に平行な直線`:`(2) 点 (${mn(k)}, 0) を通り y 軸に平行な直線`)}
   return P('次の式のグラフを右の図にかきなさい。<br>'+parts.join('　'),'右の図',ex.join('<br>'),{fig:f.svg(),afig:g.svg(),draw:1})}],
@@ -8272,6 +8272,30 @@ addVariants('t2_linf','area',
   const areaEx=[`直線ABとy軸の交点を C(0, ${mn(c)}) とすると、△OAB = △OAC + △OBC`,`OC = ${Math.abs(c)} を底辺とすると、高さはそれぞれ ${-p}、${r}`,`${fr(1,2)} × ${Math.abs(c)} × ${-p} + ${fr(1,2)} × ${Math.abs(c)} × ${r} = ${nice(S2/2)}（cm${sup(2)}）`];
   if(d===1)return P(q0+'<br>(1) 直線ABの式を求めなさい。<br>(2) △OABの面積を求めなさい。',`(1) ${linEq(n,dd,c)}　(2) ${nice(S2/2)} cm${sup(2)}`,eqLines('(1) '+lineEx[0],lineEx[1],'(2) '+areaEx[0],...areaEx.slice(1)),{fig:f.svg()});
   return P(q0+`直線ABとy軸との交点は (0, ${mn(c)}) です。<br>(1) △OABの面積を求めなさい。<br>(2) y軸上に点Pをとり、△PABの面積が△OABの面積と等しくなるようにします。点Pが原点Oと異なるとき、点Pの座標を求めなさい。`,`(1) ${nice(S2/2)} cm${sup(2)}　(2) P(0, ${mn(2*c)})`,eqLines('(1) '+areaEx[0],...areaEx.slice(1),`(2) 直線ABとy軸の交点を C(0, ${mn(c)}) とすると、△PAB = △PAC + △PBC で、高さは(1)と同じ`,`よって PC = OC = ${Math.abs(c)} となればよい。P は O と反対側にあるので P(0, ${mn(c)} ${c>0?'+':'−'} ${Math.abs(c)}) = (0, ${mn(2*c)})`),{fig:f.svg()})});
+
+/* ===== 型の追加 その13（定期アップデート 2026-12-17）：平行四辺形の対角線の交点を通る直線・ひし形（正方形）と正三角形 ===== */
+
+/* --- 中2 平行四辺形：対角線の交点Oを通る直線（△OAE ≡ △OCF） --- */
+addVariants('t2_quad','para',
+ d=>{if(d!==1)return null;const b=R(7,12),a=R(2,b-3);let e;do{e=R(6,13)}while(e%2);const w=46,h=R(22,28),sx=R(8,14);
+  const B=V(0,h),C=V(w,h),A=V(sx,0),D=V(sx+w,0),O=vmid(A,C);const E=vadd(A,V(w*a/b,0)),F=vsub(vmul(O,2),E);
+  const f=new Fig();f.poly([A,B,C,D],{w:0.45});f.seg(A,C,{w:0.3}).seg(B,D,{w:0.3});f.seg(E,F,{w:0.4});f.dot(O,{r:0.5});
+  f.lab(A,'A',O,3.4);f.lab(B,'B',O,3.4);f.lab(C,'C',O,3.4);f.lab(D,'D',O,3.4);f.text(vadd(E,V(0,-2.8)),'E',{size:3.3});f.text(vadd(F,V(0,3.2)),'F',{size:3.3});f.text(vadd(O,V(-3.4,0.4)),'O',{size:3.2});
+  return P(`右の図の平行四辺形ABCDで、対角線の交点Oを通る直線が辺AD、BCと交わる点をそれぞれE、Fとします。AD = ${b}cm、AE = ${a}cm、EF = ${e}cm のとき、次の長さを求めなさい。<br>(1) BF　(2) OF`,`(1) ${b-a}cm　(2) ${e/2}cm`,eqLines('△OAE と △OCF で、平行四辺形の対角線はそれぞれの中点で交わるので OA = OC','AD ∥ BC より錯角は等しいので ∠OAE = ∠OCF、対頂角は等しいので ∠AOE = ∠COF','1組の辺とその両端の角がそれぞれ等しいので △OAE ≡ △OCF',`(1) CF = AE = ${a}cm、BC = AD = ${b}cm より BF = ${b} − ${a} = ${b-a}（cm）`,`(2) OE = OF なので OF = ${e} ÷ 2 = ${e/2}（cm）`),{fig:f.svg()})});
+
+/* --- 中2 ひし形・正方形の中の正三角形 --- */
+addVariants('t2_quad','special',
+ d=>{if(d===0)return null;const be=pick([80,90,90,100]);const sq=be===90;const s=34,rd=be*Math.PI/180;
+  const B=V(0,0),C=V(s,0),A=V(s*Math.cos(rd),-s*Math.sin(rd)),D=vadd(A,V(s,0)),E=V(s/2,-s*Math.sqrt(3)/2);
+  const f=new Fig();f.poly([A,B,C,D],{w:0.45});f.poly([E,B,C],{w:0.4});f.seg(A,E,{w:0.4}).seg(D,E,{w:0.4});
+  const ctr=vmid(A,C);f.lab(A,'A',ctr,3.4);f.lab(B,'B',ctr,3.4);f.lab(C,'C',ctr,3.4);f.lab(D,'D',ctr,3.4);f.text(vadd(E,V(0,3.6)),'E',{size:3.3});
+  const lead=sq?'右の図の正方形ABCDの内部に、正三角形EBCがあります。':`右の図のひし形ABCDで、∠ABC = ${be}° です。ひし形の内部に正三角形EBCがあります。`;
+  const abe=be-60,bae=(180-abe)/2,ead=60-be/2;
+  if(!sq&&d===1)f.ang(B,C,A,be+'°',{r:5});
+  if(d===1){f.ang(A,E,D,'x',{r:6,td:ead<30?5:undefined});
+   return P(`${lead}∠x（∠EAD）の大きさを求めなさい。`,ead+'°',eqLines(`∠ABE = ${be}° − 60° = ${abe}°`,'BA = BC = BE なので △BAE は二等辺三角形',`∠BAE = (180° − ${abe}°) ÷ 2 = ${bae}°`,`∠BAD = 180° − ${be}° = ${180-be}°（${sq?'正方形の1つの角は 90°':'となり合う角の和は 180°'}）`,`∠x = ${180-be}° − ${bae}° = ${ead}°`),{fig:f.svg()})}
+  if(!sq)f.ang(B,C,A,be+'°',{r:5});f.ang(E,A,D,'x',{r:4});
+  return P(`${lead}∠x（∠AED）の大きさを求めなさい。`,'150°',eqLines(`BA = BE より ∠BEA = (180° − ${abe}°) ÷ 2 = ${bae}°`,`∠BCD = 180° − ${be}° = ${180-be}° より ∠ECD = ${180-be}° − 60° = ${120-be}°`,`CE = CD より ∠CED = (180° − ${120-be}°) ÷ 2 = ${(60+be)/2}°`,`点Eのまわりの角の和は 360° なので ∠x = 360° − ${bae}° − 60° − ${(60+be)/2}° = 150°`),{fig:f.svg()})});
 
 /* ===== 計算以外の単元：アプリへの組み込み（単元プリント・まとめテスト・生徒ごと） ===== */
 const KT_MAP=new Map(TOPICS.map(t=>[t.id,t]));
