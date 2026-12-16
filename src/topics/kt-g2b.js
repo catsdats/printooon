@@ -103,8 +103,9 @@ topic('t2_prob','中2','確率','確',[
   if(d===1){const n=R(4,6);const names=['A','B','C','D','E','F'].slice(0,n);const pairs=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pairs.push(names[i]+names[j]);const ok=pairs.filter(p=>p.includes('A'));const k=R(0,1);
    if(k)return P(`${names.join('、')} の${n}人の中から、くじびきで2人の代表を選びます。Aが選ばれる確率を求めなさい。`,fr(ok.length,pairs.length),`選び方は ${pairs.join('、')} の ${pairs.length} 通り。Aがふくまれるのは ${ok.length} 通り。確率は ${fr(ok.length,pairs.length)}`);
    const ok2=pairs.filter(p=>p.includes('A')&&p.includes('B'));return P(`${names.join('、')} の${n}人の中から、くじびきで2人の代表を選びます。AとBの2人が選ばれる確率を求めなさい。`,fr(1,pairs.length),`選び方は全部で ${pairs.length} 通り（${pairs.join('、')}）。AとBが選ばれるのは 1 通り。確率は ${fr(1,pairs.length)}`)}
-  const n=5,h=2;const total=n*(n-1);const ev=pick([['Aさんだけが当たる',h*(n-h)],['2人とも当たる',h*(h-1)],['少なくとも1人が当たる',total-(n-h)*(n-h-1)]]);
-  return P(`${n}本のうち${h}本が当たりのくじがあります。このくじを、Aさん、Bさんの順に1本ずつひきます（ひいたくじはもどさない）。${ev[0]}確率を求めなさい。`,fr(ev[1],total),`当たりを①②、はずれを③④⑤として、2人のひき方は ${n} × ${n-1} = ${total} 通り。${ev[0]}のは ${ev[1]} 通り。確率は ${fr(ev[1],total)}`)}]
+  const n=pick([4,5,6]),h=pick([1,2]);const total=n*(n-1);const evs=[['Aさんだけが当たる',h*(n-h)],['Bさんが当たる',h*(n-1)],['少なくとも1人が当たる',total-(n-h)*(n-h-1)],['2人ともはずれる',(n-h)*(n-h-1)]];if(h===2)evs.push(['2人とも当たる',h*(h-1)]);const ev=pick(evs);
+  const C='①②③④⑤⑥';const lab=`当たりを${C.slice(0,h)}、はずれを${C.slice(h,n)}として`;
+  return P(`${n}本のうち${h}本が当たりのくじがあります。このくじを、Aさん、Bさんの順に1本ずつひきます（ひいたくじはもどさない）。${ev[0]}確率を求めなさい。`,fr(ev[1],total),`${lab}、2人のひき方は ${n} × ${n-1} = ${total} 通り。${ev[0]}のは ${ev[1]} 通り。確率は ${fr(ev[1],total)}`)}]
 ]);
 
 /* --- 箱ひげ図 --- */
