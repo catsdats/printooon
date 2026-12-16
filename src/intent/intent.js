@@ -221,41 +221,34 @@ async function apply(r){
 const EXAMPLES=['中1 正負の数 苦手な子向け','中2 連立方程式 テスト前','中3 因数分解 たっぷり','中3 都立 予想セット','中2 都立 大問1 3回分'];
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}e.append(...kids);return e}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
-/* 読めなかった言い方をためて、ボタン1つで Claude に送る */
+/* 読めなかった言い方を、ボタンなしで先生のGoogleフォームに送る */
 const UNREAD_KEY='kai-intent-unread';
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLScWdoUdKqn1abNflIPyThPUD4KbOPmJaJ17GtnJEK6eWKkP9A/formResponse';
+const FORM_FIELD='entry.870450853';
 function loadUnread(){try{const a=JSON.parse(localStorage.getItem(UNREAD_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function saveUnread(a){try{localStorage.setItem(UNREAD_KEY,JSON.stringify(a.slice(-40)))}catch(e){}}
+function unreadLine(x){return '「'+x.t+'」'+(x.w&&x.w.length?'（読めなかった言葉：'+x.w.join('、')+'）':'（単元が読めませんでした）')}
+let sending=null;
+function flushUnread(){
+ if(sending)return sending;
+ sending=(async()=>{
+  let ok=true;
+  for(const x of loadUnread()){
+   try{
+    await fetch(FORM_URL,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[FORM_FIELD]:unreadLine(x)})});
+    saveUnread(loadUnread().filter(y=>y.t!==x.t));
+   }catch(e){ok=false;break}
+  }
+  return ok;
+ })().finally(()=>{sending=null});
+ return sending;
+}
 function remember(text,words){
- text=String(text||'').trim();if(!text)return;
- const a=loadUnread().filter(x=>x.t!==text);a.push({t:text,w:words});saveUnread(a);showUnread();
+ text=String(text||'').trim();if(!text)return Promise.resolve(true);
+ const a=loadUnread().filter(x=>x.t!==text);a.push({t:text,w:words});saveUnread(a);
+ return flushUnread();
 }
-function unreadText(a){
- return 'プリントぅーんの「どんなプリント？」欄で読めなかった言い方です。読み取りの表（src/intent/intent.js）に足してください。\n'+
-  a.map(x=>'・「'+x.t+'」'+(x.w&&x.w.length?'（読めなかった言葉：'+x.w.join('、')+'）':'（単元が読めませんでした）')).join('\n');
-}
-function showUnread(note){
- const box=$('kai-intent-unread');if(!box)return;
- const a=loadUnread();
- box.hidden=!a.length&&!note;
- const c=$('kai-intent-unread-n');if(c)c.textContent=note||('読めなかった言い方：'+a.length+'件');
- const b=$('kai-intent-send');if(b)b.hidden=!a.length;
- const k=$('kai-intent-clear');if(k)k.hidden=!(a.length&&box.dataset.copied==='1');
-}
-function copyText(text){
- if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text);
- return new Promise((res,rej)=>{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{document.execCommand('copy')?res():rej(new Error('copy'))}catch(e){rej(e)}finally{ta.remove()}});
-}
-async function sendUnread(){
- const a=loadUnread();if(!a.length)return;
- const text=unreadText(a);const box=$('kai-intent-unread');
- if(navigator.share){
-  try{await navigator.share({text});saveUnread([]);box.dataset.copied='';showUnread('送りました。表に足したら、次の版から読めるようになります。');return}
-  catch(e){if(e&&e.name==='AbortError')return}
- }
- try{await copyText(text);box.dataset.copied='1';showUnread('コピーしました。Claudeとのチャットに貼って送ってください。送ったら「消す」を押してください。')}
- catch(e){showUnread('コピーできませんでした。もう一度押してください。')}
-}
-function clearUnread(){saveUnread([]);const box=$('kai-intent-unread');if(box)box.dataset.copied='';showUnread()}
+if(typeof window!=='undefined')window.addEventListener('online',()=>{flushUnread()});
 
 let busy=false;
 function setup(){
@@ -268,14 +261,10 @@ function setup(){
  const chips=el('div',{class:'kai-intent-ex','aria-label':'書き方の例'},...EXAMPLES.map(x=>el('button',{type:'button',onclick:()=>{input.value=x;input.focus();preview()}},x)));
  const box=el('section',{id:'kai-intent',class:'kai-intent','aria-labelledby':'kai-intent-h'},
   el('label',{id:'kai-intent-h',for:'kai-intent-text',class:'kai-intent-h'},'どんなプリント？'),
-  el('div',{class:'kai-intent-row'},input,go),chips,msg,
-  el('div',{id:'kai-intent-unread',class:'kai-intent-unread',hidden:''},
-   el('span',{id:'kai-intent-unread-n'}),
-   el('button',{type:'button',id:'kai-intent-send',onclick:sendUnread},'Claudeに送る'),
-   el('button',{type:'button',id:'kai-intent-clear',class:'kai-intent-clear',onclick:clearUnread,hidden:''},'消す')));
+  el('div',{class:'kai-intent-row'},input,go),chips,msg);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run()}});
  input.addEventListener('input',()=>{store('kai-intent-text',input.value);preview()});
- anchor.before(box);preview();showUnread();
+ anchor.before(box);preview();flushUnread();
  return true;
 }
 function ctx(){
@@ -296,14 +285,14 @@ async function run(){
  if(busy)return;const r=current();preview();
  const text=($('kai-intent-text')||{}).value||'';
  const left=unread(text,...ctx());
- if(!r.entry){if(text.trim()){remember(text,left);const m=$('kai-intent-msg');if(m)m.textContent=r.notes.join('')+'この言い方は送るリストに入れました。'}const i=$('kai-intent-text');if(i)i.focus();return}
+ if(!r.entry){if(text.trim()){const m=$('kai-intent-msg');const base=r.notes.join('');remember(text,left).then(ok=>{if(m)m.textContent=base+(ok?'この言い方はClaudeに送りました。':'この言い方は、ネットにつながったときにClaudeに送ります。')})}const i=$('kai-intent-text');if(i)i.focus();return}
  if(left.length)remember(text,left);
  busy=true;
  try{
   await apply(r);await wait(60);
   const g=$('generate');if(g)g.click();
   const extra=r.notes.join('')+(window.__kaiQtyNote||'');
-  const m=$('kai-intent-msg');if(m){m.textContent='「'+r.summary+'」で作りました。'+(left.length?'「'+left.join('」「')+'」は読めなかったので、送るリストに入れました。':'')+extra+'下の設定で直して作り直せます。';m.dataset.state='ok'}
+  const m=$('kai-intent-msg');if(m){m.textContent='「'+r.summary+'」で作りました。'+(left.length?'「'+left.join('」「')+'」は読めなかったので、Claudeに送りました。':'')+extra+'下の設定で直して作り直せます。';m.dataset.state='ok'}
  }catch(e){const m=$('kai-intent-msg');if(m){m.textContent='うまく設定できませんでした。下の設定から選んでください。';m.dataset.state='warn'}}
  finally{busy=false}
 }
