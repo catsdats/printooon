@@ -28,7 +28,7 @@ function pfPick(d){return pick(PF.filter(t=>t.lv===d))}
 function pfLines(t,mode){/* mode: full | blanks(set of indexes) */let k=0;const keys=[];const out=t.lines.map(l=>{const parts=Array.isArray(l)?l:[l];return parts.map(p=>{if(typeof p==='string')return p;const i=k++;if(mode&&mode.has(i)){const lab=KANA[keys.length];keys.push([lab,p.b]);return `<span class="kt-blank">${lab}</span>`}return p.b}).join('')});return {html:out.join('<br>'),keys,count:k}}
 topic('t2_proof','中2','合同と証明','証',[
  ['cond','合同条件を見つける','等しい辺・角を3つ見つけて合同条件を選ぶ',d=>{const t=pfPick(d);const full=pfLines(t);
-  return P(`右の図で、${t.setup}このとき、${t.goal} であることを証明するには、どの三角形とどの三角形が合同であることを示せばよいですか。また、そのときに使う合同条件を答えなさい。`,`${t.tri}、${t.cond} がそれぞれ等しい`,'【証明の例】<br>'+full.html,{fig:t.fig(),blanks:['三角形','合同条件'],wide:0})}],
+  return P(`右の図で、${t.setup}このとき、${t.goal} であることを証明するには、どの三角形とどの三角形が合同であることを示せばよいですか。また、そのときに使う合同条件を答えなさい。`,`${t.tri}、${t.cond}がそれぞれ等しい`,'【証明の例】<br>'+full.html,{fig:t.fig(),blanks:['三角形','合同条件'],wide:0})}],
  ['fill','証明の穴うめ','仮定・根拠・合同条件を順にそろえる',d=>{const t=pfPick(d);const n=pfLines(t).count;const pickN=Math.min(n,d===0?3:4);const idx=new Set(shuffle(range(0,n-1)).slice(0,pickN));const r=pfLines(t,idx);
   return P(`右の図で、${t.setup}このとき、${t.goal} となることを次のように証明しました。<span class="kt-blank-w">ア</span>〜<span class="kt-blank-w">${KANA[r.keys.length-1]}</span>にあてはまることばや式を答えなさい。<div class="kt-proof">${r.html}</div>`,r.keys.map(([k,v])=>`${k}：${v}`).join('　'),'【証明】<br>'+pfLines(t).html,{fig:t.fig(),blanks:r.keys.map(x=>x[0]),wide:1})}],
  ['write','証明を書く','「〜において」から書き始め、根拠を必ず書く',d=>{const t=pfPick(d);

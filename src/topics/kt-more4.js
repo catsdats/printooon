@@ -4,7 +4,7 @@ PF.push(
  {lv:0,id:'perp',setup:'点Mは線分ABの中点で、直線ℓはMを通りABに垂直です。ℓ上に点Pをとります。',goal:'PA = PB',tri:'△PAM と △PBM',cond:'2組の辺とその間の角',
   fig(){const f=new Fig();const A=V(-20,0),B=V(20,0),M=V(0,0),Pp=V(0,-24);f.seg(A,B).seg(V(0,6),V(0,-30),{w:0.3}).seg(Pp,A).seg(Pp,B);f.lab(A,'A',M);f.lab(B,'B',M);f.text(V(2.6,3.4),'M',{size:3.3});f.text(V(3.2,-24),'P',{size:3.3});f.text(V(2,-30),'ℓ',{size:3.3});f.right(M,B,Pp,2);f.tick(A,M,1).tick(M,B,1);return f.svg()},
   lines:['△PAM と △PBM において',['Mは線分ABの中点だから　AM = ',{b:'BM'},'　…①'],['ℓ ⊥ AB だから　∠PMA = ∠PMB = ',{b:'90°'},'　…②'],[{b:'共通'},' な辺だから　PM = PM　…③'],['①、②、③より、',{b:'2組の辺とその間の角'},' がそれぞれ等しいので'],'△PAM ≡ △PBM',['合同な図形の ',{b:'対応する辺'},' は等しいので　PA = PB']]},
- {lv:0,id:'sss2',setup:'右の図で、AB = DC、AC = DB です。',goal:'∠BAC = ∠CDB',tri:'△ABC と △DCB',cond:'3組の辺',
+ {lv:0,id:'sss2',setup:'AB = DC、AC = DB です。',goal:'∠BAC = ∠CDB',tri:'△ABC と △DCB',cond:'3組の辺',
   fig(){const f=new Fig();const B=V(-20,0),C=V(20,0),A=V(-9,-18),D=V(9,-18);f.seg(A,B).seg(D,C).seg(A,C).seg(D,B).seg(B,C);f.lab(A,'A',V(0,-6));f.lab(D,'D',V(0,-6));f.lab(B,'B',V(0,-6));f.lab(C,'C',V(0,-6));f.tick(A,B,1).tick(D,C,1);return f.svg()},
   lines:['△ABC と △DCB において',['仮定より　AB = ',{b:'DC'},'　…①'],['仮定より　AC = ',{b:'DB'},'　…②'],[{b:'共通'},' な辺だから　BC = CB　…③'],['①、②、③より、',{b:'3組の辺'},' がそれぞれ等しいので'],'△ABC ≡ △DCB',['合同な図形の ',{b:'対応する角'},' は等しいので　∠BAC = ∠CDB']]},
  {lv:0,id:'common',setup:'AB = AC の三角形ABCで、辺AB上に点D、辺AC上に点Eを AD = AE となるようにとります。',goal:'BE = CD',tri:'△ABE と △ACD',cond:'2組の辺とその間の角',
