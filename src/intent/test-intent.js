@@ -30,6 +30,7 @@ ok('三平方の定理 得意な子',{unit:'t3_pyth',diff:'hard'});
 ok('円周角',{unit:'t3_circ'});
 // フォームから取り込んだ言い方（2026-12-17）
 ok('中2 連立 ちょいむず',{unit:'simultaneous',diff:'hard'});
+ok('優しい一次関数の問題5問',{unit:'linear_function',diff:'easy',qty:'5'});
 ok('中2 データ',{unit:'t2_box'});
 ok('度数分布',{unit:'t1_data'});
 ok('ｙ＝ａｘ２のグラフ',{unit:'t3_parab'});

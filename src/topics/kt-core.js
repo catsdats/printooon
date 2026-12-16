@@ -19,9 +19,9 @@ function rt(n,c=1){if(n===0)return '0';const [a,b]=sq(n);const k=a*c;return b===
 function rtT(n,c=1){return rt(n,c)}
 /* 一次式 ax+b の表示 */
 function lin(a,b,v='x',frac){ // a,b は [分子,分母] か整数
- const F=t=>Array.isArray(t)?t:[t,1];const [an,ad]=F(a),[bn,bd]=F(b);let s='';
- if(an){const g=gcd(an,ad),n=an/g,d=ad/g;s+=(d===1?(n===1?'':n===-1?'−':mn(n)):fr(n,d))+MI(v)}
- if(bn){const g=gcd(bn,bd),n=bn/g,d=bd/g;const t=d===1?String(Math.abs(n)):fr(Math.abs(n),d);s+=s?(n<0?' − ':' + ')+t:(n<0?'−':'')+t}
+ const F=t=>{let [n,d]=Array.isArray(t)?t:[t,1];if(d<0){n=-n;d=-d}return [n,d]};const [an,ad]=F(a),[bn,bd]=F(b);let s='';
+ if(an){const g=Math.abs(gcd(an,ad)),n=an/g,d=ad/g;s+=(d===1?(n===1?'':n===-1?'−':mn(n)):fr(n,d))+MI(v)}
+ if(bn){const g=Math.abs(gcd(bn,bd)),n=bn/g,d=bd/g;const t=d===1?String(Math.abs(n)):fr(Math.abs(n),d);s+=s?(n<0?' − ':' + ')+t:(n<0?'−':'')+t}
  return s||'0'}
 const strip=h=>String(h).replace(/<\/?i>/g,'').replace(/<span class="frac"><span class="top">([^<]*)<\/span><span class="bottom">([^<]*)<\/span><\/span>/g,'$1/$2').replace(/<sup>([^<]*)<\/sup>/g,'^$1').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 const cf=n=>n===1?'':n===-1?'−':mn(n);   // 文字の係数

@@ -7,7 +7,7 @@ addVariants('t3_parab','cross',
   const xr=[Math.min(p,-1)-1,Math.max(q,1)+1],ymax=Math.max(yp,yq);const u=Math.min(4.2,40/(ymax+2),56/(xr[1]-xr[0]));
   const f=plane(xr,[-1,Math.ceil(ymax)+1],u,{grid:false,nums:false});plot(f,x=>av(a,x),xr[0],xr[1],{w:0.5});plot(f,x=>m*x+b,xr[0],xr[1],{w:0.4});const A=f.T(V(p,yp)),B=f.T(V(q,yq));f.dot(A).dot(B);f.text(vadd(A,V(-3,-1.5)),'A',{size:3.3});f.text(vadd(B,V(3,-1.5)),'B',{size:3.3});
   const line=Y+' = '+lin(m,b);
-  return P(`右の図のように、関数 ${Y} = ${MI('a')}${X}${sup(2)} のグラフと直線 ${line} が、2点A、Bで交わっています。点Aの ${X} 座標が ${mn(p)} のとき、次の問いに答えなさい。<br>(1) ${MI('a')} の値を求めなさい。<br>(2) 点Bの座標を求めなさい。`,`(1) ${MI('a')} = ${fr(a[0],a[1])}　(2) B(${mn(q)}, ${mn(yq)})`,eqLines(`(1) 点Aは直線上にあるので、${X} = ${mn(p)} を ${line} に代入して ${Y} = ${mn(yp)}`,`A(${mn(p)}, ${mn(yp)}) を ${Y} = ${MI('a')}${X}${sup(2)} に代入して ${mn(yp)} = ${p*p}${MI('a')}、${MI('a')} = ${fr(a[0],a[1])}`,`(2) ${aStr(a)} = ${lin(m,b)} を解くと ${X} = ${mn(p)}、${mn(q)}`,`点Bの ${X} 座標は ${mn(q)} で、${Y} = ${mn(yq)}`),{fig:f.svg(),blanks:['(1)','(2)']})});
+  return P(`右の図のように、関数 ${Y} = ${MI('a')}${X}${sup(2)} のグラフと直線 ${line} が、2点A、Bで交わっています。点Aの ${X} 座標が ${mn(p)} のとき、次の問いに答えなさい。<br>(1) ${MI('a')} の値を求めなさい。<br>(2) 点Bの座標を求めなさい。`,`(1) ${MI('a')} = ${fr(a[0],a[1])}　(2) B(${mn(q)}, ${mn(yq)})`,eqLines(`(1) 点Aは直線上にあるので、${X} = ${mn(p)} を ${line} に代入して ${Y} = ${mn(yp)}`,`A(${mn(p)}, ${mn(yp)}) を ${Y} = ${MI('a')}${X}${sup(2)} に代入して ${mn(yp)} = ${cf(p*p)}${MI('a')}、${MI('a')} = ${fr(a[0],a[1])}`,`(2) ${aStr(a)} = ${lin(m,b)} を解くと ${X} = ${mn(p)}、${mn(q)}`,`点Bの ${X} 座標は ${mn(q)} で、${Y} = ${mn(yq)}`),{fig:f.svg(),blanks:['(1)','(2)']})});
 
 /* --- 中3 相似条件を答える --- */
 addVariants('t3_sim','cond',
