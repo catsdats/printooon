@@ -8967,6 +8967,50 @@ else{
 })();
 </script>
 <!-- work-space:end -->
+<!-- changelog:start -->
+<style>
+.cl-link{flex:none;border:0;background:transparent;color:#6c7b75;font-size:12px;padding:8px 6px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.cl-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);border:0;border-radius:16px;padding:0;color:#24342f;background:#fff;box-shadow:0 18px 50px #1d2a2433}
+.cl-dialog::backdrop{background:#1d2a2466}
+.cl-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid #e6ebe7}
+.cl-head h2{font-size:16px;margin:0}
+.cl-close{border:1px solid #d5ddd7;background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;color:#24342f}
+.cl-now{margin:0;padding:10px 18px;font-size:13px;color:#356e57;background:#eef5f0}
+.cl-list{padding:4px 18px 18px;overflow:auto}
+.cl-entry{padding:12px 0;border-bottom:1px solid #eef1ee}
+.cl-entry:last-child{border-bottom:0}
+.cl-date{font-size:13px;font-weight:700;margin:0 0 6px}
+.cl-entry ul{margin:0;padding-left:1.2em}
+.cl-entry li{font-size:13px;line-height:1.7;margin:2px 0}
+@media(max-width:600px){.cl-link{font-size:11px;padding:8px 2px}.cl-dialog{width:calc(100vw - 16px);max-height:85vh}.cl-entry li{font-size:14px}}
+@media print{.cl-link,.cl-dialog{display:none!important}}
+</style>
+<script>
+(function(){
+const LOG=[{"date": "2026-12-17 03:43", "items": ["画面右上に「更新履歴」を追加：いつ、どの単元にどんな問題が増えたかを新しい順に見られるようにした"]}, {"date": "2026-12-17 02:46", "items": ["中1 平面図形：曲線（円の一部）の上の3点から円の中心を作図する問題（標準）", "中2 箱ひげ図：1組の箱ひげ図の下に2組の箱ひげ図をかき、四分位範囲をくらべる問題（発展）"]}, {"date": "2026-12-17 01:46", "items": ["中2 多角形の角：1つの内角が外角の何倍かから正何角形かを求める問題（標準）", "中2 多角形の角：内角の和が外角の和の何倍か、内角と外角の差から多角形を求める問題（発展）", "中3 相似な図形：面積の比から相似比と周の長さを求める問題（基礎）", "中3 相似な図形：相似な立体の表面積と体積を求める問題（標準）"]}, {"date": "2026-12-17 00:50", "items": ["中3 三平方の定理：三平方の定理の逆で直角三角形をえらぶ問題（基礎・標準）", "中3 三平方の定理：y＝ax² のグラフ上の2点間の距離を求める問題（発展）", "中3 関数y＝ax²：ア〜エの式からグラフの特徴（下に開く・開き方・x軸について対称）を答える問題（基礎）"]}, {"date": "2026-12-16 23:47", "items": ["中2 三角形と四角形：平行四辺形の対角線の交点を通る直線の問題（標準）", "中2 三角形と四角形：ひし形・正方形の中の正三角形の角の問題（標準・発展）", "中2 一次関数：グラフをかく問題の図で、(1)(2) の文字を見やすい位置に直した"]}, {"date": "2026-12-16 22:46", "items": ["中2 一次関数：2点を通る直線の式と△OABの面積を求める問題（標準）", "中2 一次関数：△OABと面積が等しくなるy軸上の点Pを求める問題（発展）"]}, {"date": "2026-12-16 21:47", "items": ["中1 平面図形：正方形を8つに分けた三角形の移動（平行移動・回転移動・対称移動）の問題（基礎・標準）", "中2 箱ひげ図：かけ離れた値があるデータの範囲と四分位範囲の問題（標準）"]}, {"date": "2026-12-16 20:46", "items": ["中2 平行線と角：2本の平行線の間にある三角形の角の問題（発展）", "中3 標本調査：不良品の数を推定する問題（基礎）", "中3 標本調査：袋の中の碁石の数を推定する問題（発展）"]}, {"date": "2026-12-16 19:49", "items": ["中3 円周角の定理：円と相似（直径と垂線、円の外の点から引いた2本の直線）の問題（標準・発展）", "中3 相似な図形：ア〜エから相似な三角形をえらび、相似条件を答える問題（標準）", "中3 相似な図形：直角三角形の高さの図で文字が重なるのを直した"]}, {"date": "2026-12-16 18:46", "items": ["中1 平面図形：角の二等分線を使って、2辺から等しい距離にある点を作図する問題（発展）", "中3 関数y＝ax²：y＝ax² と一次関数の変域が一致する条件の問題（発展）"]}, {"date": "2026-12-16 17:47", "items": ["中3 関数y＝ax²：放物線と直線の交点の問題（標準）", "中3 相似な図形：どの相似条件にあてはまるかを答える問題（基礎）", "中3 三平方の定理：正方形の対角線の長さの問題（基礎）", "中1 データの活用：ヒストグラムを読む問題（基礎）"]}, {"date": "2026-12-16 16:47", "items": ["中1 データの活用：度数分布表（階級の幅・階級値）の問題（基礎）、度数分布表から平均値を求める問題（標準・発展）、相対度数・累積相対度数の問題（基礎）", "中1 平面図形：2回の対称移動を1回の移動で表す問題（発展）", "中2 平行線と角：平行線と折れ線の角の問題（標準）", "中3 三平方の定理：特別な直角三角形の図で文字が重なるのを直した"]}, {"date": "2026-12-16 16:10", "items": ["中2 箱ひげ図：5つの値から箱ひげ図をかく問題（基礎）、2つの組の箱ひげ図をくらべる問題（基礎）、中央値と四分位範囲からわからない値を求める問題（発展）", "中3 標本調査：全数調査と標本調査の問題（基礎）、平均の重さから全体を推定する問題（標準）、かたよりのない標本のえらび方の問題（発展）", "中2 三角形と四角形：二等辺三角形の外角（基礎）、長方形の対角線と角（標準）、平行四辺形の中の三角形の面積（基礎）の問題"]}];
+/* 更新履歴：ヘッダーの小さなリンクから開く。LOG は新しい順。 */
+const jp=d=>{const [y,m,dd]=d.slice(0,10).split('-');return `${y}年${+m}月${+dd}日 ${+d.slice(11,13)}:${d.slice(14)}`};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function setup(){
+ const header=document.querySelector('.app-header');if(!header||!LOG.length||document.querySelector('.cl-link'))return;
+ const btn=el('button','cl-link no-print','更新履歴');btn.type='button';btn.setAttribute('aria-haspopup','dialog');
+ const dlg=el('dialog','cl-dialog no-print');dlg.setAttribute('aria-labelledby','cl-title');
+ const head=el('div','cl-head');const h=el('h2',null,'更新履歴');h.id='cl-title';const close=el('button','cl-close','閉じる');close.type='button';head.append(h,close);
+ const now=el('p','cl-now','いまの版：'+jp(LOG[0].date)+' の更新');
+ const list=el('div','cl-list');
+ for(const e of LOG){const box=el('section','cl-entry');box.append(el('p','cl-date',jp(e.date)));const ul=el('ul');for(const it of e.items)ul.append(el('li',null,it));box.append(ul);list.append(box)}
+ dlg.append(head,now,list);document.body.append(dlg);
+ const open=()=>{if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');list.scrollTop=0};
+ const shut=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')};
+ btn.addEventListener('click',open);close.addEventListener('click',shut);
+ dlg.addEventListener('click',ev=>{if(ev.target===dlg)shut()});
+ header.append(btn);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+
+})();
+</script>
+<!-- changelog:end -->
 </body>
 <style id="touch-targets">
 @media screen{

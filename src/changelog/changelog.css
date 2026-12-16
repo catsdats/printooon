@@ -1,0 +1,15 @@
+.cl-link{flex:none;border:0;background:transparent;color:#6c7b75;font-size:12px;padding:8px 6px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.cl-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);border:0;border-radius:16px;padding:0;color:#24342f;background:#fff;box-shadow:0 18px 50px #1d2a2433}
+.cl-dialog::backdrop{background:#1d2a2466}
+.cl-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid #e6ebe7}
+.cl-head h2{font-size:16px;margin:0}
+.cl-close{border:1px solid #d5ddd7;background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;color:#24342f}
+.cl-now{margin:0;padding:10px 18px;font-size:13px;color:#356e57;background:#eef5f0}
+.cl-list{padding:4px 18px 18px;overflow:auto}
+.cl-entry{padding:12px 0;border-bottom:1px solid #eef1ee}
+.cl-entry:last-child{border-bottom:0}
+.cl-date{font-size:13px;font-weight:700;margin:0 0 6px}
+.cl-entry ul{margin:0;padding-left:1.2em}
+.cl-entry li{font-size:13px;line-height:1.7;margin:2px 0}
+@media(max-width:600px){.cl-link{font-size:11px;padding:8px 2px}.cl-dialog{width:calc(100vw - 16px);max-height:85vh}.cl-entry li{font-size:14px}}
+@media print{.cl-link,.cl-dialog{display:none!important}}
