@@ -28,6 +28,8 @@ ok('連立 代入法 たくさん',{unit:'simultaneous',skill:'scope_subst',qty:
 ok('正負の数 足し算と引き算',{unit:'positive_negative',skill:'scope_add_sub'});
 ok('三平方の定理 得意な子',{unit:'t3_pyth',diff:'hard'});
 ok('円周角',{unit:'t3_circ'});
+// フォームから取り込んだ言い方（2026-12-17）
+ok('中2 連立 ちょいむず',{unit:'simultaneous',diff:'hard'});
 ok('中2 データ',{unit:'t2_box'});
 ok('度数分布',{unit:'t1_data'});
 ok('ｙ＝ａｘ２のグラフ',{unit:'t3_parab'});
@@ -40,7 +42,7 @@ ok('小学生の割り算をたっぷり',{entry:'unit',mode:'basic',basicType:'
 // 読めなかった部分
 const W=t=>PrintIntent.unread(t,U,S);
 for(const t of ['中1 正負の数 苦手な子向け','中2 連立方程式 テスト前','中3 因数分解 たっぷり','中3 都立 予想セット','中2 都立 大問1 3回分','平方根 ルートの計算 2枚','二次方程式 解の公式','明日の宿題','因数分解 難しめ 20問','小学生の割り算をたっぷり']){try{assert.deepStrictEqual(W(t),[])}catch(e){console.error('NG unread',t,W(t));process.exitCode=1}n++}
-for(const [t,w] of [['中2 連立 ちょいむず',['ちょいむず']],['中3 平方根 ガチ勢向け',['ガチ勢']],['一次関数の変域',['変域']]]){try{assert.deepStrictEqual(W(t),w)}catch(e){console.error('NG unread',t,W(t));process.exitCode=1}n++}
+for(const [t,w] of [['中2 連立 ぼちぼち',['ぼちぼち']],['中3 平方根 ガチ勢向け',['ガチ勢']],['一次関数の変域',['変域']]]){try{assert.deepStrictEqual(W(t),w)}catch(e){console.error('NG unread',t,W(t));process.exitCode=1}n++}
 // 要約
 const r=P('中1 正負の数 苦手な子向け');assert.ok(/正負の数/.test(r.summary)&&/基礎/.test(r.summary),r.summary);
 assert.ok(P('明日の宿題').notes.some(x=>/単元/.test(x)));

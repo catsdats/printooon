@@ -100,12 +100,12 @@ topic('t3_sim','中3','相似な図形','相',[
   return P(`右の図のように、∠ACB = 90° の直角三角形ABCの頂点Cから辺ABに垂線CHをひきます。AH = ${p}cm、HB = ${q}cm のとき、CHの長さを求めなさい。`,`${h}cm`,eqLines(`△ACH と △CBH で、∠AHC = ∠CHB = 90°`,`∠CAH = 90° − ∠ACH = ∠BCH`,`2組の角がそれぞれ等しいので △ACH ∽ △CBH`,`AH : CH = CH : BH　→　CH${sup(2)} = ${p} × ${q} = ${p*q}`,`CH > 0 なので CH = ${h}（cm）`),{fig:f.svg()})}],
  ['para','平行線と線分の比','DE∥BC なら AD : AB = AE : AC = DE : BC',d=>{const f=new Fig();
   if(d<2){let m,n,k;do{m=R(2,6);n=R(1,6);k=R(1,3)}while(gcd(m,n)!==1||n*k<2||m*k>12);const AD=m*k,DB=n*k;let de,bc;for(let t=0;t<30;t++){de=m*R(1,4);bc=de*(m+n)/m;if(bc>=0.7*(AD+DB)&&bc<=1.5*(AD+DB))break}if(!(bc>=0.7*(AD+DB)&&bc<=1.5*(AD+DB))){if(d===0)return null;bc=(AD+DB)*1.1}if(!Number.isInteger(bc*2)&&d===0)return null;
-   const AB=AD+DB;const s=Math.min(4.2,40/Math.max(AB,bc));const angB=R(55,72);const {A,B,C}=triPts(bc,AB,angB,s);const t=AD/AB;const D=vadd(A,vmul(vsub(B,A),t)),E=vadd(A,vmul(vsub(C,A),t));
+   const AB=AD+DB;const s=Math.min(4.2,40/Math.max(AB,bc));const angB=R(55,72);const {A,B,C}=triPts(bc,AB,angB,s);const t=AD/AB;const D=vadd(A,vmul(vsub(B,A),t)),E=vadd(A,vmul(vsub(C,A),t));if(Math.min(AD,DB)*s<9)return null;
    f.poly([A,B,C]).seg(D,E);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(D,'D',E,3.2);f.lab(E,'E',D,3.2);parMark(f,D,E);parMark(f,B,C);
-   f.side(A,D,AD+'cm',C,3,{size:3});f.side(D,B,DB+'cm',C,3,{size:3});
-   if(d===0){f.side(D,E,de+'cm',A,2.6,{size:3});f.side(B,C,MI('x')+'cm',A,3,{size:3});
+   const nr=(P1,P2,k)=>vadd(P1,vmul(vsub(P2,P1),k));f.side(A,nr(A,D,0.8),AD+'cm',C,4.2,{size:3});f.side(nr(D,B,0.2),B,DB+'cm',C,4.2,{size:3});
+   if(d===0){f.side(nr(D,E,0.5),E,de+'cm',A,2.6,{size:3});f.side(nr(B,C,0.5),C,MI('x')+'cm',A,3,{size:3});
     return P(`右の図で、DE ∥ BC です。${X} の値を求めなさい。`,`${X} = ${frT(bc*2,2)}`,eqLines(`DE ∥ BC より △ADE ∽ △ABC`,`AD : AB = DE : BC`,`${AD} : ${AB} = ${de} : ${X}`,`${AD}${X} = ${AB*de}`,`${X} = ${frT(bc*2,2)}`),{fig:f.svg()})}
-   const ae=m*R(1,3),ec=ae*n/m;if(!Number.isInteger(ec*2))return null;f.side(A,E,ae+'cm',B,3,{size:3});f.side(E,C,MI('x')+'cm',B,3,{size:3});
+   const ae=m*R(1,3),ec=ae*n/m;if(!Number.isInteger(ec*2))return null;f.side(A,nr(A,E,0.8),ae+'cm',B,3.6,{size:3});f.side(nr(E,C,0.2),C,MI('x')+'cm',B,3.6,{size:3});
    return P(`右の図で、DE ∥ BC です。${X} の値を求めなさい。`,`${X} = ${frT(ec*2,2)}`,eqLines(`DE ∥ BC より AD : DB = AE : EC`,`${AD} : ${DB} = ${ae} : ${X}`,`${AD}${X} = ${DB*ae}`,`${X} = ${frT(ec*2,2)}`),{fig:f.svg()})}
   let a,b,c;do{a=R(2,8);b=R(2,9);c=R(2,9)}while(a===b||!Number.isInteger(b*c/a*2)||b*c/a>16);const x=b*c/a;
   const hs=Math.min(3,44/(a+b));const H1=a*hs,H2=b*hs;const y0=0,y1=H1,y2=H1+H2;const L1=y=>V(12-0.3*y,y);
