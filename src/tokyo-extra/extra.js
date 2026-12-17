@@ -69,6 +69,7 @@
   'xt-data-class-mean':m=>{let A=0,S=0;m.c.forEach((v,i)=>{if(i!==m.k){A+=(m.s0+i*m.w+m.w/2)*v;S+=v}});const vk=m.s0+m.k*m.w+m.w/2;const x=(m.M*S-A)/(vk-m.M);return Number.isInteger(Math.round(x*1e9)/1e9)?Math.round(x):NaN},
   'xt-data-mean-median':m=>{const n=m.v.length+1;const a=m.M*n-m.v.reduce((p,q)=>p+q,0);const s=m.v.concat([a]).sort((p,q)=>p-q);return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2},
   'xt-data-iqr-add':m=>{const s=m.v.concat([m.a]).sort((p,q)=>p-q);return (s[8]+s[9])/2-(s[2]+s[3])/2},
+  'xt-data-relfreq-total':m=>m.mode==='total'?Math.round(m.k1/m.r1):Math.round(m.r2*m.k1/m.r1),
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -304,6 +305,15 @@
     return {model:m,questionHtml:'ある学級で'+what+'を調べたところ、11人の結果は次のようになった。<br>'+v.join('、')+'（'+u+'）<br>その後、欠席していた1人の結果が'+a+u+'とわかり、このデータに加えた。12人のデータの四分位範囲を求めよ。',
      answer:{value:x,text:num(x)+u},explanationHtml:'1人加わると、11人のときの四分位範囲（'+s0[8]+' − '+s0[2]+' = '+iq0+u+'）から変わるので、12人で並べ直す。12人のデータを小さい順に並べると '+s.join('、')+'。前半6個の中央値が第1四分位数で ('+s[2]+' + '+s[3]+') ÷ 2 = '+num(q1)+'（'+u+'）、後半6個の中央値が第3四分位数で ('+s[8]+' + '+s[9]+') ÷ 2 = '+num(q3)+'（'+u+'）。よって、四分位範囲は '+num(q3)+' − '+num(q1)+' = '+num(x)}}
    return null}},
+  {id:'xt-data-relfreq-total',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'相対度数から度数の合計や別の階級の度数を求める',method:'度数の合計 ＝ 度数 ÷ 相対度数 で合計を出し、別の階級の度数は 相対度数 × 度数の合計 で求める。',year:2023,file:'math_mondai',gen(H){
+   const [what,u,cls]=pick2(H,[['通学にかかる時間','分',[['10分以上15分未満','15分以上20分未満'],['5分以上10分未満','20分以上25分未満']]],['ハンドボール投げの記録','m',[['15m以上20m未満','20m以上25m未満'],['25m以上30m未満','10m以上15m未満']]],['1日の家庭学習の時間','分',[['30分以上60分未満','60分以上90分未満'],['90分以上120分未満','0分以上30分未満']]]]);
+   const pr=cls[H.R(0,1)];const N=[40,50,80,120,160,200,250][H.R(0,6)];const ok=k=>k>0&&(k*100)%N===0&&k<N*0.45;const ks=[];for(let k=1;k<N;k++)if(ok(k))ks.push(k);if(ks.length<2)return null;
+   const k1=ks[H.R(0,ks.length-1)];let k2;do{k2=ks[H.R(0,ks.length-1)]}while(k2===k1);const r1=k1/N,r2=k2/N;const mode=H.R(0,1)?'total':'other';const m={mode,k1,r1,r2};const x=SOLVE['xt-data-relfreq-total'](m);
+   const base='ある中学校の生徒について'+what+'を調べ、度数分布表に整理した。'+pr[0]+'の階級の度数は'+k1+'人で、その相対度数は '+r1+' であった。';
+   const q=mode==='total'?base+'調べた生徒は全部で何人か。':base+'また、'+pr[1]+'の階級の相対度数は '+r2+' であった。'+pr[1]+'の階級の度数は何人か。';
+   const ex=mode==='total'?'相対度数 ＝ その階級の度数 ÷ 度数の合計 なので、度数の合計は '+k1+' ÷ '+r1+' = '+x
+    :'度数の合計は '+k1+' ÷ '+r1+' = '+N+'（人）。'+pr[1]+'の階級の度数は '+r2+' × '+N+' = '+x;
+   return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;

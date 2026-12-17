@@ -10,7 +10,7 @@ addVariants('t2_linf','draw',
  d=>{if(d!==2)return null;let n,dd,b,p,q,yp,yq;for(let t=0;t<300;t++){dd=pick([1,2]);n=pick([1,2,3,-1,-2,-3]);b=R(-3,3);if(dd===2&&n%2===0)continue;p=R(-5,1);q=R(p+3,5);if(n*p%dd||n*q%dd)continue;yp=n*p/dd+b;yq=n*q/dd+b;if(Math.abs(yp)<=6&&Math.abs(yq)<=6&&yp!==0&&yq!==0)break;n=null}if(n===null)return null;
   const f=plane([-6,6],[-6,6],4.2),g=plane([-6,6],[-6,6],4.2);g.seg(g.T(V(p,yp)),g.T(V(q,yq)),{w:0.6});g.dot(g.T(V(p,yp)),{r:0.7});g.dot(g.T(V(q,yq)),{r:0.7});
   const co=dd===1?cf(n):(n<0?'−':'')+fr(Math.abs(n),dd);const eq=`${Y} = ${co}${X}${b?(b>0?' + ':' − ')+Math.abs(b):''}`;const lo=Math.min(yp,yq),hi=Math.max(yp,yq);
-  return P(`一次関数 ${eq}（${mn(p)} ≦ ${X} ≦ ${q}）のグラフを右の図にかきなさい。また、${Y} の変域を求めなさい。`,`右の図、${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`,eqLines(`${X} = ${mn(p)} のとき ${Y} = ${mn(yp)}、${X} = ${q} のとき ${Y} = ${mn(yq)}`,`2点 (${mn(p)}, ${mn(yp)})、(${q}, ${mn(yq)}) を結ぶ線分をかく（両はしの点をふくむ）`,`傾きが${n>0?'正':'負'}なので、${Y} の変域は ${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`),{fig:f.svg(),afig:g.svg(),draw:1})});
+  return P(`一次関数 ${eq}（${mn(p)} ≦ ${X} ≦ ${mn(q)}）のグラフを右の図にかきなさい。また、${Y} の変域を求めなさい。`,`右の図、${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`,eqLines(`${X} = ${mn(p)} のとき ${Y} = ${mn(yp)}、${X} = ${mn(q)} のとき ${Y} = ${mn(yq)}`,`2点 (${mn(p)}, ${mn(yp)})、(${mn(q)}, ${mn(yq)}) を結ぶ線分をかく（両はしの点をふくむ）`,`傾きが${n>0?'正':'負'}なので、${Y} の変域は ${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`),{fig:f.svg(),afig:g.svg(),draw:1})});
 addVariants('t1_plane','sector',
  d=>{if(d!==2)return null;const a=pick([4,6,8,10,12]);const s=34;const f=new Fig();const A=V(0,0),B=V(0,s),C=V(s,s),D=V(s,0);
   f.path(`M${A.x} ${A.y} A${s} ${s} 0 0 1 ${C.x} ${C.y} A${s} ${s} 0 0 1 ${A.x} ${A.y}`,{fill:'#e6e6e6',w:0.45});f.poly([A,B,C,D],{w:0.45});
