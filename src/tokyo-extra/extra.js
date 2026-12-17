@@ -84,6 +84,7 @@
   'xt-data-quartile-pos':m=>{const N=m.N,h=Math.floor(N/2);if(h%2===0)return null;const q1=(h+1)/2,q3=N-h+q1;const pos=m.q===1?q1:q3;return m.from==='small'?pos:N+1-pos},
   'xt-data-mean-eq-median':m=>{const sol=[];for(let x=m.lo;x<=m.hi;x++){const v=[...m.v,x].sort((a,b)=>a-b);const S=v.reduce((a,b)=>a+b,0);if(S===7*v[3])sol.push(x)}return sol.length===1?sol[0]:NaN},
   'xt-data-rep-order':m=>{const a=[...m.v].sort((p,q)=>p-q),n=a.length;const mean=a.reduce((p,q)=>p+q,0)/n,med=(a[n/2-1]+a[n/2])/2;const cnt={};a.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number);if(modes.length!==1)return 'NG';const r=[['平均値',mean],['中央値',med],['最頻値',modes[0]]];if(new Set(r.map(x=>x[1])).size<3)return 'NG';return r.sort((p,q)=>q[1]-p[1]).map(x=>x[0]).join('、')},
+  'xt-data-shift-summary':m=>{const f=x=>String(Math.round(x*10)/10);if(m.kind==='all')return '平均値 '+f(m.M+m.k)+'、中央値 '+f(m.Md+m.k)+'、範囲 '+f(m.Rg);return '平均値 '+f(m.M+m.k/m.N)+'、中央値 '+f(m.Md)+'、範囲 '+f(m.Rg+m.k)},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -451,6 +452,15 @@
     const sh=[...v];for(let i=sh.length-1;i>0;i--){const j=H.R(0,i);[sh[i],sh[j]]=[sh[j],sh[i]]}
     const ex='小さい順に並べると '+a.join('、')+'。平均値は '+S+' ÷ 10 = '+num(mean)+u+'。中央値は5番目と6番目の平均で ('+a[4]+' + '+a[5]+') ÷ 2 = '+num(med)+u+'。最頻値は3回出てくる '+md+u+'。大きい順に '+x+'。答え '+x;
     return {model:m,questionHtml:who+'の'+what+'を調べたところ、次のようになった。<br>'+sh.join('、')+'（'+u+'）<br>このデータの平均値、中央値、最頻値を、値の大きい順に並べよ。',answer:{value:x,text:x},explanationHtml:ex}}
+   return null}},
+  {id:'xt-data-shift-summary',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'記録の直しかたから代表値の変化を考える',method:'もとのデータがなくても、全員に同じ数を加えると平均値と中央値は同じだけ増え、範囲は変わらない。最大値だけ増えると、合計と範囲だけが変わる。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,why]=pick2(H,[['ハンドボール投げの記録','m','測定のしかたのまちがいで'],['数学のテストの得点','点','採点のまちがいで'],['反復横とびの回数','回','数え方のまちがいで'],['1分間の縄とびの回数','回','数え方のまちがいで']]);
+   const kind=['all','max'][H.R(0,1)];const N=[10,20][H.R(0,1)];
+   for(let t=0;t<200;t++){const Md=H.R(15,40)+(H.R(0,1)?0.5:0),M=Math.round((Md+H.R(-30,30)/10)*10)/10,Rg=H.R(12,30),k=kind==='all'?H.R(1,5):(N===10?H.R(1,9):2*H.R(1,6));
+    if(M===Md)continue;const m={kind,N,M,Md,Rg,k};const x=SOLVE['xt-data-shift-summary'](m);
+    const pre=kind==='all'?'記録を見直したところ、'+why+'、'+N+'人全員の記録が実際より'+k+u+'ずつ少なく記録されていたことがわかった。':'記録を見直したところ、いちばん大きい記録だけが、実際より'+k+u+'少なく記録されていたことがわかった。正しい記録に直しても、いちばん大きい記録であることは変わらない。';
+    const ex=kind==='all'?'全員の記録が'+k+u+'ずつ増えるので、合計は'+(k*N)+u+'増え、平均値は '+M+' + '+k+' = '+num(M+k)+u+'。並び順は変わらないので中央値も'+k+u+'増えて '+num(Md+k)+u+'。最大値と最小値がどちらも'+k+u+'増えるので範囲は'+Rg+u+'のまま。答え '+x:'合計が'+k+u+'増えるので、平均値は '+k+' ÷ '+N+' = '+num(k/N)+u+'増えて '+num(M+k/N)+u+'。真ん中の2人の記録は変わらないので中央値は'+Md+u+'のまま。最大値だけが'+k+u+'増えるので範囲は '+Rg+' + '+k+' = '+(Rg+k)+u+'。答え '+x;
+    return {model:m,questionHtml:N+'人の生徒の'+what+'を調べたところ、平均値は'+M+u+'、中央値は'+Md+u+'、範囲は'+Rg+u+'であった。'+pre+'<br>正しい記録に直したときの平均値、中央値、範囲をそれぞれ求めよ。',answer:{value:x,text:x},explanationHtml:ex}}
    return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
