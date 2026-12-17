@@ -4,7 +4,9 @@ addVariants('t3_pyth','special',
  d=>{if(d!==1)return null;const a=R(2,9);const giveHyp=R(0,1)===1;
   return P(`∠C = 90°、∠A = 30° の直角三角形ABCで、${giveHyp?`AB = ${2*a}cm`:`BC = ${a}cm`} です。${giveHyp?'BC、AC':'AB、AC'}の長さを求めなさい。`,giveHyp?`BC = ${a}cm、AC = ${a}√3cm`:`AB = ${2*a}cm、AC = ${a}√3cm`,
    eqLines('∠A = 30°、∠B = 60° なので、BC : AB : AC = 1 : 2 : √3',giveHyp?`BC = ${2*a} × ${fr(1,2)} = ${a}（cm）`:`AB = ${a} × 2 = ${2*a}（cm）`,`AC = ${a} × √3 = ${a}√3（cm）`),{blanks:giveHyp?['BC','AC']:['AB','AC']})},
- d=>{if(d!==2)return null;const h=pick([3,6,9,12]),k=h/3;
+ d=>{if(d!==2)return null;const c30=R(0,2)===0;const h=c30?R(2,10):3*R(1,5),k=h/3;
+  if(c30)return P(`△ABCで、∠B = 45°、∠C = 30°、AB = ${h}√2cm です。頂点Aから辺BCに垂線AHをひきます。<br>(1) AHの長さを求めなさい。<br>(2) BCの長さを求めなさい。<br>(3) ACの長さを求めなさい。`,`(1) ${h}cm　(2) (${h} + ${rt(3,h)})cm　(3) ${2*h}cm`,
+   eqLines(`(1) △ABHは直角二等辺三角形なので AH : AB = 1 : √2、AH = ${h}√2 × ${F1('√2')} = ${h}（cm）。また BH = ${h} cm`,`(2) △AHCは ∠C = 30° の直角三角形なので AH : HC = 1 : √3、HC = ${h} × √3 = ${rt(3,h)}（cm）`,`BC = BH + HC = ${h} + ${rt(3,h)}（cm）`,`(3) AC = 2AH = ${2*h}（cm）`),{blanks:['(1)','(2)','(3)']});
   return P(`△ABCで、∠B = 45°、∠C = 60°、AB = ${h}√2cm です。頂点Aから辺BCに垂線AHをひきます。<br>(1) AHの長さを求めなさい。<br>(2) BCの長さを求めなさい。<br>(3) ACの長さを求めなさい。`,`(1) ${h}cm　(2) (${h} + ${rt(3,k)})cm　(3) ${rt(3,2*k)}cm`,
    eqLines(`(1) △ABHは直角二等辺三角形なので AH : AB = 1 : √2、AH = ${h}√2 × ${F1('√2')} = ${h}（cm）。また BH = ${h} cm`,`(2) △AHCは ∠C = 60° の直角三角形なので HC : AH = 1 : √3、HC = ${h} × ${F1('√3')} = ${F1('√3',h)} = ${rt(3,k)}（cm）`,`BC = BH + HC = ${h} + ${rt(3,k)}（cm）`,`(3) AC = 2HC = ${rt(3,2*k)}（cm）`),{blanks:['(1)','(2)','(3)']})});
 addVariants('t3_pyth','side',

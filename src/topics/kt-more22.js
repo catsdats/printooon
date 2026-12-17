@@ -15,9 +15,9 @@ addVariants('t1_propg','readgraph',
   return P('右の図の曲線は反比例のグラフです。このグラフの式を求めなさい。',`<i>y</i> = ${k<0?'−':''}<span class="frac"><span class="top">${Math.abs(k)}</span><span class="bottom"><i>x</i></span></span>`,
    eqLines(`グラフは点 (${px}, ${mn(py)}) を通る`,`${Y} = ${fxa('<i>x</i>')} に代入して ${mn(py)} = ${fxa(px)}、${MI('a')} = ${px} × ${pn(py)} = ${mn(k)}`),{fig:f.svg()})});
 addVariants('t1_propg','use',
- d=>{if(d!==2)return null;const k=pick([6,8,10,12,15,16,18,20,24,-6,-8,-12,-18]);const ak=Math.abs(k);const dv=range(1,ak).filter(x=>ak%x===0);const pos=k>0;const onlyPos=R(0,1)===1;const n=onlyPos?(pos?dv.length:0):2*dv.length;if(!n)return null;
-  return P(`反比例 ${Y} = ${k<0?'−':''}<span class="frac"><span class="top">${ak}</span><span class="bottom"><i>x</i></span></span> のグラフ上の点のうち、${onlyPos?'x 座標、y 座標がともに正の整数':'x 座標、y 座標がともに整数'}である点は何個ありますか。`,`${n}個`,
-   eqLines(`${X}${Y} = ${mn(k)} だから、${X} は ${ak} の約数${onlyPos?'':'（負の数もふくむ）'}`,`${ak} の正の約数は ${dv.join('、')} の ${dv.length}個`,onlyPos?`${X} が正の約数のとき ${Y} も正の整数になるので ${dv.length}個`:`${X} は正と負で ${dv.length} × 2 = ${n}（個）、そのどれでも ${Y} は整数`))});
+ d=>{if(d!==2)return null;let p=R(1,6)*(R(0,1)?1:-1),q=R(1,6)*(R(0,1)?1:-1);if(Math.abs(p)===Math.abs(q)&&R(0,1))return null;const b=p*q;
+  return P(`比例 ${Y} = ${MI('a')}${X} のグラフと、反比例 ${Y} = ${fxa('<i>x</i>').replace(MI('a'),MI('b'))} のグラフが、点A(${mn(p)}, ${mn(q)}) で交わっています。<br>(1) ${MI('a')}、${MI('b')} の値を求めなさい。<br>(2) 2つのグラフのもう1つの交点Bの座標を求めなさい。`,`(1) ${MI('a')} = ${fr(q,p)}、${MI('b')} = ${mn(b)}　(2) B(${mn(-p)}, ${mn(-q)})`,
+   eqLines(`(1) ${Y} = ${MI('a')}${X} に A を代入して ${mn(q)} = ${p===1?'':p===-1?'−':mn(p)}${MI('a')}、${MI('a')} = ${fr(q,p)}`,`${X}${Y} = ${MI('b')} だから ${MI('b')} = ${pn(p)} × ${pn(q)} = ${mn(b)}`,`(2) 比例のグラフも反比例のグラフも原点について対称なので、もう1つの交点は A と原点について対称な点`,`B(${mn(-p)}, ${mn(-q)})`),{blanks:['(1)','(2)']})});
 addVariants('t2_linf','use',
  d=>{if(d!==1)return null;const r=pick([2,3,4,5,6,8]),T=R(8,20),V0=r*T;const t=R(2,T-2),c=V0-r*t;
   return P(`${V0}Lの水が入った水そうから、毎分${r}Lずつ水をぬきます。水をぬき始めてから ${X} 分後の水そうの水の量を ${Y} Lとします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ${X} の変域を求めなさい。<br>(3) 水の量が${c}Lになるのは、水をぬき始めてから何分後ですか。`,`(1) ${Y} = −${r}${X} + ${V0}　(2) 0 ≦ ${X} ≦ ${T}　(3) ${t}分後`,
