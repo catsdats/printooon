@@ -14,6 +14,7 @@
   'xt-prob-dice-gcd':m=>{const g=(a,b)=>b?g(b,a%b):a;let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=g(a,b),l=a*b/v;if(m.mode==='g1'?v===1:m.mode==='gk'?v===m.k:l===m.k)y++}return [y,36]},
   'xt-prob-coin-dice':m=>{let y=0;for(const h of [1,0])for(let a=1;a<=6;a++){const v=h?a*m.mul:a+m.add;if(m.kind==='ge'?v>=m.k:m.kind==='even'?v%2===0:v%3===0)y++}return [y,12]},
   'xt-prob-three-digit':m=>{let y=0,n=0;const c=m.c;for(const a of c)for(const b of c)for(const d of c){if(a===b||b===d||a===d)continue;n++;const v=100*a+10*b+d;if(m.kind==='even'?v%2===0:m.kind==='mult3'?v%3===0:m.kind==='gt'?v>m.k:v%4===0)y++}return [y,n]},
+  'xt-prob-dice-diff':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=Math.abs(a-b);if(m.kind==='eq'?v===m.k:m.kind==='le'?v<=m.k:m.kind==='ge'?v>=m.k:a*b>m.k+(a+b))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -97,6 +98,13 @@
     why=(big.length?'百の位が'+big.join('、')+'のときは、どれも'+k+'より大きく、それぞれ '+(L-1)+' × '+(L-2)+' = '+R2+'（通り）。':'')+(C.includes(h0)?'百の位が'+h0+'のときは、'+(eq.length?eq.join('、')+'の'+eq.length+'通り。':'条件に合う数はない。'):'')+'合わせて '+(big.length?big.length+' × '+R2+(eq.length?' + '+eq.length:''):eq.length)+' = '+y+'（通り）。'}
    return {model:m,questionHtml:C.join('、')+'の数字を1つずつ書いた'+L+'枚のカードがある。この'+L+'枚のカードをよくきって、1枚ずつ続けて3枚ひき、ひいた順に左から並べて3けたの数をつくる。'+cond+'確率を求めよ。ただし、どのカードをひくことも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'3けたの数は全部で '+L+' × '+(L-1)+' × '+(L-2)+' = '+n+'（通り）。'+why+'よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-diff',label:'2人のさいころの目の差で決める勝ち負け',method:'6×6の表に、2つの目の差（大きい方から小さい方をひいた数）を書きこみ、条件に合うマスを数える。',year:2024,file:'math_mondai',gen(H){
+   const kind=['eq','le','ge'][H.R(0,2)];const k=kind==='eq'?H.R(1,4):kind==='le'?H.R(1,2):H.R(2,4);const m={kind,k};const [y,n]=COUNT['xt-prob-dice-diff'](m),v=fr(y,n);
+   const rows=[];for(let dd=0;dd<=5;dd++){const c=dd===0?6:2*(6-dd);if(kind==='eq'?dd===k:kind==='le'?dd<=k:dd>=k)rows.push('差が'+dd+'になるのは'+c+'通り')}
+   const scene=['AさんとBさんがそれぞれ1から6までの目が出るさいころを1回ずつ投げ、出た目の数の差（大きい方の数から小さい方の数をひいた数。同じ目のときは0）を得点とするゲームをする。','大小2つのさいころを同時に1回投げ、出た目の数の差（大きい方の数から小さい方の数をひいた数。同じ目のときは0）だけ、数直線上の原点にある点Pを正の向きに動かす。'][H.R(0,1)];
+   const tail=scene.startsWith('A')?(kind==='eq'?'得点が'+k+'点になる':kind==='le'?'得点が'+k+'点以下になる':'得点が'+k+'点以上になる'):(kind==='eq'?'点Pの座標が'+k+'になる':kind==='le'?'点Pの座標が'+k+'以下になる':'点Pの座標が'+k+'以上になる');
+   return {model:m,questionHtml:scene+tail+'確率を求めよ。ただし、さいころはどの目が出ることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。2つの目の差を表にすると、'+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
