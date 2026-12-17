@@ -26,6 +26,7 @@
   'xt-prob-square-two-points':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const P=a%4,Q=((-b)%4+4)%4;if(m.kind==='same'?P===Q:m.kind==='diag'?Math.abs(P-Q)===2:(P!==0&&Q!==0&&P!==Q))y++}return [y,36]},
   'xt-prob-dice-numberline':m=>{let y=0;const st=v=>v%2?-v:v;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const x=st(a)+st(b);if(m.kind==='neg'?x<0:m.kind==='pos'?x>0:Math.abs(x)<=m.k)y++}return [y,36]},
   'xt-prob-ball-add':m=>{let y=0,n=0;const B=[];for(let i=0;i<m.r;i++)B.push('R');for(let i=0;i<m.w;i++)B.push('W');for(const x of B){const B2=B.concat([x]);for(const z of B2){n++;if(m.kind==='second'?z==='R':m.kind==='same'?x===z:x!==z)y++}}return [y,n]},
+  'xt-prob-present-swap':m=>{const P=[];const go=(a,used)=>{if(a.length===m.n){P.push(a);return}for(let i=0;i<m.n;i++)if(!used.includes(i))go(a.concat([i]),used.concat([i]))};go([],[]);let y=0;for(const a of P){const f=a.filter((v,i)=>v===i).length;if(m.kind==='none'?f===0:m.kind==='one'?f===1:(a[0]!==0&&a[1]!==1))y++}return [y,P.length]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -195,6 +196,16 @@
    const t2='1回目に白玉が出るのは'+w+'通りで、そのとき袋の中は赤玉'+r+'個、白玉'+(w+1)+'個になるので、'+(kind==='same'?'2回目も白玉が出るのは ':'2回目に赤玉が出るのは ')+e2+'（通り）。';
    return {model:m,questionHtml:'袋の中に、赤玉'+r+'個と白玉'+w+'個が入っている。この袋の中から玉を1個取り出して色を調べ、取り出した玉と、それと同じ色の玉1個を袋に入れてよくかき混ぜてから、また玉を1個取り出す。'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、1回目の取り出し方は '+N+' 通りで、2回目は袋の中の玉が '+(N+1)+' 個になるので、取り出し方は全部で '+N+' × '+(N+1)+' = '+n+'（通り）。'+t1+t2+'合わせて '+a1+' + '+a2+' = '+y+'（通り）。よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-present-swap',label:'持ち寄ったプレゼントの交換',method:'Aが受け取るプレゼントから順に樹形図をかき、条件に合う受け取り方を数える。',year:2023,file:'math_mondai',gen(H){
+   const n=H.R(3,4),kind=['none','one','A'][H.R(0,2)];const m={n,kind};const [y,t]=COUNT['xt-prob-present-swap'](m),v=fr(y,t);
+   const ppl=['A','B','C','D'].slice(0,n),gifts=['a','b','c','d'].slice(0,n);
+   const cond=kind==='none'?'どの人も自分が持ってきたプレゼントを受け取らない':kind==='one'?'自分が持ってきたプレゼントを受け取る人がちょうど1人になる':'AとBがどちらも自分の持ってきたプレゼントを受け取らない';
+   const tt=n===3?'3 × 2 × 1 = 6':'4 × 3 × 2 × 1 = 24';
+   const ex=kind==='A'?(n===3?'Aがbを受け取るとき、Bはaかcを受け取ればよいので2通り。Aがcを受け取るとき、Bは自分のb以外のaを受け取るしかないので1通り。合わせて 2 + 1 = '+y+'（通り）。':'Aがbを受け取るとき、Bはa、c、dのどれを受け取ってもよく、そのあとC、Dの受け取り方は2通りずつあるので 3 × 2 = 6（通り）。Aがcを受け取るとき、Bはaかdを受け取ればよく、そのあとC、Dの受け取り方は2通りずつあるので 2 × 2 = 4（通り）。Aがdを受け取るときも同じように4通り。合わせて 6 + 4 + 4 = '+y+'（通り）。')
+    :kind==='none'?(n===3?'Aがbを受け取るとき、Bがaを受け取るとCが自分のcを受け取ることになるので、Bはc、Cはaを受け取る1通り。Aがcを受け取るときも同じように1通り。合わせて 1 + 1 = '+y+'（通り）。':'Aがbを受け取る場合を樹形図で数えると、A、B、C、Dの受け取り方は（b、a、d、c）、（b、c、d、a）、（b、d、a、c）の3通り。Aがc、dを受け取る場合も同じように3通りずつあるので、3 × 3 = '+y+'（通り）。')
+    :(n===3?'自分のプレゼントを受け取る1人を決めると、残りの2人はおたがいに相手のプレゼントを受け取るしかないので、1人の選び方の数と同じで '+y+'（通り）。':'自分のプレゼントを受け取る1人の選び方は4通り。そのどれについても、残りの3人がだれも自分のプレゼントを受け取らない受け取り方は2通りなので、4 × 2 = '+y+'（通り）。');
+   return {model:m,questionHtml:ppl.join('、')+'の'+n+'人が、それぞれプレゼントを1個ずつ持ってきた。'+ppl.map((x,i)=>x+'が持ってきたプレゼントを'+gifts[i]).join('、')+'とする。'+n+'個のプレゼントを箱に入れ、'+n+'人が1個ずつ取り出して受け取る。'+cond+'確率を求めよ。ただし、どの受け取り方も同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:n+'人のプレゼントの受け取り方は、Aが受け取るプレゼントから順に考えると全部で '+tt+'（通り）。'+ex+'よって、確率は '+y+'/'+t+(v[1]===t?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
