@@ -72,6 +72,7 @@
   'xt-data-mean-median':m=>{const n=m.v.length+1;const a=m.M*n-m.v.reduce((p,q)=>p+q,0);const s=m.v.concat([a]).sort((p,q)=>p-q);return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2},
   'xt-data-iqr-add':m=>{const s=m.v.concat([m.a]).sort((p,q)=>p-q);return (s[8]+s[9])/2-(s[2]+s[3])/2},
   'xt-data-relfreq-total':m=>m.mode==='total'?Math.round(m.k1/m.r1):Math.round(m.r2*m.k1/m.r1),
+  'xt-data-fix-record':m=>{const w=m.v.slice().sort((a,b)=>a-b);return m.mode==='median'?w[4]:w.reduce((a,b)=>a+b,0)/9},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -335,6 +336,17 @@
    const ex=mode==='total'?'相対度数 ＝ その階級の度数 ÷ 度数の合計 なので、度数の合計は '+k1+' ÷ '+r1+' = '+x
     :'度数の合計は '+k1+' ÷ '+r1+' = '+N+'（人）。'+pr[1]+'の階級の度数は '+r2+' × '+N+' = '+x;
    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}},
+  {id:'xt-data-fix-record',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'記録のまちがいを直したあとの代表値',method:'まちがっていた値を正しい値に置きかえてから、並べ直して中央値を、合計を直して平均値を求める。',year:2023,file:'math_mondai',gen(H){
+   const C=[['9人の生徒が1週間に家で勉強した時間','時間',3,20],['9人の生徒のハンドボール投げの記録','m',10,32],['9人の生徒が1か月に読んだ本の冊数','冊',1,15],['9日間にある公園を訪れた人数','人',20,60]][H.R(0,3)];
+   const [ctx,u,lo,hi]=C;const v=[];for(let i=0;i<9;i++)v.push(H.R(lo,hi));if(new Set(v).size<7)return null;const i0=H.R(0,8);const wrong=v[i0];const mode=H.R(0,1)?'median':'mean';const S00=v.reduce((a,b)=>a+b,0);const md=w=>w.slice().sort((a,b)=>a-b)[4];
+   const cand=[];for(let t=lo;t<=hi;t++){if(t===wrong)continue;const f=v.slice();f[i0]=t;if(mode==='mean'?(S00-wrong+t)%9===0:md(f)!==md(v))cand.push(t)}if(!cand.length)return null;const right=cand[H.R(0,cand.length-1)];const fixed=v.slice();fixed[i0]=right;const m={mode,v:fixed};const x=SOLVE['xt-data-fix-record'](m);if(!Number.isInteger(x))return null;
+   const sw=v.slice().sort((a,b)=>a-b),sf=fixed.slice().sort((a,b)=>a-b);if(mode==='median'&&sw[4]===sf[4])return null;
+   const who=/日間/.test(ctx)?(i0+1)+'日目':(i0+1)+'番目の生徒';
+   const q='次のデータは、'+ctx+'を、調べた順に並べたものである。<br>'+v.map(t=>t+u).join('、')+'<br>あとで確認したところ、'+who+'の記録は '+wrong+u+' ではなく、正しくは '+right+u+' であった。正しい記録の'+(mode==='median'?'中央値':'平均値')+'は何'+u+'か。';
+   const S=fixed.reduce((a,b)=>a+b,0),S0=v.reduce((a,b)=>a+b,0);
+   const ex=mode==='median'?'正しい記録を小さい順に並べると、'+sf.join('、')+'。データは9個なので、中央値は小さい方から5番目の値で、中央値 = '+x
+    :'まちがった記録の合計は '+S0+u+'。正しい記録の合計は '+S0+' '+(right>wrong?'+ '+(right-wrong):'− '+(wrong-right))+' = '+S+'（'+u+'）。平均値は '+S+' ÷ 9 = '+x;
+   return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;

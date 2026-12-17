@@ -16,7 +16,7 @@ topic('t1_eqword','中1','方程式の文章題','文',[
   const [it,u]=pick(ITEMS);let a,c,r1,r2,x;
   for(;;){a=R(2,6);c=a+R(1,3);
    if(d===0){r1=R(2,9);r2=-R(2,9)}else if(d===1){if(R(0,1)){r1=-R(2,9);r2=-R(r1*-1+1,r1*-1+12)}else{r1=R(2,9);r2=-R(1,12)}}else{r1=R(3,20);r2=R(1,r1-1)}
-   x=(r2-r1)/(a-c);if(Number.isInteger(x)&&x>=4&&x<=16)break}
+   x=(r2-r1)/(a-c);if(Number.isInteger(x)&&x>=4&&x<=16&&a*x+r1>=2*x)break}
   const N=a*x+r1;const say=r=>r>0?`${r}${u}余り`:r<0?`${-r}${u}足りません`:'ちょうど配れます';
   const say2=r=>r>0?`${r}${u}余ります`:r<0?`${-r}${u}足りません`:'ちょうど配れます';
   const t=r=>r>0?` + ${r}`:r<0?` − ${-r}`:'';
