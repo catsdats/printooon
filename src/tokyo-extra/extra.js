@@ -37,6 +37,7 @@
   'xt-prob-dice-decimal':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const P=m.swap?b:a,Q=m.swap?a:b,d=Q/gcd(P,Q);const ok=m.kind==='rep'?d%3===0:m.kind==='all'?d%3!==0:(d!==1&&d%3!==0);if(ok)y++}return [y,36]},
   'xt-prob-square-two-pieces':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%4;const ok=m.kind==='same'?r===0:m.kind==='opp'?r===2:r%2===1;if(ok)y++}return [y,36]},
   'xt-prob-dice-rect':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a*b,L=2*(a+b);if(m.kind==='gt'?S>L:m.kind==='eq'?S===L:S<L)y++}return [y,36]},
+  'xt-prob-dice-median5':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=[...m.base,a,b].sort((p,q)=>p-q),S=v.reduce((p,q)=>p+q,0);if(m.kind==='med'?v[2]===m.k:S%5===0)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -302,6 +303,16 @@
    const sign=kind==='gt'?'>':kind==='eq'?'=':'<';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、縦の長さがa cm、横の長さがb cmの長方形をつくる。この長方形の'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'長方形の面積は ab cm²、周の長さは 2(a + b) cm。目の出方は36通りで、ab '+sign+' 2(a + b) となるのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+
+  {id:'xt-prob-dice-median5',label:'さいころの目を加えた5つの値の中央値・平均値',method:'5つの値を小さい順に並べた3番目が中央値。aの値ごとに、条件に合うbを数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const pool=[1,2,3,4,5,6];const base=[];while(base.length<3){const c=pick2(H,pool.filter(x=>!base.includes(x)));base.push(c)}base.sort((p,q)=>p-q);
+   const kind=H.R(0,2)===0?'mean':'med';const k=kind==='med'?pick2(H,[base[0],base[1],base[2],base[1]+1,base[1]-1].filter(x=>x>=1&&x<=6)):0;const m={base,kind,k};const [y,n]=COUNT['xt-prob-dice-median5'](m);if(y===0||y===n)continue;const v=fr(y,n);
+   const ok=(a,b)=>{const w=[...base,a,b].sort((p,q)=>p-q),S=w.reduce((p,q)=>p+q,0);return kind==='med'?w[2]===k:S%5===0};
+   const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、')+' の'+bs.length+'通り')}
+   const cond=kind==='med'?'5人の得点の中央値が'+k+'点になる':'5人の得点の平均値が整数になる';
+   const why=kind==='med'?'5人の得点を小さい順に並べたときの3番目の値が中央値である。':'平均値が整数になるのは、5人の得点の合計 '+(base[0]+base[1]+base[2])+' + a + b が5の倍数になるときである。';
+   return {model:m,questionHtml:'5人でゲームをして、それぞれ1点から6点までのいずれかの得点をつける。3人の得点は '+base.join('点、')+'点であった。残りの2人の得点は、大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa点、小さいさいころの出た目の数をb点とする。このとき、'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}return null}},
 
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
