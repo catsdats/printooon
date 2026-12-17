@@ -64,6 +64,7 @@
    const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-A[0],P[1]-A[1],P[2]-A[2]];const V=Math.abs(u[0]*(v[1]*w[2]-v[2]*w[1])-u[1]*(v[0]*w[2]-v[2]*w[0])+u[2]*(v[0]*w[1]-v[1]*w[0]))/6;return toFr(V)+' cm³'},
   'xt-data-class-mean':m=>{let A=0,S=0;m.c.forEach((v,i)=>{if(i!==m.k){A+=(m.s0+i*m.w+m.w/2)*v;S+=v}});const vk=m.s0+m.k*m.w+m.w/2;const x=(m.M*S-A)/(vk-m.M);return Number.isInteger(Math.round(x*1e9)/1e9)?Math.round(x):NaN},
   'xt-data-mean-median':m=>{const n=m.v.length+1;const a=m.M*n-m.v.reduce((p,q)=>p+q,0);const s=m.v.concat([a]).sort((p,q)=>p-q);return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2},
+  'xt-data-iqr-add':m=>{const s=m.v.concat([m.a]).sort((p,q)=>p-q);return (s[8]+s[9])/2-(s[2]+s[3])/2},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -257,6 +258,13 @@
     const xs=num(x);const med=n%2?'小さい方から'+((n+1)/2)+'番目の値なので、中央値 = '+xs:'小さい方から'+(n/2)+'番目と'+(n/2+1)+'番目の値の平均で、('+s[n/2-1]+' + '+s[n/2]+') ÷ 2 = '+xs;
     return {model:m,questionHtml:'次の表は、ある中学校の生徒'+n+'人の'+what+'を調べたものである。この'+n+'人の平均値は'+M+u+'であった。このとき、'+n+'人のデータの中央値を求めよ。ただし、表の <i>a</i> は、生徒'+nm[ki]+'の値を表している。'+tb,
      answer:{value:x,text:xs},explanationHtml:n+'人の合計は '+M+' × '+n+' = '+T+'（'+u+'）。<i>a</i> 以外の'+(n-1)+'人の合計は '+(T-a)+'なので、<i>a</i> = '+T+' − '+(T-a)+' = '+a+'。データを小さい順に並べると '+s.join('、')+'。中央値は'+med}}
+   return null}},
+  {id:'xt-data-iqr-add',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'データが1つ加わったあとの四分位範囲',method:'加わった値を入れて小さい順に並べ直し、前半6個・後半6個のそれぞれの中央値から四分位範囲を求める。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['10点満点の小テストの得点','点',1,10],['1か月に読んだ本の冊数','冊',0,9],['1週間の運動をした日数','日',0,7],['20点満点の漢字テストの得点','点',6,20]]);
+   for(let t=0;t<400;t++){const v=[];for(let i=0;i<11;i++)v.push(lo+H.R(0,hi-lo));const a=lo+H.R(0,hi-lo);const s0=v.slice().sort((p,q)=>p-q);const iq0=s0[8]-s0[2];
+    const m={v,a};const x=SOLVE['xt-data-iqr-add'](m);if(x===iq0||x<=0||new Set(v).size<5)continue;const s=v.concat([a]).sort((p,q)=>p-q);const q1=(s[2]+s[3])/2,q3=(s[8]+s[9])/2;
+    return {model:m,questionHtml:'ある学級で'+what+'を調べたところ、11人の結果は次のようになった。<br>'+v.join('、')+'（'+u+'）<br>その後、欠席していた1人の結果が'+a+u+'とわかり、このデータに加えた。12人のデータの四分位範囲を求めよ。',
+     answer:{value:x,text:num(x)+u},explanationHtml:'1人加わると、11人のときの四分位範囲（'+s0[8]+' − '+s0[2]+' = '+iq0+u+'）から変わるので、12人で並べ直す。12人のデータを小さい順に並べると '+s.join('、')+'。前半6個の中央値が第1四分位数で ('+s[2]+' + '+s[3]+') ÷ 2 = '+num(q1)+'（'+u+'）、後半6個の中央値が第3四分位数で ('+s[8]+' + '+s[9]+') ÷ 2 = '+num(q3)+'（'+u+'）。よって、四分位範囲は '+num(q3)+' − '+num(q1)+' = '+num(x)}}
    return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
