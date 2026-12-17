@@ -37,6 +37,10 @@
    const A=[0,0,c],B=[a,0,c],C=[a,b,c],D=[0,b,c],E=[0,0,0],F=[a,0,0],G=[a,b,0],Hh=[0,b,0];
    if(m.task===0){const P=[a,b,c-m.t];const L2=Math.round((P[0]-A[0])**2+(P[1]-A[1])**2+(P[2]-A[2])**2);for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const r=L2/(k*k);return (r===1?String(k):(k===1?'':k)+'√'+r)+' cm'}return 'NG'}
    const g=t=>{const P=[a,b,c-t];return V3(P,E,F,G)+V3(P,E,G,Hh)-m.K*V3(P,B,C,D)};let lo=1e-9,hi=c-1e-9;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(g(mid)>0)lo=mid;else hi=mid}return toFr((lo+hi)/2)+' cm'},
+  'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
+   if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
+   if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
+   const tri=(P,Q,R)=>Math.abs((Q[0]-P[0])*(R[1]-P[1])-(R[0]-P[0])*(Q[1]-P[1]))/2;const x=bis(x=>tri([0,0],[xA,0],[x,y(x)])*m.K-tri([0,0],[0,c],[x,y(x)]),1e-12,xA-1e-12);return lineStr(y(x)/x,0)},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -251,6 +255,24 @@
    const ex=task===0?'△ABCで AC² = '+a+'² + '+b+'² = '+(a*a+b*b)+'。辺CGは面ABCDに垂直なので∠ACP = 90°で、△ACPで AP² = AC² + CP² = '+(a*a+b*b)+' + '+t+'² = '+L2+'。AP ＞ 0 より AP = '+want.replace(' cm','')+' (cm)。答え '+want
     :'CP = x cm とすると、三角すいP－BCDは底面△BCD（面積 1/2 × '+a+' × '+b+' = '+toFr(a*b/2)+' cm²）、高さ x cm なので、体積は 1/3 × '+toFr(a*b/2)+' × x = '+toFr(a*b/6)+'x。四角すいP－EFGHは底面EFGH（面積 '+(a*b)+' cm²）、高さ PG = ('+c+' − x) cm なので、体積は 1/3 × '+(a*b)+' × ('+c+' − x) = '+toFr(a*b/3)+'('+c+' − x)。'+toFr(a*b/3)+'('+c+' − x) = '+K+' × '+toFr(a*b/6)+'x より 2('+c+' − x) = '+K+'x、x = '+toFr(t)+'。0 ＜ x ＜ '+c+' を満たす。答え '+want;
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:boxFig(H,a,b,c,t,task),explanationHtml:ex};}}
+,
+  {id:'xt-fn-line-rect',label:'一次関数・直線上の点と長方形・三角形の面積',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'直線上の点の座標を文字で表し、長さや面積の条件から方程式をつくる。面積の比は、高さが共通な三角形の底辺の比に直す。',year:2025,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);const kk=[[1,2],[2,1],[1,1],[3,2],[1,3],[2,3],[3,1]][H.R(0,6)];const kn=kk[0],kd=kk[1],k=kn/kd;const cs=[];for(let v=4;v<=12;v++)if(v*kd%kn===0)cs.push(v);if(!cs.length)return null;const c=cs[H.R(0,cs.length-1)];const xA=c*kd/kn;
+   const kT=kd===1?(kn===1?'':String(kn)):kn+'/'+kd+' ';
+   let S=0,yP=0;if(task===1){const ys=[];for(let v=1;v<c;v++)if(xA*v%2===0)ys.push(v);if(!ys.length)return null;yP=ys[H.R(0,ys.length-1)];S=xA*yP/2}
+   const K=H.R(2,4);const m={task,k:kk,c,S,K};const want=SOLVE['xt-fn-line-rect'](m);if(want.includes('NG'))return null;
+   const base='右の図で、点Oは原点、直線ℓは一次関数 y = −'+kT+'x + '+c+' のグラフを表している。直線ℓとx軸との交点をA、y軸との交点をBとする。点Pは線分AB上にあり、点A、点Bのいずれにも一致しない。';
+   const ext0='点Pからx軸、y軸にそれぞれ垂線をひき、x軸、y軸との交点をそれぞれQ、Rとする。';
+   const prompt=[ext0+'四角形OQPRが正方形になるとき、点Pの座標を求めよ。','点Oと点Pを結んだ場合を考える。△OAPの面積が '+toFr(S)+' cm² のとき、点Pの座標を求めよ。ただし、座標軸の1目もりは1cmとする。','点Oと点Pを結んだ場合を考える。△OBPの面積が△OAPの面積の'+K+'倍になるとき、直線OPの式を求めよ。'][task];
+   const X=(()=>{const f=want.match(/^\((.+), (.+)\)$/);return f})();
+   const ex=task===0?'点Pのx座標を t とすると P(t, −'+kT+'t + '+c+')。OQ = t、PQ = −'+kT+'t + '+c+' で、正方形なので t = −'+kT+'t + '+c+'、これを解くと t = '+X[1]+'。答え '+want
+    :task===1?'A('+toFr(xA)+', 0) なので OA = '+toFr(xA)+'。△OAPの高さは点Pのy座標だから、1/2 × '+toFr(xA)+' × (Pのy座標) = '+toFr(S)+' より Pのy座標は '+yP+'。'+yP+' = −'+kT+'x + '+c+' を解くと x = '+X[1]+'。答え '+want
+    :'△OAPと△OBPは、底辺をそれぞれAP、BPとみると高さが等しいので、面積の比は AP : PB = 1 : '+K+'。よって点Pは、点Aから点Bに向かって AB を 1 : '+K+' に分ける点で、x座標は '+toFr(xA)+' × '+K+'/'+(K+1)+' = '+toFr(xA*K/(K+1))+'、y座標は '+c+' × 1/'+(K+1)+' = '+toFr(c/(K+1))+'。直線OPの傾きは '+toFr(c/(K+1))+' ÷ '+toFr(xA*K/(K+1))+' = '+toFr(c/(xA*K))+'。答え '+want;
+   const pts={O:[0,0],A:[xA,0],B:[0,c]};let edges=[];
+   if(task===0){const t=c/(k+1);Object.assign(pts,{P:[t,t],Q:[t,0],R:[0,t]});edges=[['P','Q'],['P','R']]}
+   else if(task===1){const t=(c-yP)/k;pts.P=[t,yP];edges=[['O','P']]}
+   else{pts.P=[xA*K/(K+1),c/(K+1)];edges=[['O','P']]}
+   return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===2?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[-k,c,'ℓ']],edges),explanationHtml:ex};}}
  ];
  function boxFig(H,a,b,c,t,task){const k=.5,sx=Math.min(250/(a+k*b*.8),230/(c+k*b*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const V={A:[0,0,c],B:[a,0,c],C:[a,b,c],D:[0,b,c],E:[0,0,0],F:[a,0,0],G:[a,b,0],H:[0,b,0],P:[a,b,c-t]};let body='';
