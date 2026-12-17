@@ -25,6 +25,7 @@
   'xt-prob-dice-twodigit':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const N=10*a+b;if(m.kind==='mult'?N%m.k===0:Number.isInteger(Math.sqrt(N)))y++}return [y,36]},
   'xt-prob-square-two-points':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const P=a%4,Q=((-b)%4+4)%4;if(m.kind==='same'?P===Q:m.kind==='diag'?Math.abs(P-Q)===2:(P!==0&&Q!==0&&P!==Q))y++}return [y,36]},
   'xt-prob-dice-numberline':m=>{let y=0;const st=v=>v%2?-v:v;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const x=st(a)+st(b);if(m.kind==='neg'?x<0:m.kind==='pos'?x>0:Math.abs(x)<=m.k)y++}return [y,36]},
+  'xt-prob-ball-add':m=>{let y=0,n=0;const B=[];for(let i=0;i<m.r;i++)B.push('R');for(let i=0;i<m.w;i++)B.push('W');for(const x of B){const B2=B.concat([x]);for(const z of B2){n++;if(m.kind==='second'?z==='R':m.kind==='same'?x===z:x!==z)y++}}return [y,n]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -185,6 +186,15 @@
    const st=v=>v%2?-v:v;const sv=[1,2,3,4,5,6].map(t=>(st(t)>0?'+':'−')+t);
    return {model:m,questionHtml:'数直線上の原点に点Pがある。大小2つのさいころを同時に1回投げ、それぞれのさいころについて、出た目の数が偶数のときは正の方向に、奇数のときは負の方向に、出た目の数だけ点Pを移動させる。大きいさいころの分と小さいさいころの分を続けて移動させたあと、'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。1、2、3、4、5、6 の目で点Pが動く量は、それぞれ '+sv.join('、')+'。2つの和を6×6の表にまとめ、'+(m.kind==='neg'?'和が負の数':m.kind==='pos'?'和が正の数':'和の絶対値が'+m.k+'以下')+'になるますを数えると'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-ball-add',label:'取り出した玉と同じ色の玉を加えてもどす',method:'1回目に取り出した玉の色で場合を分け、2回目の袋の中の玉の数を書き出してから数える。',year:2024,file:'math_mondai',gen(H){
+   const r=H.R(1,3),w=H.R(1,3);if(r+w<3)return null;const kind=['second','same','diff'][H.R(0,2)];const m={r,w,kind};const [y,n]=COUNT['xt-prob-ball-add'](m),v=fr(y,n);if(y===0||y===n)return null;const N=r+w;
+   const cond=kind==='second'?'2回目に赤玉が出る':kind==='same'?'1回目と2回目で同じ色の玉が出る':'1回目と2回目で異なる色の玉が出る';
+   const a1=kind==='second'?r*(r+1):kind==='same'?r*(r+1):r*w,a2=kind==='second'?w*r:kind==='same'?w*(w+1):w*r;
+   const e1=kind==='second'||kind==='same'?r+' × '+(r+1)+' = '+a1:r+' × '+w+' = '+a1,e2=kind==='second'?w+' × '+r+' = '+a2:kind==='same'?w+' × '+(w+1)+' = '+a2:w+' × '+r+' = '+a2;
+   const t1=kind==='second'||kind==='same'?'1回目に赤玉が出るのは'+r+'通りで、そのとき袋の中は赤玉'+(r+1)+'個、白玉'+w+'個になるので、'+(kind==='second'?'2回目に赤玉が出るのは ':'2回目も赤玉が出るのは ')+e1+'（通り）。':'1回目に赤玉が出るのは'+r+'通りで、そのとき袋の中は赤玉'+(r+1)+'個、白玉'+w+'個になるので、2回目に白玉が出るのは '+e1+'（通り）。';
+   const t2='1回目に白玉が出るのは'+w+'通りで、そのとき袋の中は赤玉'+r+'個、白玉'+(w+1)+'個になるので、'+(kind==='same'?'2回目も白玉が出るのは ':'2回目に赤玉が出るのは ')+e2+'（通り）。';
+   return {model:m,questionHtml:'袋の中に、赤玉'+r+'個と白玉'+w+'個が入っている。この袋の中から玉を1個取り出して色を調べ、取り出した玉と、それと同じ色の玉1個を袋に入れてよくかき混ぜてから、また玉を1個取り出す。'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、1回目の取り出し方は '+N+' 通りで、2回目は袋の中の玉が '+(N+1)+' 個になるので、取り出し方は全部で '+N+' × '+(N+1)+' = '+n+'（通り）。'+t1+t2+'合わせて '+a1+' + '+a2+' = '+y+'（通り）。よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}

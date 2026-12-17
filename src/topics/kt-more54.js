@@ -2,7 +2,7 @@
 addVariants('t3_quadword','num',
  d=>{if(d!==0)return null;for(let t=0;t<100;t++){const a=pick([-5,-4,-3,-2,2,3,4,5,6]),r=R(3,9);const x1=r-a,x2=-r-a;if(x1===0||x2===0)continue;const B=r*r;const nm=v=>v<0?'−'+(-v):String(v);
   const op=a>0?`${a}を加えて`:`${-a}をひいて`;
-  return P(`ある数に${op}2乗すると${B}になります。ある数をすべて求めなさい。`,`${nm(Math.max(x1,x2))}、${nm(Math.min(x1,x2))}`,
+  return P(`ある数${a>0?'に':'から'}${op}2乗すると${B}になります。ある数をすべて求めなさい。`,`${nm(Math.max(x1,x2))}、${nm(Math.min(x1,x2))}`,
    eqLines(`ある数を ${X} とすると　(${X} ${a>0?'+ '+a:'− '+(-a)})${sup(2)} = ${B}`,`${X} ${a>0?'+ '+a:'− '+(-a)} = ±${r}`,`${X} ${a>0?'+ '+a:'− '+(-a)} = ${r} より ${X} = ${nm(x1)}、${X} ${a>0?'+ '+a:'− '+(-a)} = −${r} より ${X} = ${nm(x2)}`,`「ある数」は負の数でもよいので、どちらも答えになる。`),{blanks:['ある数']})}return null});
 
 addVariants('t3_pyth','side',
