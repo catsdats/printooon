@@ -26,9 +26,9 @@ addVariants('t3_circ','angle',
   f.ang(A,B,C,a+'°',{r:6.4});f.ang(C,A,D,b+'°',{r:6.4});f.ang(Pp,B,C,'x',{r:3.6});
   return P(`右の図で、4点A、B、C、Dは円周上にあり、線分ACとBDの交点をPとします。∠x（∠BPC）の大きさを求めなさい。`,`${a+b}°`,eqLines(`弧ADに対する円周角は等しいので　∠ABD = ∠ACD = ${b}°`,`△ABPで、∠BPC はその外角なので`,`∠x = ∠BAP + ∠ABP = ${a}° + ${b}° = ${a+b}°`),{fig:f.svg()})});
 addVariants('t3_sample','est',
- d=>{if(d!==1)return null;const N=pick([600,800,900,1200,1500,2000,2400]),n=pick([30,40,50,60]);const r=R(Math.ceil(n*0.15),Math.floor(n*0.6));const askW=R(0,1);const k=askW?n-r:r;const v=N*k/n;const ans=Math.floor(v/10+0.5)*10;if(Number.isInteger(v)&&v%10===0)return null;
+ d=>{if(d!==1)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const N=pick([600,800,900,1200,1500,2000,2400]),n=pick([30,40,50,60]);const r=R(Math.ceil(n*0.15),Math.floor(n*0.6));const askW=R(0,1);const k=askW?n-r:r;const v=N*k/n;const ans=Math.floor(v/10+0.5)*10;if(Number.isInteger(v)&&v%10===0)return null;
   return P(`袋の中に赤玉と白玉が合わせて${N.toLocaleString()}個入っています。この袋の中から玉を無作為に${n}個取り出したところ、赤玉が${r}個ふくまれていました。袋の中の${askW?'白玉':'赤玉'}はおよそ何個と考えられますか。一の位を四捨五入して答えなさい。`,`およそ${ans.toLocaleString()}個`,
-   eqLines(askW?`取り出した${n}個のうち、白玉は ${n} − ${r} = ${k}（個）`:`取り出した${n}個のうち、赤玉は ${r}個`,`袋の中の${askW?'白玉':'赤玉'}を ${X} 個とすると　${N} : ${X} = ${n} : ${k}`,`${X} = ${N} × ${fr(k,n)} = ${Number.isInteger(v)||Math.abs(v*10-Math.round(v*10))<1e-9?v:Math.floor(v*10)/10+'…'}`,`一の位を四捨五入して　およそ ${ans}個`))});
+   eqLines(askW?`取り出した${n}個のうち、白玉は ${n} − ${r} = ${k}（個）`:`取り出した${n}個のうち、赤玉は ${r}個`,`袋の中の${askW?'白玉':'赤玉'}を ${X} 個とすると　${N} : ${X} = ${n} : ${k}`,`${X} = ${N} × ${fr(k,n)} = ${Number.isInteger(v)||Math.abs(v*10-Math.round(v*10))<1e-9?v:Math.floor(v*10)/10+'…'}`,`一の位を四捨五入して　およそ ${ans}個`))})();if(_r)return _r}return null});
 const fx=k=>`<span class="frac"><span class="top">${k}</span><span class="bottom"><i>x</i></span></span>`;
 addVariants('t1_propg','use',
  d=>{if(d!==1)return null;let a,b,k,c;for(let t=0;t<200;t++){a=pick([12,15,18,20,24,30,36]);b=pick([4,5,6,8,10,12]);k=a*b;const cs=range(8,60).filter(v=>k%v===0&&v!==a&&k/v>=2);if(cs.length){c=pick(cs);break}a=null}if(!a)return null;const twoAsk=R(0,1);

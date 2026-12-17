@@ -31,6 +31,6 @@ addVariants('t2_prob','cards',
   return P(`${cs.join('、')} の数字を1つずつ書いた${n}枚のカードから、同時に2枚取り出すとき、${t}確率を求めなさい。`,fr(ok.length,pr.length),
    eqLines(`取り出し方は ${pr.map(p=>`{${p[0]}, ${p[1]}}`).join('、')} の ${pr.length}通り`,`あてはまるのは ${ok.map(p=>`{${p[0]}, ${p[1]}}`).join('、')} の ${ok.length}通り`,`確率は ${fr(ok.length,pr.length)}`))});
 addVariants('t1_solid','volume',
- d=>{if(d!==2)return null;const R0=pick([3,4,6,8,9,12]),r=R(2,Math.min(6,R0-1));const num=4*r*r*r,den=3*R0*R0;const g=gcd(num,den);if(den/g>4)return null;
+ d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const R0=pick([3,4,6,8,9,12]),r=R(2,Math.min(6,R0-1));const num=4*r*r*r,den=3*R0*R0;const g=gcd(num,den);if(den/g>4)return null;
   return P(`底面の半径が${R0}cmの円柱の形をした容器に、水が入っています。この中に半径${r}cmの鉄の球を入れたところ、球は完全に水の中にしずみ、水はこぼれませんでした。水面は何cm上がりましたか。`,`${fr(num,den)}cm`,
-   eqLines(`球の体積は ${fr(4,3)} × π × ${r}${sup(3)} = ${fr(num,3)}π（cm${sup(3)}）`,`水面が ${MI('h')} cm 上がるとすると、上がった部分の体積は π × ${R0}${sup(2)} × ${MI('h')} = ${R0*R0}π${MI('h')}`,`${R0*R0}π${MI('h')} = ${fr(num,3)}π より ${MI('h')} = ${fr(num,3)} × ${fr(1,R0*R0)} = ${fr(num,den)}`))});
+   eqLines(`球の体積は ${fr(4,3)} × π × ${r}${sup(3)} = ${fr(num,3)}π（cm${sup(3)}）`,`水面が ${MI('h')} cm 上がるとすると、上がった部分の体積は π × ${R0}${sup(2)} × ${MI('h')} = ${R0*R0}π${MI('h')}`,`${R0*R0}π${MI('h')} = ${fr(num,3)}π より ${MI('h')} = ${fr(num,3)} × ${fr(1,R0*R0)} = ${fr(num,den)}`))})();if(_r)return _r}return null});

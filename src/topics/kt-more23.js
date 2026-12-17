@@ -18,10 +18,10 @@ addVariants('t3_pyth','side',
   return P(`座標平面上に3点 A${c(pt.A)}、B${c(pt.B)}、C${c(pt.C)} があります。座標の1目もりを1cmとします。<br>(1) AB、BC、CAの長さをそれぞれ求めなさい。<br>(2) △ABCの面積を求めなさい。`,`(1) AB = ${rt(AB)}cm、BC = ${rt(BC)}cm、CA = ${rt(CA)}cm　(2) ${area}cm${sup(2)}`,
    eqLines(`(1) 2点間の距離は、横の差と縦の差を2辺とする直角三角形の斜辺として求める`,...sides.map(s=>`${s[0]}${sup(2)} = ${s[1]} なので ${s[0]} = ${rt(s[1])}（cm）`),`(2) ${legs[0][0]}${sup(2)} + ${legs[1][0]}${sup(2)} = ${legs[0][1]} + ${legs[1][1]} = ${hyp[1]} = ${hyp[0]}${sup(2)} なので、△ABCは ${hyp[0]} を斜辺とする直角三角形`,`面積は ${rt(legs[0][1])} × ${rt(legs[1][1])} × ${fr(1,2)} = ${area}（cm${sup(2)}）`),{blanks:['(1)','(2)']})});
 addVariants('t3_sim','cond',
- d=>{if(d!==2)return null;const [p,q]=pick([[1,2],[1,3],[2,3],[2,5],[3,4],[3,5]]);const m=R(2,6),n=R(2,6),w=R(2,7);if(m===n||!(p*m<q*n&&p*n<q*m)||!(Math.abs(m-n)<w&&w<m+n))return null;
+ d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const [p,q]=pick([[1,2],[1,3],[2,3],[2,5],[3,4],[3,5]]);const m=R(2,6),n=R(2,6),w=R(2,7);if(m===n||!(p*m<q*n&&p*n<q*m)||!(Math.abs(m-n)<w&&w<m+n))return null;
   const AD=p*m,AB=q*n,AE=p*n,AC=q*m,BC=q*w,DE=p*w;
   return P(`△ABCの辺AB上に点D、辺AC上に点Eがあり、AD = ${AD}cm、DB = ${AB-AD}cm、AE = ${AE}cm、EC = ${AC-AE}cm、BC = ${BC}cm です。<br>(1) △ADEと相似な三角形を答え、そのときの相似条件を答えなさい。<br>(2) DEの長さを求めなさい。`,`(1) △ACB、2組の辺の比とその間の角がそれぞれ等しい　(2) ${DE}cm`,
-   eqLines(`(1) AB = ${AB} cm、AC = ${AC} cm`,`AD : AC = ${AD} : ${AC} = ${p} : ${q}、AE : AB = ${AE} : ${AB} = ${p} : ${q}、∠A は共通`,`2組の辺の比とその間の角がそれぞれ等しいので △ADE ∽ △ACB`,`(2) DE : CB = ${p} : ${q} だから DE : ${BC} = ${p} : ${q}`,`${q === 1 ? '' : q}DE = ${p*BC}、DE = ${DE}（cm）`),{blanks:['(1)','(2)']})});
+   eqLines(`(1) AB = ${AB} cm、AC = ${AC} cm`,`AD : AC = ${AD} : ${AC} = ${p} : ${q}、AE : AB = ${AE} : ${AB} = ${p} : ${q}、∠A は共通`,`2組の辺の比とその間の角がそれぞれ等しいので △ADE ∽ △ACB`,`(2) DE : CB = ${p} : ${q} だから DE : ${BC} = ${p} : ${q}`,`${q === 1 ? '' : q}DE = ${p*BC}、DE = ${DE}（cm）`),{blanks:['(1)','(2)']})})();if(_r)return _r}return null});
 addVariants('t3_sim','mid',
  d=>{if(d!==1)return null;const a=R(4,16),b=R(4,16);const same=a===b;
   return P(`四角形ABCDの辺AB、BC、CD、DAの中点をそれぞれP、Q、R、Sとします。対角線の長さが AC = ${a}cm、BD = ${b}cm のとき、次の問いに答えなさい。<br>(1) 四角形PQRSの周の長さを求めなさい。<br>(2) 四角形PQRSはどんな四角形ですか。`,`(1) ${a+b}cm　(2) ${same?'ひし形':'平行四辺形'}`,
