@@ -65,6 +65,10 @@
    const A=[0,0,c],B=[a,0,c],C=[a,b,c],D=[0,b,c],E=[0,0,0],F=[a,0,0],G=[a,b,0],Hh=[0,b,0];
    if(m.task===0){const P=[a,b,c-m.t];const L2=Math.round((P[0]-A[0])**2+(P[1]-A[1])**2+(P[2]-A[2])**2);for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const r=L2/(k*k);return (r===1?String(k):(k===1?'':k)+'√'+r)+' cm'}return 'NG'}
    const g=t=>{const P=[a,b,c-t];return V3(P,E,F,G)+V3(P,E,G,Hh)-m.K*V3(P,B,C,D)};let lo=1e-9,hi=c-1e-9;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(g(mid)>0)lo=mid;else hi=mid}return toFr((lo+hi)/2)+' cm'},
+  'xt-fn-parabola-rect':m=>{const a=m.a[0]/m.a[1];const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
+   if(m.task===0)return lineStr(a*m.s*m.s/m.s,0);
+   if(m.task===1){const t=bis(t=>a*t*t-2*t,1e-6,1000);return '('+toFr(t)+', '+toFr(a*t*t)+')'}
+   const t=bis(t=>2*(2*t+a*t*t)-m.L,0,1000);return toFr(t)},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -596,6 +600,20 @@
    const pts={O:[0,0],A:[xA,yA],B:[c,0]};const lines=[[-1,c,'ℓ'],[an/ad,0,'m']];let edges=[];
    if(task===2){const P=[Tv,0],Q=[Tv,c-Tv],R=[Tv,an/ad*Tv];Object.assign(pts,{P,Q,R});edges=[['P','Q']];}
    return {model:Object.assign(m,{baseContext:base,extensionContext:ext,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}},
+  {id:'xt-fn-parabola-rect',label:'関数y＝ax²・y軸について対称な2点でつくる長方形',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'点Pのx座標を t として、長方形の横と縦の長さを t の式で表し、条件から方程式をつくる。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[2,3],[1,1],[3,4]][H.R(0,5)];const an=A[0],ad=A[1],a=an/ad;
+   const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+   const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(!okx.length)return null;
+   const s=okx[H.R(0,okx.length-1)];const L=2*(2*s+a*s*s);
+   const m={task,a:[an,ad],s,L};const want=SOLVE['xt-fn-parabola-rect'](m);if(want.includes('NG'))return null;
+   const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Pは曲線f上にあり、x座標は正の数である。点Pとy軸について対称な点をQとし、点P、Qからx軸にひいた垂線とx軸との交点をそれぞれS、Rとする。';
+   const prompt=['点Pのx座標が '+s+' のとき、2点O、Pを通る直線の式を求めよ。','四角形PQRSが正方形になるとき、点Pの座標を求めよ。','座標軸の1目もりを1cmとする。長方形PQRSの周の長さが '+L+' cm のとき、点Pのx座標を求めよ。'][task];
+   const t1=2/a,ys=a*s*s;const aM=aT===''?'':aT+'× ';const mulT=ad>1?'両辺に'+ad+'をかけて '+(an===1?'':an)+'t² + '+(2*ad)+'t − '+(ad*L/2)+' = 0。':'';
+   const ex=task===0?'x = '+s+' のとき y = '+aM+s+'² = '+toFr(ys)+'。直線OPは原点を通るので y = kx とおくと、'+toFr(ys)+' = k × '+s+' より k = '+toFr(ys/s)+'。答え '+want
+    :task===1?'点Pのx座標を t とすると P(t, '+aT+'t²)、Q(−t, '+aT+'t²) なので、PQ = 2t、PS = '+aT+'t²。正方形になるのは PQ = PS のときなので '+aT+'t² = 2t。t > 0 なので両辺を t でわると '+(aT===''?'':aT+'t = 2、')+'t = '+toFr(t1)+'。このとき y = '+aM+(Number.isInteger(t1)?t1:'('+toFr(t1)+')')+'² = '+toFr(a*t1*t1)+'。答え '+want
+    :'点Pのx座標を t とすると、PQ = 2t cm、PS = '+aT+'t² cm。周の長さは 2(2t + '+aT+'t²) = '+L+' なので、'+aT+'t² + 2t − '+(L/2)+' = 0。'+mulT+'これを解くと t = '+s+'、'+toFr(-(L/2)/(a*s))+'。t > 0 なので t = '+s+'。答え '+want;
+   const T=task===1?t1:s,Y=a*T*T;const pts={O:[0,0],P:[T,Y],Q:[-T,Y],R:[-T,0],S:[T,0]};const edges=task===0?[['O','P']]:[['P','Q'],['Q','R'],['R','S'],['S','P']];if(task===0){delete pts.Q;delete pts.R;delete pts.S}
+   return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
