@@ -46,6 +46,9 @@
    const B=[0,0,h],C=[0,b,h],E=[0,0,0],F=[0,b,0],P=[a,0,h-t];
    if(m.task===0){const L2=Math.round((P[0]-E[0])**2+(P[1]-E[1])**2+(P[2]-E[2])**2);for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const r=L2/(k*k);return (r===1?String(k):(k===1?'':k)+'√'+r)+' cm'}return 'NG'}
    return toFr(V3(P,B,C,F)+V3(P,B,F,E))+' cm³'},
+  'xt-sp-pyramid-edge-point':m=>{const {a,h,m:mm,n}=m;const r=mm/(mm+n);const O=[a/2,a/2,h],A=[0,0,0],B=[a,0,0],C=[a,a,0],D=[0,a,0];const P=[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r];
+   if(m.task===0){const L2r=(P[0]-A[0])**2+(P[1]-A[1])**2+(P[2]-A[2])**2,L2=Math.round(L2r);if(Math.abs(L2-L2r)>1e-9)return 'NG';for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const q=L2/(k*k);return (q===1?String(k):(k===1?'':k)+'√'+q)+' cm'}return 'NG'}
+   const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-A[0],P[1]-A[1],P[2]-A[2]];const V=Math.abs(u[0]*(v[1]*w[2]-v[2]*w[1])-u[1]*(v[0]*w[2]-v[2]*w[0])+u[2]*(v[0]*w[1]-v[1]*w[0]))/6;return toFr(V)+' cm³'},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -295,7 +298,26 @@
    const ex=task===0?'辺ADは面DEFに垂直なので∠PDE = 90°。PD = '+h+' − '+t+' = '+PD+' (cm)、DE = AB = '+a+' cm だから、△PDEで EP² = '+PD+'² + '+a+'² = '+(PD*PD+a*a)+'。EP ＞ 0 より EP = '+want.replace(' cm','')+' (cm)。答え '+want
     :'立体P－BCFEは、長方形BCFEを底面とする四角すい。AB ⊥ BC、AB ⊥ BE より、辺ABは面BCFEに垂直。辺ADは面BCFEに平行なので、点Pと面BCFEとの距離はABの長さ '+a+' cm で、点Pが辺AD上のどこにあっても変わらない。よって体積は 1/3 × ('+b+' × '+h+') × '+a+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:prismFig(H,a,b,h,t,task),explanationHtml:ex};}}
- ];
+,
+  {id:'xt-sp-pyramid-edge-point',label:'正四角すい・辺上の点までの長さと三角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'辺上の点から底面に垂線を引き、高さと、底面上の長さを比で求める。空間の線分は直角三角形をつくって三平方の定理を使う。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<200;tries++){const a=H.pick?H.pick([4,6,8,10,12]):[4,6,8,10,12][H.R(0,4)];const h=H.R(4,12);const mn=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2]][H.R(0,6)];const mm=mn[0],n=mn[1],sm=mm+n;
+    const m={task,a,h,m:mm,n};const want=SOLVE['xt-sp-pyramid-edge-point'](m);if(want.includes('NG'))continue;
+    const base='右の図に示した立体O－ABCDは、底面ABCDが1辺 '+a+' cm の正方形で、OA = OB = OC = OD の正四角すいである。頂点Oから底面ABCDに垂線を引き、底面との交点をHとすると、OH = '+h+' cm である。辺OC上にあり、頂点O、頂点Cのいずれにも一致しない点をPとし、OP : PC = '+mm+' : '+n+' とする。';
+    const prompt=['頂点Aと点Pを結んだとき、線分APの長さは何cmか。','点Pと頂点A、点Pと頂点B、点Pと頂点Dをそれぞれ結んだ場合を考える。立体P－ABDの体積は何cm³か。'][task];
+    const PI=toFr(h*n/sm);
+    const ex=task===0?'点Pから底面ABCDに垂線を引き、底面との交点をIとすると、Iは線分HC上にあり、PI ∥ OH。PC : OC = '+n+' : '+sm+' より PI = '+h+' × '+n+'/'+sm+' = '+PI+' (cm)。AC = '+a+'√2 cm、HC = AC/2 で、HI : HC = '+mm+' : '+sm+' より AI = AC × '+toFr((sm+mm)/(2*sm))+'。AI² = 2 × '+a+'² × ('+toFr((sm+mm)/(2*sm))+')² = '+toFr(a*a*(sm+mm)**2/(2*sm*sm))+'。∠AIP = 90° なので AP² = AI² + PI² = '+toFr(a*a*(sm+mm)**2/(2*sm*sm))+' + '+toFr((h*n/sm)**2)+' = '+toFr(a*a*(sm+mm)**2/(2*sm*sm)+(h*n/sm)**2)+'。AP ＞ 0 より AP = '+want.replace(' cm','')+' (cm)。答え '+want
+     :'△ABDの面積は 1/2 × '+a+' × '+a+' = '+toFr(a*a/2)+' (cm²)。点Pから底面ABCDに垂線PIを引くと PI ∥ OH で、PC : OC = '+n+' : '+sm+' より PI = '+h+' × '+n+'/'+sm+' = '+PI+' (cm)。よって体積は 1/3 × '+toFr(a*a/2)+' × '+PI+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyramidFig(H,a,h,mm/sm,task),explanationHtml:ex};}
+   return null;}} ];
+ function pyramidFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const O=[a/2,a/2,h],C=[a,a,0];const V={A:[0,0,0],B:[a,0,0],C,D:[0,a,0],O,H:[a/2,a/2,0],P:[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r]};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['O','A'],['O','B'],['O','C']].forEach(e=>seg(e[0],e[1]));[['C','D'],['D','A'],['O','D'],['O','H']].forEach(e=>seg(e[0],e[1],true));
+  if(task===0)seg('A','P');else{seg('P','A');seg('P','B');seg('P','D',true);seg('B','D',true)}
+  const off={A:[-14,12],B:[4,14],C:[8,8],D:[-16,-2],O:[-4,-8],H:[4,14],P:[8,0]};
+  for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'||n==='H'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた正四角すいの見取図。').replace('0 0 360 210','0 0 360 300');}
  function boxFig(H,a,b,c,t,task){const k=.5,sx=Math.min(250/(a+k*b*.8),230/(c+k*b*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const V={A:[0,0,c],B:[a,0,c],C:[a,b,c],D:[0,b,c],E:[0,0,0],F:[a,0,0],G:[a,b,0],H:[0,b,0],P:[a,b,c-t]};let body='';
   const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);

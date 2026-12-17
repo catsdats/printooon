@@ -27,8 +27,9 @@ addVariants('t2_prob','balls',
   return P(`袋の中に赤玉${r}個と白玉${w}個が入っています。この袋から玉を1個取り出し、それを袋にもどさずに、もう1個取り出します。${t}確率を求めなさい。`,fr(ok.length,all.length),`玉を ${bl.join('、')} と区別すると、もどさないので取り出し方は ${bl.length} × ${bl.length-1} = ${all.length} 通り。${t}のは ${ok.length} 通り。確率は ${fr(ok.length,all.length)}`)});
 addVariants('t2_prob','choose',
  d=>{if(d!==0)return null;const n=pick([4,5]);const names=['A','B','C','D','E'].slice(0,n);const pairs=[],ords=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i<j)pairs.push(names[i]+names[j]);if(i!==j)ords.push(names[i]+names[j])}
-  if(R(0,1))return P(`${names.join('、')} の${n}人の中から、2人の掃除当番を選びます。選び方は全部で何通りありますか。`,`${pairs.length}通り`,`AとB、BとAは同じ選び方なので、組み合わせを書き出すと ${pairs.join('、')} の ${pairs.length} 通り`);
-  return P(`${names.join('、')} の${n}人の中から、委員長と副委員長を1人ずつ選びます。選び方は全部で何通りありますか。`,`${ords.length}通り`,`委員長の選び方は ${n} 通りで、そのそれぞれについて副委員長は残りの ${n-1} 人から選ぶので ${n} × ${n-1} = ${ords.length}（通り）`)});
+  if(R(0,1)){const job=pick(['2人の掃除当番','2人の代表','2人の日直','図書委員2人']);return P(`${names.join('、')} の${n}人の中から、${job}を選びます。選び方は全部で何通りありますか。`,`${pairs.length}通り`,`AとB、BとAは同じ選び方なので、組み合わせを書き出すと ${pairs.join('、')} の ${pairs.length} 通り`)}
+  const [r1,r2,obj]=pick([['委員長','副委員長','委員長と副委員長を1人ずつ'],['班長','副班長','班長と副班長を1人ずつ'],['第1走者','第2走者','リレーの第1走者と第2走者を1人ずつ'],['司会','記録係','司会と記録係を1人ずつ']]);
+  return P(`${names.join('、')} の${n}人の中から、${obj}選びます。選び方は全部で何通りありますか。`,`${ords.length}通り`,`${r1}の選び方は ${n} 通りで、そのそれぞれについて${r2}は残りの ${n-1} 人から選ぶので ${n} × ${n-1} = ${ords.length}（通り）`)});
 addVariants('t2_simword','percent',
  d=>{if(d!==0)return null;let a,b,p,q,T;for(let t=0;t<100;t++){a=R(4,30)*100;b=R(4,30)*100;p=R(1,3);q=R(1,3);T=a*(10-p)/10+b*(10-q)/10;if(a!==b&&p!==q)break;a=0}if(!a)return null;const S=a+b;
   return P(`定価の合計が${S.toLocaleString()}円の品物Aと品物Bがあります。Aを定価の${p}割引き、Bを定価の${q}割引きで買ったところ、代金の合計は${T.toLocaleString()}円でした。品物A、Bの定価をそれぞれ求めなさい。`,`A ${a.toLocaleString()}円、B ${b.toLocaleString()}円`,
