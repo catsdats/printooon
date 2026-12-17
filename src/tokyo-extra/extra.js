@@ -22,6 +22,7 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
   'xt-data-combined-mean':m=>m.mode==='whole'?(m.n1*m.a1+m.n2*m.a2)/(m.n1+m.n2):((m.n1+m.n2)*m.M-m.n1*m.a1)/m.n2,
@@ -33,6 +34,15 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-cumrel',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表と累積相対度数',method:'最初の階級からその階級までの度数を合計し、全体の度数でわって累積相対度数を求める。',year:2023,file:'math_mondai',gen(H){
+   const C=[['生徒のハンドボール投げの記録','m',10,5,'記録'],['生徒の家から学校までの通学時間','分',0,5,'通学時間'],['生徒の握力の記録','kg',15,5,'記録'],['生徒が1日に読書をした時間','分',0,15,'読書時間']][H.R(0,3)];
+   const [ctx,u,lo,w,lab]=C;const N=[20,25,40,50][H.R(0,3)];const pk=H.R(1,3);const wt=[0,1,2,3,4].map(i=>Math.max(1,4-2*Math.abs(i-pk))+H.R(0,2));const W=wt.reduce((a,b)=>a+b,0);const c=wt.map(v=>Math.max(1,Math.round(N*v/W)));c[pk]+=N-c.reduce((a,b)=>a+b,0);if(c[pk]<1)return null;
+   const k=H.R(1,3);const m={c,k};const x=SOLVE['xt-data-cumrel'](m);if(!(x>0&&x<1))return null;
+   const cls=i=>(lo+w*i)+'以上'+(lo+w*(i+1))+'未満';
+   const tbl='<table><tr><th>'+lab+'（'+u+'）</th><th>度数（人）</th></tr>'+c.map((v,i)=>'<tr><td>'+cls(i)+'</td><td>'+v+'</td></tr>').join('')+'<tr><td>計</td><td>'+N+'</td></tr></table>';
+   const xs=String(x);let t=0;const parts=[];for(let i=0;i<=k;i++){t+=c[i];parts.push(c[i])}
+   return {model:m,questionHtml:'右の度数分布表は、ある中学校の'+N+'人の'+ctx+'をまとめたものである。'+cls(k)+'の階級の累積相対度数を求めよ。'+tbl,
+    answer:{value:x,text:xs},explanationHtml:'累積相対度数は、最初の階級からその階級までの度数の合計を、度数の合計でわった値。'+cls(k)+'の階級までの度数の合計は '+parts.join(' + ')+' = '+t+'（人）なので、'+t+' ÷ '+N+' = '+xs}}},
   {id:'xt-data-iqr-unknown',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'わからない値をふくむデータの四分位範囲',method:'わからない値が最も大きいことから、並べたときの位置だけを決めて、四分位数を求める。',year:2023,file:'math_mondai',gen(H){
    const C=[['生徒が先月、図書室で借りた本の冊数','冊',0,14,'冊数（冊）'],['生徒が20点満点の計算テストでとった得点','点',3,19,'得点（点）'],['生徒が1週間に家で勉強した時間','時間',2,16,'時間（時間）'],['生徒の家から最寄りの駅まで歩いてかかる時間','分',3,25,'時間（分）']][H.R(0,3)];
    const [ctx,u,lo,hi,rl]=C;const n=H.R(9,11),mode=H.R(0,2)?'iqr':'med';const v=[];for(let i=0;i<n-1;i++)v.push(H.R(lo,hi));if(new Set(v).size<n-3)return null;
