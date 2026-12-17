@@ -22,6 +22,7 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
   'xt-data-combined-mean':m=>m.mode==='whole'?(m.n1*m.a1+m.n2*m.a2)/(m.n1+m.n2):((m.n1+m.n2)*m.M-m.n1*m.a1)/m.n2,
   'xt-data-correction':m=>{const a=m.v.slice(),b=m.v.slice();b[m.i]=m.to;const st=x=>{const s=x.slice().sort((p,q)=>p-q),n=s.length;return {mean:s.reduce((p,q)=>p+q,0)/n,med:n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,rng:s[n-1]-s[0]}};const A=st(a),B=st(b);const keep=[['平均値','mean'],['中央値','med'],['範囲','rng']].filter(([,k])=>A[k]===B[k]).map(([w])=>w);return keep.length?keep.join('、'):'NG'},
@@ -32,6 +33,23 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-iqr-unknown',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'わからない値をふくむデータの四分位範囲',method:'わからない値が最も大きいことから、並べたときの位置だけを決めて、四分位数を求める。',year:2023,file:'math_mondai',gen(H){
+   const C=[['生徒が先月、図書室で借りた本の冊数','冊',0,14,'冊数（冊）'],['生徒が20点満点の計算テストでとった得点','点',3,19,'得点（点）'],['生徒が1週間に家で勉強した時間','時間',2,16,'時間（時間）'],['生徒の家から最寄りの駅まで歩いてかかる時間','分',3,25,'時間（分）']][H.R(0,3)];
+   const [ctx,u,lo,hi,rl]=C;const n=H.R(9,11),mode=H.R(0,2)?'iqr':'med';const v=[];for(let i=0;i<n-1;i++)v.push(H.R(lo,hi));if(new Set(v).size<n-3)return null;
+   const m={v,mode};const x=SOLVE['xt-data-iqr-unknown'](m);
+   const s=v.slice().sort((p,q)=>p-q).concat(['a']),h=Math.floor(n/2);
+   const mdn=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const S=v.slice().sort((p,q)=>p-q).concat([1e9]);const Q1=mdn(S.slice(0,h)),Q3=mdn(S.slice(n-h));
+   if(mode==='iqr'&&(x<=0||Q3>=1e8||Q3-Q1!==x))return null;if(mode==='med'&&x>=1e8)return null;
+   const names='ABCDEFGHIJK'.split('').slice(0,n);const ai=H.R(0,n-1);const shown=v.slice();shown.splice(ai,0,'a');
+   const tbl='<table><tr><th>生徒</th>'+names.map(t=>'<td>'+t+'</td>').join('')+'</tr><tr><th>'+rl+'</th>'+shown.map(t=>'<td>'+t+'</td>').join('')+'</tr></table>';
+   const ask=mode==='iqr'?'四分位範囲':'中央値';
+   const sorted='小さい順に並べると、a はほかのどの値よりも大きいので最後になり、'+s.join('、')+' となる。';
+   const mtxt=k=>n%2?'小さい方から'+(k+1)+'番目の値':'';
+   let ex;
+   if(mode==='iqr')ex=sorted+(n%2?'中央値の'+s[h]+u+'をのぞいて、':'')+'前半の'+h+'個の中央値が第1四分位数で '+num(Q1)+u+'、後半の'+h+'個の中央値が第3四分位数で '+num(Q3)+u+'。a の値は第3四分位数に関係しない。四分位範囲は '+num(Q3)+' − '+num(Q1)+' = '+num(x);
+   else ex=sorted+(n%2?n+'個のデータの中央値は、小さい方から'+(h+1)+'番目の値で、a の値に関係しない。よって 中央値 = '+num(x):n+'個のデータの中央値は、小さい方から'+h+'番目と'+(h+1)+'番目の値の平均で、a の値に関係しない。よって ('+s[h-1]+' + '+s[h]+') ÷ 2 = '+num(x));
+   return {model:m,questionHtml:'次の表は、'+n+'人の'+ctx+'を調べたものである。生徒'+names[ai]+'の値 a はわかっていないが、ほかの'+(n-1)+'人のどの値よりも大きいことがわかっている。このデータの'+ask+'を求めよ。'+tbl,
+    answer:{value:x,text:num(x)+u},explanationHtml:ex}}},
   {id:'xt-prob-coin-line',label:'硬貨の表裏で数直線上を動く点',method:'表と裏の出方をすべて書き出し、表の回数ごとに最後の位置を計算して数える。',year:2023,file:'math_mondai',gen(H){
    const n=H.R(3,4),up=H.R(1,3),down=H.R(1,3);if(up===down)return null;const kind=['eq','pos','neg'][H.R(0,2)];const m={n,up,down,kind};
    if(kind==='eq'){const h=H.R(1,n-1);m.k=h*up-(n-h)*down;}
