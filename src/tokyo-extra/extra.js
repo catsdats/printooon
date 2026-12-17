@@ -23,6 +23,10 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-fn-two-lines':m=>{const toF=x=>{for(let d=1;d<=400;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9)return ft(fr(n,d))}return 'NG'};const a=m.a[0]/m.a[1],c=m.c;
+   if(m.task===0){let lo=0,hi=c;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(a*mid-(c-mid)<0)lo=mid;else hi=mid}const x=(lo+hi)/2;return '('+toF(x)+', '+toF(c-x)+')'}
+   if(m.task===1){const y=c-m.s;return 'y = '+(Math.abs(y/m.s-1)<1e-12?'':toF(y/m.s))+'x'}
+   const ys=t=>[c-t,a*t];let lo=0,hi=c/(a+1);for(let i=0;i<200;i++){const mid=(lo+hi)/2;const [q,r]=ys(mid);if((q-r)-m.K*r>0)lo=mid;else hi=mid}return 'x = '+toF((lo+hi)/2)},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -192,7 +196,37 @@
    return {model:m,questionHtml:'正六角形ABCDEFの頂点Aにコマを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマを頂点Aから、A→B→C→D→E→F→A→…の向きに、'+(mode==='sum'?'a + b':'a × b')+' の値と同じ数だけ頂点を1つずつ移動させるとき、コマが頂点'+V[target]+'に止まる確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36 = '+ft(v)+'。'}}}
  ];
+
+ /* 大問3（関数）の新作。1問ずつ問1〜問3のどれかを作る */
+ const BIG=[
+  {id:'xt-fn-two-lines',label:'一次関数・2直線の交点とy軸に平行な線分の比',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、y軸に平行な線分の長さはy座標の差で表して、比の条件から方程式をつくる。',year:2025,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);const A=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[2,3],[4,1]][H.R(0,7)];const an=A[0],ad=A[1];const unit=an+ad;const cs=[];for(let v=4;v<=16;v++)if(v*ad%unit===0)cs.push(v);if(!cs.length)return null;const c=cs[H.R(0,cs.length-1)];const xA=c*ad/unit;
+   const aT=ad===1?String(an):an+'/'+ad,aX=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';const yA=c-xA;
+   let s=null;for(let tries=0;tries<20&&s===null;tries++){const v=H.R(1,c-1);if(v!==xA&&Number.isInteger(c-v))s=v}if(s===null)return null;
+   const K=H.R(1,3);const tN=c*ad,tD=ad+an+K*an;const T=fr(tN,tD),Tv=tN/tD;
+   const m={task,a:[an,ad],c,s,K};const want=SOLVE['xt-fn-two-lines'](m);
+   const base='右の図で、点Oは原点、直線ℓは一次関数 y = −x + '+c+' のグラフ、直線mは一次関数 y = ax （aは正の数）のグラフを表している。直線ℓと直線mの交点をA、直線ℓとx軸との交点をBとする。';
+   const ext='a = '+aT+' とする。線分OB上に点Pをとり、点Pを通りy軸に平行な直線と直線ℓ、直線mとの交点をそれぞれQ、Rとする。ただし、点Pのx座標は点Aのx座標より小さく、0より大きいものとする。';
+   const prompt=['a = '+aT+' のとき、点Aの座標を求めよ。','点Aのx座標が '+s+' のとき、直線mの式を求めよ。','QR : RP = '+K+' : 1 となるとき、点Pのx座標を求めよ。'][task];
+   const ex=task===0?'y = '+aX+'x と y = −x + '+c+' を連立すると、'+aX+'x = −x + '+c+' より x = '+xA+'、y = '+yA+'。答え '+want
+    :task===1?'点Aは直線ℓ上にあるので、x = '+s+' のとき y = −'+s+' + '+c+' = '+(c-s)+'。直線mは原点と A('+s+', '+(c-s)+') を通るので、傾きは '+(c-s)+' ÷ '+s+' = '+ft(fr(c-s,s))+'。答え '+want
+    :'点Pのx座標を t とすると、Q(t, −t + '+c+')、R(t, '+aX+'t)、P(t, 0)。QR = (−t + '+c+') − '+aX+'t、RP = '+aX+'t。QR = '+(K===1?'':K)+'RP より (−t + '+c+') − '+aX+'t = '+(K===1?'':K+' × ')+aX+'t、これを解くと t = '+ft(T)+'。0 ＜ t ＜ '+xA+' を満たす。答え '+want;
+   const pts={O:[0,0],A:[xA,yA],B:[c,0]};const lines=[[-1,c,'ℓ'],[an/ad,0,'m']];let edges=[];
+   if(task===2){const P=[Tv,0],Q=[Tv,c-Tv],R=[Tv,an/ad*Tv];Object.assign(pts,{P,Q,R});edges=[['P','Q']];}
+   return {model:Object.assign(m,{baseContext:base,extensionContext:ext,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}}
+ ];
+ function graph2(H,points,lines,edges){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
+  const lx=Math.min(...xs)-.3*dx,hx=Math.max(...xs)+.3*dx,ly=Math.min(...ys)-.3*dy,hy=Math.max(...ys)+.3*dy;const sx=260/(hx-lx),sy=220/(hy-ly),at=p=>[180+(p[0]-(lx+hx)/2)*sx,150-(p[1]-(ly+hy)/2)*sy];let body='';
+  body+=H.line(at([lx,0]),at([hx,0]))+H.line(at([0,ly]),at([0,hy]));const X=at([hx,0]),Y=at([0,hy]);body+=H.text(X[0]+8,X[1]+7,'x')+H.text(Y[0]+8,Y[1],'y');
+  lines.forEach(([m,b,label])=>{const ps=[[lx,m*lx+b],[hx,m*hx+b],[(ly-b)/m,ly],[(hy-b)/m,hy]].filter(p=>p.every(Number.isFinite)&&p[0]>=lx-1e-7&&p[0]<=hx+1e-7&&p[1]>=ly-1e-7&&p[1]<=hy+1e-7).sort((a,b)=>a[0]-b[0]);if(ps.length>=2){body+=H.line(at(ps[0]),at(ps[ps.length-1]));const E=at(ps[ps.length-1]);body+=H.text(E[0]+6,E[1]+(m<0?-4:-8),label);}});
+  for(const [a,b] of edges)body+=H.line(at(points[a]),at(points[b]));
+  const off={O:[-16,16],A:[6,-8],B:[2,16],P:[2,16],Q:[8,-4],R:[8,10]};
+  for(const [name,P] of Object.entries(points)){const V=at(P),o=off[name]||[6,-6];body+='<circle cx="'+V[0]+'" cy="'+V[1]+'" r="1.5" fill="#111"/>'+H.text(V[0]+o[0],V[1]+o[1],name);}
+  return H.svg(body,'本文と同じ条件から描いた図。直線は点の先まで続く。').replace('0 0 360 210','0 0 360 300');}
  function register(api){
+  for(const d of BIG)api.registerType({id:d.id,label:d.label,slot:d.slot,lane:d.lane,reviewStatus:'reviewed-original',references:[{...ref1(d.year,d.file)[0],section:3,item:d.item}],method:d.method,
+   constraints:['図と本文は同じ数値モデルから作る','答えを別の方法（数値で解く）で独立に検算'],originalityChanges:['過去問の関数の大問の解き方を参考にした独自の構成','題材が出題されることを主張しない'],
+   verificationFamily:'extra_big',presentationKind:'graph-two-figures',generate:H=>{let p=null;for(let i=0;i<40&&!p;i++)p=d.gen(H);if(!p)throw Error(d.id+' generation failed');p.model.extraId=d.id;return p},answerText:p=>p.answer.text});
   for(const d of DEFS)api.registerType({id:d.id,label:d.label,slot:d.slot||'short',lane:d.lane||'probability',reviewStatus:'reviewed-original',references:d.item?[{...ref1(d.year,d.file)[0],item:d.item}]:ref1(d.year,d.file),method:d.method,
    constraints:['有限個の全事象を数え上げて独立検算','中学範囲で解け、条件を本文に明示'],originalityChanges:['過去問の確率の領域から、場面と問う条件を変えた新作','題材が出題されることを主張しない'],
    verificationFamily:'extra_short',presentationKind:'short',generate:H=>{let p=null;for(let i=0;i<20&&!p;i++)p=d.gen(H);if(!p)p=d.gen(H);p.model.extraId=d.id;return p},answerText:p=>p.answer.text||ft(p.answer.value)});
@@ -206,5 +240,5 @@
   if(/undefined|NaN|Infinity/.test((p.questionHtml||'')+(p.explanationHtml||'')))throw Error(id+' invalid printed value');
   if(!(p.explanationHtml||'').includes(ft(v)))throw Error(id+' explanation lacks answer');
   return true;}};
- return {register,verifier,ids:DEFS.map(d=>d.id)};
+ return {register,verifier,ids:DEFS.map(d=>d.id).concat(BIG.map(d=>d.id))};
 });

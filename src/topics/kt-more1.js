@@ -8,8 +8,8 @@ const pct=(a,b=100)=>'<span class="frac"><span class="top">'+a+'</span><span cla
 
 /* --- 中1 方程式の文章題 --- */
 addVariants('t1_eqword','cost',
- d=>{if(d!==0)return null;let a,x,pay;do{a=pick([90,110,120,130,150,160]);x=R(2,7);pay=pick([1000,1000,2000])}while(pay<=a*x);const c=pay-a*x;
-  return P(`1冊${a}円のノートを何冊か買い、${yen(pay)}円出したら、おつりは${yen(c)}円でした。ノートを何冊買いましたか。`,`${x}冊`,eqLines(`ノートを ${X} 冊買ったとすると`,`${pay} − ${a}${X} = ${c}`,`${a}${X} = ${pay-c}`,`${X} = ${x}`))},
+ d=>{if(d!==0)return null;const [it,u,ps]=pick([['ノート','冊',[90,110,120,130,150,160]],['ボールペン','本',[80,95,110,120,140]],['パン','個',[130,140,160,180,220]],['ジュース','本',[110,120,130,150,160]]]);let a,x,pay;do{a=pick(ps);x=R(2,8);pay=pick([500,1000,1000,2000])}while(pay<=a*x||pay-a*x<10);const c=pay-a*x;
+  return P(`1${u}${a}円の${it}を何${u}か買い、${yen(pay)}円出したら、おつりは${yen(c)}円でした。${it}を何${u}買いましたか。`,`${x}${u}`,eqLines(`${it}を ${X} ${u}買ったとすると`,`${pay} − ${a}${X} = ${c}`,`${a}${X} = ${pay-c}`,`${X} = ${x}`))},
  d=>{if(d!==1)return null;const x=R(8,20)*10,k=R(4,12)*10,p=R(2,4),q=R(2,5);const T=q*x+p*(x+k);
   return P(`ケーキ1個の値段は、プリン1個の値段より${k}円高いです。ケーキ${p}個とプリン${q}個を買ったら、代金は${yen(T)}円でした。プリン1個の値段を求めなさい。`,`${x}円`,eqLines(`プリン1個を ${X} 円とすると、ケーキ1個は (${X} + ${k}) 円`,`${q}${X} + ${p}(${X} + ${k}) = ${T}`,`${p+q}${X} + ${p*k} = ${T}`,`${p+q}${X} = ${T-p*k}`,`${X} = ${x}`))},
  d=>{if(d!==2)return null;let x,a,p,q,c,np;for(let t=0;t<200;t++){x=R(6,30)*10;a=R(1,3);p=R(4,9);q=R(1,3);np=x*(10-a)/10;c=p*x-(p+q)*np;if(Number.isInteger(np)&&c>0&&c<np)break;c=0}if(!c)return null;
