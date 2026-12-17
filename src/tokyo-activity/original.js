@@ -116,6 +116,85 @@
     activityFrames:fs,drillContextHtml:context(fs,task),explanationHtml:task===0?ex0:'【模範解答】<br>'+model+'<br>【別解】各位の数で表す<br>'+alt,height:task===0?46:96};
   },answerText:p=>p.model.task===0?String(p.answer.value[0]):(p.answer.diff?'N−M=99(A−B)（99の倍数）':'N+M=101(A+B)（101の倍数）')
  });
+
+ /* ---- 考える中身を変えた新作：結論を見つける・説明を直す・予想を直す ---- */
+ const term=(c,v,first)=>{if(c===0)return '';const sign=c<0?'−':(first?'':'+'),a=Math.abs(c);return sign+(a===1&&v?'':a)+v;};
+ const poly=(cs)=>{let out='',first=true;for(const [c,v] of cs){const t=term(c,v,first);if(t){out+=t;first=false;}}return out||'0';};
+ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+
+ /* 電卓のキーでつくる4けたの数（結論を見つける） */
+ const KEYS=[[7,8,9],[4,5,6],[1,2,3]],CORNER=['左上','右上','右下','左下'],CORNER_OFF=[[0,0],[0,1],[1,1],[1,0]],KEY_DELTA=[0,1,-2,-3];
+ const keyOrder=(start,cw)=>[0,1,2,3].map(i=>cw?(start+i)%4:(start-i+4)%4);
+ const keyNumber=(tl,order)=>{const ds=order.map(i=>tl+KEY_DELTA[i]);return ds.reduce((a,d)=>a*10+d,0);};
+ const KEY_TL=[7,8,4,5];
+ function keypadFigure(box){
+  const cell=40,x0=10,y0=10;let b='';
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){b+='<rect x="'+(x0+c*cell+2)+'" y="'+(y0+r*cell+2)+'" width="'+(cell-4)+'" height="'+(cell-4)+'" rx="5" fill="none" stroke="#111"/><text data-role="keypad-key" data-row="'+r+'" data-col="'+c+'" data-fixed-label="true" x="'+(x0+(c+.5)*cell)+'" y="'+(y0+(r+.5)*cell+6)+'" text-anchor="middle" font-size="17">'+KEYS[r][c]+'</text>';}
+  if(box)b+='<rect x="'+(x0+box.c*cell-2)+'" y="'+(y0+box.r*cell-2)+'" width="'+(2*cell+4)+'" height="'+(2*cell+4)+'" fill="none" stroke="#111" stroke-width="2.4"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" class="tokyo-figure" role="img" aria-label="電卓の1から9までのキーの並び" viewBox="0 0 '+(2*x0+3*cell)+' '+(2*y0+3*cell)+'">'+b+'</svg>';
+ }
+ register({
+  id:'original-keypad-four-digits',label:'【新作・結論を見つける】電卓のキーでつくる4けたの数（標準）',
+  references:[ref(2026,url26),old(2014,'m26m.pdf')],
+  method:'キーの並びから「右は1大きい、下は3小さい」を読み取り、4つの数字を左上の数字xで表す。できる数を11(…)の形にして、いつも何の倍数かを自分で決める。',
+  constraints:['電卓の配置（上の段から7 8 9／4 5 6／1 2 3）','縦2個、横2個の4つのキーを囲む','先生問題は左上から時計回り。生徒問題は読み始めのかどと回る向きを毎回変える','何の倍数になるかは問題文で示さない'],
+  originalityChanges:['結論（何の倍数か）を問題文が示さず、生徒が見つける','数表ではなく、下に行くほど小さくなる電卓のキー配置','読み始めのかどと向きで式が変わる'],verificationFamily:'activity_original_keypad',
+  generate(H){
+   const task=H.task%2,tl=[5,7,8][H.R(0,2)];let start=H.R(0,3),cw=H.R(0,1)===1;if(start===0&&cw)start=2;
+   const order=keyOrder(start,cw),ex=4521,teacherValue=keyNumber(tl,[0,1,2,3]),values=KEY_TL.map(x=>keyNumber(x,order)),g=values.reduce(gcd),sampleTl=[5,7,8,4][H.R(0,3)],sample=keyNumber(sampleTl,order);
+   const pos=x=>{for(let r=0;r<3;r++)for(let c=0;c<3;c++)if(KEYS[r][c]===x)return {r,c};};
+   const fs=frames({html:para('図1は、電卓の1から9までのキーの並びである。縦2個、横2個の4つのキーを□で囲み、左上のキーから時計回りに数字を読んで4けたの数をつくる。例えば、左上が4のとき、4、5、2、1と読んで4521となる。'),figureHtml:keypadFigure(pos(4))},{html:para('図1と同じように4つのキーを囲み、'+CORNER[start]+'のキーから'+(cw?'時計回り':'反時計回り')+'に数字を読んで4けたの数をつくる。例えば、左上が'+sampleTl+'のとき、'+order.map(i=>sampleTl+KEY_DELTA[i]).join('、')+'と読んで'+sample+'となる。')+para('生徒のグループは、どこを囲んでも、できる4けたの数はいつも、ある同じ2けたの自然数の倍数になることに気づいた。')});
+   const offs=order.map(i=>KEY_DELTA[i]),dig=o=>o===0?'x':'(x'+(o>0?'+':'−')+Math.abs(o)+')',c0=offs.reduce((a,o)=>a*10+o,0),q=c0/11;
+   const expand='1000'+dig(offs[0])+'+100'+dig(offs[1])+'+10'+dig(offs[2])+'+'+dig(offs[3]);
+   const proof='左上のキーの数字をxとすると、右のキーは1大きく、下のキーは3小さいので、4つのキーの数字は<br>左上 x、右上 x+1、右下 x−2、左下 x−3<br>と表せる。'+CORNER[start]+'から'+(cw?'時計回り':'反時計回り')+'に読むと、できる4けたの数は<br>'+expand+'<br>='+poly([[1111,'x'],[c0,'']])+'<br>=11('+poly([[101,'x'],[q,'']])+')<br>'+poly([[101,'x'],[q,'']])+'は整数だから、できる4けたの数はいつも11の倍数である。<br>（左上が4のときは'+values[2]+'、5のときは'+values[3]+'で、この2つをどちらもわり切る2けたの自然数は11だけなので、求める数は11である。）';
+   return {model:{task,tl,start,cw,order,values,gcd:g,sampleTl,sample,teacherValue,baseContext:'電卓のキーを囲んで読んだ4けたの数が、いつも何の倍数になるかを見つけて説明する。'},answer:task===0?{value:[teacherValue,1]}:{proof:true,divisor:11,expression:'11('+poly([[101,'x'],[q,'']])+')'},answerKind:task===0?'number':'proof',
+    questionHtml:task===0?'［先生が示した問題］で、左上のキーが'+tl+'のときにできる4けたの数を求めよ。':'［生徒のグループが作った問題］で、生徒のグループが気づいた2けたの自然数を求めよ。また、左上のキーの数字をxとして、できる4けたの数がいつもその数の倍数になることを証明せよ。',
+    activityFrames:fs,drillContextHtml:context(fs,task),explanationHtml:task===0?'左上が'+tl+'のとき、右上は'+(tl+1)+'、右下は'+(tl-2)+'、左下は'+(tl-3)+'である。時計回りに読むと '+teacherValue+'。':proof,height:task===0?46:96};
+  },answerText:p=>p.model.task===0?String(p.answer.value[0]):'11の倍数（'+p.answer.expression+'）'
+ });
+
+ /* 2つの奇数の積と和（説明の誤りを直す） */
+ const ODD_FACTS=[{sign:1,word:'加え',rule:'2つの数の積に、2つの数の和を加え、さらに1を加えた数',f:(a,b)=>a*b+a+b+1,expr:(a,b)=>a+'×'+b+'+'+a+'+'+b+'+1'},{sign:-1,word:'引き',rule:'2つの数の積から、2つの数の和を引き、さらに1を加えた数',f:(a,b)=>a*b-a-b+1,expr:(a,b)=>a+'×'+b+'−'+a+'−'+b+'+1'}];
+ const ERRORS=['same','consecutive','examples'];
+ register({
+  id:'original-odd-explanation-fix',label:'【新作・説明を直す】2つの奇数でつくる数・誤った説明（標準）',
+  references:[ref(2026,url26),ref(2025,url25)],
+  method:'Sさんの説明が「すべての奇数の組」を表していないこと（同じ文字・連続する奇数・例だけ）を見ぬき、2m+1、2n+1と別の文字で置き直して説明する。',
+  constraints:['先生問題の2つの奇数は3以上25以下で異なる','「和を加える」と「和を引く」の2種類','Sさんの誤りは3種類（同じ文字で表す・連続する奇数に限る・例だけで確かめる）'],
+  originalityChanges:['正しい説明を書くだけでなく、示された説明の誤りを見つけて直す','誤り方を毎回変える','題材は「積と和からつくる数」で、(a+1)(b+1)の形が隠れている'],verificationFamily:'activity_original_fix',
+  generate(H){
+   const task=H.task%2,v=H.R(0,1),F=ODD_FACTS[v],err=ERRORS[H.R(0,2)];let a=2*H.R(1,12)+1,b=2*H.R(1,12)+1;if(a===b)b+=2;if(a>b)[a,b]=[b,a];
+   const val=F.f(a,b),ex=F.f(3,5),s=F.sign;
+   const fs=frames({html:para('2つの奇数について、'+F.rule+'を考える。例えば、3と5のとき、'+F.expr(3,5)+'='+ex+'となる。')},null);
+   let sHtml,reason,sample=null;
+   if(err==='same'){const c=s>0?[4,8,4]:[4,0,0];sample=c;const body=s>0?'(2n+1)(2n+1)+(2n+1)+(2n+1)+1':'(2n+1)(2n+1)−(2n+1)−(2n+1)+1';sHtml='2つの奇数を2n+1、2n+1（nは整数）とする。<br>'+body+'='+poly([[c[0],'n²'],[c[1],'n'],[c[2],'']])+'='+(s>0?'4(n²+2n+1)':'4n²')+'<br>'+(s>0?'n²+2n+1':'n²')+'は整数だから、4の倍数である。';reason='2つの奇数を同じ文字nで表しているので、2つの奇数が等しい場合しか説明していない。';}
+   else if(err==='consecutive'){const c=s>0?[4,12,8]:[4,4,0];sample=c;const body=s>0?'(2n+1)(2n+3)+(2n+1)+(2n+3)+1':'(2n+1)(2n+3)−(2n+1)−(2n+3)+1';sHtml='2つの奇数を2n+1、2n+3（nは整数）とする。<br>'+body+'='+poly([[c[0],'n²'],[c[1],'n'],[c[2],'']])+'='+(s>0?'4(n²+3n+2)':'4(n²+n)')+'<br>'+(s>0?'n²+3n+2':'n²+n')+'は整数だから、4の倍数である。';reason='2n+1と2n+3は連続する2つの奇数なので、2つの奇数が連続する場合しか説明していない。';}
+   else{const pairs=[[3,7],[5,9],[7,11]];sHtml=pairs.map(([x,y])=>x+'と'+y+'のとき、'+F.expr(x,y)+'='+F.f(x,y)+'=4×'+F.f(x,y)/4).join('<br>')+'<br>どれも4の倍数だから、2つの奇数でつくったこの数は、いつも4の倍数である。';reason='いくつかの例で確かめただけで、すべての奇数の組について成り立つことを示していない。';}
+   fs.student={title:'生徒のグループが作った問題',html:para('生徒のグループは、［先生が示した問題］の数が「いつも4の倍数になる」と予想した。Sさんは、次のように説明した。')+'<div class="tokyo-student-explanation" data-role="student-explanation">'+para('【Sさんの説明】<br>'+sHtml)+'</div>'};
+   const proof='【誤りの理由】<br>'+reason+'<br>【正しい説明】<br>m、nを整数として、2つの奇数を2m+1、2n+1と表す。<br>'+(s>0?'(2m+1)(2n+1)+(2m+1)+(2n+1)+1<br>=4mn+2m+2n+1+2m+1+2n+1+1<br>=4mn+4m+4n+4<br>=4(mn+m+n+1)<br>mn+m+n+1は整数だから、4(mn+m+n+1)は4の倍数である。':'(2m+1)(2n+1)−(2m+1)−(2n+1)+1<br>=4mn+2m+2n+1−2m−1−2n−1+1<br>=4mn<br>mnは整数だから、4mnは4の倍数である。')+'<br>したがって、2つの奇数でつくったこの数は、いつも4の倍数になる。';
+   return {model:{task,variant:v,error:err,a,b,sign:s,studentCoefficients:sample,baseContext:'2つの奇数の積と和でつくる数について、誤った説明を見つけて正しく説明し直す。'},answer:task===0?{value:[val,1]}:{proof:true,error:err,reason},answerKind:task===0?'number':'proof',
+    questionHtml:task===0?'［先生が示した問題］で、2つの奇数が'+a+'と'+b+'のときの数を求めよ。':'［生徒のグループが作った問題］で、Sさんの説明は、予想が正しいことの説明になっていない。その理由を書け。また、m、nを整数として2つの奇数を2m+1、2n+1と表し、予想が正しいことを証明せよ。',
+    activityFrames:fs,drillContextHtml:context(fs,task),explanationHtml:task===0?F.expr(a,b)+'='+val+'。':proof,height:task===0?46:110};
+  },answerText:p=>p.model.task===0?String(p.answer.value[0]):'理由：'+p.answer.reason
+ });
+
+ /* 本の見開きのページ番号（予想を直す） */
+ register({
+  id:'original-book-pages-revise',label:'【新作・予想を直す】本の見開きのページ番号（発展）',
+  references:[ref(2025,url25),ref(2026,url26)],
+  method:'見開きの左が偶数2kと表せることを使う。予想が成り立たない例を確かめたうえで、正しい「あまり」を見つけ、4s(k+…)+rの形にして説明する。',
+  constraints:['横書きの本で、見開きの左のページは偶数、右は1大きい奇数','先生問題は見開き1つ（2ページ）の和','生徒問題は続けて開いた見開き2つまたは3つのページの和'],
+  originalityChanges:['成り立たない予想を、成り立つ形に直す','わる数とあまりを生徒が決める','見開きの数sで、あまりの求め方（12k+15=12(k+1)+3など）が変わる'],verificationFamily:'activity_original_book',
+  generate(H){
+   const task=H.task%2,k=H.R(6,90),sum=4*k+1,s=H.R(2,3),mod=4*s,total0=s*(2*s-1),rem=total0%mod,shift=(total0-rem)/mod,ck=H.R(3,40),pages=Array.from({length:2*s},(_,i)=>2*ck+i),cs=pages.reduce((x,y)=>x+y,0);
+   const fs=frames({html:para('横書きの本では、見開きの左のページの番号は偶数で、右のページの番号はそれより1大きい。例えば、左が20のとき右は21で、2ページの番号の和は41である。')+para('見開きの2ページの番号の和は、いつも4でわると1あまる数になる。')},{html:para('Sさんは「続けて開いた見開き'+s+'つ分、'+(2*s)+'ページの番号の和も、4でわると1あまる」と予想した。ところが、左のページが'+(2*ck)+'から始まるとき、'+pages.join('+')+'='+cs+'で、4でわると'+(cs%4)+'あまるので、この予想は正しくなかった。')+para('そこで生徒のグループは、'+(2*s)+'ページの番号の和を'+mod+'でわったときのあまりを調べることにした。')});
+   const sumExpr=pages.map((_,i)=>i===0?'2k':'(2k+'+i+')').join('+'),lin=mod+'k+'+total0;
+   const proof='最初の見開きの左のページの番号を2k（kは自然数）とすると、'+(2*s)+'ページの番号は2k、2k+1、…、2k+'+(2*s-1)+'と表せる。その和は<br>'+sumExpr+'<br>='+lin+(shift?'<br>='+mod+'(k+'+shift+')+'+rem:'')+'<br>'+(shift?'k+'+shift:'k')+'は整数だから、'+(shift?mod+'(k+'+shift+')':mod+'k')+'は'+mod+'の倍数であり、'+rem+'は'+mod+'より小さい。<br>したがって、'+(2*s)+'ページの番号の和を'+mod+'でわったあまりは、いつも'+rem+'である。';
+   return {model:{task,k,sum,s,mod,rem,ck,pages,counterSum:cs,baseContext:'本の見開きのページ番号の和について、成り立たない予想を正しい形に直して説明する。'},answer:task===0?{value:[2*k,1]}:{proof:true,divisor:mod,remainder:rem},answerKind:task===0?'number':'proof',
+    questionHtml:task===0?'［先生が示した問題］で、見開きの2ページの番号の和が'+sum+'のとき、左のページの番号を求めよ。':'［生徒のグループが作った問題］で、'+(2*s)+'ページの番号の和を'+mod+'でわったあまりを求めよ。また、最初の見開きの左のページの番号を2kとして、いつもそのあまりになることを証明せよ。',
+    activityFrames:fs,drillContextHtml:context(fs,task),explanationHtml:task===0?'左のページを2kとすると、和は2k+(2k+1)=4k+1。<br>4k+1='+sum+' より 4k='+(sum-1)+'、2k='+(2*k)+'。':proof,height:task===0?46:96};
+  },answerText:p=>p.model.task===0?String(p.answer.value[0]):'あまり '+p.answer.remainder+'（証明は解説を参照）'
+ });
 });
 
 /* Independent checks: rebuild each table, cut, sequence or number by brute force; never calls the generators. */
@@ -153,6 +232,29 @@
    for(let N=1010;N<=9999;N+=7){const A=Math.floor(N/100),B=N%100;if(B<10)continue;const M=B*100+A;ok((N-M)%99===0&&(N+M)%101===0&&(N-A-B)%99===0,'identity');}
    ok(m.sampleN===Number(String(m.sampleA)+String(m.sampleB))&&m.sampleM===Number(String(m.sampleB)+String(m.sampleA)),'sample numbers');
    ok(m.sampleValue===(m.diff?m.sampleN-m.sampleM:m.sampleN+m.sampleM)&&m.sampleValue>0&&m.sampleValue%(m.diff?99:101)===0,'sample value');ok(S.includes((m.diff?'N−M=':'N+M=')+m.sampleValue+'='+(m.diff?99:101)+'×'+m.sampleValue/(m.diff?99:101)),'printed sample');
+  }else if(p.verificationFamily==='activity_original_keypad'){
+   const K=[[7,8,9],[4,5,6],[1,2,3]],corners=[[0,0],[0,1],[1,1],[1,0]],read=(r,c,ord)=>Number(ord.map(i=>K[r+corners[i][0]][c+corners[i][1]]).join(''));
+   const ord=m.order,all=[];for(let r=0;r<2;r++)for(let c=0;c<2;c++)all.push({tl:K[r][c],v:read(r,c,ord)});
+   ok(all.every(x=>x.v%11===0),'multiple of 11');const twoDigit=[];for(let d=10;d<100;d++)if(all.every(x=>x.v%d===0))twoDigit.push(d);ok(twoDigit.length===1&&twoDigit[0]===11,'unique two-digit divisor');
+   const g2=(a,b)=>b?g2(b,a%b):a,v4=all.find(x=>x.tl===4).v,v5=all.find(x=>x.tl===5).v,both=[];for(let d=10;d<100;d++)if(v4%d===0&&v5%d===0)both.push(d);ok(both.length===1&&both[0]===11,'4 and 5 settle it');
+   if(m.task===0){const pos={7:[0,0],8:[0,1],4:[1,0],5:[1,1]}[m.tl];ok(val===read(pos[0],pos[1],[0,1,2,3]),'teacher value');}
+   const sp={7:[0,0],8:[0,1],4:[1,0],5:[1,1]}[m.sampleTl];ok(m.sample===read(sp[0],sp[1],ord)&&S.includes('と読んで'+m.sample+'となる'),'printed sample');
+   ok(!(ord.join()==='0,1,2,3'),'student differs from teacher');ok(T.includes('4521'),'teacher example');
+   if(m.task===1){ok(p.explanationHtml.includes(v4+'、5のときは'+v5),'printed gcd values');const cw=[0,1,2,3].map(x=>[0,1,-2,-3][ord[x]]).reduce((a,o)=>a*10+o,0);ok(p.explanationHtml.includes('=11(101x'+(cw/11>0?'+'+cw/11:cw/11<0?'−'+(-cw/11):'')+')'),'printed factor');}
+  }else if(p.verificationFamily==='activity_original_fix'){
+   const f=m.sign>0?(a,b)=>a*b+a+b+1:(a,b)=>a*b-a-b+1;
+   if(m.task===0)ok(val===f(m.a,m.b)&&m.a%2===1&&m.b%2===1&&m.a!==m.b,'teacher value');
+   for(let a=1;a<=41;a+=2)for(let b=1;b<=41;b+=2)ok(f(a,b)%4===0,'claim');
+   if(m.error!=='examples'){const g=m.error==='same'?n=>[2*n+1,2*n+1]:n=>[2*n+1,2*n+3],c=m.studentCoefficients;for(let n=-5;n<=5;n++){const [a,b]=g(n);ok(c[0]*n*n+c[1]*n+c[2]===f(a,b),'student expansion');}}
+   else for(const [a,b] of [[3,7],[5,9],[7,11]])ok(S.includes(f(a,b)+'=4×'+f(a,b)/4),'student examples');
+   const mn=(mm,nn)=>f(2*mm+1,2*nn+1);for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)ok(mn(x,y)===(m.sign>0?4*(x*y+x+y+1):4*x*y),'correct proof');
+   if(m.task===1)ok(p.explanationHtml.includes('【誤りの理由】')&&p.explanationHtml.includes('【正しい説明】'),'headings');
+   ok(T.includes('='+f(3,5)+'となる'),'teacher example');
+  }else if(p.verificationFamily==='activity_original_book'){
+   if(m.task===0)ok(val===2*m.k&&2*m.k+(2*m.k+1)===m.sum,'teacher value');
+   const n=2*m.s;for(let k=1;k<=200;k++){let t=0;for(let i=0;i<n;i++)t+=2*k+i;ok(t%(4*m.s)===m.rem&&t%4!==1,'remainder');}
+   ok(m.pages.reduce((a,b)=>a+b,0)===m.counterSum&&m.counterSum%4!==1&&S.includes('='+m.counterSum+'で、4でわると'+m.counterSum%4+'あまる'),'counterexample');
+   ok(T.includes('左が20のとき右は21で、2ページの番号の和は41'),'teacher example');
   }else ok(false,'unknown family');
   return {ok:errors.length===0,errors,checks};
  }
