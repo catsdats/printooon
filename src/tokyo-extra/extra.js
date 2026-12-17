@@ -6,7 +6,9 @@
  const ref1=(year,file)=>[{year,section:1,item:'問7の同系統応用（本型そのものの出題実績を意味しない）',url:U+file,diagramReviewed:true,solutionReviewed:true}];
  const DICE='ただし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。';
  /* ---- 確率：数え上げは検算と同じ関数で行う ---- */
+ const EQOK=(m,a,b)=>m.kind==='quad'?(a*a-4*b>=0&&Number.isInteger(Math.sqrt(a*a-4*b))):m.kind==='root'?(m.r*m.r-a*m.r+b===0):m.kind==='interx'?b%(a+m.c)===0:(a*b)%(a+m.c)===0;
  const COUNT={
+  'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
   'xt-prob-cards-replace':m=>{let y=0;for(const a of m.c)for(const b of m.c){const ok=m.kind==='lt'?a<b:m.kind==='mult3'?(a+b)%3===0:(a*b)%2===1;if(ok)y++}return [y,m.c.length*m.c.length]},
   'xt-prob-dice-point':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(m.kind==='hyp'?a*b===m.k:(m.kind==='below'?2*b<a+2*m.t:2*b>a+2*m.t))y++;return [y,36]},
   'xt-prob-two-bags':m=>{let y=0;for(const a of m.A)for(const b of m.B){const n=10*a+b;if(m.kind==='prime'?n>1&&[...Array(n).keys()].slice(2).every(d=>n%d):m.kind==='square'?Number.isInteger(Math.sqrt(a*b)):a%b===0)y++}return [y,m.A.length*m.B.length]},
@@ -28,6 +30,20 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-prob-dice-eq',label:'さいころの目を係数にした方程式',method:'36通りの (a, b) のそれぞれについて、解が条件に合うかを調べて数える。',year:2025,file:'math_mondai',gen(H){
+   const kind=['quad','root','interx','intery'][H.R(0,3)];const m={kind};if(kind==='root')m.r=H.R(1,3);if(kind==='interx'||kind==='intery')m.c=H.R(1,3);
+   const [y,n]=COUNT['xt-prob-dice-eq'](m),v=fr(y,n);if(y===0)return null;
+   const list=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))list.push('('+a+', '+b+')');
+   const ln='y = '+(m.c===1?'−':'−'+m.c)+'x + b';
+   const q=kind==='quad'?'x についての2次方程式 x² − ax + b = 0 の解がすべて整数になる確率を求めよ。'
+    :kind==='root'?'x についての2次方程式 x² − ax + b = 0 の解の1つが '+m.r+' になる確率を求めよ。'
+    :'2直線 y = ax と '+ln+' の交点の '+(kind==='interx'?'x':'y')+' 座標が整数になる確率を求めよ。';
+   const why=kind==='quad'?'解の公式より x = (a ± √(a² − 4b))/2。a² − 4b が 0 以上の平方数になれば、a と √(a² − 4b) の偶奇がそろうので解は整数になる。'
+    :kind==='root'?'x = '+m.r+' を代入すると '+(m.r*m.r)+' − '+(m.r===1?'':m.r)+'a + b = 0、つまり b = '+(m.r===1?'':m.r)+'a − '+(m.r*m.r)+' となる (a, b) を数える。'
+    :'ax = '+(m.c===1?'−':'−'+m.c)+'x + b より x = b/(a + '+m.c+')'+(kind==='interx'?'。b が a + '+m.c+' でわり切れればよい。':'、y = ab/(a + '+m.c+')。ab が a + '+m.c+' でわり切れればよい。');
+   const tail=y+'/36'+(v[1]===36?'':' = '+ft(v));
+   return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とするとき、'+q+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'条件に合う (a, b) は '+list.join('、')+' の'+y+'通り。目の出方は全部で36通りなので、確率は '+tail+'。'}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
