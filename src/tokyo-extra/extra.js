@@ -81,6 +81,7 @@
   'xt-data-range-median':m=>{const K=m.K.slice().sort((a,b)=>a-b),mx=K[K.length-1],mi=K[0];const md=v=>{v=v.slice().sort((a,b)=>a-b);const n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};const c=[mx-m.R,mi+m.R].filter(x=>md([...K,x])===m.M);return c.length===1?c[0]:null},
   'xt-data-quartile-pos':m=>{const N=m.N,h=Math.floor(N/2);if(h%2===0)return null;const q1=(h+1)/2,q3=N-h+q1;const pos=m.q===1?q1:q3;return m.from==='small'?pos:N+1-pos},
   'xt-data-mean-eq-median':m=>{const sol=[];for(let x=m.lo;x<=m.hi;x++){const v=[...m.v,x].sort((a,b)=>a-b);const S=v.reduce((a,b)=>a+b,0);if(S===7*v[3])sol.push(x)}return sol.length===1?sol[0]:NaN},
+  'xt-data-rep-order':m=>{const a=[...m.v].sort((p,q)=>p-q),n=a.length;const mean=a.reduce((p,q)=>p+q,0)/n,med=(a[n/2-1]+a[n/2])/2;const cnt={};a.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number);if(modes.length!==1)return 'NG';const r=[['平均値',mean],['中央値',med],['最頻値',modes[0]]];if(new Set(r.map(x=>x[1])).size<3)return 'NG';return r.sort((p,q)=>q[1]-p[1]).map(x=>x[0]).join('、')},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -425,6 +426,14 @@
     const sh=[...v];for(let i=sh.length-1;i>0;i--){const j=H.R(0,i);[sh[i],sh[j]]=[sh[j],sh[i]]}
     const ex='7個のデータの中央値は小さい方から4番目の値。x 以外を小さい順に並べると '+a.join('、')+' で、その和は '+S+'。x がどこに入るかで中央値が変わるので場合に分ける。'+cs.join('')+'よって x = '+x;
     return {model:m,questionHtml:who+'の'+what+'を調べたところ、次のようになった。<br>'+sh.join('、')+'、<i>x</i>'+(u?'（'+u+'）':'')+'<br>このデータの平均値と中央値が等しいとき、<i>x</i> の値を求めよ。ただし、<i>x</i> は '+lo+' 以上 '+hi+' 以下の整数とする。',answer:{value:x,text:String(x)},explanationHtml:ex}}
+   return null}},
+  {id:'xt-data-rep-order',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'平均値・中央値・最頻値の大小をくらべる',method:'平均値は合計 ÷ 個数、中央値は小さい順に並べたまん中（偶数個なら2つの平均）、最頻値はいちばん多く出てくる値。3つを求めてからくらべる。',year:2023,file:'math_mondai',gen(H){
+   const [who,what,u,lo,hi]=pick2(H,[['ある班の10人','1週間に図書室で借りた本の冊数','冊',0,9],['10人の生徒','10点満点の小テストの得点','点',0,10],['ある部の10人','1日の練習でシュートを決めた本数','本',0,12],['10人の生徒','1か月に映画館に行った回数','回',0,6]]);
+   for(let t=0;t<600;t++){const v=[];const md=H.R(lo,hi);v.push(md,md,md);while(v.length<10){const x=H.R(lo,hi);if(v.filter(y=>y===x).length<2&&x!==md)v.push(x)}
+    const m={v};const x=SOLVE['xt-data-rep-order'](m);if(x==='NG')continue;const a=[...v].sort((p,q)=>p-q);const S=a.reduce((p,q)=>p+q,0),mean=S/10,med=(a[4]+a[5])/2;if(Math.abs(mean-med)<0.5||Math.abs(mean-md)<0.5||Math.abs(med-md)<0.5)continue;if(!Number.isInteger(mean*10))continue;
+    const sh=[...v];for(let i=sh.length-1;i>0;i--){const j=H.R(0,i);[sh[i],sh[j]]=[sh[j],sh[i]]}
+    const ex='小さい順に並べると '+a.join('、')+'。平均値は '+S+' ÷ 10 = '+num(mean)+u+'。中央値は5番目と6番目の平均で ('+a[4]+' + '+a[5]+') ÷ 2 = '+num(med)+u+'。最頻値は3回出てくる '+md+u+'。大きい順に '+x+'。答え '+x;
+    return {model:m,questionHtml:who+'の'+what+'を調べたところ、次のようになった。<br>'+sh.join('、')+'（'+u+'）<br>このデータの平均値、中央値、最頻値を、値の大きい順に並べよ。',answer:{value:x,text:x},explanationHtml:ex}}
    return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
