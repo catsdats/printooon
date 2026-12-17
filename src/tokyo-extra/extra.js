@@ -12,16 +12,30 @@
   'xt-prob-coins-sum':m=>{let y=0;for(let s=0;s<8;s++){let t=0;m.coins.forEach((c,i)=>{if(s>>i&1)t+=c});if(m.ge?t>=m.t:t<=m.t)y++}return [y,8]},
   'xt-prob-dice-remainder':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if((m.swap?b%a:a%b)===m.r)y++;return [y,36]},
   'xt-prob-line-up':m=>{const P=[[]];for(let k=0;k<m.n;k++){const nx=[];for(const a of P)for(let v=0;v<m.n;v++)if(!a.includes(v))nx.push([...a,v]);P.splice(0,P.length,...nx)}let y=0;for(const a of P){const iA=a.indexOf(0),iB=a.indexOf(1),iC=a.indexOf(2);const ok=m.kind==='adj'?Math.abs(iA-iB)===1:m.kind==='gap1'?Math.abs(iA-iB)===2:m.kind==='ends'?(Math.min(iA,iB)===0&&Math.max(iA,iB)===m.n-1):m.kind==='notend'?(iA!==0&&iA!==m.n-1):(iA<iB&&iB<iC);if(ok)y++}return [y,P.length]},
+  'xt-prob-dice-max':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.f==='max'?Math.max(a,b):Math.min(a,b);if(m.cmp==='eq'?v===m.k:v>=m.k)y++}return [y,36]},
   'xt-prob-hexagon-walk':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const pos=(m.mode==='sum'?a+b:a*b)%6;if(pos===m.target)y++}return [y,36]}
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-median-class':m=>{const N=m.c.reduce((a,b)=>a+b,0);const pos=[N/2,N/2+1];const cls=v=>{let acc=0;for(let i=0;i<m.c.length;i++){acc+=m.c[i];if(acc>=v)return i}};const i=cls(pos[0]),j=cls(pos[1]);if(i!==j)return 'NG';const lab=i*m.w+m.u+'以上'+(i+1)*m.w+m.u+'未満';const mx=Math.max(...m.c);if(m.c.filter(v=>v===mx).length>1)return 'NG';const mode=m.c.indexOf(mx)*m.w+m.w/2;return '(1) '+lab+'の階級 (2) '+mode+m.u},
   'xt-data-relfreq-compare':m=>{const r=c=>c.slice(m.th).reduce((a,b)=>a+b,0)/c.reduce((a,b)=>a+b,0);return r(m.c1)>r(m.c2)?1:2},
   'xt-data-add-one':m=>m.mode==='median'?2*m.target-m.v[3]:8*m.target-m.v.reduce((x,y)=>x+y,0)
  };
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-median-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表の中央値の階級と最頻値',method:'累積度数で中央値の位置をさがし、度数がいちばん多い階級の階級値を最頻値とする。',year:2022,file:'02_mondai',gen(H){
+   const [what,u,w]=pick2(H,[['通学時間','分',10],['1週間の読書時間','分',30],['ハンドボール投げの記録','m',5]]);const N=[20,24,30,32][H.R(0,3)];
+   let c=null;for(let t=0;t<300&&!c;t++){const x=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);x[r<10?0:r<32?1:r<62?2:r<86?3:4]++}if(x.every(v=>v>0)&&SOLVE['xt-data-median-class']({c:x,w,u})!=='NG')c=x}if(!c)return null;
+   const m={c,w,u};const ans=SOLVE['xt-data-median-class'](m);const acc=[];c.reduce((a,b,i)=>(acc[i]=a+b),0);
+   const rows=c.map((v,i)=>'<tr><td>'+(i*w)+'以上 '+((i+1)*w)+'未満</td><td>'+v+'</td></tr>').join('');
+   return {model:m,questionHtml:'次の表は、ある中学校の'+N+'人の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>(1) 中央値がふくまれる階級を答えよ。<br>(2) 最頻値を求めよ。',
+    answer:{value:ans,text:ans},explanationHtml:'(1) '+N+'人なので、中央値は小さい方から'+(N/2)+'番目と'+(N/2+1)+'番目の値の平均。累積度数は '+acc.join('、')+' なので、どちらも同じ階級に入る。(2) 度数がいちばん多い階級の階級値が最頻値。答え '+ans}}},
+  {id:'xt-prob-dice-max',label:'2つの目の大きい方・小さい方',method:'6×6の表に、大きい方（小さい方）の目を書きこんで数える。',year:2023,file:'math_mondai',gen(H){
+   const f=H.R(0,1)?'max':'min',cmp=H.R(0,1)?'eq':'ge',k=H.R(2,5);const m={f,cmp,k};const [y,n]=COUNT['xt-prob-dice-max'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const W=f==='max'?'大きい方':'小さい方';
+   return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。出た2つの目の数のうち'+W+'の数（2つの目の数が同じときはその数）が '+k+(cmp==='eq'?' になる':' 以上になる')+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。表に'+W+'の数を書きこむと、'+k+(cmp==='eq'?'になる':'以上になる')+'のは'+y+'通り。よって確率は '+y+'/36 = '+ft(v)+'。'}}},
   {id:'xt-data-relfreq-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'人数のちがう2つの組を相対度数でくらべる',method:'度数ではなく、全体に対する割合（相対度数）でくらべる。',year:2022,file:'02_mondai',gen(H){
    const C=pick2(H,[['通学時間','分',10],['1日の家庭学習の時間','分',20],['ハンドボール投げの記録','m',5]]);const [what,u,w]=C;const N1=[20,25,40][H.R(0,2)];let N2;do{N2=[20,25,40,50][H.R(0,3)]}while(N2===N1);
    const mk=N=>{for(let t=0;t<200;t++){const c=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);c[r<12?0:r<35?1:r<65?2:r<88?3:4]++}if(c.every(v=>v>0))return c}return null};const c1=mk(N1),c2=mk(N2);if(!c1||!c2)return null;const th=H.R(2,3);
@@ -81,7 +95,7 @@
  }
  const verifier={check(p){
   const id=p.typeId||p.family||(p.model&&p.model.extraId),m=p.model||{};
-  if(SOLVE[id]){const x=SOLVE[id](m);const tail=id==='xt-data-relfreq-compare'?'答え '+x+'組':'= '+x;if(!Number.isFinite(x)||!p.answer||p.answer.value!==x||!(p.explanationHtml||'').endsWith(tail)||/undefined|NaN|Infinity/.test((p.questionHtml||'')+(p.explanationHtml||'')))throw Error(id+' answer mismatch '+x);return true;}
+  if(SOLVE[id]){const x=SOLVE[id](m);if(typeof x==='string'){if(x==='NG'||!p.answer||p.answer.text!==x||!(p.explanationHtml||'').endsWith('答え '+x)||/undefined|NaN|Infinity/.test((p.questionHtml||'')+(p.explanationHtml||'')))throw Error(id+' answer mismatch '+x);return true;}const tail=id==='xt-data-relfreq-compare'?'答え '+x+'組':'= '+x;if(!Number.isFinite(x)||!p.answer||p.answer.value!==x||!(p.explanationHtml||'').endsWith(tail)||/undefined|NaN|Infinity/.test((p.questionHtml||'')+(p.explanationHtml||'')))throw Error(id+' answer mismatch '+x);return true;}
   const f=COUNT[id];if(!f)throw Error('extra verifier missing '+id);
   const [y,n]=f(m);if(!(y>0&&y<=n))throw Error(id+' bad count');const v=fr(y,n);
   if(!p.answer||p.answer.value[0]!==v[0]||p.answer.value[1]!==v[1])throw Error(id+' answer mismatch '+ft(v));
