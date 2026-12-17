@@ -12,12 +12,14 @@ addVariants('t2_linf','draw',
   const co=dd===1?cf(n):(n<0?'−':'')+fr(Math.abs(n),dd);const eq=`${Y} = ${co}${X}${b?(b>0?' + ':' − ')+Math.abs(b):''}`;const lo=Math.min(yp,yq),hi=Math.max(yp,yq);
   return P(`一次関数 ${eq}（${mn(p)} ≦ ${X} ≦ ${mn(q)}）のグラフを右の図にかきなさい。また、${Y} の変域を求めなさい。`,`右の図、${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`,eqLines(`${X} = ${mn(p)} のとき ${Y} = ${mn(yp)}、${X} = ${mn(q)} のとき ${Y} = ${mn(yq)}`,`2点 (${mn(p)}, ${mn(yp)})、(${mn(q)}, ${mn(yq)}) を結ぶ線分をかく（両はしの点をふくむ）`,`傾きが${n>0?'正':'負'}なので、${Y} の変域は ${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`),{fig:f.svg(),afig:g.svg(),draw:1})});
 addVariants('t1_plane','sector',
- d=>{if(d!==2)return null;const a=pick([4,6,8,10,12]);const s=34;const f=new Fig();const A=V(0,0),B=V(0,s),C=V(s,s),D=V(s,0);
+ d=>{if(d!==2)return null;const a=pick([2,4,6,8,10,12,14,16,18,20]),peri=R(0,2)===0;const s=34;const f=new Fig();const A=V(0,0),B=V(0,s),C=V(s,s),D=V(s,0);
   f.path(`M${A.x} ${A.y} A${s} ${s} 0 0 1 ${C.x} ${C.y} A${s} ${s} 0 0 1 ${A.x} ${A.y}`,{fill:'#e6e6e6',w:0.45});f.poly([A,B,C,D],{w:0.45});
   f.text(V(-2.6,-2.4),'A',{size:3.3});f.text(V(-2.6,s+2.4),'B',{size:3.3});f.text(V(s+2.6,s+2.4),'C',{size:3.3});f.text(V(s+2.6,-2.4),'D',{size:3.3});f.side(B,C,a+'cm',A);
   const q=piCoef(a*a,4),h=a*a/2;
+  if(peri)return P(`右の図は、1辺${a}cmの正方形ABCDの中に、点B、Dをそれぞれ中心とし、半径${a}cmの円の一部をかいたものです。色のついた部分のまわりの長さを求めなさい。（円周率はπ）`,`${piCoef(a,1)} cm`,
+   eqLines(`色のついた部分のまわりは、半径${a}cm、中心角90°のおうぎ形の弧2つ分`,`弧1つ分 ＝ 2π × ${a} × ${fr(90,360)} = ${piCoef(a,2)}`,`まわりの長さ ＝ ${piCoef(a,2)} × 2 = ${piCoef(a,1)}（cm）`),{fig:f.svg()});
   return P(`右の図は、1辺${a}cmの正方形ABCDの中に、点B、Dをそれぞれ中心とし、半径${a}cmの円の一部をかいたものです。色のついた部分の面積を求めなさい。（円周率はπ）`,`(${piCoef(a*a,2)} − ${a*a}) cm${sup(2)}`,
-   eqLines(`対角線ACで2つに分けて考える`,`おうぎ形BAC ＝ π × ${a}${sup(2)} × ${fr(90,360)} = ${q}`,`△ABC ＝ ${a} × ${a} × ${fr(1,2)} = ${h}`,`半分の面積 ＝ ${q} − ${h}`,`色のついた部分 ＝ (${q} − ${h}) × 2 = ${piCoef(a*a,2)} − ${a*a}（cm${sup(2)}）`))});
+   eqLines(`対角線ACで2つに分けて考える`,`おうぎ形BAC ＝ π × ${a}${sup(2)} × ${fr(90,360)} = ${q}`,`△ABC ＝ ${a} × ${a} × ${fr(1,2)} = ${h}`,`半分の面積 ＝ ${q} − ${h}`,`色のついた部分 ＝ (${q} − ${h}) × 2 = ${piCoef(a*a,2)} − ${a*a}（cm${sup(2)}）`),{fig:f.svg()})});
 addVariants('t3_circ','angle',
  d=>{if(d!==1)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const a=R(20,48),b=R(20,48);const rest=360-2*a-2*b;if(rest<110)return null;const s1=R(55,rest-55);const s3=rest-s1;
   const tA=R(195,225);const tB=tA-s1,tC=tB-2*a,tD=tC-s3;const A=cp(tA),B=cp(tB),C=cp(tC),D=cp(tD);
