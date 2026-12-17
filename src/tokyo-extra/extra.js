@@ -34,6 +34,7 @@
   'xt-prob-dice-handicap':m=>{const sa=a=>m.kind==='add'?a+m.k:(a%2?2*a:a);let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const A=sa(a);if(m.ask==='win'?A>b:m.ask==='draw'?A===b:A<b)y++}return [y,36]},
   'xt-prob-dice-tri-sides':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const c=m.c;const tri=Math.abs(a-b)<c&&c<a+b;if(!tri)continue;if(m.kind==='any'||(m.kind==='iso'&&(a===b||a===c||b===c))||(m.kind==='equi'&&a===b&&b===c)||(m.kind==='scal'&&a!==b&&a!==c&&b!==c))y++}return [y,36]},
   'xt-prob-cards-three':m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=a+1;b<=m.N;b++)for(let c=b+1;c<=m.N;c++){n++;const S=a+b+c;if(m.kind==='even'?S%2===0:m.kind==='mul3'?S%3===0:m.kind==='max'?c===m.k:b===m.k)y++}return [y,n]},
+  'xt-prob-dice-decimal':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const P=m.swap?b:a,Q=m.swap?a:b,d=Q/gcd(P,Q);const ok=m.kind==='rep'?d%3===0:m.kind==='all'?d%3!==0:(d!==1&&d%3!==0);if(ok)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -275,6 +276,14 @@
    const askT={even:'取り出した3枚のカードに書かれた数の和が偶数になる',mul3:'取り出した3枚のカードに書かれた数の和が3の倍数になる',max:'取り出した3枚のカードに書かれた数のうち、いちばん大きい数が '+k+' になる',mid:'取り出した3枚のカードに書かれた数のうち、2番目に大きい数が '+k+' になる'}[kind];
    return {model:m,questionHtml:nums.join('、')+' の数字を1つずつ書いた '+N+' 枚のカードが袋に入っている。この袋から同時に3枚のカードを取り出すとき、'+askT+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'3枚の取り出し方は、'+all.join('、')+' の '+n+'通り。このうち条件にあてはまるのは '+hit.join('、')+' の '+y+'通り。よって確率は '+y+'/'+n+(v[0]===y&&v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-decimal',label:'さいころの目でつくる分数を小数で表す',method:'分数を約分したときの分母に2と5以外の素因数があるかどうかで、わり切れるかが決まる。分母の値ごとに数える。',year:2023,file:'math_mondai',gen(H){
+   const swap=H.R(0,1),kind=['fin','rep','all'][H.R(0,2)];const m={swap,kind};const [y,n]=COUNT['xt-prob-dice-decimal'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const [P,Q]=swap?['b','a']:['a','b'];
+   const per=[];for(let q=1;q<=6;q++){let c=0;for(let p=1;p<=6;p++){const d=q/gcd(p,q);if(kind==='rep'?d%3===0:kind==='all'?d%3!==0:(d!==1&&d%3!==0))c++}if(c)per.push(Q+' = '+q+' のとき'+c+'通り')}
+   const cond=kind==='rep'?'わり切れずに、限りなく続く小数になる':kind==='all'?'わり切れる（整数になる場合もふくめる）':'わり切れて、整数でない小数になる';
+   return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+P+'/'+Q+' の値を小数で表すと'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:P+'/'+Q+' を約分したときの分母が1なら整数、2・4・5のように2と5以外の素因数をもたないならわり切れる小数、3・6のように素因数3をもつなら限りなく続く小数になる。目の出方は36通りで、'+cond+'のは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
