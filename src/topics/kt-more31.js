@@ -21,9 +21,11 @@ addVariants('t2_linf','draw',
   return P(`次の方程式のグラフを右の図にかきなさい。<br>(1) ${Y} = ${mn(k)}　(2) ${mn(a)}${X} = ${mn(c)}`,'右の図',
    eqLines(`(1) ${X} がどんな値でも ${Y} = ${mn(k)} なので、点 (0, ${mn(k)}) を通り、${X} 軸に平行な直線`,`(2) ${X} = ${mn(c)} ÷ ${pn(a)} = ${mn(h)} なので、点 (${mn(h)}, 0) を通り、${Y} 軸に平行な直線`),{fig:f.svg(),afig:g.svg(),draw:1})});
 addVariants('t2_simword','speed',
- d=>{if(d!==0)return null;const a=pick([60,70,80]),b=pick([150,160,180,200,240]);const tw=R(5,15),tr=R(3,10);const x=a*tw,y=b*tr,D=x+y,T=tw+tr;const pl=pick([['家から駅まで','家を出て'],['家から図書館まで','家を出て'],['学校から公園まで','学校を出て']]);
-  return P(`${pl[0]}の道のりは${yen(D)}mです。${pl[1]}、はじめは分速${a}mで歩き、途中から分速${b}mで走ったところ、全部で${T}分かかりました。歩いた道のりと走った道のりをそれぞれ求めなさい。`,`歩いた道のり ${yen(x)}m、走った道のり ${yen(y)}m`,
-   eqLines(`歩いた道のりを ${X} m、走った道のりを ${Y} m とすると`,`${X} + ${Y} = ${D}　…①`,`${fr(1,a).replace('1',X)} + ${fr(1,b).replace('1',Y)} = ${T}　…②`,`② の両辺に ${a*b/gcd(a,b)} をかけて　${cf(b/gcd(a,b))}${X} + ${cf(a/gcd(a,b))}${Y} = ${T*a*b/gcd(a,b)}`,`① と組み合わせて解くと　${X} = ${x}、${Y} = ${y}`),{blanks:['歩いた道のり','走った道のり']})});
+ d=>{if(d!==0)return null;const v1=pick([10,12,14,15,16,18]),v2=pick([3,4,5]);const h1=pick([0.5,1,1.5,2]),h2=pick([0.5,1,1.5]);const x=v1*h1,y=v2*h2;if(!Number.isInteger(x)||!Number.isInteger(y))return null;const D=x+y,T=h1+h2;
+  const hm=t=>{const h=Math.floor(t),m=Math.round((t-h)*60);return (h?h+'時間':'')+(m?m+'分':'')};const L0=v1*v2/gcd(v1,v2)*(Number.isInteger(T)?1:2);const L=L0/gcd(gcd(L0/v1,L0/v2),L0*T);const Tt=Number.isInteger(T)?String(T):fr(2*T,2);
+  const pl=pick([['A町からB町まで','A町を出て'],['家からおじさんの家まで','家を出て'],['キャンプ場から駅まで','キャンプ場を出て']]);
+  return P(`${pl[0]}の道のりは${D}kmです。${pl[1]}、はじめは自転車で時速${v1}kmで進み、途中から時速${v2}kmで歩いたところ、全部で${hm(T)}かかりました。自転車で進んだ道のりと歩いた道のりをそれぞれ求めなさい。`,`自転車で進んだ道のり ${x}km、歩いた道のり ${y}km`,
+   eqLines(`自転車で進んだ道のりを ${X} km、歩いた道のりを ${Y} km とすると`,`${X} + ${Y} = ${D}　…①`,`${Number.isInteger(T)?'':hm(T)+' = '+Tt+' 時間なので　'}${fr(1,v1).replace('>1<','>'+X+'<')} + ${fr(1,v2).replace('>1<','>'+Y+'<')} = ${Tt}　…②`,`② の両辺に ${L} をかけて　${cf(L/v1)}${X} + ${cf(L/v2)}${Y} = ${L*T}`,`① と組み合わせて解くと　${X} = ${x}、${Y} = ${y}`),{blanks:['自転車で進んだ道のり','歩いた道のり']})});
 addVariants('t3_sim','para',
  d=>{if(d!==1)return null;let a,b,c,xx,ask;for(let i=0;i<200;i++){a=R(2,9);b=R(2,9);c=R(2,12);ask=R(0,1);if(a===b)continue;xx=ask?b*c/a:a*c/b;if(Number.isInteger(xx)&&xx!==c&&xx<=20)break;xx=null}if(!xx)return null;
   const f=new Fig();const g1=30*a/(a+b),g2=30*b/(a+b),y0=-15,y1=y0+g1,y2=y1+g2;const s1=-0.35,s2=0.42;const P1=y=>V(-14+s1*(y-y0),y),P2=y=>V(8+s2*(y-y0),y);

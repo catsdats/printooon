@@ -38,6 +38,7 @@
   'xt-prob-square-two-pieces':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%4;const ok=m.kind==='same'?r===0:m.kind==='opp'?r===2:r%2===1;if(ok)y++}return [y,36]},
   'xt-prob-dice-rect':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a*b,L=2*(a+b);if(m.kind==='gt'?S>L:m.kind==='eq'?S===L:S<L)y++}return [y,36]},
   'xt-prob-dice-median5':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=[...m.base,a,b].sort((p,q)=>p-q),S=v.reduce((p,q)=>p+q,0);if(m.kind==='med'?v[2]===m.k:S%5===0)y++}return [y,36]},
+  'xt-prob-lottery-order':m=>{let y=0;const N=m.n;for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===j)continue;const a=i<m.w,b=j<m.w;const ok=m.kind==='B'?b:m.kind==='Aonly'?a&&!b:m.kind==='one'?a!==b:(a||b);if(ok)y++}return [y,N*(N-1)]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -317,6 +318,17 @@
    const why=kind==='med'?'5人の得点を小さい順に並べたときの3番目の値が中央値である。':'平均値が整数になるのは、5人の得点の合計 '+(base[0]+base[1]+base[2])+' + a + b が5の倍数になるときである。';
    return {model:m,questionHtml:'5人でゲームをして、それぞれ1点から6点までのいずれかの得点をつける。3人の得点は '+base.join('点、')+'点であった。残りの2人の得点は、大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa点、小さいさいころの出た目の数をb点とする。このとき、'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}return null}},
+
+  {id:'xt-prob-lottery-order',label:'続けて引くくじの当たり方',method:'くじを1本ずつ区別して、Aの引き方とBの引き方の組をすべて数える。',year:2025,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const n=H.R(4,6),w=H.R(1,n-2);const kind=pick2(H,['B','Aonly','one','atleast']);const m={n,w,kind};const [y,N]=COUNT['xt-prob-lottery-order'](m);if(y===0||y===N)continue;const v=fr(y,N);
+   const L=[];for(let i=1;i<=w;i++)L.push('当'+i);for(let i=1;i<=n-w;i++)L.push('は'+i);
+   const cond=kind==='B'?'Bが当たりくじを引く':kind==='Aonly'?'Aだけが当たりくじを引く':kind==='one'?'2人のうち1人だけが当たりくじを引く':'少なくとも1人が当たりくじを引く';
+   let how;if(kind==='atleast'){const z=(n-w)*(n-w-1);how='2人ともはずれくじを引くのは '+(n-w)+' × '+(n-w-1)+' = '+z+'（通り）なので、少なくとも1人が当たりくじを引くのは '+N+' − '+z+' = '+y+'（通り）。';}
+   else if(kind==='B'){how='Bが当たりくじを引くのは、Aが当たりくじを引くとき '+w+' × '+(w-1)+' = '+(w*(w-1))+'（通り）、Aがはずれくじを引くとき '+(n-w)+' × '+w+' = '+((n-w)*w)+'（通り）で、合わせて'+y+'通り。';}
+   else if(kind==='Aonly'){how='Aが当たりくじを引き、Bがはずれくじを引くのは '+w+' × '+(n-w)+' = '+y+'（通り）。';}
+   else{how='Aだけが当たるのは '+w+' × '+(n-w)+' = '+(w*(n-w))+'（通り）、Bだけが当たるのは '+(n-w)+' × '+w+' = '+(w*(n-w))+'（通り）で、合わせて'+y+'通り。';}
+   return {model:m,questionHtml:'袋の中に、当たりくじが'+w+'本、はずれくじが'+(n-w)+'本、合わせて'+n+'本のくじが入っている。Aさんが先に1本引き、引いたくじを袋にもどさずに、続けてBさんが1本引く。このとき、'+cond+'確率を求めよ。ただし、どのくじが引かれることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'当たりくじを '+L.slice(0,w).join('、')+'、はずれくじを '+L.slice(w).join('、')+' と区別する。Aの引き方は'+n+'通り、そのそれぞれについてBの引き方は'+(n-1)+'通りなので、引き方は全部で '+n+' × '+(n-1)+' = '+N+'（通り）。'+how+'よって確率は '+y+'/'+N+(v[0]===y&&v[1]===N?'':' = '+ft(v))+'。'}}return null}},
 
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
