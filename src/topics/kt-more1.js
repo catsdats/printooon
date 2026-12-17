@@ -105,7 +105,7 @@ addVariants('t2_prob','balls',
   const evs=[['2回とも赤玉が出る',s=>c(s[0])==='赤'&&c(s[1])==='赤'],['1回目と2回目で色がちがう',s=>c(s[0])!==c(s[1])],['少なくとも1回は白玉が出る',s=>c(s[0])==='白'||c(s[1])==='白']];const [t,fn]=pick(evs);const ok=all.filter(fn);
   return P(`袋の中に赤玉${r}個と白玉${w}個が入っています。この袋から玉を1個取り出し、色を調べてから袋にもどし、もう一度玉を1個取り出します。${t}確率を求めなさい。`,fr(ok.length,all.length),`玉を ${bl.join('、')} と区別すると、もどすので取り出し方は ${bl.length} × ${bl.length} = ${all.length} 通り。${t}のは ${ok.length} 通り。確率は ${fr(ok.length,all.length)}`)});
 addVariants('t2_prob','choose',
- d=>{if(d!==1)return null;const H=['グー','チョキ','パー'];const win=(a,b)=>(a+1)%3===b;/* 0グー勝ちチョキ */const all=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)all.push([a,b]);const evs=[['Aが勝つ',s=>win(s[0],s[1])],['あいこになる',s=>s[0]===s[1]],['勝負が決まる',s=>s[0]!==s[1]]];const [t,fn]=pick(evs);const ok=all.filter(fn);
+ d=>{if(d!==1)return null;const H=['グー','チョキ','パー'];const win=(a,b)=>(a+1)%3===b;/* 0グー勝ちチョキ */const all=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)all.push([a,b]);const evs=[['Aが勝つ',s=>win(s[0],s[1])],['Aが負ける',s=>win(s[1],s[0])],['あいこになる',s=>s[0]===s[1]],['勝負が決まる',s=>s[0]!==s[1]],['Aが負けない',s=>!win(s[1],s[0])],['Aがグーを出して勝つ',s=>s[0]===0&&win(s[0],s[1])]];const [t,fn]=pick(evs);const ok=all.filter(fn);
   return P(`AとBの2人が1回じゃんけんをします。それぞれがグー、チョキ、パーを出すことは同様に確からしいとして、${t}確率を求めなさい。`,fr(ok.length,9),`2人の手の出し方は 3 × 3 = 9 通り。${t.replace(/る$/,'る')}のは ${ok.length} 通り。確率は ${fr(ok.length,9)}`)},
  d=>{if(d!==2)return null;const win=(a,b)=>(a+1)%3===b;const all=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)all.push([a,b,c]);
   const winners=s=>{const k=new Set(s);if(k.size!==2)return [];const [p,q]=[...k];const w=win(p,q)?p:q;return s.map((v,i)=>v===w?i:-1).filter(i=>i>=0)};
