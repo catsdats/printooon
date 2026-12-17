@@ -60,7 +60,7 @@ topic('t1_propg','中1','比例・反比例のグラフと利用','比',[
   else if(d===1){cases=shuffle([[2,3],[-3,2],[1,2],[-2,3],[3,4],[-1,3]]).slice(0,2)}
   else cases=[[pick([1,-1])*pick([2,3]),pick([3,4])].map((v,i)=>v),'inv'];
   const parts=[],ex=[];
-  if(cases[1]!=='inv'){cases.forEach(([n,dd],i)=>{plot(g,x=>n/dd*x,-6,6,{w:0.6});const ex2=dd===1?n:n;const lx=Math.min(6,6*dd/Math.abs(n))*0.9;g.text(vadd(g.T(V(lx,n/dd*lx)),V(3,0)),i?'(2)':'(1)',{size:3});parts.push(`(${i+1}) <i>y</i> = ${lin([n,dd],0)}`);ex.push(`(${i+1}) 原点と点 (${dd}, ${mn(n)}) を通る直線`)})}
+  if(cases[1]!=='inv'){cases.forEach(([n,dd],i)=>{plot(g,x=>n/dd*x,-6,6,{w:0.6});const ex2=dd===1?n:n;let lx=Math.min(6,6*dd/Math.abs(n))*0.9;if(i===1){const [n0,d0]=cases[0];const l0=Math.min(6,6*d0/Math.abs(n0))*0.9;if(Math.hypot(lx-l0,n/dd*lx-n0/d0*l0)<2.2)lx*=0.55}g.text(vadd(g.T(V(lx,n/dd*lx)),V(3,0)),i?'(2)':'(1)',{size:3});parts.push(`(${i+1}) <i>y</i> = ${lin([n,dd],0)}`);ex.push(`(${i+1}) 原点と点 (${dd}, ${mn(n)}) を通る直線`)})}
   else{const [n,dd]=cases[0];const k=pick([6,-6,12,-8,8]);plot(g,x=>n/dd*x,-6,6,{w:0.6});plot(g,x=>k/x,0.2,6.6,{w:0.6});plot(g,x=>k/x,-6.6,-0.2,{w:0.6});
    const pts=[];for(let x=-6;x<=6;x++)if(x&&k%x===0&&Math.abs(k/x)<=6){pts.push(`(${mn(x)}, ${mn(k/x)})`);g.dot(g.T(V(x,k/x)),{r:0.6})}
    parts.push(`(1) <i>y</i> = ${lin([n,dd],0)}`,`(2) <i>y</i> = ${k<0?'−':''}<span class="frac"><span class="top">${Math.abs(k)}</span><span class="bottom"><i>x</i></span></span>`);ex.push(`(1) 原点と点 (${dd}, ${mn(n)}) を通る直線`,`(2) 点 ${pts.join('、')} などを通るなめらかな曲線（2つに分かれる）`)}
