@@ -54,6 +54,7 @@
    if(m.task===0){const L2r=(P[0]-A[0])**2+(P[1]-A[1])**2+(P[2]-A[2])**2,L2=Math.round(L2r);if(Math.abs(L2-L2r)>1e-9)return 'NG';for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const q=L2/(k*k);return (q===1?String(k):(k===1?'':k)+'√'+q)+' cm'}return 'NG'}
    const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-A[0],P[1]-A[1],P[2]-A[2]];const V=Math.abs(u[0]*(v[1]*w[2]-v[2]*w[1])-u[1]*(v[0]*w[2]-v[2]*w[0])+u[2]*(v[0]*w[1]-v[1]*w[0]))/6;return toFr(V)+' cm³'},
   'xt-data-class-mean':m=>{let A=0,S=0;m.c.forEach((v,i)=>{if(i!==m.k){A+=(m.s0+i*m.w+m.w/2)*v;S+=v}});const vk=m.s0+m.k*m.w+m.w/2;const x=(m.M*S-A)/(vk-m.M);return Number.isInteger(Math.round(x*1e9)/1e9)?Math.round(x):NaN},
+  'xt-data-mean-median':m=>{const n=m.v.length+1;const a=m.M*n-m.v.reduce((p,q)=>p+q,0);const s=m.v.concat([a]).sort((p,q)=>p-q);return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -176,6 +177,16 @@
     const ex='表の各階級の階級値は、'+c.map((v,i)=>num(s0+i*w+w/2)).join('、')+'。（階級値）×（度数）の合計は '+terms.join(' + ')+' + '+num(vk)+'x = '+num(A2)+' + '+num(vk)+'x、度数の合計は '+S2+' + x。平均値が '+num(m.M)+u+' なので (' +num(A2)+' + '+num(vk)+'x) ÷ ('+S2+' + x) = '+num(m.M)+'。両辺に ('+S2+' + x) をかけて '+num(A2)+' + '+num(vk)+'x = '+num(m.M)+'('+S2+' + x)、'+(vk>m.M?num(Math.round((vk-m.M)*10)/10)+'x = '+num(Math.round((m.M*S2-A2)*10)/10):num(Math.round((m.M-vk)*10)/10)+'x = '+num(Math.round((A2-m.M*S2)*10)/10))+'。これを解くと x = '+x;
     return {model:m,questionHtml:'次の表は、ある中学校の生徒の'+what+'を調べ、度数分布表にまとめたものである。この度数分布表から平均値を求めると '+num(m.M)+u+' であった。表の <i>x</i> にあてはまる数を求めよ。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'</table>',
      answer:{value:x,text:String(x)},explanationHtml:ex};}
+   return null}},
+  {id:'xt-data-mean-median',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'平均値からわからない値を求めて中央値を答える',method:'（平均値）×（個数）で合計を求め、わかっている値の合計をひいてわからない値を出し、小さい順に並べて中央値を求める。',year:2023,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['10点満点の小テストの得点','点',2,10],['1週間に図書室で本を借りた回数','回',0,7],['ある日の家庭学習の時間','分',20,90],['1分間の上体起こしの回数','回',15,35]]);const step=u==='分'?5:1;
+   for(let t=0;t<400;t++){const n=[8,9,10][H.R(0,2)];const v=[];for(let i=0;i<n-1;i++)v.push(lo+step*H.R(0,(hi-lo)/step));const a=lo+step*H.R(0,(hi-lo)/step);const T=v.reduce((p,q)=>p+q,0)+a;if(T%n)continue;const M=T/n;
+    const m={v,M};const x=SOLVE['xt-data-mean-median'](m);const s=v.concat([a]).sort((p,q)=>p-q);if(new Set(s).size<n-3)continue;if(s.indexOf(a)===0||s.lastIndexOf(a)===n-1)continue;
+    const nm=['A','B','C','D','E','F','G','H','I','J'];const ki=H.R(0,n-1);const vals=v.slice(0,ki).concat(['<i>a</i>']).concat(v.slice(ki));
+    const tb='<table><tr><th>生徒</th>'+nm.slice(0,n).map(z=>'<th>'+z+'</th>').join('')+'</tr><tr><td>'+what.replace(/^.*?の/,'')+'（'+u+'）</td>'+vals.map(z=>'<td>'+z+'</td>').join('')+'</tr></table>';
+    const xs=num(x);const med=n%2?'小さい方から'+((n+1)/2)+'番目の値なので、中央値 = '+xs:'小さい方から'+(n/2)+'番目と'+(n/2+1)+'番目の値の平均で、('+s[n/2-1]+' + '+s[n/2]+') ÷ 2 = '+xs;
+    return {model:m,questionHtml:'次の表は、ある中学校の生徒'+n+'人の'+what+'を調べたものである。この'+n+'人の平均値は'+M+u+'であった。このとき、'+n+'人のデータの中央値を求めよ。ただし、表の <i>a</i> は、生徒'+nm[ki]+'の値を表している。'+tb,
+     answer:{value:x,text:xs},explanationHtml:n+'人の合計は '+M+' × '+n+' = '+T+'（'+u+'）。<i>a</i> 以外の'+(n-1)+'人の合計は '+(T-a)+'なので、<i>a</i> = '+T+' − '+(T-a)+' = '+a+'。データを小さい順に並べると '+s.join('、')+'。中央値は'+med}}
    return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
