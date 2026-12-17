@@ -49,6 +49,7 @@
   'xt-sp-pyramid-edge-point':m=>{const {a,h,m:mm,n}=m;const r=mm/(mm+n);const O=[a/2,a/2,h],A=[0,0,0],B=[a,0,0],C=[a,a,0],D=[0,a,0];const P=[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r];
    if(m.task===0){const L2r=(P[0]-A[0])**2+(P[1]-A[1])**2+(P[2]-A[2])**2,L2=Math.round(L2r);if(Math.abs(L2-L2r)>1e-9)return 'NG';for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const q=L2/(k*k);return (q===1?String(k):(k===1?'':k)+'√'+q)+' cm'}return 'NG'}
    const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],v=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-A[0],P[1]-A[1],P[2]-A[2]];const V=Math.abs(u[0]*(v[1]*w[2]-v[2]*w[1])-u[1]*(v[0]*w[2]-v[2]*w[0])+u[2]*(v[0]*w[1]-v[1]*w[0]))/6;return toFr(V)+' cm³'},
+  'xt-data-class-mean':m=>{let A=0,S=0;m.c.forEach((v,i)=>{if(i!==m.k){A+=(m.s0+i*m.w+m.w/2)*v;S+=v}});const vk=m.s0+m.k*m.w+m.w/2;const x=(m.M*S-A)/(vk-m.M);return Number.isInteger(Math.round(x*1e9)/1e9)?Math.round(x):NaN},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -130,6 +131,16 @@
    const tail=y+'/36'+(v[1]===36?'':' = '+ft(v));
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とするとき、'+q+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'条件に合う (a, b) は '+list.join('、')+' の'+y+'通り。目の出方は全部で36通りなので、確率は '+tail+'。'}}},
+  {id:'xt-data-class-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表の平均値からわからない度数を求める',method:'（階級値）×（度数）の合計 ÷ 度数の合計 が平均値になることから、わからない度数を x とおいて方程式をつくる。',year:2022,file:'02_mondai',gen(H){
+   const [what,u,w,s0]=pick2(H,[['通学時間','分',10,0],['1日の家庭学習の時間','分',20,0],['ハンドボール投げの記録','m',5,10],['1か月に読んだ本の冊数','冊',2,0]]);
+   for(let t=0;t<400;t++){const c=[H.R(1,5),H.R(2,9),H.R(3,11),H.R(2,9),H.R(1,5)];const k=H.R(0,4);let A=0,N=0;c.forEach((v,i)=>{A+=(s0+i*w+w/2)*v;N+=v});const M=A/N;if(Math.abs(M*10-Math.round(M*10))>1e-9)continue;const vk=s0+k*w+w/2;if(Math.abs(vk-M)<1e-9)continue;
+    const m={c:c.map((v,i)=>i===k?null:v),k,w,s0,M:Math.round(M*10)/10};const x=SOLVE['xt-data-class-mean'](m);if(x!==c[k])continue;
+    const rows=c.map((v,i)=>'<tr><td>'+(s0+i*w)+'以上 '+(s0+(i+1)*w)+'未満</td><td>'+(i===k?'<i>x</i>':v)+'</td></tr>').join('');
+    let A2=0,S2=0;const terms=[];c.forEach((v,i)=>{if(i!==k){const cv=s0+i*w+w/2;A2+=cv*v;S2+=v;terms.push(num(cv)+' × '+v)}});
+    const ex='表の各階級の階級値は、'+c.map((v,i)=>num(s0+i*w+w/2)).join('、')+'。（階級値）×（度数）の合計は '+terms.join(' + ')+' + '+num(vk)+'x = '+num(A2)+' + '+num(vk)+'x、度数の合計は '+S2+' + x。平均値が '+num(m.M)+u+' なので (' +num(A2)+' + '+num(vk)+'x) ÷ ('+S2+' + x) = '+num(m.M)+'。両辺に ('+S2+' + x) をかけて '+num(A2)+' + '+num(vk)+'x = '+num(m.M)+'('+S2+' + x)、'+(vk>m.M?num(Math.round((vk-m.M)*10)/10)+'x = '+num(Math.round((m.M*S2-A2)*10)/10):num(Math.round((m.M-vk)*10)/10)+'x = '+num(Math.round((A2-m.M*S2)*10)/10))+'。これを解くと x = '+x;
+    return {model:m,questionHtml:'次の表は、ある中学校の生徒の'+what+'を調べ、度数分布表にまとめたものである。この度数分布表から平均値を求めると '+num(m.M)+u+' であった。表の <i>x</i> にあてはまる数を求めよ。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'</table>',
+     answer:{value:x,text:String(x)},explanationHtml:ex};}
+   return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;

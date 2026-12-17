@@ -15,7 +15,7 @@ addVariants('t2_angle','triangle',
   return P(`右の図の△ABCで、点Pは∠Bの二等分線と、∠Cの外角∠ACDの二等分線の交点です。∠A = ${a}° のとき、∠x（∠BPC）の大きさを求めなさい。`,(a/2)+'°',eqLines(`∠ABC = 2●、∠ACD = 2○ とすると、△ABCの外角の性質より 2○ = ${a}° + 2●　→　○ = ${a/2}° + ●`,`△PBCの外角の性質より ∠PCD = ∠PBC + ∠x　→　○ = ● + ∠x`,`よって ∠x = ${a/2}°`),{fig:f.svg()})});
 addVariants('t2_angle','polygon',
  d=>{if(d!==1)return null;const n=R(5,16);const S=180*(n-2);
-  return P(`内角の和が${yen(S)}°である多角形は何角形ですか。`,`${n}角形`,eqLines(`${X}角形とすると 180 × (${X} − 2) = ${S}`,`${X} − 2 = ${n-2}`,`${X} = ${n}`))},
+  return P(`内角の和が${yen(S)}°である多角形は何角形ですか。`,`${KANJ(n)}角形`,eqLines(`${X}角形とすると 180 × (${X} − 2) = ${S}`,`${X} − 2 = ${n-2}`,`${X} = ${n}`))},
  d=>{if(d!==2)return null;const r=21;const pts=range(0,4).map(i=>degV(-90+72*i,r));const [A,B,C,D,E]=pts;const Pp=vint(A,C,B,D);const f=new Fig();f.poly(pts,{w:0.45}).seg(A,C).seg(B,D);['A','B','C','D','E'].forEach((n,i)=>f.lab(pts[i],n,V(0,0),3.3));f.lab(Pp,'P',vmid(A,B),3.2,{size:3.2});const k=R(0,1);
   if(k){f.ang(Pp,A,B,'x',{r:3.6});return P('右の図の五角形ABCDEは正五角形です。対角線ACとBDの交点をPとするとき、∠x（∠APB）の大きさを求めなさい。','72°',eqLines('正五角形の1つの内角は 180° × 3 ÷ 5 = 108°','△ABCは BA = BC の二等辺三角形なので ∠BAC = (180° − 108°) ÷ 2 = 36°','同じように ∠CBD = 36° なので ∠ABP = 108° − 36° = 72°','△ABPで ∠x = 180° − 36° − 72° = 72°'),{fig:f.svg()})}
   f.ang(Pp,B,C,'x',{r:3.6});return P('右の図の五角形ABCDEは正五角形です。対角線ACとBDの交点をPとするとき、∠x（∠BPC）の大きさを求めなさい。','108°',eqLines('正五角形の1つの内角は 180° × 3 ÷ 5 = 108°','△ABCは BA = BC の二等辺三角形なので ∠BCA = (180° − 108°) ÷ 2 = 36°','同じように △BCD で ∠CBD = 36°','△PBCで ∠x = 180° − 36° − 36° = 108°'),{fig:f.svg()})});
