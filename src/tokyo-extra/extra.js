@@ -11,6 +11,7 @@
  const EQOK=(m,a,b)=>m.kind==='quad'?(a*a-4*b>=0&&Number.isInteger(Math.sqrt(a*a-4*b))):m.kind==='root'?(m.r*m.r-a*m.r+b===0):m.kind==='interx'?b%(a+m.c)===0:(a*b)%(a+m.c)===0;
  const COUNT={
   'xt-prob-dice-root':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.mode==='div'?b/a:Math.sqrt(m.mode==='sum'?a+b:2*a*b);if(Number.isInteger(v)||Math.abs(v-Math.round(v))<1e-12)y++}return [y,36]},
+  'xt-prob-dice-gcd':m=>{const g=(a,b)=>b?g(b,a%b):a;let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=g(a,b),l=a*b/v;if(m.mode==='g1'?v===1:m.mode==='gk'?v===m.k:l===m.k)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -69,6 +70,13 @@
    const why=mode==='div'?'bがaでわりきれる組を数える。':mode==='sum'?'a + b は2から12までの整数なので、a + b が4か9になる組を数える。':'2ab が平方数になる組を数える。2ab は偶数なので、2ab = 4、16、36、64、… すなわち ab = 2、8、18、32、… になる組を考える。';
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+expr+' の値が整数になる確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'(a, b) で表すと、'+hits.join('、')+'の'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-gcd',label:'2つの目の最大公約数・最小公倍数',method:'6×6の表に、2つの目の最大公約数（最小公倍数）を書きこんで数える。',year:2024,file:'math_mondai',gen(H){
+   const mode=['g1','gk','lk'][H.R(0,2)];const k=mode==='gk'?[2,3][H.R(0,1)]:mode==='lk'?[6,12][H.R(0,1)]:0;const m={mode,k};const [y,n]=COUNT['xt-prob-dice-gcd'](m),v=fr(y,n);
+   const gg=(a,b)=>b?gg(b,a%b):a;const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const g0=gg(a,b),l=a*b/g0;if(mode==='g1'?g0===1:mode==='gk'?g0===k:l===k)hits.push('('+a+', '+b+')')}
+   const cond=mode==='g1'?'aとbの最大公約数が1になる':mode==='gk'?'aとbの最大公約数が'+k+'になる':'aとbの最小公倍数が'+k+'になる';
+   const why=mode==='g1'?'最大公約数が1になるのは、aとbが1以外の公約数をもたない組。':mode==='gk'?'aとbがどちらも'+k+'の倍数で、'+k+'より大きい公約数をもたない組を数える。':'aとbがどちらも'+k+'の約数で、最小公倍数がちょうど'+k+'になる組を表で数える。';
+   return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+cond+'確率を求めよ。ただし、aとbが同じ数のときは、その数を最大公約数、最小公倍数とする。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'（a, b）で表すと、'+hits.join('、')+'の'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}

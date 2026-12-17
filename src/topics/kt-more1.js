@@ -89,8 +89,8 @@ addVariants('t3_quadword','land',
 /* --- 中2 確率 --- */
 const pairs2=(arr)=>{const o=[];for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)o.push([arr[i],arr[j]]);return o};
 addVariants('t2_prob','dice',
- d=>{if(d!==0)return null;const evs=[['偶数の目',v=>v%2===0],['3の倍数の目',v=>v%3===0],['5以上の目',v=>v>=5],['4以下の目',v=>v<=4],['素数の目',v=>[2,3,5].includes(v)],['6の約数の目',v=>6%v===0]];const [t,fn]=pick(evs);const ok=range(1,6).filter(fn);
-  return P(`1つのさいころを投げるとき、${t}が出る確率を求めなさい。`,fr(ok.length,6),`目の出方は全部で6通り。${t}は ${ok.join('、')} の ${ok.length} 通り。確率は ${fr(ok.length,6)}`)},
+ d=>{if(d!==0)return null;const evs=[['偶数の目',v=>v%2===0],['3の倍数の目',v=>v%3===0],['5以上の目',v=>v>=5],['4以下の目',v=>v<=4],['素数の目',v=>[2,3,5].includes(v)],['6の約数の目',v=>6%v===0],['奇数の目',v=>v%2===1],['3の倍数でない目',v=>v%3!==0],['2以下の目',v=>v<=2],['4の約数の目',v=>4%v===0]];const [t,fn]=pick(evs);const ok=range(1,6).filter(fn);const g=gcd(ok.length,6);
+  return P(`1つのさいころを投げるとき、${t}が出る確率を求めなさい。`,fr(ok.length,6),`目の出方は全部で6通りで、どの目が出ることも同様に確からしい。${t}は ${ok.join('、')} の ${ok.length} 通り。確率は ${g>1?'<span class="frac"><span class="top">'+ok.length+'</span><span class="bottom">6</span></span> = ':''}${fr(ok.length,6)}`)},
  d=>{if(d!==1)return null;const all=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)all.push([a,b]);const k1=R(8,11),k2=pick([10,12,15,18]),k3=R(5,9),k4=R(2,3);const evs=[['異なる目が出る',s=>s[0]!==s[1],'異なる目が出る'],[`出る目の数の和が${k1}以上になる`,s=>s[0]+s[1]>=k1,`和が${k1}以上になる`],[`出る目の数の積が${k2}以上になる`,s=>s[0]*s[1]>=k2,`積が${k2}以上になる`],['大きいさいころの目が小さいさいころの目より大きくなる',s=>s[0]>s[1],'大きいさいころの目の方が大きくなる'],[`出る目の数の和が${k3}になる`,s=>s[0]+s[1]===k3,`和が${k3}になる`],[`出る目の数の差が${k4}になる`,s=>Math.abs(s[0]-s[1])===k4,`差が${k4}になる`],['出る目の数の積が奇数になる',s=>(s[0]*s[1])%2===1,'積が奇数になる']];const [t,fn,lb]=pick(evs);const ok=all.filter(fn);
   return P(`大小2つのさいころを同時に投げるとき、${t}確率を求めなさい。`,fr(ok.length,36),`目の出方は全部で36通り。${lb}のは ${ok.length} 通り${t.startsWith('異なる')?'（同じ目は6通りなので 36 − 6 = 30 通り）':''}。確率は ${fr(ok.length,36)}`)});
 addVariants('t2_prob','cards',
