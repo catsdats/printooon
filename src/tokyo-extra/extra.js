@@ -7,6 +7,7 @@
  const DICE='ただし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。';
  /* ---- 確率：数え上げは検算と同じ関数で行う ---- */
  const COUNT={
+  'xt-prob-cards-replace':m=>{let y=0;for(const a of m.c)for(const b of m.c){const ok=m.kind==='lt'?a<b:m.kind==='mult3'?(a+b)%3===0:(a*b)%2===1;if(ok)y++}return [y,m.c.length*m.c.length]},
   'xt-prob-dice-point':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(m.kind==='hyp'?a*b===m.k:(m.kind==='below'?2*b<a+2*m.t:2*b>a+2*m.t))y++;return [y,36]},
   'xt-prob-two-bags':m=>{let y=0;for(const a of m.A)for(const b of m.B){const n=10*a+b;if(m.kind==='prime'?n>1&&[...Array(n).keys()].slice(2).every(d=>n%d):m.kind==='square'?Number.isInteger(Math.sqrt(a*b)):a%b===0)y++}return [y,m.A.length*m.B.length]},
   'xt-prob-coins-sum':m=>{let y=0;for(let s=0;s<8;s++){let t=0;m.coins.forEach((c,i)=>{if(s>>i&1)t+=c});if(m.ge?t>=m.t:t<=m.t)y++}return [y,8]},
@@ -18,6 +19,7 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-combined-mean':m=>m.mode==='whole'?(m.n1*m.a1+m.n2*m.a2)/(m.n1+m.n2):((m.n1+m.n2)*m.M-m.n1*m.a1)/m.n2,
   'xt-data-correction':m=>{const a=m.v.slice(),b=m.v.slice();b[m.i]=m.to;const st=x=>{const s=x.slice().sort((p,q)=>p-q),n=s.length;return {mean:s.reduce((p,q)=>p+q,0)/n,med:n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,rng:s[n-1]-s[0]}};const A=st(a),B=st(b);const keep=[['平均値','mean'],['中央値','med'],['範囲','rng']].filter(([,k])=>A[k]===B[k]).map(([w])=>w);return keep.length?keep.join('、'):'NG'},
   'xt-data-median-class':m=>{const N=m.c.reduce((a,b)=>a+b,0);const pos=[N/2,N/2+1];const cls=v=>{let acc=0;for(let i=0;i<m.c.length;i++){acc+=m.c[i];if(acc>=v)return i}};const i=cls(pos[0]),j=cls(pos[1]);if(i!==j)return 'NG';const lab=i*m.w+m.u+'以上'+(i+1)*m.w+m.u+'未満';const mx=Math.max(...m.c);if(m.c.filter(v=>v===mx).length>1)return 'NG';const mode=m.c.indexOf(mx)*m.w+m.w/2;return '(1) '+lab+'の階級 (2) '+mode+m.u},
   'xt-data-relfreq-compare':m=>{const r=c=>c.slice(m.th).reduce((a,b)=>a+b,0)/c.reduce((a,b)=>a+b,0);return r(m.c1)>r(m.c2)?1:2},
@@ -26,6 +28,25 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
+   const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
+   const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
+   let n1,n2,a1,a2,x,m=null;
+   for(let t=0;t<400&&!m;t++){n1=H.R(15,35);n2=H.R(15,35);if(n1===n2)continue;const A1=H.R(lo,hi),Xi=H.R(lo+3,hi-3);const r=(n1+n2)*Xi-n1*A1;if(r%n2)continue;const A2=r/n2;if(A2<lo||A2>hi||A2===A1||A2===Xi)continue;if(u==='冊'&&((n1*A1)%10||(n2*A2)%10))continue;
+    a1=A1/sc;a2=A2/sc;const M=Xi/sc;const mm=mode==='whole'?{mode,n1,a1,n2,a2}:{mode,n1,a1,n2,M};const v=SOLVE['xt-data-combined-mean'](mm);if(String(v)!==String(mode==='whole'?M:a2))continue;m=mm;x=v;}
+   if(!m)return null;
+   const N=n1+n2,S1=Math.round(n1*a1*sc)/sc;
+   const q=mode==='whole'?'ある中学校で、1組'+n1+'人と2組'+n2+'人の'+what+'を調べた。1組の平均値は '+num(a1)+u+'、2組の平均値は '+num(a2)+u+' であった。1組と2組を合わせた'+N+'人の平均値を求めよ。'
+    :'ある中学校で、1組'+n1+'人と2組'+n2+'人の'+what+'を調べた。1組の平均値は '+num(a1)+u+' で、1組と2組を合わせた'+N+'人の平均値は '+num(m.M)+u+' であった。2組の平均値を求めよ。';
+   const S2=Math.round(n2*(mode==='whole'?a2:x)*sc)/sc,T=Math.round((S1+S2)*sc)/sc;
+   const ex=mode==='whole'?'1組の合計は '+n1+' × '+num(a1)+' = '+num(S1)+'、2組の合計は '+n2+' × '+num(a2)+' = '+num(S2)+'。合わせた合計は '+num(T)+' なので、平均値は '+num(T)+' ÷ '+N+' = '+x
+    :'合わせた'+N+'人の合計は '+N+' × '+num(m.M)+' = '+num(T)+'、1組の合計は '+n1+' × '+num(a1)+' = '+num(S1)+'。2組の合計は '+num(T)+' − '+num(S1)+' = '+num(S2)+' なので、2組の平均値は '+num(S2)+' ÷ '+n2+' = '+x;
+   return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}},
+  {id:'xt-prob-cards-replace',label:'カードを1枚ひいてもどし、もう1枚ひく',method:'1回目と2回目のカードの組を表にして、全部の組と条件に合う組を数える。',year:2024,file:'math_mondai',gen(H){
+   const c=[[1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[1,3,4,6,7]][H.R(0,3)];const kind=['lt','mult3','odd'][H.R(0,2)];const m={c,kind};const [y,n]=COUNT['xt-prob-cards-replace'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond={lt:'1回目にひいたカードの数より2回目にひいたカードの数の方が大きくなる',mult3:'1回目と2回目にひいたカードの数の和が3の倍数になる',odd:'1回目と2回目にひいたカードの数の積が奇数になる'}[kind];
+   return {model:m,questionHtml:''+c.join('、')+' の数が1つずつ書かれた'+c.length+'枚のカードが袋に入っている。この袋からカードを1枚取り出して数を確かめ、袋にもどしてから、もう一度カードを1枚取り出す。このとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'カードをもどすので、2回の取り出し方は全部で '+c.length+' × '+c.length+' = '+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+' = '+ft(v)+'。'}}},
   {id:'xt-data-correction',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'データを1つ訂正したときの代表値',method:'訂正の前後で、平均値（合計）、中央値（真ん中の位置）、範囲（最大値と最小値）を順に調べる。',year:2024,file:'math_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室を利用した回数','回'],['1分間の脈拍数から60をひいた値',''],['ある1日に受け取ったメールの件数','件'],['小テストの得点','点']].filter(x=>x[1]));
    const n=[7,9][H.R(0,1)];const v=[];for(let i=0;i<n;i++)v.push(H.R(2,20));v.sort((a,b)=>a-b);if(new Set(v).size<n-1)return null;const i=H.R(0,n-1);let to;do{to=H.R(1,22)}while(to===v[i]);
