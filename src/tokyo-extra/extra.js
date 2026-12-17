@@ -11,14 +11,30 @@
   'xt-prob-two-bags':m=>{let y=0;for(const a of m.A)for(const b of m.B){const n=10*a+b;if(m.kind==='prime'?n>1&&[...Array(n).keys()].slice(2).every(d=>n%d):m.kind==='square'?Number.isInteger(Math.sqrt(a*b)):a%b===0)y++}return [y,m.A.length*m.B.length]},
   'xt-prob-coins-sum':m=>{let y=0;for(let s=0;s<8;s++){let t=0;m.coins.forEach((c,i)=>{if(s>>i&1)t+=c});if(m.ge?t>=m.t:t<=m.t)y++}return [y,8]},
   'xt-prob-dice-remainder':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if((m.swap?b%a:a%b)===m.r)y++;return [y,36]},
+  'xt-prob-line-up':m=>{const P=[[]];for(let k=0;k<m.n;k++){const nx=[];for(const a of P)for(let v=0;v<m.n;v++)if(!a.includes(v))nx.push([...a,v]);P.splice(0,P.length,...nx)}let y=0;for(const a of P){const iA=a.indexOf(0),iB=a.indexOf(1),iC=a.indexOf(2);const ok=m.kind==='adj'?Math.abs(iA-iB)===1:m.kind==='gap1'?Math.abs(iA-iB)===2:m.kind==='ends'?(Math.min(iA,iB)===0&&Math.max(iA,iB)===m.n-1):m.kind==='notend'?(iA!==0&&iA!==m.n-1):(iA<iB&&iB<iC);if(ok)y++}return [y,P.length]},
   'xt-prob-hexagon-walk':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const pos=(m.mode==='sum'?a+b:a*b)%6;if(pos===m.target)y++}return [y,36]}
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-relfreq-compare':m=>{const r=c=>c.slice(m.th).reduce((a,b)=>a+b,0)/c.reduce((a,b)=>a+b,0);return r(m.c1)>r(m.c2)?1:2},
   'xt-data-add-one':m=>m.mode==='median'?2*m.target-m.v[3]:8*m.target-m.v.reduce((x,y)=>x+y,0)
  };
+ const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-relfreq-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'人数のちがう2つの組を相対度数でくらべる',method:'度数ではなく、全体に対する割合（相対度数）でくらべる。',year:2022,file:'02_mondai',gen(H){
+   const C=pick2(H,[['通学時間','分',10],['1日の家庭学習の時間','分',20],['ハンドボール投げの記録','m',5]]);const [what,u,w]=C;const N1=[20,25,40][H.R(0,2)];let N2;do{N2=[20,25,40,50][H.R(0,3)]}while(N2===N1);
+   const mk=N=>{for(let t=0;t<200;t++){const c=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);c[r<12?0:r<35?1:r<65?2:r<88?3:4]++}if(c.every(v=>v>0))return c}return null};const c1=mk(N1),c2=mk(N2);if(!c1||!c2)return null;const th=H.R(2,3);
+   const s1=c1.slice(th).reduce((a,b)=>a+b,0),s2=c2.slice(th).reduce((a,b)=>a+b,0);const r1=s1/N1,r2=s2/N2;if(Math.abs(r1-r2)<0.04)return null;if((s1>s2)===(r1>r2))return null;
+   const m={c1,c2,th};const ans=SOLVE['xt-data-relfreq-compare'](m);const f2=v=>v.toFixed(2);const lo=th*w;
+   const rows=[0,1,2,3,4].map(i=>'<tr><td>'+(i*w)+'以上 '+((i+1)*w)+'未満</td><td>'+c1[i]+'</td><td>'+c2[i]+'</td></tr>').join('');
+   return {model:m,questionHtml:'次の表は、ある中学校の1組と2組の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>1組（人）</th><th>2組（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N1+'</td><td>'+N2+'</td></tr></table>'+what+'が'+lo+u+'以上の生徒の割合が大きいのは、1組と2組のどちらか答えよ。',
+    answer:{value:ans,text:ans+'組'},explanationHtml:'人数がちがうので、度数ではなく相対度数でくらべる。'+lo+u+'以上の生徒は、1組が'+s1+'人で '+s1+'÷'+N1+'='+f2(r1)+'、2組が'+s2+'人で '+s2+'÷'+N2+'='+f2(r2)+'。人数だけを見ると'+(s1>s2?'1組':'2組')+'の方が多いが、割合が大きいのは'+ans+'組。答え '+ans+'組'}}},
+  {id:'xt-prob-line-up',label:'くじで決める横一列の並び方',method:'並び方をすべて数え、条件に合うものを数える（となり合う2人はひとまとまりと考えてもよい）。',year:2024,file:'math_mondai',gen(H){
+   const n=H.R(4,5),kind=['adj','gap1','ends','notend','order'][H.R(0,4)];if(n===5&&kind==='order')return null;const m={n,kind};const [y,N]=COUNT['xt-prob-line-up'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const names='ABCDE'.slice(0,n).split('').join('、');const cond={adj:'AとBがとなり合う',gap1:'AとBの間にちょうど1人がいる',ends:'AとBが両はしにいる',notend:'Aがどちらのはしにもいない',order:'左から見て、A、B、Cがこの順に並ぶ（間にほかの人がいてもよい）'}[kind];
+   return {model:m,questionHtml:names+'の'+n+'人が、くじで順番を決めて横一列に並ぶ。'+cond+'確率を求めよ。ただし、どの並び方になることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:n+'人の並び方は全部で'+N+'通り。そのうち'+cond+'並び方は'+y+'通り。よって確率は '+y+'/'+N+' = '+ft(v)+'。'}}},
   {id:'xt-data-add-one',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1つ加えたデータと代表値',method:'加えた値を x とし、並べ替えたときの位置や合計から x の式をつくる。',year:2022,file:'02_mondai',gen(H){
    const C=[['7人の生徒が先週、家で読書をした時間','分',20,95],['ある売店で7日間に売れ残ったおにぎりの個数','個',3,30],['7人の生徒が1か月に図書室で借りた本の冊数','冊',1,16],['7人の生徒が1分間にとんだ縄とびの回数','回',60,150],['7人の生徒の家から学校まで歩いてかかる時間','分',4,28]][H.R(0,4)];
    const [ctx,u,lo,hi]=C;const v=[];for(let i=0;i<7;i++)v.push(H.R(lo,hi));v.sort((a,b)=>a-b);if(new Set(v).size<6)return null;
@@ -65,7 +81,7 @@
  }
  const verifier={check(p){
   const id=p.typeId||p.family||(p.model&&p.model.extraId),m=p.model||{};
-  if(SOLVE[id]){const x=SOLVE[id](m);if(!Number.isFinite(x)||!p.answer||p.answer.value!==x||!(p.explanationHtml||'').endsWith('= '+x)||/undefined|NaN|Infinity/.test((p.questionHtml||'')+(p.explanationHtml||'')))throw Error(id+' answer mismatch '+x);return true;}
+  if(SOLVE[id]){const x=SOLVE[id](m);const tail=id==='xt-data-relfreq-compare'?'答え '+x+'組':'= '+x;if(!Number.isFinite(x)||!p.answer||p.answer.value!==x||!(p.explanationHtml||'').endsWith(tail)||/undefined|NaN|Infinity/.test((p.questionHtml||'')+(p.explanationHtml||'')))throw Error(id+' answer mismatch '+x);return true;}
   const f=COUNT[id];if(!f)throw Error('extra verifier missing '+id);
   const [y,n]=f(m);if(!(y>0&&y<=n))throw Error(id+' bad count');const v=fr(y,n);
   if(!p.answer||p.answer.value[0]!==v[0]||p.answer.value[1]!==v[1])throw Error(id+' answer mismatch '+ft(v));
