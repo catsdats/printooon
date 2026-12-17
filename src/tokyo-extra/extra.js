@@ -77,6 +77,7 @@
   'xt-data-fix-record':m=>{const w=m.v.slice().sort((a,b)=>a-b);return m.mode==='median'?w[4]:w.reduce((a,b)=>a+b,0)/9},
   'xt-data-merge-median':m=>{const w=[...m.A,...m.B].sort((a,b)=>a-b),n=w.length;return n%2?w[(n-1)/2]:(w[n/2-1]+w[n/2])/2},
   'xt-data-range-median':m=>{const K=m.K.slice().sort((a,b)=>a-b),mx=K[K.length-1],mi=K[0];const md=v=>{v=v.slice().sort((a,b)=>a-b);const n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};const c=[mx-m.R,mi+m.R].filter(x=>md([...K,x])===m.M);return c.length===1?c[0]:null},
+  'xt-data-quartile-pos':m=>{const N=m.N,h=Math.floor(N/2);if(h%2===0)return null;const q1=(h+1)/2,q3=N-h+q1;const pos=m.q===1?q1:q3;return m.from==='small'?pos:N+1-pos},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -386,6 +387,15 @@
     +'最大のとき <i>x</i> = '+mi+' + '+R+' = '+(mi+R)+' で、小さい順に '+hi1.join('、')+'。中央値は ('+hi1[3]+' + '+hi1[4]+') ÷ 2 = '+num(M2)+'<br>'
     +'中央値が '+num(M)+u+' になるのは'+(top?'最大':'最小')+'のときだから、<i>x</i> = '+x;
    return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}},
+  {id:'xt-data-quartile-pos',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'四分位数がデータの何番目の値かを求める',method:'まず中央値で前半と後半に分け、それぞれの半分の中央値の位置を数える。大きい方から数えるときは 全体の個数 + 1 − 小さい方からの順番。',year:2024,file:'math_mondai',gen(H){
+   const [who,what]=pick2(H,[['ある中学校の3年生','ハンドボール投げの記録'],['ある市の図書館','1日の利用者数'],['ある学年の生徒','1か月の読書時間'],['ある陸上部の部員','50m走の記録'],['ある店','1日の来店者数']]);
+   let N;do{N=H.R(14,47)}while(Math.floor(N/2)%2===0);const q=[1,3][H.R(0,1)],from=['small','large'][H.R(0,1)];const m={N,q,from};const x=SOLVE['xt-data-quartile-pos'](m);if(!x)return null;
+   const h=Math.floor(N/2),q1=(h+1)/2,q3=N-h+q1;const unit=who.includes('図書館')||who.includes('店')?'日分':'人分';
+   const half=N%2?'中央値は小さい方から '+((N+1)/2)+' 番目の値なので、前半は 1〜'+h+' 番目、後半は '+(h+2)+'〜'+N+' 番目の '+h+' 個ずつ。':'中央値は '+h+' 番目と '+(h+1)+' 番目の値の平均なので、前半は 1〜'+h+' 番目、後半は '+(h+1)+'〜'+N+' 番目の '+h+' 個ずつ。';
+   const st=N%2?h+1:h;const qt=q===1?'第1四分位数は前半 '+h+' 個の中央値なので、小さい方から ('+h+' + 1) ÷ 2 = '+q1:'第3四分位数は後半 '+h+' 個の中央値なので、小さい方から '+st+' + ('+h+' + 1) ÷ 2 = '+q3;
+   const ask=(q===1?'第1四分位数':'第3四分位数')+'は、'+(from==='small'?'小さい方':'大きい方')+'から数えて何番目の値か。';
+   const ex=half+qt+(from==='small'?'':' 番目。大きい方から数えると '+N+' + 1 − '+(q===1?q1:q3)+' = '+x);
+   return {model:m,questionHtml:who+'の'+what+'を'+N+unit+'集め、小さい順に並べた。このデータの'+ask,answer:{value:x,text:x+'番目'},explanationHtml:ex}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
