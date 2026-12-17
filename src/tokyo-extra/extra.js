@@ -10,6 +10,7 @@
  /* ---- 確率：数え上げは検算と同じ関数で行う ---- */
  const EQOK=(m,a,b)=>m.kind==='quad'?(a*a-4*b>=0&&Number.isInteger(Math.sqrt(a*a-4*b))):m.kind==='root'?(m.r*m.r-a*m.r+b===0):m.kind==='interx'?b%(a+m.c)===0:(a*b)%(a+m.c)===0;
  const COUNT={
+  'xt-prob-dice-root':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.mode==='div'?b/a:Math.sqrt(m.mode==='sum'?a+b:2*a*b);if(Number.isInteger(v)||Math.abs(v-Math.round(v))<1e-12)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -57,6 +58,13 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-prob-dice-root',label:'さいころの目でつくる分数・平方根が整数になる確率',method:'表で36通りを整理し、整数になる条件（わりきれる・中が平方数）を満たす組を数える。',year:2024,file:'math_mondai',gen(H){
+   const mode=['div','sum','prod2'][H.R(0,2)];const m={mode};const [y,n]=COUNT['xt-prob-dice-root'](m),v=fr(y,n);
+   const expr=mode==='div'?'分数 b/a':mode==='sum'?'√(a + b)':'√(2ab)';
+   const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){if(mode==='div'?b%a===0:Number.isInteger(Math.sqrt(mode==='sum'?a+b:2*a*b)))hits.push('('+a+', '+b+')')}
+   const why=mode==='div'?'bがaでわりきれる組を数える。':mode==='sum'?'a + b は2から12までの整数なので、a + b が4か9になる組を数える。':'2ab が平方数になる組を数える。2ab は偶数なので、2ab = 4、16、36、64、… すなわち ab = 2、8、18、32、… になる組を考える。';
+   return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+expr+' の値が整数になる確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'(a, b) で表すと、'+hits.join('、')+'の'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
