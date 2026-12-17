@@ -13,6 +13,7 @@
   'xt-prob-dice-root':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.mode==='div'?b/a:Math.sqrt(m.mode==='sum'?a+b:2*a*b);if(Number.isInteger(v)||Math.abs(v-Math.round(v))<1e-12)y++}return [y,36]},
   'xt-prob-dice-gcd':m=>{const g=(a,b)=>b?g(b,a%b):a;let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=g(a,b),l=a*b/v;if(m.mode==='g1'?v===1:m.mode==='gk'?v===m.k:l===m.k)y++}return [y,36]},
   'xt-prob-coin-dice':m=>{let y=0;for(const h of [1,0])for(let a=1;a<=6;a++){const v=h?a*m.mul:a+m.add;if(m.kind==='ge'?v>=m.k:m.kind==='even'?v%2===0:v%3===0)y++}return [y,12]},
+  'xt-prob-three-digit':m=>{let y=0,n=0;const c=m.c;for(const a of c)for(const b of c)for(const d of c){if(a===b||b===d||a===d)continue;n++;const v=100*a+10*b+d;if(m.kind==='even'?v%2===0:m.kind==='mult3'?v%3===0:m.kind==='gt'?v>m.k:v%4===0)y++}return [y,n]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -85,6 +86,17 @@
    const hy=[1,2,3,4,5,6].filter(a=>ok(a*mul)).length,ty=y-hy;
    return {model:m,questionHtml:'1枚の硬貨と、1から6までの目が出る1つのさいころを同時に1回投げる。硬貨の表が出たときは、さいころの出た目の数の'+mul+'倍を得点とし、裏が出たときは、さいころの出た目の数に'+add+'を加えた数を得点とする。'+cond+'確率を求めよ。ただし、硬貨の表と裏のどちらが出ることも同様に確からしく、さいころのどの目が出ることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'硬貨の表・裏の2通りと、さいころの目の6通りで、出方は全部で 2 × 6 = 12通り。表のときの得点は、目が1〜6の順に '+row(1,a=>a*mul)+'で、条件に合うのは'+hy+'通り。裏のときの得点は '+row(0,a=>a+add)+'で、条件に合うのは'+ty+'通り。合わせて'+y+'通りなので、確率は '+y+'/12'+(v[1]===12?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-three-digit',label:'カードを順に並べてつくる3けたの数',method:'百の位・十の位・一の位に入るカードを順に決めていき、条件に合う並べ方を、一の位など条件に関わる位から数える。',year:2024,file:'math_mondai',gen(H){
+   const C=[[1,2,3,4],[1,2,3,4,5],[2,3,4,5],[1,3,4,6],[2,4,5,7]][H.R(0,4)];const kind=['even','mult3','gt','mult4'][H.R(0,3)];const k=kind==='gt'?[C[1]*100+50,C[2]*100,C[2]*100+30][H.R(0,2)]:0;const m={c:C,kind,k};const [y,n]=COUNT['xt-prob-three-digit'](m);if(y===0||y===n)return null;const v=fr(y,n);
+   const cond=kind==='even'?'できた3けたの数が偶数になる':kind==='mult3'?'できた3けたの数が3の倍数になる':kind==='gt'?'できた3けたの数が'+k+'より大きくなる':'できた3けたの数が4の倍数になる';
+   const L=C.length,R2=(L-1)*(L-2);let why;
+   if(kind==='even'){const e=C.filter(x=>x%2===0);why='偶数になるのは、一の位が偶数のとき。一の位は'+e.join('、')+'の'+e.length+'通りで、そのそれぞれについて、百の位と十の位の並べ方が '+(L-1)+' × '+(L-2)+' = '+R2+'（通り）あるので、'+e.length+' × '+R2+' = '+y+'（通り）。'}
+   else if(kind==='mult3'){const cb=[];for(let i=0;i<L;i++)for(let j=i+1;j<L;j++)for(let t=j+1;t<L;t++)if((C[i]+C[j]+C[t])%3===0)cb.push('{'+C[i]+', '+C[j]+', '+C[t]+'}');why='3の倍数になるのは、3つの数の和が3の倍数になるとき。そのような3枚の組は'+cb.join('、')+'の'+cb.length+'組で、それぞれ並べ方が 3 × 2 × 1 = 6（通り）あるので、'+cb.length+' × 6 = '+y+'（通り）。'}
+   else if(kind==='mult4'){const en=[];for(const b of C)for(const d of C)if(b!==d&&(10*b+d)%4===0)en.push(10*b+d);why='4の倍数になるのは、下2けたの数が4の倍数になるとき。下2けたは'+en.join('、')+'の'+en.length+'通りで、そのそれぞれについて百の位は残りの'+(L-2)+'通りなので、'+en.length+' × '+(L-2)+' = '+y+'（通り）。'}
+   else{const h0=Math.floor(k/100);const big=C.filter(x=>x>h0);const eq=[];if(C.includes(h0))for(const b of C)for(const d of C){if(b===h0||d===h0||b===d)continue;const x=100*h0+10*b+d;if(x>k)eq.push(x)}
+    why=(big.length?'百の位が'+big.join('、')+'のときは、どれも'+k+'より大きく、それぞれ '+(L-1)+' × '+(L-2)+' = '+R2+'（通り）。':'')+(C.includes(h0)?'百の位が'+h0+'のときは、'+(eq.length?eq.join('、')+'の'+eq.length+'通り。':'条件に合う数はない。'):'')+'合わせて '+(big.length?big.length+' × '+R2+(eq.length?' + '+eq.length:''):eq.length)+' = '+y+'（通り）。'}
+   return {model:m,questionHtml:C.join('、')+'の数字を1つずつ書いた'+L+'枚のカードがある。この'+L+'枚のカードをよくきって、1枚ずつ続けて3枚ひき、ひいた順に左から並べて3けたの数をつくる。'+cond+'確率を求めよ。ただし、どのカードをひくことも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'3けたの数は全部で '+L+' × '+(L-1)+' × '+(L-2)+' = '+n+'（通り）。'+why+'よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
