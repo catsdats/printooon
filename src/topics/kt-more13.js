@@ -10,7 +10,7 @@ addVariants('t2_quad','para',
 
 /* --- 中2 ひし形・正方形の中の正三角形 --- */
 addVariants('t2_quad','special',
- d=>{if(d===0)return null;const be=pick([80,90,90,100]);const sq=be===90;const s=34,rd=be*Math.PI/180;
+ d=>{if(d===0)return null;const be=pick([70,76,80,84,90,90,96,100,104,110]);const sq=be===90;const s=34,rd=be*Math.PI/180;
   const B=V(0,0),C=V(s,0),A=V(s*Math.cos(rd),-s*Math.sin(rd)),D=vadd(A,V(s,0)),E=V(s/2,-s*Math.sqrt(3)/2);
   const f=new Fig();f.poly([A,B,C,D],{w:0.45});f.poly([E,B,C],{w:0.4});f.seg(A,E,{w:0.4}).seg(D,E,{w:0.4});
   const ctr=vmid(A,C);f.lab(A,'A',ctr,3.4);f.lab(B,'B',ctr,3.4);f.lab(C,'C',ctr,3.4);f.lab(D,'D',ctr,3.4);f.text(vadd(E,V(0,3.6)),'E',{size:3.3});
