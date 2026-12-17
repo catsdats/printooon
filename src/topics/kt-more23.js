@@ -10,13 +10,13 @@ addVariants('t3_pyth','special',
   return P(`△ABCで、∠B = 45°、∠C = 60°、AB = ${h}√2cm です。頂点Aから辺BCに垂線AHをひきます。<br>(1) AHの長さを求めなさい。<br>(2) BCの長さを求めなさい。<br>(3) ACの長さを求めなさい。`,`(1) ${h}cm　(2) (${h} + ${rt(3,k)})cm　(3) ${rt(3,2*k)}cm`,
    eqLines(`(1) △ABHは直角二等辺三角形なので AH : AB = 1 : √2、AH = ${h}√2 × ${F1('√2')} = ${h}（cm）。また BH = ${h} cm`,`(2) △AHCは ∠C = 60° の直角三角形なので HC : AH = 1 : √3、HC = ${h} × ${F1('√3')} = ${F1('√3',h)} = ${rt(3,k)}（cm）`,`BC = BH + HC = ${h} + ${rt(3,k)}（cm）`,`(3) AC = 2HC = ${rt(3,2*k)}（cm）`),{blanks:['(1)','(2)','(3)']})});
 addVariants('t3_pyth','side',
- d=>{if(d!==2)return null;const p=R(1,4),q=R(1,4),k=pick([1,2]);const px=R(-3,2),py=R(-3,2);const P0=[px,py],P1=[px+p,py+q],P2=[px-k*q,py+k*p];
+ d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const p=R(1,4),q=R(1,4),k=pick([1,2]);const px=R(-3,2),py=R(-3,2);const P0=[px,py],P1=[px+p,py+q],P2=[px-k*q,py+k*p];
   if([P1,P2].some(v=>Math.abs(v[0])>8||Math.abs(v[1])>9))return null;const names=shuffle(['A','B','C']);const pt={[names[0]]:P0,[names[1]]:P1,[names[2]]:P2};
   const L=(u,v)=>(u[0]-v[0])**2+(u[1]-v[1])**2;const AB=L(pt.A,pt.B),BC=L(pt.B,pt.C),CA=L(pt.C,pt.A);const S=k*(p*p+q*q);if(S%2)return null;const area=S/2;
   const sides=[['AB',AB],['BC',BC],['CA',CA]];const hyp=sides.reduce((m,s)=>s[1]>m[1]?s:m);const legs=sides.filter(s=>s!==hyp);
   const c=v=>`(${mn(v[0])}, ${mn(v[1])})`;
   return P(`座標平面上に3点 A${c(pt.A)}、B${c(pt.B)}、C${c(pt.C)} があります。座標の1目もりを1cmとします。<br>(1) AB、BC、CAの長さをそれぞれ求めなさい。<br>(2) △ABCの面積を求めなさい。`,`(1) AB = ${rt(AB)}cm、BC = ${rt(BC)}cm、CA = ${rt(CA)}cm　(2) ${area}cm${sup(2)}`,
-   eqLines(`(1) 2点間の距離は、横の差と縦の差を2辺とする直角三角形の斜辺として求める`,...sides.map(s=>`${s[0]}${sup(2)} = ${s[1]} なので ${s[0]} = ${rt(s[1])}（cm）`),`(2) ${legs[0][0]}${sup(2)} + ${legs[1][0]}${sup(2)} = ${legs[0][1]} + ${legs[1][1]} = ${hyp[1]} = ${hyp[0]}${sup(2)} なので、△ABCは ${hyp[0]} を斜辺とする直角三角形`,`面積は ${rt(legs[0][1])} × ${rt(legs[1][1])} × ${fr(1,2)} = ${area}（cm${sup(2)}）`),{blanks:['(1)','(2)']})});
+   eqLines(`(1) 2点間の距離は、横の差と縦の差を2辺とする直角三角形の斜辺として求める`,...sides.map(s=>`${s[0]}${sup(2)} = ${s[1]} なので ${s[0]} = ${rt(s[1])}（cm）`),`(2) ${legs[0][0]}${sup(2)} + ${legs[1][0]}${sup(2)} = ${legs[0][1]} + ${legs[1][1]} = ${hyp[1]} = ${hyp[0]}${sup(2)} なので、△ABCは ${hyp[0]} を斜辺とする直角三角形`,`面積は ${rt(legs[0][1])} × ${rt(legs[1][1])} × ${fr(1,2)} = ${area}（cm${sup(2)}）`),{blanks:['(1)','(2)']})})();if(_r)return _r}return null});
 addVariants('t3_sim','cond',
  d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const [p,q]=pick([[1,2],[1,3],[2,3],[2,5],[3,4],[3,5]]);const m=R(2,6),n=R(2,6),w=R(2,7);if(m===n||!(p*m<q*n&&p*n<q*m)||!(Math.abs(m-n)<w&&w<m+n))return null;
   const AD=p*m,AB=q*n,AE=p*n,AC=q*m,BC=q*w,DE=p*w;

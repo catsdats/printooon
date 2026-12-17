@@ -78,6 +78,7 @@
   'xt-data-merge-median':m=>{const w=[...m.A,...m.B].sort((a,b)=>a-b),n=w.length;return n%2?w[(n-1)/2]:(w[n/2-1]+w[n/2])/2},
   'xt-data-range-median':m=>{const K=m.K.slice().sort((a,b)=>a-b),mx=K[K.length-1],mi=K[0];const md=v=>{v=v.slice().sort((a,b)=>a-b);const n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};const c=[mx-m.R,mi+m.R].filter(x=>md([...K,x])===m.M);return c.length===1?c[0]:null},
   'xt-data-quartile-pos':m=>{const N=m.N,h=Math.floor(N/2);if(h%2===0)return null;const q1=(h+1)/2,q3=N-h+q1;const pos=m.q===1?q1:q3;return m.from==='small'?pos:N+1-pos},
+  'xt-data-mean-eq-median':m=>{const sol=[];for(let x=m.lo;x<=m.hi;x++){const v=[...m.v,x].sort((a,b)=>a-b);const S=v.reduce((a,b)=>a+b,0);if(S===7*v[3])sol.push(x)}return sol.length===1?sol[0]:NaN},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -396,6 +397,19 @@
    const ask=(q===1?'第1四分位数':'第3四分位数')+'は、'+(from==='small'?'小さい方':'大きい方')+'から数えて何番目の値か。';
    const ex=half+qt+(from==='small'?'':' 番目。大きい方から数えると '+N+' + 1 − '+(q===1?q1:q3)+' = '+x);
    return {model:m,questionHtml:who+'の'+what+'を'+N+unit+'集め、小さい順に並べた。このデータの'+ask,answer:{value:x,text:x+'番目'},explanationHtml:ex}}},
+  {id:'xt-data-mean-eq-median',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'平均値と中央値が等しくなるわからない値',method:'x が小さい方・まん中・大きい方のどこに入るかで中央値が変わるので、場合に分けて「平均値 = 中央値」の方程式をつくり、その場合の条件に合うかを確かめる。',year:2023,file:'math_mondai',gen(H){
+   const [who,what,u,lo,hi]=pick2(H,[['ある班の7人','10点満点の小テストの得点','点',0,10],['7人の生徒','1か月に図書室で借りた本の冊数','冊',0,12],['ある部の7人','1分間の上体起こしの回数','回',10,40],['7人の生徒','ハンドボール投げの記録','m',10,35],['ある班の7人','的当てゲームの得点','点',0,20]]);
+   for(let t=0;t<600;t++){const v=[];for(let i=0;i<6;i++)v.push(H.R(lo,hi));const m={v,lo,hi};const x=SOLVE['xt-data-mean-eq-median'](m);if(!Number.isInteger(x))continue;
+    const a=[...v].sort((p,q)=>p-q),S=a.reduce((p,q)=>p+q,0);if(new Set(a).size<5)continue;
+    const cs=[];const ok=new Set();
+    const c1=7*a[2]-S;const f1=c1>=lo&&c1<=a[2];if(f1)ok.add(c1);cs.push('（ア）x ≦ '+a[2]+' のとき、中央値は '+a[2]+' なので ('+S+' + x) ÷ 7 = '+a[2]+'、x = '+c1+'。'+(f1?'これは条件に合う。':(c1<lo?lo+' より小さいので合わない。':'x ≦ '+a[2]+' に合わない。')));
+    const f2=S%6===0&&S/6>=a[2]&&S/6<=a[3];if(f2)ok.add(S/6);cs.push('（イ）'+a[2]+' ≦ x ≦ '+a[3]+' のとき、中央値は x なので ('+S+' + x) ÷ 7 = x、6x = '+S+'、x = '+(S%6===0?S/6:(S/gcd(S,6))+'/'+(6/gcd(S,6)))+'。'+(f2?'これは条件に合う。':(S%6!==0?'整数にならないので合わない。':a[2]+' ≦ x ≦ '+a[3]+' に合わない。')));
+    const c3=7*a[3]-S;const f3=c3>=a[3]&&c3<=hi;if(f3)ok.add(c3);cs.push('（ウ）x ≧ '+a[3]+' のとき、中央値は '+a[3]+' なので ('+S+' + x) ÷ 7 = '+a[3]+'、x = '+c3+'。'+(f3?'これは条件に合う。':(c3>hi?hi+' より大きいので合わない。':'x ≧ '+a[3]+' に合わない。')));
+    if(ok.size!==1||!ok.has(x))continue;
+    const sh=[...v];for(let i=sh.length-1;i>0;i--){const j=H.R(0,i);[sh[i],sh[j]]=[sh[j],sh[i]]}
+    const ex='7個のデータの中央値は小さい方から4番目の値。x 以外を小さい順に並べると '+a.join('、')+' で、その和は '+S+'。x がどこに入るかで中央値が変わるので場合に分ける。'+cs.join('')+'よって x = '+x;
+    return {model:m,questionHtml:who+'の'+what+'を調べたところ、次のようになった。<br>'+sh.join('、')+'、<i>x</i>'+(u?'（'+u+'）':'')+'<br>このデータの平均値と中央値が等しいとき、<i>x</i> の値を求めよ。ただし、<i>x</i> は '+lo+' 以上 '+hi+' 以下の整数とする。',answer:{value:x,text:String(x)},explanationHtml:ex}}
+   return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;

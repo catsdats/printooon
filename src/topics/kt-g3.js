@@ -169,7 +169,7 @@ topic('t3_circ','中3','円周角の定理','円',[
   const ang=((j-i)+(l-k))*u;if(ang%1)return null;const names='ABCDEFGHIJKL'.split('');const pts=range(0,n-1).map(t=>cp(90-t*360/n));
   for(let t=0;t<n;t++){f.dot(pts[t],{r:0.55});cl(f,pts[t],names[t])}f.seg(pts[i],pts[k]).seg(pts[j],pts[l]);const Pp=vint(pts[i],pts[k],pts[j],pts[l]);f.ang(Pp,pts[i],pts[j],'x',{r:3.4});
   return P(`右の図のように、円周を${n}等分する点A〜${names[n-1]}があります。線分${names[i]}${names[k]}と${names[j]}${names[l]}の交わってできる ∠x の大きさを求めなさい。`,ang+'°',eqLines(`1つの弧に対する円周角は 180° ÷ ${n} = ${dec(u,u%1?1:0)}°`,`線分${names[i]}${names[k]}と${names[j]}${names[l]}の交点をPとし、線分${names[i]}${names[l]}をひく`,`∠${names[j]}${names[l]}${names[i]}は弧${names[i]}${names[j]}（${j-i}つ分）の円周角で ${dec((j-i)*u,1).replace(/\.0$/,'')}°`,`∠${names[k]}${names[i]}${names[l]}は弧${names[k]}${names[l]}（${l-k}つ分）の円周角で ${dec((l-k)*u,1).replace(/\.0$/,'')}°`,`△${names[i]}P${names[l]}の外角なので ∠x = ${dec((j-i)*u,1).replace(/\.0$/,'')}° + ${dec((l-k)*u,1).replace(/\.0$/,'')}° = ${ang}°`),{fig:f.svg()})}],
- ['simc','円と相似','円周角で等しい角を見つけて相似を使う',d=>{const f=circBase();const O=V(0,0);
+ ['simc','円と相似','円周角で等しい角を見つけて相似を使う',d=>{for(let _t=0;_t<300;_t++){const _r=(()=>{const f=circBase();const O=V(0,0);
   if(d<2){let a,b,c,dd,best=null;for(let t=0;t<300&&!best;t++){a=R(2,9);c=R(2,9);b=R(2,9);dd=a*c/b;if(!((d===1?Number.isInteger(dd)&&dd>b:Number.isInteger(dd*2))&&dd>=2&&dd<=12&&b!==a))continue;
     for(let p=1;p<=15;p+=0.5){const s=Math.sqrt((CR*CR-p*p)/(a*c));const c1=-(a-c)*s/(2*p),c2=-(b-dd)*s/(2*p);if(Math.abs(c1)>0.97||Math.abs(c2)>0.97)continue;const f1=Math.acos(c1),f2=-Math.acos(c2);let dl=Math.abs(f1-f2)*180/Math.PI%180;dl=Math.min(dl,180-dl);if(dl>=50&&(!best||Math.abs(dl-75)<Math.abs(best.dl-75)))best={p,s,f1,f2,dl}}}
    if(!best)return null;const {p,s}=best;const Pp=V(p,0);const u1=V(Math.cos(best.f1),Math.sin(best.f1)),u2=V(Math.cos(best.f2),Math.sin(best.f2));
@@ -185,7 +185,7 @@ topic('t3_circ','中3','円周角の定理','円',[
   const A=vadd(Pp,vmul(u1,a*s)),B=vadd(Pp,vmul(u1,pb*s)),C=vadd(Pp,vmul(u2,c*s)),D=vadd(Pp,vmul(u2,pd*s));if(vdot(u1,u2)>0.985)return null;
   f.seg(Pp,B).seg(Pp,D).seg(A,D).seg(C,B);f.lab(A,'A',vsub(vmul(A,2),O),3.4);cl(f,B,'B');f.lab(C,'C',vsub(vmul(C,2),O),3.4);cl(f,D,'D');f.text(vadd(Pp,V(-3,0)),'P',{size:3.3});
   f.side(Pp,A,a+'cm',C,2.8,{size:3});f.side(A,B,ab+'cm',C,2.8,{size:3});f.side(Pp,C,c+'cm',A,2.8,{size:3});f.side(C,D,MI('x')+'cm',A,2.8,{size:3});
-  return P('右の図のように、円の外の点Pから2本の直線をひき、円との交点をA、BとC、Dとします。'+X+' の値を求めなさい。',`${X} = ${frT(cd*2,2)}`,eqLines('△PAD と △PCB で',`∠PDA = ∠PBC（弧ACに対する円周角）、∠P は共通`,`2組の角がそれぞれ等しいので △PAD ∽ △PCB`,`PA : PC = PD : PB　→　${a} : ${c} = PD : ${pb}`,`PD = ${frT(pd*2,2)}　→　${X} = PD − PC = ${frT(pd*2,2)} − ${c} = ${frT(cd*2,2)}`),{fig:f.svg()})}]
+  return P('右の図のように、円の外の点Pから2本の直線をひき、円との交点をA、BとC、Dとします。'+X+' の値を求めなさい。',`${X} = ${frT(cd*2,2)}`,eqLines('△PAD と △PCB で',`∠PDA = ∠PBC（弧ACに対する円周角）、∠P は共通`,`2組の角がそれぞれ等しいので △PAD ∽ △PCB`,`PA : PC = PD : PB　→　${a} : ${c} = PD : ${pb}`,`PD = ${frT(pd*2,2)}　→　${X} = PD − PC = ${frT(pd*2,2)} − ${c} = ${frT(cd*2,2)}`),{fig:f.svg()})})();if(_r)return _r}return null}]
 ]);
 
 /* --- 三平方の定理 --- */
