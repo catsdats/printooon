@@ -73,6 +73,7 @@
   'xt-data-iqr-add':m=>{const s=m.v.concat([m.a]).sort((p,q)=>p-q);return (s[8]+s[9])/2-(s[2]+s[3])/2},
   'xt-data-relfreq-total':m=>m.mode==='total'?Math.round(m.k1/m.r1):Math.round(m.r2*m.k1/m.r1),
   'xt-data-fix-record':m=>{const w=m.v.slice().sort((a,b)=>a-b);return m.mode==='median'?w[4]:w.reduce((a,b)=>a+b,0)/9},
+  'xt-data-merge-median':m=>{const w=[...m.A,...m.B].sort((a,b)=>a-b),n=w.length;return n%2?w[(n-1)/2]:(w[n/2-1]+w[n/2])/2},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -347,6 +348,13 @@
    const ex=mode==='median'?'正しい記録を小さい順に並べると、'+sf.join('、')+'。データは9個なので、中央値は小さい方から5番目の値で、中央値 = '+x
     :'まちがった記録の合計は '+S0+u+'。正しい記録の合計は '+S0+' '+(right>wrong?'+ '+(right-wrong):'− '+(wrong-right))+' = '+S+'（'+u+'）。平均値は '+S+' ÷ 9 = '+x;
    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}},
+  {id:'xt-data-merge-median',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせたデータの中央値',method:'2つの組のデータを合わせて小さい順に並べ直し、全体の個数から中央値が何番目かを決める。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['1分間の上体起こしの回数','回',12,35],['1週間の家庭学習の時間','時間',4,22],['1か月に家で読んだ本の冊数','冊',0,9],['1か月に図書室で借りた本の冊数','冊',0,14]]);
+   const nA=H.R(6,8),nB=H.R(6,8);const A=[],B=[];for(let i=0;i<nA;i++)A.push(H.R(lo,hi));for(let i=0;i<nB;i++)B.push(H.R(lo,hi));A.sort((a,b)=>a-b);B.sort((a,b)=>a-b);
+   const m={A,B};const x=SOLVE['xt-data-merge-median'](m);const md=v=>{const n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};if(Math.abs(x-(md(A)+md(B))/2)<1e-9)return null;
+   const w=[...A,...B].sort((a,b)=>a-b),N=w.length;const pos=N%2?'小さい方から '+((N+1)/2)+' 番目の値で、中央値 = '+x:'小さい方から '+(N/2)+' 番目と '+(N/2+1)+' 番目の値の平均で、中央値 = ('+w[N/2-1]+' + '+w[N/2]+') ÷ 2 = '+x;
+   const q='次のデータは、ある中学校の1組の生徒'+nA+'人と2組の生徒'+nB+'人の'+what+'を、組ごとに小さい順に並べたものである。<br>1組：'+A.join('、')+'（'+u+'）<br>2組：'+B.join('、')+'（'+u+'）<br>1組と2組の'+(nA+nB)+'人のデータを合わせたときの中央値は何'+u+'か。';
+   return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:'2つの組を合わせて小さい順に並べると '+w.join('、')+'。データは'+N+'個なので、中央値は'+pos}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;

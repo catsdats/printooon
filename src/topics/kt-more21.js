@@ -9,9 +9,9 @@ addVariants('t2_simword','speed',
   return P(`家から${D.toLocaleString()}m離れた駅まで行くのに、はじめは分速${v1}mで歩き、途中から分速${v2}mで走ったところ、全体で${T}分かかりました。歩いた時間と走った時間をそれぞれ求めなさい。`,`歩いた時間 ${x}分、走った時間 ${y}分`,
    eqLines(`歩いた時間を ${X} 分、走った時間を ${Y} 分とすると`,`${X} + ${Y} = ${T} …①`,`${v1}${X} + ${v2}${Y} = ${D} …②`,`② − ①×${v1} より ${v2-v1}${Y} = ${D-v1*T}、${Y} = ${y}`,`①に代入して ${X} = ${x}`,'これは問題に合っている。'),{blanks:['歩いた時間','走った時間']})});
 addVariants('t2_simword','digits',
- d=>{if(d!==2)return null;const a=R(1,9),b=R(1,9);if(a===b)return null;const N=10*a+b,s=a+b;if(N%s)return null;const k=N/s,up=b>a,dd=9*Math.abs(b-a);
+ d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const a=R(1,9),b=R(1,9);if(a===b)return null;const N=10*a+b,s=a+b;if(N%s)return null;const k=N/s,up=b>a,dd=9*Math.abs(b-a);
   return P(`2けたの正の整数があります。この整数は、十の位の数と一の位の数の和の${k}倍に等しくなります。また、十の位の数と一の位の数を入れかえてできる整数は、もとの整数より${dd}${up?'大きく':'小さく'}なります。もとの整数を求めなさい。`,`${N}`,
-   eqLines(`十の位の数を ${X}、一の位の数を ${Y} とすると`,`10${X} + ${Y} = ${k}(${X} + ${Y}) …①`,`10${Y} + ${X} = 10${X} + ${Y} ${up?'+':'−'} ${dd} …②`,`①を整理して ${cf(10-k)}${X} = ${cf(k-1)}${Y}、②を整理して ${up?Y+' − '+X:X+' − '+Y} = ${dd/9}`,`これを解くと ${X} = ${a}、${Y} = ${b}`,`もとの整数は ${N}（これは問題に合っている）`))});
+   eqLines(`十の位の数を ${X}、一の位の数を ${Y} とすると`,`10${X} + ${Y} = ${k}(${X} + ${Y}) …①`,`10${Y} + ${X} = 10${X} + ${Y} ${up?'+':'−'} ${dd} …②`,`①を整理して ${cf(10-k)}${X} = ${cf(k-1)}${Y}、②を整理して ${up?Y+' − '+X:X+' − '+Y} = ${dd/9}`,`これを解くと ${X} = ${a}、${Y} = ${b}`,`もとの整数は ${N}（これは問題に合っている）`))})();if(_r)return _r}return null});
 addVariants('t3_quadword','land',
  d=>{if(d!==2)return null;const s=pick([2,3]),c=R(2,6),t=R(3,10);const x=t+2*s,V=s*t*(t+c);
   return P(`横の長さが縦の長さより${c}cm長い長方形の厚紙があります。この厚紙の四すみから1辺が${s}cmの正方形を切り取り、ふたのない箱をつくったところ、容積が${V}cm${sup(3)}になりました。もとの厚紙の縦の長さを求めなさい。`,`${x}cm`,

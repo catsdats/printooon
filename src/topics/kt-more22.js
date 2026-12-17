@@ -22,10 +22,10 @@ addVariants('t2_linf','use',
  d=>{if(d!==1)return null;const r=pick([2,3,4,5,6,8]),T=R(8,20),V0=r*T;const t=R(2,T-2),c=V0-r*t;
   return P(`${V0}Lの水が入った水そうから、毎分${r}Lずつ水をぬきます。水をぬき始めてから ${X} 分後の水そうの水の量を ${Y} Lとします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ${X} の変域を求めなさい。<br>(3) 水の量が${c}Lになるのは、水をぬき始めてから何分後ですか。`,`(1) ${Y} = −${r}${X} + ${V0}　(2) 0 ≦ ${X} ≦ ${T}　(3) ${t}分後`,
    eqLines(`(1) 1分間に ${r} L ずつ減るので ${Y} = −${r}${X} + ${V0}`,`(2) 水がなくなるのは −${r}${X} + ${V0} = 0、${X} = ${T} のとき。0 ≦ ${X} ≦ ${T}`,`(3) ${c} = −${r}${X} + ${V0}、${r}${X} = ${V0-c}、${X} = ${t}`),{blanks:['(1)','(2)','(3)']})},
- d=>{if(d!==2)return null;const P10=pick([4,5,6,8,10,12,15]),Q10=pick([2,3,4,5,6,8]);if(Q10>=P10)return null;const t=R(5,30);if(((P10-Q10)*t)%10)return null;const a=R(15,30),b=a-(P10-Q10)*t/10;if(!Number.isInteger(b)||b<5)return null;const L10=a*10-P10*t;if(L10<=0)return null;
+ d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const P10=pick([4,5,6,8,10,12,15]),Q10=pick([2,3,4,5,6,8]);if(Q10>=P10)return null;const t=R(5,30);if(((P10-Q10)*t)%10)return null;const a=R(15,30),b=a-(P10-Q10)*t/10;if(!Number.isInteger(b)||b<5)return null;const L10=a*10-P10*t;if(L10<=0)return null;
   const s=v=>String(v/10),cs=v=>v===10?'':s(v),L=String(L10/10);
   return P(`長さ${a}cmのろうそくAと、長さ${b}cmのろうそくBがあります。Aは1分間に${s(P10)}cm、Bは1分間に${s(Q10)}cmずつ短くなります。2本に同時に火をつけるとき、AとBの長さが等しくなるのは火をつけてから何分後ですか。また、そのときの長さを求めなさい。`,`${t}分後、${L}cm`,
-   eqLines(`${X} 分後の長さを ${Y} cm とすると、A：${Y} = −${cs(P10)}${X} + ${a}、B：${Y} = −${cs(Q10)}${X} + ${b}`,`−${cs(P10)}${X} + ${a} = −${cs(Q10)}${X} + ${b}`,`${cs(P10-Q10)}${X} = ${a-b}、${X} = ${t}`,`${Y} = −${s(P10)} × ${t} + ${a} = ${L}`),{blanks:['時間','長さ']})});
+   eqLines(`${X} 分後の長さを ${Y} cm とすると、A：${Y} = −${cs(P10)}${X} + ${a}、B：${Y} = −${cs(Q10)}${X} + ${b}`,`−${cs(P10)}${X} + ${a} = −${cs(Q10)}${X} + ${b}`,`${cs(P10-Q10)}${X} = ${a-b}、${X} = ${t}`,`${Y} = −${s(P10)} × ${t} + ${a} = ${L}`),{blanks:['時間','長さ']})})();if(_r)return _r}return null});
 addVariants('t2_prob','dice',
  d=>{if(d!==2)return null;const all=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)all.push([a,b]);
   const evs=[[`${MI('a')} ÷ ${MI('b')} の値が整数になる`,s=>s[0]%s[1]===0],[`10${MI('a')} + ${MI('b')} の値が3の倍数になる`,s=>(10*s[0]+s[1])%3===0],[`${MI('a')} + ${MI('b')} の値が素数になる`,s=>[2,3,5,7,11].includes(s[0]+s[1])],[`${MI('a')}${MI('b')} の値が奇数になる`,s=>s[0]*s[1]%2===1],[`${MI('a')} ≧ 2${MI('b')} となる`,s=>s[0]>=2*s[1]],[`2${MI('a')} + ${MI('b')} の値が8以下になる`,s=>2*s[0]+s[1]<=8]];
