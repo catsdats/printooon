@@ -41,6 +41,10 @@
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    const tri=(P,Q,R)=>Math.abs((Q[0]-P[0])*(R[1]-P[1])-(R[0]-P[0])*(Q[1]-P[1]))/2;const x=bis(x=>tri([0,0],[xA,0],[x,y(x)])*m.K-tri([0,0],[0,c],[x,y(x)]),1e-12,xA-1e-12);return lineStr(y(x)/x,0)},
+  'xt-sp-prism-edge-point':m=>{const {a,b,h,t}=m;const V3=(o,p,q,r)=>{const u=[p[0]-o[0],p[1]-o[1],p[2]-o[2]],v=[q[0]-o[0],q[1]-o[1],q[2]-o[2]],w=[r[0]-o[0],r[1]-o[1],r[2]-o[2]];return Math.abs(u[0]*(v[1]*w[2]-v[2]*w[1])-u[1]*(v[0]*w[2]-v[2]*w[0])+u[2]*(v[0]*w[1]-v[1]*w[0]))/6};
+   const B=[0,0,h],C=[0,b,h],E=[0,0,0],F=[0,b,0],P=[a,0,h-t];
+   if(m.task===0){const L2=Math.round((P[0]-E[0])**2+(P[1]-E[1])**2+(P[2]-E[2])**2);for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const r=L2/(k*k);return (r===1?String(k):(k===1?'':k)+'√'+r)+' cm'}return 'NG'}
+   return toFr(V3(P,B,C,F)+V3(P,B,F,E))+' cm³'},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -273,6 +277,16 @@
    else if(task===1){const t=(c-yP)/k;pts.P=[t,yP];edges=[['O','P']]}
    else{pts.P=[xA*K/(K+1),c/(K+1)];edges=[['O','P']]}
    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===2?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[-k,c,'ℓ']],edges),explanationHtml:ex};}}
+,
+  {id:'xt-sp-prism-edge-point',label:'三角柱・辺上の点を頂点とする四角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'空間の線分は、その線分をふくむ直角三角形を見つけて三平方の定理を使う。錐の体積は、底面に垂直な辺を見つけて高さにする。点が動いても底面からの距離が変わらないことに気づくと計算が短くなる。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;const a=H.R(3,9),b=H.R(3,9),h=H.R(4,12);if(a===b)return null;const t=H.R(1,h-1);
+   const m={task,a,b,h,t};const want=SOLVE['xt-sp-prism-edge-point'](m);if(want.includes('NG'))return null;
+   const base='右の図に示した立体ABC－DEFは、∠ABC = 90°、AB = '+a+' cm、BC = '+b+' cm、AD = '+h+' cm の三角柱である。辺AD上にあり、頂点A、頂点Dのいずれにも一致しない点をPとし、AP = '+t+' cm とする。';
+   const prompt=['頂点Eと点Pを結んだとき、線分EPの長さは何cmか。','点Pと頂点B、点Pと頂点C、点Pと頂点E、点Pと頂点Fをそれぞれ結んだ場合を考える。立体P－BCFEの体積は何cm³か。'][task];
+   const PD=h-t;
+   const ex=task===0?'辺ADは面DEFに垂直なので∠PDE = 90°。PD = '+h+' − '+t+' = '+PD+' (cm)、DE = AB = '+a+' cm だから、△PDEで EP² = '+PD+'² + '+a+'² = '+(PD*PD+a*a)+'。EP ＞ 0 より EP = '+want.replace(' cm','')+' (cm)。答え '+want
+    :'立体P－BCFEは、長方形BCFEを底面とする四角すい。AB ⊥ BC、AB ⊥ BE より、辺ABは面BCFEに垂直。辺ADは面BCFEに平行なので、点Pと面BCFEとの距離はABの長さ '+a+' cm で、点Pが辺AD上のどこにあっても変わらない。よって体積は 1/3 × ('+b+' × '+h+') × '+a+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
+   return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:prismFig(H,a,b,h,t,task),explanationHtml:ex};}}
  ];
  function boxFig(H,a,b,c,t,task){const k=.5,sx=Math.min(250/(a+k*b*.8),230/(c+k*b*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const V={A:[0,0,c],B:[a,0,c],C:[a,b,c],D:[0,b,c],E:[0,0,0],F:[a,0,0],G:[a,b,0],H:[0,b,0],P:[a,b,c-t]};let body='';
@@ -282,6 +296,14 @@
   const off={A:[-14,-4],B:[-2,-8],C:[6,-6],D:[-6,-8],E:[-14,14],F:[0,16],G:[8,14],H:[-16,4],P:[8,4]};
   for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
   return H.svg(body,'本文と同じ寸法の比で描いた直方体の見取図。').replace('0 0 360 210','0 0 360 300');}
+ function prismFig(H,a,b,h,t,task){const k=.5,sx=Math.min(250/(a+k*b*.8),230/(h+k*b*.6)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const V={A:[a,0,h],B:[0,0,h],C:[0,b,h],D:[a,0,0],E:[0,0,0],F:[0,b,0],P:[a,0,h-t]};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['C','A'],['A','D'],['B','E'],['C','F'],['D','E'],['D','F']].forEach(e=>seg(e[0],e[1]));seg('E','F',true);
+  if(task===0)seg('E','P');else{seg('P','B');seg('P','E');seg('P','C',true);seg('P','F',true)}
+  const off={A:[6,-6],B:[-14,-4],C:[-4,-8],D:[6,14],E:[-14,14],F:[4,14],P:[8,4]};
+  for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた三角柱の見取図。').replace('0 0 360 210','0 0 360 300');}
  function graph2(H,points,lines,edges,curves){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
   const lx=Math.min(...xs)-.3*dx,hx=Math.max(...xs)+.3*dx,ly=Math.min(...ys)-.3*dy,hy=Math.max(...ys)+.3*dy;const sx=260/(hx-lx),sy=220/(hy-ly),at=p=>[180+(p[0]-(lx+hx)/2)*sx,150-(p[1]-(ly+hy)/2)*sy];let body='';
   body+=H.line(at([lx,0]),at([hx,0]))+H.line(at([0,ly]),at([0,hy]));const X=at([hx,0]),Y=at([0,hy]);body+=H.text(X[0]+8,X[1]+7,'x')+H.text(Y[0]+8,Y[1],'y');
