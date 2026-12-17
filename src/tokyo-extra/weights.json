@@ -1,1 +1,1 @@
-{"weights":{"prob":{"xt-prob-dice-point":1.5,"xt-prob-two-bags":1.5,"xt-prob-coins-sum":1,"xt-prob-hexagon-walk":1.5}},"grade3":[]}
+{"weights": {"prob": {"xt-prob-dice-point": 1.5, "xt-prob-two-bags": 1.5, "xt-prob-coins-sum": 1, "xt-prob-hexagon-walk": 1.5, "xt-prob-dice-remainder": 1.5}, "data": {"xt-data-add-one": 1}}, "grade3": []}

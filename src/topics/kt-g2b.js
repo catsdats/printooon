@@ -123,17 +123,17 @@ topic('t2_box','中2','データの活用（箱ひげ図）','箱',[
   return P(`次のデータは、${n}人の生徒が1か月に図書室で借りた本の冊数です。第1四分位数、第2四分位数（中央値）、第3四分位数と、四分位範囲を求めなさい。<br><span class="kt-data">${a.join('、')}</span>`,`第1四分位数 ${nice(q[1])}、第2四分位数 ${nice(q[2])}、第3四分位数 ${nice(q[3])}、四分位範囲 ${nice(q[3]-q[1])}`,eqLines(`小さい順：${s.join('、')}`,`中央値（第2四分位数）は ${nice(q[2])}`,`前半 ${s.slice(0,half).join('、')} の中央値 ${nice(q[1])} が第1四分位数`,`後半 ${s.slice(Math.ceil(n/2)).join('、')} の中央値 ${nice(q[3])} が第3四分位数`+(n%2?`（${n}個なので、中央値は前半にも後半にも入れない）`:''),`四分位範囲 ${nice(q[3])} − ${nice(q[1])} = ${nice(q[3]-q[1])}`),{blanks:['Q1','Q2','Q3','範囲'],wide:1})}],
  ['read','箱ひげ図を読む','箱は真ん中の約半分のデータ',d=>{
   const mk=()=>{let q;do{const a=genData(R(20,35),R(2,8),R(14,20)).map(v=>v*1);q=quart(a)}while(q.some(v=>!Number.isInteger(v)));return q};const A=mk(),B=mk(),C=mk();
-  const ax=[0,20,2];
-  if(d===0)return P('右の箱ひげ図は、A組の生徒の上体起こしの回数を表したものです。最小値、第1四分位数、中央値、第3四分位数、最大値を読みとりなさい。（目もりは1回ごと）',`最小値 ${A[0]}、第1四分位数 ${A[1]}、中央値 ${A[2]}、第3四分位数 ${A[3]}、最大値 ${A[4]}（回）`,'左のひげの端から順に、最小値・第1四分位数・中央値・第3四分位数・最大値。',{fig:boxFig([['A組',A]],ax,{minor:1,unit:'(回)'}),blanks:['最小','Q1','中央','Q3','最大'],wide:1});
+  const ax=[0,20,2];const [W,u]=boxScene();
+  if(d===0)return P(`右の箱ひげ図は、A組の生徒の${W}を表したものです。最小値、第1四分位数、中央値、第3四分位数、最大値を読みとりなさい。（目もりは1${u}ごと）`,`最小値 ${A[0]}、第1四分位数 ${A[1]}、中央値 ${A[2]}、第3四分位数 ${A[3]}、最大値 ${A[4]}（${u}）`,'左のひげの端から順に、最小値・第1四分位数・中央値・第3四分位数・最大値。',{fig:boxFig([['A組',A]],ax,{minor:1,unit:`(${u})`}),blanks:['最小','Q1','中央','Q3','最大'],wide:1});
   const rows=[['A組',A],['B組',B],['C組',C]];const stm=[];
   const rg=q=>q[4]-q[0],iq=q=>q[3]-q[1];const nm=['A組','B組','C組'];const Q=[A,B,C];
   const i1=R(0,2);let j1;do{j1=R(0,2)}while(j1===i1);stm.push([`${nm[i1]}は${nm[j1]}より範囲が大きい`,rg(Q[i1])>rg(Q[j1])]);
   const i2=R(0,2);let j2;do{j2=R(0,2)}while(j2===i2);stm.push([`${nm[i2]}は${nm[j2]}より四分位範囲が大きい`,iq(Q[i2])>iq(Q[j2])]);
-  const i3=R(0,2);const th=Q[i3][2];stm.push([`${nm[i3]}では、${th}回以上の生徒が半分以上いる`,true]);
-  const i4=R(0,2);const v4=Q[i4][3];stm.push([`${nm[i4]}では、${v4}回より多い生徒は全体の約25%以下である`,true]);
-  if(d===2){const i5=R(0,2);stm.push([`${nm[i5]}の平均値は${Q[i5][2]}回である`,null])}
+  const i3=R(0,2);const th=Q[i3][2];stm.push([`${nm[i3]}では、${th}${u}以上の生徒が半分以上いる`,true]);
+  const i4=R(0,2);const v4=Q[i4][3];stm.push([`${nm[i4]}では、${v4}${u}より多い生徒は全体の約25%以下である`,true]);
+  if(d===2){const i5=R(0,2);stm.push([`${nm[i5]}の平均値は${Q[i5][2]}${u}である`,null])}
   const st=shuffle(stm);
-  return P('右の箱ひげ図は、3つの組の上体起こしの回数を表したものです。次の文が正しければ○、正しくなければ×、この図からはわからなければ△を書きなさい。<br>'+st.map((s,i)=>`(${i+1}) ${s[0]}`).join('<br>'),st.map((s,i)=>`(${i+1}) ${s[1]===null?'△':s[1]?'○':'×'}`).join('　'),eqLines('範囲＝最大値−最小値、四分位範囲＝箱の長さ。',...rows.map(([n,q])=>`${n}：最小 ${q[0]}、Q1 ${q[1]}、中央値 ${q[2]}、Q3 ${q[3]}、最大 ${q[4]}`),'平均値は箱ひげ図からはわからない。'),{fig:boxFig(rows,ax,{minor:1,unit:'(回)'}),blanks:st.map((_,i)=>`(${i+1})`)})}],
+  return P(`右の箱ひげ図は、3つの組の${W}を表したものです。`+'次の文が正しければ○、正しくなければ×、この図からはわからなければ△を書きなさい。<br>'+st.map((s,i)=>`(${i+1}) ${s[0]}`).join('<br>'),st.map((s,i)=>`(${i+1}) ${s[1]===null?'△':s[1]?'○':'×'}`).join('　'),eqLines('範囲＝最大値−最小値、四分位範囲＝箱の長さ。',...rows.map(([n,q])=>`${n}：最小 ${q[0]}、Q1 ${q[1]}、中央値 ${q[2]}、Q3 ${q[3]}、最大 ${q[4]}`),'平均値は箱ひげ図からはわからない。'),{fig:boxFig(rows,ax,{minor:1,unit:`(${u})`}),blanks:st.map((_,i)=>`(${i+1})`)})}],
  ['draw','箱ひげ図をかく','5つの値を求めてから図にする',d=>{
   const n=d===0?10:d===1?11:14;let a,q;do{a=genData(n,2,20);q=quart(a)}while(q.some(v=>!Number.isInteger(v)));const ax=[0,20,2];
   const blank=boxFig([['',null]],ax,{minor:1,unit:'(点)'}),ans=boxFig([['',q]],ax,{minor:1,unit:'(点)'});
