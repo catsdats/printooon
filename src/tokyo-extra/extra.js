@@ -20,6 +20,7 @@
   'xt-prob-card-fraction':m=>{let y=0,n=0;for(let a=1;a<=m.n;a++)for(let b=1;b<=m.n;b++){if(a===b)continue;n++;if(m.kind==='int'?a%b===0:m.kind==='ge2'?a>=2*b:gcd(a,b)===1)y++}return [y,n]},
   'xt-prob-rps-four':m=>{let y=0,n=0;const beats=(p,q)=>(p-q+3)%3===1;for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(let e=0;e<3;e++){n++;const H=[a,b,c,e];if(new Set(H).size!==2)continue;
    const win=H.map(h=>H.some(o=>beats(h,o)));const w=win.filter(Boolean).length;if(m.kind==='Aonly'?(win[0]&&w===1):m.kind==='two'?w===2:win[0])y++}return [y,n]},
+  'xt-prob-dice-circle':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.kind==='lt'?q<m.r*m.r:m.kind==='le'?q<=m.r*m.r:Number.isInteger(Math.sqrt(q)))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -143,6 +144,14 @@
     :'Aさんがふくまれる勝つ人の組み合わせは、Aさんだけ（1通り）、Aさんと残り1人（3通り）、Aさんと残り2人（3通り）の7通り。それぞれ勝つ人が何を出すかで3通りずつなので、7 × 3 = 21（通り）。';
    return {model:m,questionHtml:'Aさん、Bさん、Cさん、Dさんの4人が、グー、チョキ、パーのどれかを出して1回だけじゃんけんをする。'+cond+'確率を求めよ。ただし、4人とも、グー、チョキ、パーのどれを出すことも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'4人の出し方は全部で 3 × 3 × 3 × 3 = 81（通り）。'+ex+'よって、確率は '+y+'/81 = '+ft(v)+'。'}}},
+  {id:'xt-prob-dice-circle',label:'さいころの目で決まる点と原点との距離',method:'三平方の定理から OP² = a² + b² として、a ごとに条件に合う b を数える。',year:2023,file:'math_mondai',gen(H){
+   const c=H.R(0,3);const m=c===0?{kind:'lt',r:4}:c===1?{kind:'lt',r:5}:c===2?{kind:'le',r:5}:c===3&&H.R(0,1)?{kind:'lt',r:6}:{kind:'int',r:0};const [y,n]=COUNT['xt-prob-dice-circle'](m),v=fr(y,n);
+   const cond=m.kind==='lt'?'線分OPの長さが'+m.r+'cmより短くなる':m.kind==='le'?'線分OPの長さが'+m.r+'cm以下になる':'線分OPの長さが整数（cm）になる';
+   const ok=(a,b)=>{const q=a*a+b*b;return m.kind==='lt'?q<m.r*m.r:m.kind==='le'?q<=m.r*m.r:Number.isInteger(Math.sqrt(q))};
+   const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り'))}
+   const key=m.kind==='int'?'OP² = a² + b² が整数の2乗になればよい。':'OP² = a² + b² なので、a² + b² '+(m.kind==='lt'?'＜':'≦')+' '+(m.r*m.r)+' となればよい。';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。原点をOとする座標平面上に、点P（a, b）をとる。'+cond+'確率を求めよ。ただし、座標軸の1目もりを1cmとし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。三平方の定理より '+key+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
