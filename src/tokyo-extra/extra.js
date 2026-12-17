@@ -23,6 +23,7 @@
   'xt-prob-dice-circle':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.kind==='lt'?q<m.r*m.r:m.kind==='le'?q<=m.r*m.r:Number.isInteger(Math.sqrt(q)))y++}return [y,36]},
   'xt-prob-dice-triangle-area':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const Q=a*b;if(m.kind==='int'?Q%2===0:m.kind==='ge'?Q>=2*m.k:Q===2*m.k)y++}return [y,36]},
   'xt-prob-dice-twodigit':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const N=10*a+b;if(m.kind==='mult'?N%m.k===0:Number.isInteger(Math.sqrt(N)))y++}return [y,36]},
+  'xt-prob-square-two-points':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const P=a%4,Q=((-b)%4+4)%4;if(m.kind==='same'?P===Q:m.kind==='diag'?Math.abs(P-Q)===2:(P!==0&&Q!==0&&P!==Q))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -169,6 +170,12 @@
    const cond=m.kind==='mult'?m.k+'の倍数':'ある自然数の2乗';
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を十の位の数、小さいさいころの出た目の数を一の位の数として、2けたの整数をつくる。この整数が'+cond+'になる確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。つくる整数は 11 から 66 までで、一の位は1から6。このうち'+cond+'になるのは '+list.join('、')+' の'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-square-two-points',label:'正方形の頂点を動く2点',method:'a、bそれぞれで点P、Qがどの頂点に止まるかを先に表にしてから、組み合わせを数える。',year:2020,file:'math_mondai',gen(H){
+   const kind=['same','diag','tri'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-square-two-points'](m),v=fr(y,n);
+   const V='ABCD';const pos=k=>V[k];const Ps=[1,2,3,4,5,6].map(a=>pos(a%4)),Qs=[1,2,3,4,5,6].map(b=>pos(((-b)%4+4)%4));
+   const cond=kind==='same'?'点Pと点Qが同じ頂点にある':kind==='diag'?'線分PQが正方形ABCDの対角線になる':'3点A、P、Qを結んでできる図形が三角形になる';
+   return {model:m,questionHtml:'正方形ABCDがあり、点Pと点Qは頂点Aの位置にある。大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。点Pは頂点Aから頂点B、C、D、A、…の順にa個先の頂点まで、点Qは頂点Aから頂点D、C、B、A、…の順にb個先の頂点まで、それぞれ頂点を1つずつ移動する。'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。a = 1、2、3、4、5、6 のとき点Pは順に '+Ps.join('、')+'、b = 1、2、3、4、5、6 のとき点Qは順に '+Qs.join('、')+' に止まる。'+(kind==='same'?'PとQが同じ頂点':kind==='diag'?'PとQが向かい合う頂点（AとC、またはBとD）':'P、QがどちらもAでなく、たがいにちがう頂点')+'になる組を数えると'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
