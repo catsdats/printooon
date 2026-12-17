@@ -4,6 +4,8 @@
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(n,d)=>{const g=gcd(n,d);return [n/g,d/g]},ft=f=>f[1]===1?String(f[0]):f[0]+'/'+f[1];
  const U='https://www.kyoiku.metro.tokyo.lg.jp/documents/d/kyoiku/';
  const ref1=(year,file)=>[{year,section:1,item:'問7の同系統応用（本型そのものの出題実績を意味しない）',url:U+file,diagramReviewed:true,solutionReviewed:true}];
+ const toFr=x=>{for(let d=1;d<=400;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9){const f=fr(Math.abs(n),d);return (n<0?'−':'')+ft(f)}}return 'NG'};
+ const lineStr=(k,b)=>{const kk=Math.abs(k-1)<1e-12?'':Math.abs(k+1)<1e-12?'−':toFr(k);const bb=Math.abs(b)<1e-12?'':b>0?' + '+toFr(b):' − '+toFr(-b);return 'y = '+kk+'x'+bb};
  const DICE='ただし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。';
  /* ---- 確率：数え上げは検算と同じ関数で行う ---- */
  const EQOK=(m,a,b)=>m.kind==='quad'?(a*a-4*b>=0&&Number.isInteger(Math.sqrt(a*a-4*b))):m.kind==='root'?(m.r*m.r-a*m.r+b===0):m.kind==='interx'?b%(a+m.c)===0:(a*b)%(a+m.c)===0;
@@ -27,6 +29,10 @@
    if(m.task===0){let lo=0,hi=c;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(a*mid-(c-mid)<0)lo=mid;else hi=mid}const x=(lo+hi)/2;return '('+toF(x)+', '+toF(c-x)+')'}
    if(m.task===1){const y=c-m.s;return 'y = '+(Math.abs(y/m.s-1)<1e-12?'':toF(y/m.s))+'x'}
    const ys=t=>[c-t,a*t];let lo=0,hi=c/(a+1);for(let i=0;i<200;i++){const mid=(lo+hi)/2;const [q,r]=ys(mid);if((q-r)-m.K*r>0)lo=mid;else hi=mid}return 'x = '+toF((lo+hi)/2)},
+  'xt-fn-parabola-line':m=>{const a=m.a[0]/m.a[1],f=x=>a*x*x;
+   if(m.task===0){let lo=Infinity,hi=-Infinity;const N=24000;for(let i=0;i<=N;i++){const y=f(m.l+(m.r-m.l)*i/N);lo=Math.min(lo,y);hi=Math.max(hi,y)}const sn=v=>toFr(Math.round(v*400)/400);return sn(lo)+' ≦ y ≦ '+sn(hi)}
+   const A=[-m.p,f(-m.p)],B=[m.q,f(m.q)];const k=(B[1]-A[1])/(B[0]-A[0]),b=A[1]-k*A[0];if(m.task===1)return lineStr(k,b);
+   const area=(P,Q,R)=>Math.abs((Q[0]-P[0])*(R[1]-P[1])-(R[0]-P[0])*(Q[1]-P[1]))/2;const tgt=m.K*area(A,[0,0],B);let lo=b,hi=b+1;while(area(A,[0,hi],B)<tgt)hi*=2;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(area(A,[0,mid],B)<tgt)lo=mid;else hi=mid}return toFr((lo+hi)/2)},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -213,12 +219,29 @@
     :'点Pのx座標を t とすると、Q(t, −t + '+c+')、R(t, '+aX+'t)、P(t, 0)。QR = (−t + '+c+') − '+aX+'t、RP = '+aX+'t。QR = '+(K===1?'':K)+'RP より (−t + '+c+') − '+aX+'t = '+(K===1?'':K+' × ')+aX+'t、これを解くと t = '+ft(T)+'。0 ＜ t ＜ '+xA+' を満たす。答え '+want;
    const pts={O:[0,0],A:[xA,yA],B:[c,0]};const lines=[[-1,c,'ℓ'],[an/ad,0,'m']];let edges=[];
    if(task===2){const P=[Tv,0],Q=[Tv,c-Tv],R=[Tv,an/ad*Tv];Object.assign(pts,{P,Q,R});edges=[['P','Q']];}
-   return {model:Object.assign(m,{baseContext:base,extensionContext:ext,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}}
+   return {model:Object.assign(m,{baseContext:base,extensionContext:ext,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}},
+  {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
+   const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
+   const p=okx[H.R(0,okx.length-1)],q=okx[H.R(0,okx.length-1)];if(p===q)return null;const K=H.R(2,4);
+   const yA=a*p*p,yB=a*q*q,k=a*(q-p),b=a*p*q;
+   let l=-p,r=q;if(task===0){const w=H.R(0,2);if(w===1){l=Math.min(p,q);r=Math.max(p,q)}else if(w===2){l=-Math.max(p,q);r=-Math.min(p,q)}}
+   const m={task,a:[an,ad],p,q,l,r,K};const want=SOLVE['xt-fn-parabola-line'](m);if(want.includes('NG'))return null;
+   const sg=v=>v<0?'−'+(-v):String(v);const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+   const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は −'+p+'、点Bのx座標は '+q+' である。';
+   const prompt=['点Pが曲線f上を動くとき、点Pのx座標を x、y座標を y とする。xの変域が '+sg(l)+' ≦ x ≦ '+sg(r)+' のとき、yの変域を求めよ。','2点A、Bを通る直線の式を求めよ。','y軸上にあり、y座標が直線ABの切片より大きい点をPとする。△APBの面積が△AOBの面積の'+K+'倍になるとき、点Pのy座標を求めよ。'][task];
+   const yr=v=>toFr(a*v*v);
+   const ex=task===0?(l<0&&r>0?'xの変域が0をふくむので、x = 0 のとき最小値 y = 0。最大値は、絶対値が大きいほうの x = '+sg(-l>r?l:r)+' のとき y = '+yr(Math.max(-l,r))+'。答え '+want:'xの変域が0をふくまないので、両はしの値を代入する。x = '+sg(l)+' のとき y = '+yr(l)+'、x = '+sg(r)+' のとき y = '+yr(r)+'。答え '+want)
+    :task===1?'A(−'+p+', '+toFr(yA)+')、B('+q+', '+toFr(yB)+')。傾きは ('+toFr(yB)+' − '+toFr(yA)+') ÷ {'+q+' − (−'+p+')} = '+toFr(k)+'。y = '+toFr(k)+'x + b が点Bを通るので '+toFr(yB)+' = '+toFr(k)+' × '+q+' + b より b = '+toFr(b)+'。答え '+want
+    :'直線ABとy軸の交点をCとすると C(0, '+toFr(b)+')。△AOB = △AOC + △BOC = 1/2 × '+toFr(b)+' × ('+p+' + '+q+') = '+toFr(b*(p+q)/2)+'。点Pのy座標を t とすると、同じように △APB = 1/2 × (t − '+toFr(b)+') × '+(p+q)+'。これが '+K+' × '+toFr(b*(p+q)/2)+' に等しいので t − '+toFr(b)+' = '+toFr(K*b)+'、t = '+toFr((K+1)*b)+'。答え '+want;
+   const pts={O:[0,0],A:[-p,yA],B:[q,yB]};let edges=[['A','B']];if(task===2){pts.P=[0,(K+1)*b];edges=[['A','B'],['A','P'],['P','B'],['A','O'],['O','B']]}else if(task===0)edges=[];
+   return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}}
  ];
- function graph2(H,points,lines,edges){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
+ function graph2(H,points,lines,edges,curves){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
   const lx=Math.min(...xs)-.3*dx,hx=Math.max(...xs)+.3*dx,ly=Math.min(...ys)-.3*dy,hy=Math.max(...ys)+.3*dy;const sx=260/(hx-lx),sy=220/(hy-ly),at=p=>[180+(p[0]-(lx+hx)/2)*sx,150-(p[1]-(ly+hy)/2)*sy];let body='';
   body+=H.line(at([lx,0]),at([hx,0]))+H.line(at([0,ly]),at([0,hy]));const X=at([hx,0]),Y=at([0,hy]);body+=H.text(X[0]+8,X[1]+7,'x')+H.text(Y[0]+8,Y[1],'y');
   lines.forEach(([m,b,label])=>{const ps=[[lx,m*lx+b],[hx,m*hx+b],[(ly-b)/m,ly],[(hy-b)/m,hy]].filter(p=>p.every(Number.isFinite)&&p[0]>=lx-1e-7&&p[0]<=hx+1e-7&&p[1]>=ly-1e-7&&p[1]<=hy+1e-7).sort((a,b)=>a[0]-b[0]);if(ps.length>=2){body+=H.line(at(ps[0]),at(ps[ps.length-1]));const E=at(ps[ps.length-1]);body+=H.text(E[0]+6,E[1]+(m<0?-4:-8),label);}});
+  (curves||[]).forEach(([a,label])=>{let prev=null,last=null;for(let i=0;i<=80;i++){const x=lx+(hx-lx)*i/80,y=a*x*x;if(y>hy+1e-9||y<ly-1e-9){prev=null;continue}const V=[x,y];if(prev)body+=H.line(at(prev),at(V));prev=V;last=V}if(last){const E=at(last);body+=H.text(E[0]+6,E[1]+4,label)}});
   for(const [a,b] of edges)body+=H.line(at(points[a]),at(points[b]));
   const off={O:[-16,16],A:[6,-8],B:[2,16],P:[2,16],Q:[8,-4],R:[8,10]};
   for(const [name,P] of Object.entries(points)){const V=at(P),o=off[name]||[6,-6];body+='<circle cx="'+V[0]+'" cy="'+V[1]+'" r="1.5" fill="#111"/>'+H.text(V[0]+o[0],V[1]+o[1],name);}
