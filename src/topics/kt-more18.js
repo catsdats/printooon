@@ -41,7 +41,7 @@ addVariants('t1_plane','sector',
  d=>{if(d!==0)return null;const r=pick([3,4,6,8,9,12]),th=pick([45,60,90,120,150]);const ra=`${MI('r')}`,aa=`${MI('a')}`;
   return P(`半径 ${ra}、中心角 ${aa}° のおうぎ形について答えなさい。（円周率はπ）<br>(1) 弧の長さ ${MI('ℓ')} と面積 ${MI('S')} を、${ra}、${aa}、π を使った式で表しなさい。<br>(2) 半径${r}cm、中心角${th}°のおうぎ形の弧の長さと面積を求めなさい。`,`(1) ${MI('ℓ')} ＝ 2π${ra} × ${fS(aa,360)}、${MI('S')} ＝ π${ra}${sup(2)} × ${fS(aa,360)}　(2) 弧 ${piCoef(2*r*th,360)}cm、面積 ${piCoef(r*r*th,360)}cm${sup(2)}`,eqLines('(1) おうぎ形の弧と面積は、円周・円の面積の '+fS('中心角','360')+' 倍',`(2) 弧 ＝ 2π × ${r} × ${fr(th,360)} ＝ ${piCoef(2*r*th,360)}（cm）`,`面積 ＝ π × ${r}${sup(2)} × ${fr(th,360)} ＝ ${piCoef(r*r*th,360)}（cm${sup(2)}）`),{blanks:['(1)','(2)']})});
 addVariants('t1_solid','volume',
- d=>{if(d!==0)return null;const r=pick([3,6,9]);const V3=4*r**3/3,S2=4*r*r;const ra=MI('r');
+ d=>{if(d!==0)return null;const r=pick([2,3,4,5,6,9]);const V3=piCoef(4*r**3,3).replace('π',''),S2=4*r*r;const ra=MI('r');
   return P(`(1) 半径 ${ra} の球の体積 ${MI('V')} と表面積 ${MI('S')} を、${ra} と π を使った式で表しなさい。<br>(2) 半径${r}cmの球の体積と表面積を求めなさい。（円周率はπ）`,`(1) ${MI('V')} ＝ ${fS(4,3)}π${ra}${sup(3)}、${MI('S')} ＝ 4π${ra}${sup(2)}　(2) 体積 ${V3}π cm${sup(3)}、表面積 ${S2}π cm${sup(2)}`,eqLines(`(2) 体積 ＝ ${fS(4,3)} × π × ${r}${sup(3)} ＝ ${V3}π（cm${sup(3)}）`,`表面積 ＝ 4 × π × ${r}${sup(2)} ＝ ${S2}π（cm${sup(2)}）`),{blanks:['(1)','(2)']})},
  d=>{if(d!==0)return null;const r=R(2,6),h=3*R(1,4);const V0=r*r*h/3;
   return P(`(1) 底面積 ${MI('S')}、高さ ${MI('h')} の角錐や円錐の体積 ${MI('V')} を表す式を答えなさい。<br>(2) 底面の半径が${r}cm、高さが${h}cmの円錐の体積を求めなさい。（円周率はπ）`,`(1) ${MI('V')} ＝ ${fS(1,3)}${MI('S')}${MI('h')}　(2) ${V0}π cm${sup(3)}`,eqLines('(1) 錐体の体積は、底面積と高さが同じ柱体の体積の '+fS(1,3),`(2) ${fS(1,3)} × π × ${r}${sup(2)} × ${h} ＝ ${V0}π（cm${sup(3)}）`),{blanks:['(1)','(2)']})});
