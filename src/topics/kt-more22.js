@@ -28,8 +28,9 @@ addVariants('t2_linf','use',
    eqLines(`${X} 分後の長さを ${Y} cm とすると、A：${Y} = −${cs(P10)}${X} + ${a}、B：${Y} = −${cs(Q10)}${X} + ${b}`,`−${cs(P10)}${X} + ${a} = −${cs(Q10)}${X} + ${b}`,`${cs(P10-Q10)}${X} = ${a-b}、${X} = ${t}`,`${Y} = −${s(P10)} × ${t} + ${a} = ${L}`),{blanks:['時間','長さ']})})();if(_r)return _r}return null});
 addVariants('t2_prob','dice',
  d=>{if(d!==2)return null;const all=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)all.push([a,b]);
-  const evs=[[`${MI('a')} ÷ ${MI('b')} の値が整数になる`,s=>s[0]%s[1]===0],[`10${MI('a')} + ${MI('b')} の値が3の倍数になる`,s=>(10*s[0]+s[1])%3===0],[`${MI('a')} + ${MI('b')} の値が素数になる`,s=>[2,3,5,7,11].includes(s[0]+s[1])],[`${MI('a')}${MI('b')} の値が奇数になる`,s=>s[0]*s[1]%2===1],[`${MI('a')} ≧ 2${MI('b')} となる`,s=>s[0]>=2*s[1]],[`2${MI('a')} + ${MI('b')} の値が8以下になる`,s=>2*s[0]+s[1]<=8]];
-  const [t,fn]=pick(evs);const ok=all.filter(fn);
+  let t,ok;for(let tr=0;tr<50;tr++){const p=pick([2,3,10]),k=pick([3,4,5]),m=pick([2,3]),q=pick([2,3]),L=R(6,14),r=pick([4,6]);
+  const evs=[[`${MI('a')} ÷ ${MI('b')} の値が整数になる`,s=>s[0]%s[1]===0],[`${p}${MI('a')} + ${MI('b')} の値が${k}の倍数になる`,s=>(p*s[0]+s[1])%k===0],[`${MI('a')} + ${MI('b')} の値が素数になる`,s=>[2,3,5,7,11].includes(s[0]+s[1])],[`${MI('a')}${MI('b')} の値が奇数になる`,s=>s[0]*s[1]%2===1],[`${MI('a')}${MI('b')} の値が${r}の倍数になる`,s=>s[0]*s[1]%r===0],[`${MI('a')} ≧ ${m}${MI('b')} となる`,s=>s[0]>=m*s[1]],[`${q}${MI('a')} + ${MI('b')} の値が${L}以下になる`,s=>q*s[0]+s[1]<=L]];
+  const e=pick(evs);t=e[0];ok=all.filter(e[1]);if(ok.length>0&&ok.length<36)break}
   return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を ${MI('a')}、小さいさいころの出た目の数を ${MI('b')} とします。${t}確率を求めなさい。`,fr(ok.length,36),
    eqLines('目の出方は全部で 6 × 6 = 36（通り）',`あてはまるのは (${MI('a')}, ${MI('b')}) = ${ok.map(s=>`(${s[0]}, ${s[1]})`).join('、')} の ${ok.length}通り`,`確率は ${fr(ok.length,36)}`))});
 addVariants('t2_prob','balls',

@@ -36,6 +36,7 @@
   'xt-prob-cards-three':m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=a+1;b<=m.N;b++)for(let c=b+1;c<=m.N;c++){n++;const S=a+b+c;if(m.kind==='even'?S%2===0:m.kind==='mul3'?S%3===0:m.kind==='max'?c===m.k:b===m.k)y++}return [y,n]},
   'xt-prob-dice-decimal':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const P=m.swap?b:a,Q=m.swap?a:b,d=Q/gcd(P,Q);const ok=m.kind==='rep'?d%3===0:m.kind==='all'?d%3!==0:(d!==1&&d%3!==0);if(ok)y++}return [y,36]},
   'xt-prob-square-two-pieces':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%4;const ok=m.kind==='same'?r===0:m.kind==='opp'?r===2:r%2===1;if(ok)y++}return [y,36]},
+  'xt-prob-dice-rect':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a*b,L=2*(a+b);if(m.kind==='gt'?S>L:m.kind==='eq'?S===L:S<L)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -292,6 +293,15 @@
    const why=kind==='same'?'a + b が4でわり切れるとき':kind==='opp'?'a + b を4でわった余りが2のとき':'a + b が奇数のとき';
    return {model:m,questionHtml:'正方形ABCDの頂点Aに、2つのコマP、Qを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマPは頂点Aから A→B→C→D→A→… の向きに a だけ、コマQは頂点Aから A→D→C→B→A→… の向きに b だけ、頂点を1つずつ移動させる。'+ask+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'2つのコマは逆向きに進むので、PからA→B→C→Dの向きに見たQまでのずれは、a + b を4でわった余りで決まる。'+ask.replace('コマPとコマQ','2つのコマ')+'のは '+why+'。36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+
+  {id:'xt-prob-dice-rect',label:'さいころの目を縦と横とする長方形の面積と周の長さ',method:'面積と周の長さを式で表し、aの値ごとに条件に合うbを数える。',year:2024,file:'math_mondai',gen(H){
+   const kind=['gt','eq','lt'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-dice-rect'](m),v=fr(y,n);
+   const ok=(a,b)=>{const S=a*b,L=2*(a+b);return kind==='gt'?S>L:kind==='eq'?S===L:S<L};
+   const cond=kind==='gt'?'面積を表す数が、周の長さを表す数より大きくなる':kind==='eq'?'面積を表す数と、周の長さを表す数が等しくなる':'面積を表す数が、周の長さを表す数より小さくなる';
+   const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、')+' の'+bs.length+'通り')}
+   const sign=kind==='gt'?'>':kind==='eq'?'=':'<';
+   return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、縦の長さがa cm、横の長さがb cmの長方形をつくる。この長方形の'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'長方形の面積は ab cm²、周の長さは 2(a + b) cm。目の出方は36通りで、ab '+sign+' 2(a + b) となるのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
