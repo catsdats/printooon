@@ -28,6 +28,7 @@
   'xt-prob-ball-add':m=>{let y=0,n=0;const B=[];for(let i=0;i<m.r;i++)B.push('R');for(let i=0;i<m.w;i++)B.push('W');for(const x of B){const B2=B.concat([x]);for(const z of B2){n++;if(m.kind==='second'?z==='R':m.kind==='same'?x===z:x!==z)y++}}return [y,n]},
   'xt-prob-present-swap':m=>{const P=[];const go=(a,used)=>{if(a.length===m.n){P.push(a);return}for(let i=0;i<m.n;i++)if(!used.includes(i))go(a.concat([i]),used.concat([i]))};go([],[]);let y=0;for(const a of P){const f=a.filter((v,i)=>v===i).length;if(m.kind==='none'?f===0:m.kind==='one'?f===1:(a[0]!==0&&a[1]!==1))y++}return [y,P.length]},
   'xt-prob-hexagon-triangle':m=>{let y=0,n=0;for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++){n++;const d=[b-a,c-b,6-c+a].sort((p,q)=>p-q).join('');if(m.kind==='eq'?d==='222':m.kind==='right'?d==='123':d==='114')y++}return [y,n]},
+  'xt-prob-dice-divisor':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const ok=m.kind==='div'?b%a===0:m.kind==='ndiv'?b%a!==0:m.kind==='prod'?m.N%(a*b)===0:m.N%(a+b)===0;if(ok)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -216,6 +217,15 @@
     :'となり合う3つの頂点を選んだ △ABC、△BCD、△CDE、△DEF、△EFA、△FAB の 6（通り）。';
    return {model:m,questionHtml:'正六角形ABCDEFの6つの頂点から、異なる3つの頂点を同時に選び、それらを結んで三角形をつくる。できる三角形が'+cond+'確率を求めよ。ただし、どの3つの頂点が選ばれることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'3つの頂点の選び方は、Aをふくむものが10通り、Aをふくまず Bをふくむものが6通り、A、Bをふくまず Cをふくむものが3通り、D、E、Fの1通りで、全部で 10 + 6 + 3 + 1 = 20（通り）。'+ex+'よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-divisor',label:'さいころの目でつくる約数・倍数の関係',method:'bの値ごとに、条件に合うaを書き出して数える（6×6の表に○をつけてもよい）。',year:2024,file:'math_mondai',gen(H){
+   const kind=['div','ndiv','prod','sum'][H.R(0,3)];const m={kind};if(kind==='prod')m.N=[12,24,30,60][H.R(0,3)];if(kind==='sum')m.N=[12,18,20,24,30][H.R(0,4)];
+   const [y,n]=COUNT['xt-prob-dice-divisor'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='div'?'a が b の約数になる':kind==='ndiv'?'a が b の約数にならない':kind==='prod'?'a × b が '+m.N+' の約数になる':'a + b が '+m.N+' の約数になる';
+   const list=[];for(let b=1;b<=6;b++){const as=[];for(let a=1;a<=6;a++){const ok=kind==='div'?b%a===0:kind==='ndiv'?b%a!==0:kind==='prod'?m.N%(a*b)===0:m.N%(a+b)===0;if(ok)as.push(a)}list.push('b = '+b+' のとき（'+(as.length?'a = '+as.join('、'):'なし')+'）')}
+   const pre=kind==='ndiv'?'a が b の約数になるのは、'+(()=>{const t=[];for(let b=1;b<=6;b++){const as=[];for(let a=1;a<=6;a++)if(b%a===0)as.push(a);t.push('b = '+b+' のとき（a = '+as.join('、')+'）')}return t.join('、')})()+'の '+(36-y)+'通りなので、約数にならないのは 36 − '+(36-y)+' = '+y+'（通り）。'
+    :'条件に合う a は、'+list.join('、')+'の '+y+'通り。';
+   return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+pre+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
