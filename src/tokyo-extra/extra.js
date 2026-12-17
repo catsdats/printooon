@@ -12,6 +12,7 @@
  const COUNT={
   'xt-prob-dice-root':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.mode==='div'?b/a:Math.sqrt(m.mode==='sum'?a+b:2*a*b);if(Number.isInteger(v)||Math.abs(v-Math.round(v))<1e-12)y++}return [y,36]},
   'xt-prob-dice-gcd':m=>{const g=(a,b)=>b?g(b,a%b):a;let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=g(a,b),l=a*b/v;if(m.mode==='g1'?v===1:m.mode==='gk'?v===m.k:l===m.k)y++}return [y,36]},
+  'xt-prob-coin-dice':m=>{let y=0;for(const h of [1,0])for(let a=1;a<=6;a++){const v=h?a*m.mul:a+m.add;if(m.kind==='ge'?v>=m.k:m.kind==='even'?v%2===0:v%3===0)y++}return [y,12]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -77,6 +78,13 @@
    const why=mode==='g1'?'最大公約数が1になるのは、aとbが1以外の公約数をもたない組。':mode==='gk'?'aとbがどちらも'+k+'の倍数で、'+k+'より大きい公約数をもたない組を数える。':'aとbがどちらも'+k+'の約数で、最小公倍数がちょうど'+k+'になる組を表で数える。';
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+cond+'確率を求めよ。ただし、aとbが同じ数のときは、その数を最大公約数、最小公倍数とする。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'（a, b）で表すと、'+hits.join('、')+'の'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-coin-dice',label:'硬貨とさいころで決まる得点',method:'硬貨の表・裏と、さいころの目の組を12通りの表にして、それぞれの得点を書きこんで数える。',year:2024,file:'math_mondai',gen(H){
+   const mul=[2,3][H.R(0,1)],add=[1,2,3][H.R(0,2)],kind=['ge','even','mult3'][H.R(0,2)];const k=kind==='ge'?H.R(5,9):0;const m={mul,add,kind,k};const [y,n]=COUNT['xt-prob-coin-dice'](m),v=fr(y,n);if(y===0||y===12)return null;
+   const cond=kind==='ge'?'得点が'+k+'点以上になる':kind==='even'?'得点が偶数になる':'得点が3の倍数になる';
+   const ok=x=>kind==='ge'?x>=k:kind==='even'?x%2===0:x%3===0;const row=(h,f)=>[1,2,3,4,5,6].map(a=>f(a)).map(x=>ok(x)?'<b>'+x+'</b>':String(x)).join('、');
+   const hy=[1,2,3,4,5,6].filter(a=>ok(a*mul)).length,ty=y-hy;
+   return {model:m,questionHtml:'1枚の硬貨と、1から6までの目が出る1つのさいころを同時に1回投げる。硬貨の表が出たときは、さいころの出た目の数の'+mul+'倍を得点とし、裏が出たときは、さいころの出た目の数に'+add+'を加えた数を得点とする。'+cond+'確率を求めよ。ただし、硬貨の表と裏のどちらが出ることも同様に確からしく、さいころのどの目が出ることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'硬貨の表・裏の2通りと、さいころの目の6通りで、出方は全部で 2 × 6 = 12通り。表のときの得点は、目が1〜6の順に '+row(1,a=>a*mul)+'で、条件に合うのは'+hy+'通り。裏のときの得点は '+row(0,a=>a+add)+'で、条件に合うのは'+ty+'通り。合わせて'+y+'通りなので、確率は '+y+'/12'+(v[1]===12?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}

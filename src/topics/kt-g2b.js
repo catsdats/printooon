@@ -66,9 +66,12 @@ topic('t2_quad','中2','三角形と四角形','四',[
   if(d===0){base();const k=R(0,2);const q=[['△ABC','△DBC','底辺BCが共通で、AD ∥ BC より高さが等しい'],['△ABD','△ACD','底辺ADが共通で、AD ∥ BC より高さが等しい'],['△ABO','△DCO','△ABC = △DBC から、共通な△OBCをひくと等しい']][k];
    return P(`右の図のように、AD ∥ BC の台形ABCDの対角線の交点をOとします。${q[0]}と面積が等しい三角形を答えなさい。`,q[1],q[2],{fig:f.svg()})}
   if(d===1){base();const s1=R(2,8)*2,s2=R(3,10)*2;return P(`右の図のように、AD ∥ BC の台形ABCDの対角線の交点をOとします。△AOD = ${s1}cm${sup(2)}、△ABO = ${s2}cm${sup(2)} のとき、△DCOと△ACDの面積をそれぞれ求めなさい。`,`△DCO ${s2}cm${sup(2)}、△ACD ${s1+s2}cm${sup(2)}`,eqLines(`△ABD = △ACD（底辺ADが共通で高さが等しい）`,`△DCO = △ACD − △AOD = △ABD − △AOD = △ABO = ${s2}`,`△ACD = ${s1} + ${s2} = ${s1+s2}`),{fig:f.svg(),blanks:['△DCO','△ACD']})}
-  const g=new Fig();const A2=V(6,-24),B2=V(0,0),C2=V(26,0),D2=V(32,-14);const E=vint(D2,vadd(D2,vsub(C2,A2)),B2,C2);
-  for(const F of [f,g]){F.poly([A2,B2,C2,D2]);F.seg(C2,vadd(C2,V(E.x-C2.x+6,0)),{w:0.35});[['A',A2],['B',B2],['C',C2],['D',D2]].forEach(([n,p])=>F.lab(p,n,[A2,B2,C2,D2]))}
-  g.seg(A2,C2,{dash:'1.2 1',w:0.3});g.seg(D2,E,{dash:'1.2 1',w:0.3});g.seg(A2,E,{w:0.45});g.dot(E);g.text(vadd(E,V(0,3.6)),'E',{size:3.3});
+  const g=new Fig();const A2=V(R(4,9),-R(20,26)),B2=V(0,0),C2=V(R(24,28),0),D2=V(C2.x+R(4,8),-R(10,16));const k2=R(0,1);
+  const E=k2?vint(A2,vadd(A2,vsub(D2,B2)),B2,C2):vint(D2,vadd(D2,vsub(C2,A2)),B2,C2);
+  for(const F of [f,g]){F.poly([A2,B2,C2,D2]);if(k2)F.seg(B2,vadd(B2,V(E.x-B2.x-6,0)),{w:0.35});else F.seg(C2,vadd(C2,V(E.x-C2.x+6,0)),{w:0.35});[['A',A2],['B',B2],['C',C2],['D',D2]].forEach(([n,p])=>F.lab(p,n,[A2,B2,C2,D2]))}
+  if(k2){g.seg(B2,D2,{dash:'1.2 1',w:0.3});g.seg(A2,E,{dash:'1.2 1',w:0.3});g.seg(D2,E,{w:0.45})}else{g.seg(A2,C2,{dash:'1.2 1',w:0.3});g.seg(D2,E,{dash:'1.2 1',w:0.3});g.seg(A2,E,{w:0.45})}
+  g.dot(E);g.text(vadd(E,V(0,3.6)),'E',{size:3.3});
+  if(k2)return P('右の四角形ABCDと面積が等しい△DECを、辺CBをBの方へ延長した直線上に点Eをとってかきなさい。','右の図',eqLines('対角線BDをひき、点Aを通りBDに平行な直線をひいて、CBの延長との交点をEとする。','BD ∥ AE より △ABD = △EBD なので、四角形ABCD = △DBC + △ABD = △DBC + △EBD = △DEC'),{fig:f.svg({pad:2}),afig:g.svg({pad:2}),draw:1});
   return P('右の四角形ABCDと面積が等しい△ABEを、辺BCをCの方へ延長した直線上に点Eをとってかきなさい。','右の図',eqLines('対角線ACをひき、点Dを通りACに平行な直線をひいて、BCの延長との交点をEとする。','AC ∥ DE より △ACD = △ACE なので、四角形ABCD = △ABC + △ACD = △ABC + △ACE = △ABE'),{fig:f.svg({pad:2}),afig:g.svg({pad:2}),draw:1})}]
 ]);
 
