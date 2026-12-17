@@ -29,6 +29,7 @@
   'xt-prob-present-swap':m=>{const P=[];const go=(a,used)=>{if(a.length===m.n){P.push(a);return}for(let i=0;i<m.n;i++)if(!used.includes(i))go(a.concat([i]),used.concat([i]))};go([],[]);let y=0;for(const a of P){const f=a.filter((v,i)=>v===i).length;if(m.kind==='none'?f===0:m.kind==='one'?f===1:(a[0]!==0&&a[1]!==1))y++}return [y,P.length]},
   'xt-prob-hexagon-triangle':m=>{let y=0,n=0;for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++){n++;const d=[b-a,c-b,6-c+a].sort((p,q)=>p-q).join('');if(m.kind==='eq'?d==='222':m.kind==='right'?d==='123':d==='114')y++}return [y,n]},
   'xt-prob-dice-divisor':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const ok=m.kind==='div'?b%a===0:m.kind==='ndiv'?b%a!==0:m.kind==='prod'?m.N%(a*b)===0:m.N%(a+b)===0;if(ok)y++}return [y,36]},
+  'xt-prob-two-bags-balls':m=>{const bag=c=>{const b=[];for(let i=0;i<c[0];i++)b.push('r');for(let i=0;i<c[1];i++)b.push('w');return b};const A=bag(m.A),B=bag(m.B);let y=0;for(const x of A)for(const z of B){const ok=m.kind==='same'?x===z:m.kind==='diff'?x!==z:(x==='r'||z==='r');if(ok)y++}return [y,A.length*B.length]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -226,6 +227,16 @@
     :'条件に合う a は、'+list.join('、')+'の '+y+'通り。';
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+pre+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-two-bags-balls',label:'2つの袋から玉を1個ずつ取り出す',method:'それぞれの袋の玉に番号をつけて区別し、袋Aの玉と袋Bの玉の組をすべて書き出して数える。',year:2024,file:'math_mondai',gen(H){
+   const A=[H.R(1,3),H.R(1,3)],B=[H.R(1,3),H.R(1,3)];if(A[0]+A[1]<3||B[0]+B[1]<3)return null;const kind=['same','diff','red'][H.R(0,2)];const m={A,B,kind};
+   const [y,n]=COUNT['xt-prob-two-bags-balls'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='same'?'取り出した2個の玉が同じ色である':kind==='diff'?'取り出した2個の玉の色が異なる':'取り出した2個の玉のうち、少なくとも1個が赤玉である';
+   const nA=A[0]+A[1],nB=B[0]+B[1];const rr=A[0]*B[0],ww=A[1]*B[1],rw=A[0]*B[1],wr=A[1]*B[0];
+   const ex=kind==='same'?'2個とも赤玉になるのは '+A[0]+' × '+B[0]+' = '+rr+'（通り）、2個とも白玉になるのは '+A[1]+' × '+B[1]+' = '+ww+'（通り）で、合わせて '+y+'通り。'
+    :kind==='diff'?'袋Aから赤玉、袋Bから白玉になるのは '+A[0]+' × '+B[1]+' = '+rw+'（通り）、袋Aから白玉、袋Bから赤玉になるのは '+A[1]+' × '+B[0]+' = '+wr+'（通り）で、合わせて '+y+'通り。'
+    :'2個とも白玉になるのは '+A[1]+' × '+B[1]+' = '+ww+'（通り）なので、少なくとも1個が赤玉になるのは '+n+' − '+ww+' = '+y+'（通り）。';
+   return {model:m,questionHtml:'袋Aには赤玉が'+A[0]+'個、白玉が'+A[1]+'個、袋Bには赤玉が'+B[0]+'個、白玉が'+B[1]+'個入っている。袋A、袋Bからそれぞれ1個ずつ玉を取り出すとき、'+cond+'確率を求めよ。ただし、それぞれの袋で、どの玉が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'玉の取り出し方は全部で '+nA+' × '+nB+' = '+n+'（通り）。'+ex+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
@@ -342,7 +353,7 @@
    const c=[[1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[1,3,4,6,7]][H.R(0,3)];const kind=['lt','mult3','odd'][H.R(0,2)];const m={c,kind};const [y,n]=COUNT['xt-prob-cards-replace'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond={lt:'1回目にひいたカードの数より2回目にひいたカードの数の方が大きくなる',mult3:'1回目と2回目にひいたカードの数の和が3の倍数になる',odd:'1回目と2回目にひいたカードの数の積が奇数になる'}[kind];
    return {model:m,questionHtml:''+c.join('、')+' の数が1つずつ書かれた'+c.length+'枚のカードが袋に入っている。この袋からカードを1枚取り出して数を確かめ、袋にもどしてから、もう一度カードを1枚取り出す。このとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'カードをもどすので、2回の取り出し方は全部で '+c.length+' × '+c.length+' = '+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+' = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'カードをもどすので、2回の取り出し方は全部で '+c.length+' × '+c.length+' = '+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-correction',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'データを1つ訂正したときの代表値',method:'訂正の前後で、平均値（合計）、中央値（真ん中の位置）、範囲（最大値と最小値）を順に調べる。',year:2024,file:'math_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室を利用した回数','回'],['1分間の脈拍数から60をひいた値',''],['ある1日に受け取ったメールの件数','件'],['小テストの得点','点']].filter(x=>x[1]));
    const n=[7,9][H.R(0,1)];const v=[];for(let i=0;i<n;i++)v.push(H.R(2,20));v.sort((a,b)=>a-b);if(new Set(v).size<n-1)return null;const i=H.R(0,n-1);let to;do{to=H.R(1,22)}while(to===v[i]);
@@ -354,7 +365,7 @@
    const cnt=[[2,2,1],[3,1,1],[2,1,2],[3,2,0],[2,3,0],[1,2,2]][H.R(0,5)];const kind=['same','diff','red'][H.R(0,2)];const m={cnt,kind};const [y,n]=COUNT['xt-prob-bag-two'](m),v=fr(y,n);if(y===0||y===n)return null;
    const C=['赤玉','白玉','青玉'];const what=cnt.map((k,i)=>k?C[i]+k+'個':'').filter(Boolean).join('、');const cond={same:'2個が同じ色である',diff:'2個の色がちがう',red:'少なくとも1個は赤玉である'}[kind];
    return {model:m,questionHtml:'袋の中に、'+what+'が入っている。この袋から同時に2個の玉を取り出すとき、'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、2個の取り出し方は全部で'+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+' = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、2個の取り出し方は全部で'+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-median-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表の中央値の階級と最頻値',method:'累積度数で中央値の位置をさがし、度数がいちばん多い階級の階級値を最頻値とする。',year:2022,file:'02_mondai',gen(H){
    const [what,u,w]=pick2(H,[['通学時間','分',10],['1週間の読書時間','分',30],['ハンドボール投げの記録','m',5]]);const N=[20,24,30,32][H.R(0,3)];
    let c=null;for(let t=0;t<300&&!c;t++){const x=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);x[r<10?0:r<32?1:r<62?2:r<86?3:4]++}if(x.every(v=>v>0)&&SOLVE['xt-data-median-class']({c:x,w,u})!=='NG')c=x}if(!c)return null;
@@ -366,7 +377,7 @@
    const f=H.R(0,1)?'max':'min',cmp=H.R(0,1)?'eq':'ge',k=H.R(2,5);const m={f,cmp,k};const [y,n]=COUNT['xt-prob-dice-max'](m),v=fr(y,n);if(y===0||y===n)return null;
    const W=f==='max'?'大きい方':'小さい方';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。出た2つの目の数のうち'+W+'の数（2つの目の数が同じときはその数）が '+k+(cmp==='eq'?' になる':' 以上になる')+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。表に'+W+'の数を書きこむと、'+k+(cmp==='eq'?'になる':'以上になる')+'のは'+y+'通り。よって確率は '+y+'/36 = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。表に'+W+'の数を書きこむと、'+k+(cmp==='eq'?'になる':'以上になる')+'のは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-relfreq-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'人数のちがう2つの組を相対度数でくらべる',method:'度数ではなく、全体に対する割合（相対度数）でくらべる。',year:2022,file:'02_mondai',gen(H){
    const C=pick2(H,[['通学時間','分',10],['1日の家庭学習の時間','分',20],['ハンドボール投げの記録','m',5]]);const [what,u,w]=C;const N1=[20,25,40][H.R(0,2)];let N2;do{N2=[20,25,40,50][H.R(0,3)]}while(N2===N1);
    const mk=N=>{for(let t=0;t<200;t++){const c=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);c[r<12?0:r<35?1:r<65?2:r<88?3:4]++}if(c.every(v=>v>0))return c}return null};const c1=mk(N1),c2=mk(N2);if(!c1||!c2)return null;const th=H.R(2,3);
@@ -394,7 +405,7 @@
    const swap=H.R(0,1),r=H.R(0,2);const m={swap,r};const [y,n]=COUNT['xt-prob-dice-remainder'](m),v=fr(y,n);if(y===0||y===n)return null;
    const [P,Q]=swap?['b','a']:['a','b'];
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+P+' を '+Q+' でわったときの余りが '+r+' になる確率を求めよ。'+(r===0?'ただし、わりきれるときの余りは0とする。':'')+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+Q+' の値ごとに '+P+' を '+Q+' でわった余りを調べると、余りが '+r+' になるのは'+y+'通り。よって確率は '+y+'/36 = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+Q+' の値ごとに '+P+' を '+Q+' でわった余りを調べると、余りが '+r+' になるのは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-dice-point',label:'さいころの目で決まる点とグラフ',method:'(a, b)を座標平面の点と見て、条件を満たす点を6×6の表で数える。',year:2023,file:'math_mondai',gen(H){
    const kind=['hyp','below','above'][H.R(0,2)];let m;
@@ -402,13 +413,13 @@
    const [y,n]=COUNT['xt-prob-dice-point'](m),v=fr(y,n);
    const cond=kind==='hyp'?'点Pが関数 y = '+m.k+'/x のグラフ上にある':'点Pが直線 y = 1/2 x'+(m.t?' + '+m.t:'')+' より'+(kind==='below'?'下':'上')+'の部分にある（直線上の点はふくまない）';
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、座標が(a, b)である点をPとする。'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'(a, b)の組は36通り。'+(kind==='hyp'?'ab = '+m.k+' となる組を数えると'+y+'通り。':'b '+(kind==='below'?'＜':'＞')+' 1/2 a'+(m.t?' + '+m.t:'')+' を満たす組を、aごとに数えると'+y+'通り。')+'よって確率は '+y+'/36 = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'(a, b)の組は36通り。'+(kind==='hyp'?'ab = '+m.k+' となる組を数えると'+y+'通り。':'b '+(kind==='below'?'＜':'＞')+' 1/2 a'+(m.t?' + '+m.t:'')+' を満たす組を、aごとに数えると'+y+'通り。')+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-two-bags',label:'2つの袋のカードでつくる数',method:'袋A・袋Bの組を表にして、すべての組から条件に合うものを数える。',year:2022,file:'02_mondai',gen(H){
    const sets=[[[1,2,3],[1,3,5,7]],[[1,2,3,4],[1,3,7]],[[2,3,4],[1,3,7,9]],[[1,2,4],[2,3,5,9]],[[3,5,7],[1,3,7]]];const kind=['prime','square','div'][H.R(0,2)];const [A,B]=sets[H.R(0,sets.length-1)];const m={kind,A,B};
    const [y,n]=COUNT['xt-prob-two-bags'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond=kind==='prime'?'袋Aから取り出したカードの数を十の位の数、袋Bから取り出したカードの数を一の位の数として2けたの整数をつくるとき、その整数が素数になる':kind==='square'?'取り出した2枚のカードに書かれた数の積が、ある自然数の2乗になる':'袋Aから取り出したカードの数が、袋Bから取り出したカードの数でわり切れる';
    return {model:m,questionHtml:'袋Aには '+A.join('、')+' の数が1つずつ書かれた'+A.length+'枚のカードが、袋Bには '+B.join('、')+' の数が1つずつ書かれた'+B.length+'枚のカードが入っている。袋A、袋Bからそれぞれ1枚ずつカードを取り出す。'+cond+'確率を求めよ。ただし、それぞれの袋から、どのカードが取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は '+A.length+' × '+B.length+' = '+n+'通り。表をかいて条件に合う組を数えると'+y+'通り。よって確率は '+y+'/'+n+' = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は '+A.length+' × '+B.length+' = '+n+'通り。表をかいて条件に合う組を数えると'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-coins-sum',label:'3枚の硬貨の表の金額',method:'3枚の表裏の出方8通りを樹形図でかき、表の硬貨の金額の合計を調べる。',year:2023,file:'math_mondai',gen(H){
    const coins=[[10,50,100],[1,5,10],[5,10,50],[10,100,500]][H.R(0,3)];const tot=coins.reduce((s,c)=>s+c,0);const ge=H.R(0,1);const cand=[];for(let s=1;s<7;s++){let t=0;coins.forEach((c,i)=>{if(s>>i&1)t+=c});cand.push(t)}const t=cand[H.R(0,cand.length-1)];const m={coins,ge,t};
    const [y,n]=COUNT['xt-prob-coins-sum'](m),v=fr(y,n);if(y===0||y===n)return null;
@@ -417,7 +428,7 @@
   {id:'xt-prob-hexagon-walk',label:'正六角形の頂点を進むコマ',method:'進む数を6でわった余りで、止まる頂点を決めて数える。',year:2022,file:'02_mondai',gen(H){
    const mode=H.R(0,1)?'sum':'prod',target=H.R(0,5);const m={mode,target};const [y,n]=COUNT['xt-prob-hexagon-walk'](m),v=fr(y,n);if(y===0)return null;const V='ABCDEF';
    return {model:m,questionHtml:'正六角形ABCDEFの頂点Aにコマを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマを頂点Aから、A→B→C→D→E→F→A→…の向きに、'+(mode==='sum'?'a + b':'a × b')+' の値と同じ数だけ頂点を1つずつ移動させるとき、コマが頂点'+V[target]+'に止まる確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36 = '+ft(v)+'。'}}}
+    answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}}
  ];
 
  /* 大問3（関数）の新作。1問ずつ問1〜問3のどれかを作る */
