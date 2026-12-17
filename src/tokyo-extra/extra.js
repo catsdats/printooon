@@ -13,10 +13,12 @@
   'xt-prob-dice-remainder':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if((m.swap?b%a:a%b)===m.r)y++;return [y,36]},
   'xt-prob-line-up':m=>{const P=[[]];for(let k=0;k<m.n;k++){const nx=[];for(const a of P)for(let v=0;v<m.n;v++)if(!a.includes(v))nx.push([...a,v]);P.splice(0,P.length,...nx)}let y=0;for(const a of P){const iA=a.indexOf(0),iB=a.indexOf(1),iC=a.indexOf(2);const ok=m.kind==='adj'?Math.abs(iA-iB)===1:m.kind==='gap1'?Math.abs(iA-iB)===2:m.kind==='ends'?(Math.min(iA,iB)===0&&Math.max(iA,iB)===m.n-1):m.kind==='notend'?(iA!==0&&iA!==m.n-1):(iA<iB&&iB<iC);if(ok)y++}return [y,P.length]},
   'xt-prob-dice-max':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.f==='max'?Math.max(a,b):Math.min(a,b);if(m.cmp==='eq'?v===m.k:v>=m.k)y++}return [y,36]},
+  'xt-prob-bag-two':m=>{const b=[];m.cnt.forEach((k,ci)=>{for(let i=0;i<k;i++)b.push(ci)});let y=0,n=0;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){n++;const ok=m.kind==='same'?b[i]===b[j]:m.kind==='diff'?b[i]!==b[j]:(b[i]===0||b[j]===0);if(ok)y++}return [y,n]},
   'xt-prob-hexagon-walk':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const pos=(m.mode==='sum'?a+b:a*b)%6;if(pos===m.target)y++}return [y,36]}
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-correction':m=>{const a=m.v.slice(),b=m.v.slice();b[m.i]=m.to;const st=x=>{const s=x.slice().sort((p,q)=>p-q),n=s.length;return {mean:s.reduce((p,q)=>p+q,0)/n,med:n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,rng:s[n-1]-s[0]}};const A=st(a),B=st(b);const keep=[['平均値','mean'],['中央値','med'],['範囲','rng']].filter(([,k])=>A[k]===B[k]).map(([w])=>w);return keep.length?keep.join('、'):'NG'},
   'xt-data-median-class':m=>{const N=m.c.reduce((a,b)=>a+b,0);const pos=[N/2,N/2+1];const cls=v=>{let acc=0;for(let i=0;i<m.c.length;i++){acc+=m.c[i];if(acc>=v)return i}};const i=cls(pos[0]),j=cls(pos[1]);if(i!==j)return 'NG';const lab=i*m.w+m.u+'以上'+(i+1)*m.w+m.u+'未満';const mx=Math.max(...m.c);if(m.c.filter(v=>v===mx).length>1)return 'NG';const mode=m.c.indexOf(mx)*m.w+m.w/2;return '(1) '+lab+'の階級 (2) '+mode+m.u},
   'xt-data-relfreq-compare':m=>{const r=c=>c.slice(m.th).reduce((a,b)=>a+b,0)/c.reduce((a,b)=>a+b,0);return r(m.c1)>r(m.c2)?1:2},
   'xt-data-add-one':m=>m.mode==='median'?2*m.target-m.v[3]:8*m.target-m.v.reduce((x,y)=>x+y,0)
@@ -24,6 +26,18 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-correction',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'データを1つ訂正したときの代表値',method:'訂正の前後で、平均値（合計）、中央値（真ん中の位置）、範囲（最大値と最小値）を順に調べる。',year:2024,file:'math_mondai',gen(H){
+   const [what,u]=pick2(H,[['1週間に図書室を利用した回数','回'],['1分間の脈拍数から60をひいた値',''],['ある1日に受け取ったメールの件数','件'],['小テストの得点','点']].filter(x=>x[1]));
+   const n=[7,9][H.R(0,1)];const v=[];for(let i=0;i<n;i++)v.push(H.R(2,20));v.sort((a,b)=>a-b);if(new Set(v).size<n-1)return null;const i=H.R(0,n-1);let to;do{to=H.R(1,22)}while(to===v[i]);
+   const m={v,i,to};const ans=SOLVE['xt-data-correction'](m);if(ans==='NG')return null;const w=v.map((x,k)=>k===i?'<u>'+x+'</u>':String(x));
+   const st=x=>{const s=x.slice().sort((p,q)=>p-q),N=s.length;return [s.reduce((p,q)=>p+q,0),s[(N-1)/2],s[N-1]-s[0]]};const b=v.slice();b[i]=to;const [S1,M1,R1]=st(v),[S2,M2,R2]=st(b);
+   return {model:m,questionHtml:'次のデータは、'+n+'人の生徒の'+what+'を調べ、値の小さい順に並べたものである。<br>'+w.join('、')+'（'+u+'）<br>このうち、下線をひいた値は誤りで、正しくは '+to+u+' であることがわかった。正しい値に直したとき、平均値、中央値、範囲のうち、値が変わらないものをすべて答えよ。',
+    answer:{value:ans,text:ans},explanationHtml:'合計は '+S1+' から '+S2+' になるので平均値は'+(S1===S2?'変わらない':'変わる')+'。並べ直すと中央値は '+M1+' から '+M2+'、範囲は '+R1+' から '+R2+' になる。答え '+ans}}},
+  {id:'xt-prob-bag-two',label:'袋から2個を同時に取り出す',method:'玉に番号をつけて区別し、2個の組をすべて書き出して数える。',year:2024,file:'math_mondai',gen(H){
+   const cnt=[[2,2,1],[3,1,1],[2,1,2],[3,2,0],[2,3,0],[1,2,2]][H.R(0,5)];const kind=['same','diff','red'][H.R(0,2)];const m={cnt,kind};const [y,n]=COUNT['xt-prob-bag-two'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const C=['赤玉','白玉','青玉'];const what=cnt.map((k,i)=>k?C[i]+k+'個':'').filter(Boolean).join('、');const cond={same:'2個が同じ色である',diff:'2個の色がちがう',red:'少なくとも1個は赤玉である'}[kind];
+   return {model:m,questionHtml:'袋の中に、'+what+'が入っている。この袋から同時に2個の玉を取り出すとき、'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、2個の取り出し方は全部で'+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+' = '+ft(v)+'。'}}},
   {id:'xt-data-median-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表の中央値の階級と最頻値',method:'累積度数で中央値の位置をさがし、度数がいちばん多い階級の階級値を最頻値とする。',year:2022,file:'02_mondai',gen(H){
    const [what,u,w]=pick2(H,[['通学時間','分',10],['1週間の読書時間','分',30],['ハンドボール投げの記録','m',5]]);const N=[20,24,30,32][H.R(0,3)];
    let c=null;for(let t=0;t<300&&!c;t++){const x=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);x[r<10?0:r<32?1:r<62?2:r<86?3:4]++}if(x.every(v=>v>0)&&SOLVE['xt-data-median-class']({c:x,w,u})!=='NG')c=x}if(!c)return null;
