@@ -226,7 +226,7 @@ topic('t1_data','中1','データの活用（代表値・度数分布）','デ',
   for(let t=0;t<500&&!ok;t++){const base=R(10,30);a=Array.from({length:n},()=>base+R(-8,8));const m=pick(a);a[R(0,n-1)]=m;a[R(0,n-1)]=m;
    const cnt={};a.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);ok=modes.length===1&&mx>=2&&(sum(a)*10)%n===0}
   const cnt={};a.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mode=+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0];const mean=sum(a)/n,med=median(a),rg=Math.max(...a)-Math.min(...a);
-  const ctx=pick([['あるクラスの'+n+'人の小テストの得点','点'],[n+'人のハンドボール投げの記録','m'],[n+'日間の最高気温','℃']]);
+  const ctx=pick([['あるクラスの'+n+'人の40点満点の小テストの得点','点'],[n+'人のハンドボール投げの記録','m'],[n+'日間の最高気温','℃'],[n+'人の握力の記録','kg']]);
   const s=a.slice().sort((x,y)=>x-y);
   return P(`次のデータは、${ctx[0]}です。平均値、中央値、最頻値、範囲を求めなさい。<br><span class="kt-data">${a.join('、')}</span>（${ctx[1]}）`,`平均値 ${nice(mean)}${ctx[1]}、中央値 ${nice(med)}${ctx[1]}、最頻値 ${mode}${ctx[1]}、範囲 ${rg}${ctx[1]}`,eqLines(`小さい順：${s.join('、')}`,`平均値 ${sum(a)} ÷ ${n} = ${nice(mean)}`,n%2?`中央値は ${(n+1)/2} 番目の ${med}`:`中央値は ${n/2} 番目と ${n/2+1} 番目の平均 (${s[n/2-1]} + ${s[n/2]}) ÷ 2 = ${nice(med)}`,`最頻値 ${mode}（${cnt[mode]}回）、範囲 ${Math.max(...a)} − ${Math.min(...a)} = ${rg}`),{blanks:['平均値','中央値','最頻値','範囲'],wide:1})}],
  ['table','度数分布表','相対度数＝度数÷合計、累積度数は上から足す',d=>{

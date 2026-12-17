@@ -21,6 +21,7 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
   'xt-data-combined-mean':m=>m.mode==='whole'?(m.n1*m.a1+m.n2*m.a2)/(m.n1+m.n2):((m.n1+m.n2)*m.M-m.n1*m.a1)/m.n2,
   'xt-data-correction':m=>{const a=m.v.slice(),b=m.v.slice();b[m.i]=m.to;const st=x=>{const s=x.slice().sort((p,q)=>p-q),n=s.length;return {mean:s.reduce((p,q)=>p+q,0)/n,med:n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,rng:s[n-1]-s[0]}};const A=st(a),B=st(b);const keep=[['平均値','mean'],['中央値','med'],['範囲','rng']].filter(([,k])=>A[k]===B[k]).map(([w])=>w);return keep.length?keep.join('、'):'NG'},
   'xt-data-median-class':m=>{const N=m.c.reduce((a,b)=>a+b,0);const pos=[N/2,N/2+1];const cls=v=>{let acc=0;for(let i=0;i<m.c.length;i++){acc+=m.c[i];if(acc>=v)return i}};const i=cls(pos[0]),j=cls(pos[1]);if(i!==j)return 'NG';const lab=i*m.w+m.u+'以上'+(i+1)*m.w+m.u+'未満';const mx=Math.max(...m.c);if(m.c.filter(v=>v===mx).length>1)return 'NG';const mode=m.c.indexOf(mx)*m.w+m.w/2;return '(1) '+lab+'の階級 (2) '+mode+m.u},
@@ -30,6 +31,15 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-data-hidden-freq',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表のかくれた度数を平均値から求める',method:'かくれた度数を文字でおき、人数の合計と（階級値 × 度数）の合計で連立方程式をつくる。',year:2022,file:'02_mondai',gen(H){
+   const [what,u,w,lo]=pick2(H,[['通学時間','分',10,0],['1日の家庭学習の時間','分',20,0],['ハンドボール投げの記録','m',5,10],['1週間の読書時間','分',30,0]]);
+   for(let t=0;t<300;t++){const c=[H.R(1,4),H.R(3,8),H.R(4,10),H.R(2,7),H.R(1,4)];const N=c.reduce((a,b)=>a+b,0);const cm=k=>lo+w*k+w/2;const S=c.reduce((a,v,k)=>a+v*cm(k),0);if((S*10)%N)continue;const M=S/N;
+    let i=H.R(0,3),j=H.R(i+1,4);const m={c:c.map((v,k)=>k===i||k===j?null:v),i,j,w,lo,N,M};const x=SOLVE['xt-data-hidden-freq'](m);if(x!=='ア '+c[i]+'、イ '+c[j])continue;
+    const rows=c.map((v,k)=>'<tr><td>'+(lo+w*k)+'以上 '+(lo+w*(k+1))+'未満</td><td>'+cm(k)+'</td><td>'+(k===i?'ア':k===j?'イ':v)+'</td></tr>').join('');
+    const K=N-c[i]-c[j],KS=S-c[i]*cm(i)-c[j]*cm(j);
+    return {model:m,questionHtml:'次の表は、ある中学校の'+N+'人の生徒の'+what+'を調べ、度数分布表にまとめたものである。ただし、一部の度数はア、イで表している。この表の階級値を用いて求めた'+what+'の平均値は '+num(M)+u+' であった。ア、イにあてはまる数を求めよ。<table><tr><th>階級（'+u+'）</th><th>階級値（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td></td><td>'+N+'</td></tr></table>',
+     answer:{value:x,text:x},explanationHtml:'ア = a、イ = b とする。人数の合計から a + b = '+N+' − '+K+' = '+(N-K)+'。（階級値 × 度数）の合計は '+num(M)+' × '+N+' = '+num(S)+' なので、'+cm(i)+'a + '+cm(j)+'b = '+num(S)+' − '+num(KS)+' = '+num(S-KS)+'。これを解いて a = '+c[i]+'、b = '+c[j]+'。答え '+x}}
+   return null}},
   {id:'xt-prob-dice-eq',label:'さいころの目を係数にした方程式',method:'36通りの (a, b) のそれぞれについて、解が条件に合うかを調べて数える。',year:2025,file:'math_mondai',gen(H){
    const kind=['quad','root','interx','intery'][H.R(0,3)];const m={kind};if(kind==='root')m.r=H.R(1,3);if(kind==='interx'||kind==='intery')m.c=H.R(1,3);
    const [y,n]=COUNT['xt-prob-dice-eq'](m),v=fr(y,n);if(y===0)return null;
