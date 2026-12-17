@@ -16,9 +16,10 @@ addVariants('t2_angle','triangle',
 addVariants('t2_angle','polygon',
  d=>{if(d!==1)return null;const n=R(5,16);const S=180*(n-2);
   return P(`内角の和が${yen(S)}°である多角形は何角形ですか。`,`${KANJ(n)}角形`,eqLines(`${X}角形とすると 180 × (${X} − 2) = ${S}`,`${X} − 2 = ${n-2}`,`${X} = ${n}`))},
- d=>{if(d!==2)return null;const r=21;const pts=range(0,4).map(i=>degV(-90+72*i,r));const [A,B,C,D,E]=pts;const Pp=vint(A,C,B,D);const f=new Fig();f.poly(pts,{w:0.45}).seg(A,C).seg(B,D);['A','B','C','D','E'].forEach((n,i)=>f.lab(pts[i],n,V(0,0),3.3));f.lab(Pp,'P',vmid(A,B),3.2,{size:3.2});const k=R(0,1);
-  if(k){f.ang(Pp,A,B,'x',{r:3.6});return P('右の図の五角形ABCDEは正五角形です。対角線ACとBDの交点をPとするとき、∠x（∠APB）の大きさを求めなさい。','72°',eqLines('正五角形の1つの内角は 180° × 3 ÷ 5 = 108°','△ABCは BA = BC の二等辺三角形なので ∠BAC = (180° − 108°) ÷ 2 = 36°','同じように ∠CBD = 36° なので ∠ABP = 108° − 36° = 72°','△ABPで ∠x = 180° − 36° − 72° = 72°'),{fig:f.svg()})}
-  f.ang(Pp,B,C,'x',{r:3.6});return P('右の図の五角形ABCDEは正五角形です。対角線ACとBDの交点をPとするとき、∠x（∠BPC）の大きさを求めなさい。','108°',eqLines('正五角形の1つの内角は 180° × 3 ÷ 5 = 108°','△ABCは BA = BC の二等辺三角形なので ∠BCA = (180° − 108°) ÷ 2 = 36°','同じように △BCD で ∠CBD = 36°','△PBCで ∠x = 180° − 36° − 36° = 108°'),{fig:f.svg()})});
+ d=>{if(d!==2)return null;const r=21;const N=pick([5,5,6,10]);const nm=KANJ(N);const L='ABCDEFGHIJ'.slice(0,N).split('');const pts=range(0,N-1).map(i=>degV(-90+360/N*i,r));const [A,B,C,D]=pts;const Pp=vint(A,C,B,D);const f=new Fig();f.poly(pts,{w:0.45}).seg(A,C).seg(B,D);L.forEach((c,i)=>f.lab(pts[i],c,V(0,0),3.3));f.lab(Pp,'P',vmid(A,B),3.2,{size:3.2});const k=R(0,1);
+  const inn=180*(N-2)/N,bs=180/N,nmv=L.join('');const head=`右の図の${nm}角形${nmv}は正${nm}角形です。対角線ACとBDの交点をPとするとき、`;const l1=`正${nm}角形の1つの内角は 180° × ${N-2} ÷ ${N} = ${inn}°`;
+  if(k){f.ang(Pp,A,B,'x',{r:3.6});return P(head+'∠x（∠APB）の大きさを求めなさい。',`${360/N}°`,eqLines(l1,`△ABCは BA = BC の二等辺三角形なので ∠BAC = (180° − ${inn}°) ÷ 2 = ${bs}°`,`同じように ∠CBD = ${bs}° なので ∠ABP = ${inn}° − ${bs}° = ${inn-bs}°`,`△ABPで ∠x = 180° − ${bs}° − ${inn-bs}° = ${360/N}°`),{fig:f.svg()})}
+  f.ang(Pp,B,C,'x',{r:3.6});return P(head+'∠x（∠BPC）の大きさを求めなさい。',`${180-360/N}°`,eqLines(l1,`△ABCは BA = BC の二等辺三角形なので ∠BCA = (180° − ${inn}°) ÷ 2 = ${bs}°`,`同じように △BCD で ∠CBD = ${bs}°`,`△PBCで ∠x = 180° − ${bs}° − ${bs}° = ${180-360/N}°`),{fig:f.svg()})});
 
 /* --- 中2 三角形と四角形 --- */
 addVariants('t2_quad','iso',

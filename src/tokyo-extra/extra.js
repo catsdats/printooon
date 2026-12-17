@@ -16,6 +16,7 @@
   'xt-prob-three-digit':m=>{let y=0,n=0;const c=m.c;for(const a of c)for(const b of c)for(const d of c){if(a===b||b===d||a===d)continue;n++;const v=100*a+10*b+d;if(m.kind==='even'?v%2===0:m.kind==='mult3'?v%3===0:m.kind==='gt'?v>m.k:v%4===0)y++}return [y,n]},
   'xt-prob-dice-diff':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=Math.abs(a-b);if(m.kind==='eq'?v===m.k:m.kind==='le'?v<=m.k:m.kind==='ge'?v>=m.k:a*b>m.k+(a+b))y++}return [y,36]},
   'xt-prob-ball-replace':m=>{const B=[];for(let i=0;i<m.r;i++)B.push('R');for(let i=0;i<m.w;i++)B.push('W');for(let i=0;i<m.b;i++)B.push('B');let y=0,n=0;for(const x of B)for(const z of B){n++;if(m.kind==='same'?x===z:m.kind==='diff'?x!==z:m.kind==='atleast'?(x==='R'||z==='R'):(x==='R'&&z==='R'))y++}return [y,n]},
+  'xt-prob-dice-sum-product':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a+b,Q=a*b;if(m.kind==='gt'?Q>S:m.kind==='lt'?Q<S:m.kind==='mult'?Q%S===0:(S%2===0&&Q%2===0))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -117,6 +118,13 @@
     :'2回とも赤玉が出るのは '+r+' × '+r+' = '+y+'（通り）。';
    return {model:m,questionHtml:'袋の中に、'+cnt+'が入っている。この袋の中から玉を1個取り出して色を調べ、それを袋にもどしてよくかき混ぜてから、また玉を1個取り出して色を調べる。'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、取り出した玉をもどすので、取り出し方は全部で '+N+' × '+N+' = '+n+'（通り）。'+ex+'よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-sum-product',label:'2つの目の和と積をくらべる',method:'大きいさいころの目 a ごとに、条件に合う小さいさいころの目 b を書き出して数える。',year:2022,file:'math_mondai',gen(H){
+   const kind=['gt','lt','mult','even'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-dice-sum-product'](m),v=fr(y,n);
+   const cond=kind==='gt'?'ab の値が a + b の値より大きくなる':kind==='lt'?'ab の値が a + b の値より小さくなる':kind==='mult'?'ab の値が a + b の値の倍数になる':'a + b の値と ab の値がどちらも偶数になる';
+   const ok=(a,b)=>{const S=a+b,Q=a*b;return kind==='gt'?Q>S:kind==='lt'?Q<S:kind==='mult'?Q%S===0:(S%2===0&&Q%2===0)};
+   const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り'))}
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。'+cond+'確率を求めよ。ただし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。'+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
