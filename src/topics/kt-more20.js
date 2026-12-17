@@ -3,7 +3,7 @@ addVariants('t2_angle','polygon',
  d=>{if(d!==0)return null;const n=pick([8,9,10,12]);const nm={8:'八',9:'九',10:'十',12:'十二'}[n];const S=180*(n-2);const one=S/n;if(!Number.isInteger(one))return null;
   return P(`(1) ${MI('n')} 角形の内角の和を、${MI('n')} を使った式で表しなさい。<br>(2) ${nm}角形の内角の和を求めなさい。<br>(3) 正${nm}角形の1つの内角と1つの外角の大きさを求めなさい。`,`(1) 180° × (${MI('n')} − 2)　(2) ${S.toLocaleString()}°　(3) 内角 ${one}°、外角 ${360/n}°`,
    eqLines(`${MI('n')} 角形は1つの頂点からひいた対角線で (${MI('n')} − 2) 個の三角形に分けられるので、内角の和は 180° × (${MI('n')} − 2)`,`180 × (${n} − 2) = ${S.toLocaleString()}（°）`,`1つの内角は ${S.toLocaleString()} ÷ ${n} = ${one}（°）、外角の和は360°なので1つの外角は 360 ÷ ${n} = ${360/n}（°）`),{blanks:['(1)','(2)','(3)']})},
- d=>{if(d!==0)return null;const n=pick([5,6,8,9,10,12]);const nm={5:'五',6:'六',8:'八',9:'九',10:'十',12:'十二'}[n];
+ d=>{if(d!==0)return null;const n=pick([5,6,8,9,10,12,15,18,20,24,30,36]);const nm=KANJ(n);
   return P(`正${nm}角形の1つの外角の大きさを求めなさい。また、そのことから1つの内角の大きさを求めなさい。`,`外角 ${360/n}°、内角 ${180-360/n}°`,eqLines('多角形の外角の和は 360°',`正${nm}角形の1つの外角は 360 ÷ ${n} = ${360/n}（°）`,`内角と外角の和は 180° なので、1つの内角は 180 − ${360/n} = ${180-360/n}（°）`),{blanks:['外角','内角']})});
 addVariants('t1_propg','coord',
  d=>{if(d!==0)return null;const a=pick([2,3,4,5,-2,-3,-4,-6]),b=pick([3,5,-1,-4,-5,6]);return wordQ([
