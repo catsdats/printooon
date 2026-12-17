@@ -80,8 +80,10 @@ topic('t1_propg','中1','比例・反比例のグラフと利用','比',[
    return P('右の図の点A、B、C、Dの座標を答えなさい。',pts.map(([n,x,y])=>`${n}(${mn(x)}, ${mn(y)})`).join('　'),'点から x 軸、y 軸に垂直に下ろした目もりを読む。',{fig:f.svg(),blanks:['A','B','C','D']})}
   if(d===1){let x,y;do{x=R(-6,6);y=R(-6,6)}while(!x||!y);const kinds=[['x軸',x,-y],['y軸',-x,y],['原点',-x,-y]];
    return P(`点A(${mn(x)}, ${mn(y)}) について、次の点の座標を答えなさい。<br>(1) x軸について対称な点　(2) y軸について対称な点　(3) 原点について対称な点`,kinds.map((k,i)=>`(${i+1}) (${mn(k[1])}, ${mn(k[2])})`).join('　'),'x軸について対称 → y座標の符号が変わる。y軸について対称 → x座標の符号が変わる。原点について対称 → 両方の符号が変わる。',{blanks:['(1)','(2)','(3)']})}
-  const k=pick([6,8,12,16,18,20,24]);let c=0;for(let x=1;x<=k;x++)if(k%x===0)c++;
-  return P(`反比例 ${Y} = <span class="frac"><span class="top">${k}</span><span class="bottom"><i>x</i></span></span> のグラフ上の点で、x座標、y座標がともに整数である点は何個ありますか。`,`${2*c}個`,`${X}が ${k} の約数のとき ${Y} も整数になる。正の約数は ${c} 個（${range(1,k).filter(x=>k%x===0).join('、')}）で、負の数も同じ数あるので ${2*c} 個。`)}]
+  const k=pick([6,8,10,12,15,16,18,20,24,28,30,36]),neg=R(0,2)===0,pos=!neg&&R(0,1)===1;let c=0;for(let x=1;x<=k;x++)if(k%x===0)c++;const dv=range(1,k).filter(x=>k%x===0).join('、');
+  const top=neg?'−'+k:String(k);const ask=pos?`${X}座標、${Y}座標がともに正の整数である点`:`${X}座標、${Y}座標がともに整数である点`;
+  const ex=pos?`${X}が ${k} の正の約数のとき ${Y} も正の整数になる。${k} の正の約数は ${dv} の ${c} 個なので ${c} 個。`:neg?`${X}の絶対値が ${k} の約数のとき ${Y} も整数になる（${X}と${Y}は異符号）。${k} の正の約数は ${dv} の ${c} 個で、${X}が正の場合と負の場合があるので ${2*c} 個。`:`${X}が ${k} の約数のとき ${Y} も整数になる。正の約数は ${c} 個（${dv}）で、負の数も同じ数あるので ${2*c} 個。`;
+  return P(`反比例 ${Y} = <span class="frac"><span class="top">${top}</span><span class="bottom"><i>x</i></span></span> のグラフ上の点で、${ask}は何個ありますか。`,`${pos?c:2*c}個`,ex)}]
 ]);
 
 /* --- 平面図形 --- */
