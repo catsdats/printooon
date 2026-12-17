@@ -33,6 +33,10 @@
    if(m.task===0){let lo=Infinity,hi=-Infinity;const N=24000;for(let i=0;i<=N;i++){const y=f(m.l+(m.r-m.l)*i/N);lo=Math.min(lo,y);hi=Math.max(hi,y)}const sn=v=>toFr(Math.round(v*400)/400);return sn(lo)+' ≦ y ≦ '+sn(hi)}
    const A=[-m.p,f(-m.p)],B=[m.q,f(m.q)];const k=(B[1]-A[1])/(B[0]-A[0]),b=A[1]-k*A[0];if(m.task===1)return lineStr(k,b);
    const area=(P,Q,R)=>Math.abs((Q[0]-P[0])*(R[1]-P[1])-(R[0]-P[0])*(Q[1]-P[1]))/2;const tgt=m.K*area(A,[0,0],B);let lo=b,hi=b+1;while(area(A,[0,hi],B)<tgt)hi*=2;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(area(A,[0,mid],B)<tgt)lo=mid;else hi=mid}return toFr((lo+hi)/2)},
+  'xt-sp-box-edge-point':m=>{const {a,b,c}=m;const V3=(o,p,q,r)=>{const u=[p[0]-o[0],p[1]-o[1],p[2]-o[2]],v=[q[0]-o[0],q[1]-o[1],q[2]-o[2]],w=[r[0]-o[0],r[1]-o[1],r[2]-o[2]];return Math.abs(u[0]*(v[1]*w[2]-v[2]*w[1])-u[1]*(v[0]*w[2]-v[2]*w[0])+u[2]*(v[0]*w[1]-v[1]*w[0]))/6};
+   const A=[0,0,c],B=[a,0,c],C=[a,b,c],D=[0,b,c],E=[0,0,0],F=[a,0,0],G=[a,b,0],Hh=[0,b,0];
+   if(m.task===0){const P=[a,b,c-m.t];const L2=Math.round((P[0]-A[0])**2+(P[1]-A[1])**2+(P[2]-A[2])**2);for(let k=Math.floor(Math.sqrt(L2));k>=1;k--)if(L2%(k*k)===0){const r=L2/(k*k);return (r===1?String(k):(k===1?'':k)+'√'+r)+' cm'}return 'NG'}
+   const g=t=>{const P=[a,b,c-t];return V3(P,E,F,G)+V3(P,E,G,Hh)-m.K*V3(P,B,C,D)};let lo=1e-9,hi=c-1e-9;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(g(mid)>0)lo=mid;else hi=mid}return toFr((lo+hi)/2)+' cm'},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -236,7 +240,26 @@
     :'直線ABとy軸の交点をCとすると C(0, '+toFr(b)+')。△AOB = △AOC + △BOC = 1/2 × '+toFr(b)+' × ('+p+' + '+q+') = '+toFr(b*(p+q)/2)+'。点Pのy座標を t とすると、同じように △APB = 1/2 × (t − '+toFr(b)+') × '+(p+q)+'。これが '+K+' × '+toFr(b*(p+q)/2)+' に等しいので t − '+toFr(b)+' = '+toFr(K*b)+'、t = '+toFr((K+1)*b)+'。答え '+want;
    const pts={O:[0,0],A:[-p,yA],B:[q,yB]};let edges=[['A','B']];if(task===2){pts.P=[0,(K+1)*b];edges=[['A','B'],['A','P'],['P','B'],['A','O'],['O','B']]}else if(task===0)edges=[];
    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}}
+,
+  {id:'xt-sp-box-edge-point',label:'直方体・辺上の点と2つの錐の体積の比',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'空間の線分は直角三角形を2回使って三平方の定理で求める。錐の体積は、底面が同じ平面にあれば高さだけが変わることに注目し、高さを文字で表して方程式をつくる。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;const a=H.R(3,8),b=H.R(3,8),c=H.R(4,12);if(a===b)return null;
+   let t=H.R(1,c-1),K=H.R(1,4);const m={task,a,b,c,t,K};if(task===1){t=2*c/(K+2);m.t=t}
+   const want=SOLVE['xt-sp-box-edge-point'](m);if(want.includes('NG'))return null;
+   const base='右の図に示した立体ABCD－EFGHは、AB = '+a+' cm、AD = '+b+' cm、AE = '+c+' cm の直方体である。辺CG上にあり、頂点C、頂点Gのいずれにも一致しない点をPとする。';
+   const prompt=['CP = '+t+' cm のとき、線分APの長さは何cmか。','頂点Eと点P、頂点Fと点P、頂点Hと点P、頂点Bと頂点D、頂点Bと点P、頂点Dと点Pをそれぞれ結んだ場合を考える。四角すいP－EFGHの体積が、三角すいP－BCDの体積の'+K+'倍になるとき、CPの長さは何cmか。'][task];
+   const L2=a*a+b*b+t*t;
+   const ex=task===0?'△ABCで AC² = '+a+'² + '+b+'² = '+(a*a+b*b)+'。辺CGは面ABCDに垂直なので∠ACP = 90°で、△ACPで AP² = AC² + CP² = '+(a*a+b*b)+' + '+t+'² = '+L2+'。AP ＞ 0 より AP = '+want.replace(' cm','')+' (cm)。答え '+want
+    :'CP = x cm とすると、三角すいP－BCDは底面△BCD（面積 1/2 × '+a+' × '+b+' = '+toFr(a*b/2)+' cm²）、高さ x cm なので、体積は 1/3 × '+toFr(a*b/2)+' × x = '+toFr(a*b/6)+'x。四角すいP－EFGHは底面EFGH（面積 '+(a*b)+' cm²）、高さ PG = ('+c+' − x) cm なので、体積は 1/3 × '+(a*b)+' × ('+c+' − x) = '+toFr(a*b/3)+'('+c+' − x)。'+toFr(a*b/3)+'('+c+' − x) = '+K+' × '+toFr(a*b/6)+'x より 2('+c+' − x) = '+K+'x、x = '+toFr(t)+'。0 ＜ x ＜ '+c+' を満たす。答え '+want;
+   return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:boxFig(H,a,b,c,t,task),explanationHtml:ex};}}
  ];
+ function boxFig(H,a,b,c,t,task){const k=.5,sx=Math.min(250/(a+k*b*.8),230/(c+k*b*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const V={A:[0,0,c],B:[a,0,c],C:[a,b,c],D:[0,b,c],E:[0,0,0],F:[a,0,0],G:[a,b,0],H:[0,b,0],P:[a,b,c-t]};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['C','D'],['D','A'],['A','E'],['B','F'],['C','G'],['E','F'],['F','G']].forEach(e=>seg(e[0],e[1]));[['E','H'],['H','G'],['D','H']].forEach(e=>seg(e[0],e[1],true));
+  if(task===0)seg('A','P');else{seg('B','D');seg('B','P');seg('D','P');seg('E','P');seg('F','P');seg('H','P',true)}
+  const off={A:[-14,-4],B:[-2,-8],C:[6,-6],D:[-6,-8],E:[-14,14],F:[0,16],G:[8,14],H:[-16,4],P:[8,4]};
+  for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた直方体の見取図。').replace('0 0 360 210','0 0 360 300');}
  function graph2(H,points,lines,edges,curves){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
   const lx=Math.min(...xs)-.3*dx,hx=Math.max(...xs)+.3*dx,ly=Math.min(...ys)-.3*dy,hy=Math.max(...ys)+.3*dy;const sx=260/(hx-lx),sy=220/(hy-ly),at=p=>[180+(p[0]-(lx+hx)/2)*sx,150-(p[1]-(ly+hy)/2)*sy];let body='';
   body+=H.line(at([lx,0]),at([hx,0]))+H.line(at([0,ly]),at([0,hy]));const X=at([hx,0]),Y=at([0,hy]);body+=H.text(X[0]+8,X[1]+7,'x')+H.text(Y[0]+8,Y[1],'y');
