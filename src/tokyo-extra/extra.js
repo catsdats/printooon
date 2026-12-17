@@ -32,6 +32,7 @@
   'xt-prob-two-bags-balls':m=>{const bag=c=>{const b=[];for(let i=0;i<c[0];i++)b.push('r');for(let i=0;i<c[1];i++)b.push('w');return b};const A=bag(m.A),B=bag(m.B);let y=0;for(const x of A)for(const z of B){const ok=m.kind==='same'?x===z:m.kind==='diff'?x!==z:(x==='r'||z==='r');if(ok)y++}return [y,A.length*B.length]},
   'xt-prob-dice-prime-expr':m=>{const pr=v=>{if(v<2)return false;for(let i=2;i*i<=v;i++)if(v%i===0)return false;return true};const f={'2a+b':(a,b)=>2*a+b,'a+2b':(a,b)=>a+2*b,'ab+1':(a,b)=>a*b+1,'a2+b':(a,b)=>a*a+b}[m.e];let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(pr(f(a,b)))y++;return [y,36]},
   'xt-prob-dice-handicap':m=>{const sa=a=>m.kind==='add'?a+m.k:(a%2?2*a:a);let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const A=sa(a);if(m.ask==='win'?A>b:m.ask==='draw'?A===b:A<b)y++}return [y,36]},
+  'xt-prob-dice-tri-sides':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const c=m.c;const tri=Math.abs(a-b)<c&&c<a+b;if(!tri)continue;if(m.kind==='any'||(m.kind==='iso'&&(a===b||a===c||b===c))||(m.kind==='equi'&&a===b&&b===c)||(m.kind==='scal'&&a!==b&&a!==c&&b!==c))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -258,6 +259,13 @@
    const rows=[];for(let a=1;a<=6;a++){const A=sa(a),bs=[];for(let b=1;b<=6;b++)if(ok(A,b))bs.push(b);rows.push('Aの目が '+a+'（得点 '+A+'）のとき'+bs.length+'通り')}
    return {model:m,questionHtml:'A、Bの2人が、1から6までの目が出るさいころを1回ずつ投げて、得点の大きい方を勝ちとするゲームをする。得点が等しいときは引き分けとする。ただし、'+rule+'。'+askT+'確率を求めよ。ただし、さいころはどの目が出ることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'2人の目の出方は全部で36通り。'+askT+'のは、'+rows.join('、')+'で、合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-tri-sides',label:'さいころの目を辺の長さとする三角形ができる確率',method:'三角形ができるのは「2辺の差 ＜ 残りの1辺 ＜ 2辺の和」のとき。大きいさいころの目ごとに、条件を満たす小さいさいころの目を数える。',year:2024,file:'math_mondai',gen(H){
+   const c=H.R(3,5),kind=['any','iso','scal'][H.R(0,2)];const m={c,kind};const [y,n]=COUNT['xt-prob-dice-tri-sides'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const askT={any:'三角形ができる',iso:'二等辺三角形ができる',scal:'3辺の長さがすべてちがう三角形ができる'}[kind];
+   const ok=(a,b)=>{const tri=Math.abs(a-b)<c&&c<a+b;if(!tri)return false;return kind==='any'||(kind==='iso'&&(a===b||a===c||b===c))||(kind==='scal'&&a!==b&&a!==c&&b!==c)};
+   const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき'+(bs.length?' b = '+bs.join('、')+' の'+bs.length+'通り':' 0通り'))}
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。3つの線分の長さが a cm、b cm、'+c+' cm であるとき、この3つの線分を3辺とする'+askT+'確率を求めよ。ただし、3つの線分で三角形ができるのは、いちばん長い線分の長さが、ほかの2つの線分の長さの和より小さいときである。また、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。いちばん長い線分がほかの2つの和より小さいのは、a ＜ b + '+c+'、b ＜ a + '+c+'、'+c+' ＜ a + b がすべて成り立つとき'+(kind==='iso'?'で、そのうち2辺以上の長さが等しいもの':kind==='scal'?'で、そのうち a、b、'+c+' がすべてちがうもの':'')+'。'+rows.join('、')+'。合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
