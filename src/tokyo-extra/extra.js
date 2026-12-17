@@ -22,6 +22,7 @@
    const win=H.map(h=>H.some(o=>beats(h,o)));const w=win.filter(Boolean).length;if(m.kind==='Aonly'?(win[0]&&w===1):m.kind==='two'?w===2:win[0])y++}return [y,n]},
   'xt-prob-dice-circle':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.kind==='lt'?q<m.r*m.r:m.kind==='le'?q<=m.r*m.r:Number.isInteger(Math.sqrt(q)))y++}return [y,36]},
   'xt-prob-dice-triangle-area':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const Q=a*b;if(m.kind==='int'?Q%2===0:m.kind==='ge'?Q>=2*m.k:Q===2*m.k)y++}return [y,36]},
+  'xt-prob-dice-twodigit':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const N=10*a+b;if(m.kind==='mult'?N%m.k===0:Number.isInteger(Math.sqrt(N)))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -161,6 +162,13 @@
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り'))}
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。原点をOとする座標平面上に、点A（a, 0）、点B（0, b）をとり、△OABをつくる。'+cond+'確率を求めよ。ただし、座標軸の1目もりを1cmとし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。'+key+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-twodigit',label:'さいころの目でつくる2けたの整数',method:'十の位 a ごとに、10a + b が条件に合う b を書き出して数える。',year:2022,file:'math_mondai',gen(H){
+   const m=H.R(0,3)===0?{kind:'sq'}:{kind:'mult',k:[4,6,7][H.R(0,2)]};const [y,n]=COUNT['xt-prob-dice-twodigit'](m),v=fr(y,n);if(y===0)return null;
+   const ok=N=>m.kind==='mult'?N%m.k===0:Number.isInteger(Math.sqrt(N));
+   const list=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(ok(10*a+b))list.push(10*a+b);
+   const cond=m.kind==='mult'?m.k+'の倍数':'ある自然数の2乗';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を十の位の数、小さいさいころの出た目の数を一の位の数として、2けたの整数をつくる。この整数が'+cond+'になる確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。つくる整数は 11 から 66 までで、一の位は1から6。このうち'+cond+'になるのは '+list.join('、')+' の'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}

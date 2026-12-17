@@ -109,8 +109,8 @@ addVariants('t2_prob','choose',
   return P(`AとBの2人が1回じゃんけんをします。それぞれがグー、チョキ、パーを出すことは同様に確からしいとして、${t}確率を求めなさい。`,fr(ok.length,9),`2人の手の出し方は 3 × 3 = 9 通り。${t.replace(/る$/,'る')}のは ${ok.length} 通り。確率は ${fr(ok.length,9)}`)},
  d=>{if(d!==2)return null;const win=(a,b)=>(a+1)%3===b;const all=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)all.push([a,b,c]);
   const winners=s=>{const k=new Set(s);if(k.size!==2)return [];const [p,q]=[...k];const w=win(p,q)?p:q;return s.map((v,i)=>v===w?i:-1).filter(i=>i>=0)};
-  const evs=[['あいこになる',s=>winners(s).length===0],['Aだけが勝つ',s=>{const w=winners(s);return w.length===1&&w[0]===0}],['1人だけが勝つ',s=>winners(s).length===1],['Aがふくまれる2人が勝つ',s=>{const w=winners(s);return w.length===2&&w.includes(0)}]];const [t,fn]=pick(evs);const ok=all.filter(fn);
-  return P(`A、B、Cの3人が1回じゃんけんをします。それぞれがグー、チョキ、パーを出すことは同様に確からしいとして、${t}確率を求めなさい。`,fr(ok.length,27),`3人の手の出し方は 3 × 3 × 3 = 27 通り。${t}のは ${ok.length} 通り${t==='あいこになる'?'（3人とも同じ手が3通り、3人ともちがう手が6通り）':''}。確率は ${fr(ok.length,27)}`)});
+  const evs=[['あいこになる',s=>winners(s).length===0],['Aだけが勝つ',s=>{const w=winners(s);return w.length===1&&w[0]===0}],['1人だけが勝つ',s=>winners(s).length===1],['Aがふくまれる2人が勝つ',s=>{const w=winners(s);return w.length===2&&w.includes(0)}],['2人が勝つ',s=>winners(s).length===2],['Aが負ける',s=>{const w=winners(s);return w.length>0&&!w.includes(0)}],['Aが勝つ（ほかの人といっしょに勝つ場合もふくむ）',s=>winners(s).includes(0)],['Aが負けない（あいこもふくむ）',s=>{const w=winners(s);return w.length===0||w.includes(0)}]];const [t,fn]=pick(evs);const ok=all.filter(fn);
+  return P(`A、B、Cの3人が1回じゃんけんをします。それぞれがグー、チョキ、パーを出すことは同様に確からしいとして、${t}確率を求めなさい。`,fr(ok.length,27),`3人の手の出し方は 3 × 3 × 3 = 27 通り。${t.replace(/（.*）/,'')}のは ${ok.length} 通り${t==='あいこになる'?'（3人とも同じ手が3通り、3人ともちがう手が6通り）':''}。確率は ${fr(ok.length,27)}`)});
 
 /* --- 中2 箱ひげ図 --- */
 addVariants('t2_box','read',
