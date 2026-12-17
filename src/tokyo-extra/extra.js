@@ -8,6 +8,7 @@
  /* ---- 確率：数え上げは検算と同じ関数で行う ---- */
  const EQOK=(m,a,b)=>m.kind==='quad'?(a*a-4*b>=0&&Number.isInteger(Math.sqrt(a*a-4*b))):m.kind==='root'?(m.r*m.r-a*m.r+b===0):m.kind==='interx'?b%(a+m.c)===0:(a*b)%(a+m.c)===0;
  const COUNT={
+  'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
   'xt-prob-cards-replace':m=>{let y=0;for(const a of m.c)for(const b of m.c){const ok=m.kind==='lt'?a<b:m.kind==='mult3'?(a+b)%3===0:(a*b)%2===1;if(ok)y++}return [y,m.c.length*m.c.length]},
   'xt-prob-dice-point':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(m.kind==='hyp'?a*b===m.k:(m.kind==='below'?2*b<a+2*m.t:2*b>a+2*m.t))y++;return [y,36]},
@@ -31,6 +32,14 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-prob-coin-line',label:'硬貨の表裏で数直線上を動く点',method:'表と裏の出方をすべて書き出し、表の回数ごとに最後の位置を計算して数える。',year:2023,file:'math_mondai',gen(H){
+   const n=H.R(3,4),up=H.R(1,3),down=H.R(1,3);if(up===down)return null;const kind=['eq','pos','neg'][H.R(0,2)];const m={n,up,down,kind};
+   if(kind==='eq'){const h=H.R(1,n-1);m.k=h*up-(n-h)*down;}
+   const [y,N]=COUNT['xt-prob-coin-line'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const rows=[];for(let h=0;h<=n;h++){const pos=h*up-(n-h)*down;let c=1;for(let i=0;i<h;i++)c=c*(n-i)/(i+1);rows.push('表'+h+'回（'+c+'通り）：'+(pos<0?'−'+(-pos):pos))}
+   const cond=kind==='eq'?'点Pの位置を表す数が '+(m.k<0?'−'+(-m.k):m.k)+' になる':kind==='pos'?'点Pが原点より右（正の数の位置）にある':'点Pが原点より左（負の数の位置）にある';
+   return {model:m,questionHtml:'数直線上の原点に点Pがある。1枚の硬貨を投げて、表が出たら点Pを正の方向に '+up+'、裏が出たら負の方向に '+down+' だけ動かす。硬貨を続けて'+n+'回投げたあと、'+cond+'確率を求めよ。ただし、硬貨の表と裏の出方は同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'表と裏の出方は全部で 2を'+n+'回かけて '+N+'通り。表の回数ごとの最後の位置は、'+rows.join('、')+'。'+cond+'のは'+y+'通りなので、確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-hidden-freq',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表のかくれた度数を平均値から求める',method:'かくれた度数を文字でおき、人数の合計と（階級値 × 度数）の合計で連立方程式をつくる。',year:2022,file:'02_mondai',gen(H){
    const [what,u,w,lo]=pick2(H,[['通学時間','分',10,0],['1日の家庭学習の時間','分',20,0],['ハンドボール投げの記録','m',5,10],['1週間の読書時間','分',30,0]]);
    for(let t=0;t<300;t++){const c=[H.R(1,4),H.R(3,8),H.R(4,10),H.R(2,7),H.R(1,4)];const N=c.reduce((a,b)=>a+b,0);const cm=k=>lo+w*k+w/2;const S=c.reduce((a,v,k)=>a+v*cm(k),0);if((S*10)%N)continue;const M=S/N;
