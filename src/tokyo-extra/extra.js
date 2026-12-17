@@ -8,6 +8,7 @@
  /* ---- 確率：数え上げは検算と同じ関数で行う ---- */
  const EQOK=(m,a,b)=>m.kind==='quad'?(a*a-4*b>=0&&Number.isInteger(Math.sqrt(a*a-4*b))):m.kind==='root'?(m.r*m.r-a*m.r+b===0):m.kind==='interx'?b%(a+m.c)===0:(a*b)%(a+m.c)===0;
  const COUNT={
+  'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
   'xt-prob-cards-replace':m=>{let y=0;for(const a of m.c)for(const b of m.c){const ok=m.kind==='lt'?a<b:m.kind==='mult3'?(a+b)%3===0:(a*b)%2===1;if(ok)y++}return [y,m.c.length*m.c.length]},
@@ -34,6 +35,11 @@
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
  const num=v=>Number.isInteger(v)?String(v):String(Math.round(v*10)/10);
  const DEFS=[
+  {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
+   const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
+   const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
+   return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、座標が(a, b)である点をP、原点をOとする。線分OPの長さが '+r+' cm'+(lt?'より短くなる':'以下になる')+'確率を求めよ。座標軸の1目もりは1cmとする。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'三平方の定理より OP<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> なので、a<sup>2</sup> + b<sup>2</sup> '+(lt?'＜':'≦')+' '+r*r+' となる組を数える。'+rows.join('、')+'で、合わせて'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-cumrel',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表と累積相対度数',method:'最初の階級からその階級までの度数を合計し、全体の度数でわって累積相対度数を求める。',year:2023,file:'math_mondai',gen(H){
    const C=[['生徒のハンドボール投げの記録','m',10,5,'記録'],['生徒の家から学校までの通学時間','分',0,5,'通学時間'],['生徒の握力の記録','kg',15,5,'記録'],['生徒が1日に読書をした時間','分',0,15,'読書時間']][H.R(0,3)];
    const [ctx,u,lo,w,lab]=C;const N=[20,25,40,50][H.R(0,3)];const pk=H.R(1,3);const wt=[0,1,2,3,4].map(i=>Math.max(1,4-2*Math.abs(i-pk))+H.R(0,2));const W=wt.reduce((a,b)=>a+b,0);const c=wt.map(v=>Math.max(1,Math.round(N*v/W)));c[pk]+=N-c.reduce((a,b)=>a+b,0);if(c[pk]<1)return null;
