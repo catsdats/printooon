@@ -75,6 +75,7 @@
   'xt-data-relfreq-total':m=>m.mode==='total'?Math.round(m.k1/m.r1):Math.round(m.r2*m.k1/m.r1),
   'xt-data-fix-record':m=>{const w=m.v.slice().sort((a,b)=>a-b);return m.mode==='median'?w[4]:w.reduce((a,b)=>a+b,0)/9},
   'xt-data-merge-median':m=>{const w=[...m.A,...m.B].sort((a,b)=>a-b),n=w.length;return n%2?w[(n-1)/2]:(w[n/2-1]+w[n/2])/2},
+  'xt-data-range-median':m=>{const K=m.K.slice().sort((a,b)=>a-b),mx=K[K.length-1],mi=K[0];const md=v=>{v=v.slice().sort((a,b)=>a-b);const n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};const c=[mx-m.R,mi+m.R].filter(x=>md([...K,x])===m.M);return c.length===1?c[0]:null},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -363,6 +364,20 @@
    const w=[...A,...B].sort((a,b)=>a-b),N=w.length;const pos=N%2?'小さい方から '+((N+1)/2)+' 番目の値で、中央値 = '+x:'小さい方から '+(N/2)+' 番目と '+(N/2+1)+' 番目の値の平均で、中央値 = ('+w[N/2-1]+' + '+w[N/2]+') ÷ 2 = '+x;
    const q='次のデータは、ある中学校の1組の生徒'+nA+'人と2組の生徒'+nB+'人の'+what+'を、組ごとに小さい順に並べたものである。<br>1組：'+A.join('、')+'（'+u+'）<br>2組：'+B.join('、')+'（'+u+'）<br>1組と2組の'+(nA+nB)+'人のデータを合わせたときの中央値は何'+u+'か。';
    return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:'2つの組を合わせて小さい順に並べると '+w.join('、')+'。データは'+N+'個なので、中央値は'+pos}}},
+  {id:'xt-data-range-median',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'範囲と中央値から1つの値を求める',method:'わかっている値だけの範囲より大きいので、xは最小か最大のどちらかになる。2つの場合の中央値を調べて決める。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['数学のテストの得点','点',38,96],['ハンドボール投げの記録','m',11,32],['通学にかかる時間','分',6,42],['1週間に読書をした時間','分',40,220],['1分間になわとびでとんだ回数','回',62,148]]);
+   const K=[];while(K.length<7){const v=H.R(lo,hi);if(!K.includes(v))K.push(v)}const S=K.slice().sort((a,b)=>a-b);const mi=S[0],mx=S[6];
+   const R=mx-mi+H.R(3,Math.max(4,Math.round((hi-lo)/5)));const top=H.R(0,1);const x=top?mi+R:mx-R;if(x<1)return null;
+   const md=v=>{v=v.slice().sort((a,b)=>a-b);return (v[3]+v[4])/2};const M=md([...K,x]),M1=md([...K,mx-R]),M2=md([...K,mi+R]);if(M1===M2)return null;
+   const m={K,R,M};if(SOLVE['xt-data-range-median'](m)!==x)return null;
+   const pos=H.R(0,7);const shown=K.map(String);shown.splice(pos,0,'<i>x</i>');
+   const q='次のデータは、ある中学校の生徒8人の'+what+'を調べたものである。<br>'+shown.join('、')+'（'+u+'）<br>このデータの範囲は '+R+u+'、中央値は '+num(M)+u+' であった。<i>x</i> の値を求めよ。';
+   const lo1=[...S.slice(0,0),mx-R,...S],hi1=[...S,mi+R];
+   const ex='<i>x</i> 以外の7人の範囲は '+mx+' − '+mi+' = '+(mx-mi)+'（'+u+'）で、'+R+u+'より小さいから、<i>x</i> は最小か最大の値である。<br>'
+    +'最小のとき <i>x</i> = '+mx+' − '+R+' = '+(mx-R)+' で、小さい順に '+lo1.join('、')+'。中央値は ('+lo1[3]+' + '+lo1[4]+') ÷ 2 = '+num(M1)+'<br>'
+    +'最大のとき <i>x</i> = '+mi+' + '+R+' = '+(mi+R)+' で、小さい順に '+hi1.join('、')+'。中央値は ('+hi1[3]+' + '+hi1[4]+') ÷ 2 = '+num(M2)+'<br>'
+    +'中央値が '+num(M)+u+' になるのは'+(top?'最大':'最小')+'のときだから、<i>x</i> = '+x;
+   return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;

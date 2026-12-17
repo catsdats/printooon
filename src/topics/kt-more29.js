@@ -19,12 +19,12 @@ addVariants('t1_plane','sector',
   return P(`右の図は、1辺${a}cmの正方形ABCDの中に、点B、Dをそれぞれ中心とし、半径${a}cmの円の一部をかいたものです。色のついた部分の面積を求めなさい。（円周率はπ）`,`(${piCoef(a*a,2)} − ${a*a}) cm${sup(2)}`,
    eqLines(`対角線ACで2つに分けて考える`,`おうぎ形BAC ＝ π × ${a}${sup(2)} × ${fr(90,360)} = ${q}`,`△ABC ＝ ${a} × ${a} × ${fr(1,2)} = ${h}`,`半分の面積 ＝ ${q} − ${h}`,`色のついた部分 ＝ (${q} − ${h}) × 2 = ${piCoef(a*a,2)} − ${a*a}（cm${sup(2)}）`))});
 addVariants('t3_circ','angle',
- d=>{if(d!==1)return null;const a=R(20,48),b=R(20,48);const rest=360-2*a-2*b;if(rest<110)return null;const s1=R(55,rest-55);const s3=rest-s1;
+ d=>{if(d!==1)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const a=R(20,48),b=R(20,48);const rest=360-2*a-2*b;if(rest<110)return null;const s1=R(55,rest-55);const s3=rest-s1;
   const tA=R(195,225);const tB=tA-s1,tC=tB-2*a,tD=tC-s3;const A=cp(tA),B=cp(tB),C=cp(tC),D=cp(tD);
   const ix=(p1,p2,p3,p4)=>{const d1=vsub(p2,p1),d2=vsub(p4,p3);const den=d1.x*d2.y-d1.y*d2.x;const t=((p3.x-p1.x)*d2.y-(p3.y-p1.y)*d2.x)/den;return vadd(p1,vmul(d1,t))};const Pp=ix(A,C,B,D);if(vlen(vsub(Pp,A))<14||vlen(vsub(Pp,C))<14)return null;
   const f=circBase();f.seg(A,C).seg(B,D).seg(A,B).seg(C,D);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');f.text(vsub(Pp,vmul(vunit(vadd(vunit(vsub(B,Pp)),vunit(vsub(C,Pp)))),3.6)),'P',{size:3.2});
   f.ang(A,B,C,a+'°',{r:6.4});f.ang(C,A,D,b+'°',{r:6.4});f.ang(Pp,B,C,'x',{r:3.6});
-  return P(`右の図で、4点A、B、C、Dは円周上にあり、線分ACとBDの交点をPとします。∠x（∠BPC）の大きさを求めなさい。`,`${a+b}°`,eqLines(`弧ADに対する円周角は等しいので　∠ABD = ∠ACD = ${b}°`,`△ABPで、∠BPC はその外角なので`,`∠x = ∠BAP + ∠ABP = ${a}° + ${b}° = ${a+b}°`),{fig:f.svg()})});
+  return P(`右の図で、4点A、B、C、Dは円周上にあり、線分ACとBDの交点をPとします。∠x（∠BPC）の大きさを求めなさい。`,`${a+b}°`,eqLines(`弧ADに対する円周角は等しいので　∠ABD = ∠ACD = ${b}°`,`△ABPで、∠BPC はその外角なので`,`∠x = ∠BAP + ∠ABP = ${a}° + ${b}° = ${a+b}°`),{fig:f.svg()})})();if(_r)return _r}return null});
 addVariants('t3_sample','est',
  d=>{if(d!==1)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const N=pick([600,800,900,1200,1500,2000,2400]),n=pick([30,40,50,60]);const r=R(Math.ceil(n*0.15),Math.floor(n*0.6));const askW=R(0,1);const k=askW?n-r:r;const v=N*k/n;const ans=Math.floor(v/10+0.5)*10;if(Number.isInteger(v)&&v%10===0)return null;
   return P(`袋の中に赤玉と白玉が合わせて${N.toLocaleString()}個入っています。この袋の中から玉を無作為に${n}個取り出したところ、赤玉が${r}個ふくまれていました。袋の中の${askW?'白玉':'赤玉'}はおよそ何個と考えられますか。一の位を四捨五入して答えなさい。`,`およそ${ans.toLocaleString()}個`,

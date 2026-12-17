@@ -13,9 +13,9 @@ addVariants('t3_circ','arc',
   return P(`円周を${n}等分する点を、順に ${[...L].join('、')} とします。線分${L[i]}${L[k]}と線分${L[j]}${L[l]}の交点をPとするとき、∠${L[i]}P${L[j]} の大きさを求めなさい。`,`${ang}°`,
    eqLines(`円周の1等分に対する円周角は 180° ÷ ${n} = 180° × ${fr(1,n)} = ${fr(180,n)}°`,`∠${L[l]}${L[j]}${L[k]} は弧${L[k]}${L[l]}（${l-k}等分）に対する円周角なので ${a2}°`,`∠${L[i]}${L[k]}${L[j]} は弧${L[i]}${L[j]}（${j-i}等分）に対する円周角なので ${a1}°`,`∠${L[i]}P${L[j]} は △P${L[j]}${L[k]} の外角なので ${a2}° + ${a1}° = ${ang}°`))});
 addVariants('t1_solid','rotate',
- d=>{if(d!==0)return null;const a=R(3,9),b=R(2,8);if((b*b*a)%3)return null;
+ d=>{if(d!==0)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const a=R(3,9),b=R(2,8);if((b*b*a)%3)return null;
   return P(`∠C = 90°、AC = ${a}cm、BC = ${b}cm の直角三角形ABCを、辺ACを軸として1回転させてできる立体の体積を求めなさい。（円周率はπ）`,`${piV(b*b*a)}cm${sup(3)}`,
-   eqLines(`できる立体は、底面の半径が ${b} cm、高さが ${a} cm の円錐`,`${fr(1,3)} × π × ${b}${sup(2)} × ${a} = ${piV(b*b*a)}（cm${sup(3)}）`))},
+   eqLines(`できる立体は、底面の半径が ${b} cm、高さが ${a} cm の円錐`,`${fr(1,3)} × π × ${b}${sup(2)} × ${a} = ${piV(b*b*a)}（cm${sup(3)}）`))})();if(_r)return _r}return null},
  d=>{if(d!==2)return null;const a=R(2,9),b=R(2,9);if(a===b)return null;const g=gcd(a,b);
   return P(`∠C = 90°、AC = ${a}cm、BC = ${b}cm の直角三角形ABCがあります。この三角形を、辺ACを軸として1回転させてできる立体の体積をV、辺BCを軸として1回転させてできる立体の体積をWとします。<br>(1) V、Wをそれぞれ求めなさい。（円周率はπ）<br>(2) V : W を最も簡単な整数の比で表しなさい。`,`(1) V = ${piV(b*b*a)}cm${sup(3)}、W = ${piV(a*a*b)}cm${sup(3)}　(2) ${b/g} : ${a/g}`,
    eqLines(`(1) V は底面の半径 ${b} cm、高さ ${a} cm の円錐：${fr(1,3)} × π × ${b}${sup(2)} × ${a} = ${piV(b*b*a)}（cm${sup(3)}）`,`W は底面の半径 ${a} cm、高さ ${b} cm の円錐：${fr(1,3)} × π × ${a}${sup(2)} × ${b} = ${piV(a*a*b)}（cm${sup(3)}）`,`(2) V : W = ${b*b*a} : ${a*a*b} = ${b} : ${a}${g>1?` = ${b/g} : ${a/g}`:''}`),{blanks:['(1)','(2)']})});
