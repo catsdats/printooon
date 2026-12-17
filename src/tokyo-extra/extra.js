@@ -27,6 +27,7 @@
   'xt-prob-dice-numberline':m=>{let y=0;const st=v=>v%2?-v:v;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const x=st(a)+st(b);if(m.kind==='neg'?x<0:m.kind==='pos'?x>0:Math.abs(x)<=m.k)y++}return [y,36]},
   'xt-prob-ball-add':m=>{let y=0,n=0;const B=[];for(let i=0;i<m.r;i++)B.push('R');for(let i=0;i<m.w;i++)B.push('W');for(const x of B){const B2=B.concat([x]);for(const z of B2){n++;if(m.kind==='second'?z==='R':m.kind==='same'?x===z:x!==z)y++}}return [y,n]},
   'xt-prob-present-swap':m=>{const P=[];const go=(a,used)=>{if(a.length===m.n){P.push(a);return}for(let i=0;i<m.n;i++)if(!used.includes(i))go(a.concat([i]),used.concat([i]))};go([],[]);let y=0;for(const a of P){const f=a.filter((v,i)=>v===i).length;if(m.kind==='none'?f===0:m.kind==='one'?f===1:(a[0]!==0&&a[1]!==1))y++}return [y,P.length]},
+  'xt-prob-hexagon-triangle':m=>{let y=0,n=0;for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++){n++;const d=[b-a,c-b,6-c+a].sort((p,q)=>p-q).join('');if(m.kind==='eq'?d==='222':m.kind==='right'?d==='123':d==='114')y++}return [y,n]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -206,6 +207,14 @@
     :(n===3?'自分のプレゼントを受け取る1人を決めると、残りの2人はおたがいに相手のプレゼントを受け取るしかないので、1人の選び方の数と同じで '+y+'（通り）。':'自分のプレゼントを受け取る1人の選び方は4通り。そのどれについても、残りの3人がだれも自分のプレゼントを受け取らない受け取り方は2通りなので、4 × 2 = '+y+'（通り）。');
    return {model:m,questionHtml:ppl.join('、')+'の'+n+'人が、それぞれプレゼントを1個ずつ持ってきた。'+ppl.map((x,i)=>x+'が持ってきたプレゼントを'+gifts[i]).join('、')+'とする。'+n+'個のプレゼントを箱に入れ、'+n+'人が1個ずつ取り出して受け取る。'+cond+'確率を求めよ。ただし、どの受け取り方も同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:n+'人のプレゼントの受け取り方は、Aが受け取るプレゼントから順に考えると全部で '+tt+'（通り）。'+ex+'よって、確率は '+y+'/'+t+(v[1]===t?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-hexagon-triangle',label:'正六角形の頂点から3点を選んでできる三角形',method:'3点の選び方を、ふくむ頂点で分けてもれなく書き出し、できる三角形の形ごとに数える。',year:2024,file:'math_mondai',gen(H){
+   const kind=['eq','right','iso'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-hexagon-triangle'](m),v=fr(y,n);
+   const cond=kind==='eq'?'正三角形になる':kind==='right'?'直角三角形になる':'正三角形ではない二等辺三角形になる';
+   const ex=kind==='eq'?'正三角形になるのは、1つおきに頂点を選んだ △ACE と △BDF の 2（通り）。'
+    :kind==='right'?'正六角形の6つの頂点は1つの円周上にあり、AD、BE、CF はその円の直径になる。直径を1辺にふくむ三角形は直角三角形になるので、直径の選び方3通りのそれぞれについて、残りの頂点の選び方が4通りあり、3 × 4 = 12（通り）。'
+    :'となり合う3つの頂点を選んだ △ABC、△BCD、△CDE、△DEF、△EFA、△FAB の 6（通り）。';
+   return {model:m,questionHtml:'正六角形ABCDEFの6つの頂点から、異なる3つの頂点を同時に選び、それらを結んで三角形をつくる。できる三角形が'+cond+'確率を求めよ。ただし、どの3つの頂点が選ばれることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'3つの頂点の選び方は、Aをふくむものが10通り、Aをふくまず Bをふくむものが6通り、A、Bをふくまず Cをふくむものが3通り、D、E、Fの1通りで、全部で 10 + 6 + 3 + 1 = 20（通り）。'+ex+'よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
