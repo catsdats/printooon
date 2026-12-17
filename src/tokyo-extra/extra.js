@@ -18,6 +18,8 @@
   'xt-prob-ball-replace':m=>{const B=[];for(let i=0;i<m.r;i++)B.push('R');for(let i=0;i<m.w;i++)B.push('W');for(let i=0;i<m.b;i++)B.push('B');let y=0,n=0;for(const x of B)for(const z of B){n++;if(m.kind==='same'?x===z:m.kind==='diff'?x!==z:m.kind==='atleast'?(x==='R'||z==='R'):(x==='R'&&z==='R'))y++}return [y,n]},
   'xt-prob-dice-sum-product':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a+b,Q=a*b;if(m.kind==='gt'?Q>S:m.kind==='lt'?Q<S:m.kind==='mult'?Q%S===0:(S%2===0&&Q%2===0))y++}return [y,36]},
   'xt-prob-card-fraction':m=>{let y=0,n=0;for(let a=1;a<=m.n;a++)for(let b=1;b<=m.n;b++){if(a===b)continue;n++;if(m.kind==='int'?a%b===0:m.kind==='ge2'?a>=2*b:gcd(a,b)===1)y++}return [y,n]},
+  'xt-prob-rps-four':m=>{let y=0,n=0;const beats=(p,q)=>(p-q+3)%3===1;for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(let e=0;e<3;e++){n++;const H=[a,b,c,e];if(new Set(H).size!==2)continue;
+   const win=H.map(h=>H.some(o=>beats(h,o)));const w=win.filter(Boolean).length;if(m.kind==='Aonly'?(win[0]&&w===1):m.kind==='two'?w===2:win[0])y++}return [y,n]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -133,6 +135,14 @@
    const rows=[];for(let a=1;a<=N;a++){const bs=[];for(let b=1;b<=N;b++){if(a===b)continue;if(kind==='int'?a%b===0:kind==='ge2'?a>=2*b:gcd(a,b)===1)bs.push(b)}rows.push('分子が'+a+'のとき'+(bs.length?'分母が'+bs.join('、')+'の'+bs.length+'通り':'0通り'))}
    return {model:m,questionHtml:'袋の中に、'+cards+'の数字を1つずつ書いた'+N+'枚のカードが入っている。この袋の中から1枚ずつ続けて2枚のカードを取り出し、1枚目のカードに書かれた数を分子、2枚目のカードに書かれた数を分母とする分数をつくる。'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は全部で '+N+' × '+(N-1)+' = '+n+'（通り）。'+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-rps-four',label:'4人で1回じゃんけんをする',method:'勝つ人の組み合わせを先に決め、その組み合わせごとに、勝つ人の出すもの（3通り）をかけて数える。',year:2020,file:'math_mondai',gen(H){
+   const kind=['Aonly','two','Ain'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-rps-four'](m),v=fr(y,n);
+   const cond=kind==='Aonly'?'Aさんだけが勝つ':kind==='two'?'ちょうど2人が勝つ':'Aさんが勝つ人の中に入る';
+   const ex=kind==='Aonly'?'Aさんだけが勝つのは、Aさんが出したものに、残りの3人がそろって負けるときで、Aさんが何を出すかで3通り。'
+    :kind==='two'?'勝つ2人の選び方は、A、B、C、Dから2人を選ぶ6通り。勝つ2人は同じものを出し、残りの2人はそれに負けるものを出すので、勝つ2人が何を出すかで3通りずつ。6 × 3 = 18（通り）。'
+    :'Aさんがふくまれる勝つ人の組み合わせは、Aさんだけ（1通り）、Aさんと残り1人（3通り）、Aさんと残り2人（3通り）の7通り。それぞれ勝つ人が何を出すかで3通りずつなので、7 × 3 = 21（通り）。';
+   return {model:m,questionHtml:'Aさん、Bさん、Cさん、Dさんの4人が、グー、チョキ、パーのどれかを出して1回だけじゃんけんをする。'+cond+'確率を求めよ。ただし、4人とも、グー、チョキ、パーのどれを出すことも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'4人の出し方は全部で 3 × 3 × 3 × 3 = 81（通り）。'+ex+'よって、確率は '+y+'/81 = '+ft(v)+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}

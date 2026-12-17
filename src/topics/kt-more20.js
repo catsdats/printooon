@@ -1,6 +1,6 @@
 /* --- 定期アップデート16：語句・公式の問題 --- */
 addVariants('t2_angle','polygon',
- d=>{if(d!==0)return null;const n=pick([8,9,10,12]);const nm={8:'八',9:'九',10:'十',12:'十二'}[n];const S=180*(n-2);const one=S/n;if(!Number.isInteger(one))return null;
+ d=>{if(d!==0)return null;const n=pick([5,6,8,9,10,12,15,18,20,24,30,36]);const nm=KANJ(n);const S=180*(n-2);const one=S/n;if(!Number.isInteger(one))return null;
   return P(`(1) ${MI('n')} 角形の内角の和を、${MI('n')} を使った式で表しなさい。<br>(2) ${nm}角形の内角の和を求めなさい。<br>(3) 正${nm}角形の1つの内角と1つの外角の大きさを求めなさい。`,`(1) 180° × (${MI('n')} − 2)　(2) ${S.toLocaleString()}°　(3) 内角 ${one}°、外角 ${360/n}°`,
    eqLines(`${MI('n')} 角形は1つの頂点からひいた対角線で (${MI('n')} − 2) 個の三角形に分けられるので、内角の和は 180° × (${MI('n')} − 2)`,`180 × (${n} − 2) = ${S.toLocaleString()}（°）`,`1つの内角は ${S.toLocaleString()} ÷ ${n} = ${one}（°）、外角の和は360°なので1つの外角は 360 ÷ ${n} = ${360/n}（°）`),{blanks:['(1)','(2)','(3)']})},
  d=>{if(d!==0)return null;const n=pick([5,6,8,9,10,12,15,18,20,24,30,36]);const nm=KANJ(n);
