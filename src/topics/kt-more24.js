@@ -21,7 +21,7 @@ addVariants('t1_solid','rotate',
    eqLines(`(1) V は底面の半径 ${b} cm、高さ ${a} cm の円錐：${fr(1,3)} × π × ${b}${sup(2)} × ${a} = ${piV(b*b*a)}（cm${sup(3)}）`,`W は底面の半径 ${a} cm、高さ ${b} cm の円錐：${fr(1,3)} × π × ${a}${sup(2)} × ${b} = ${piV(a*a*b)}（cm${sup(3)}）`,`(2) V : W = ${b*b*a} : ${a*a*b} = ${b} : ${a}${g>1?` = ${b/g} : ${a/g}`:''}`),{blanks:['(1)','(2)']})});
 addVariants('t1_solid','surface',
  d=>{if(d!==1)return null;const l=pick([5,6,8,9,10,12,15,18,20]);const r=R(2,l-1);const c=360*r/l;if(!Number.isInteger(c))return null;
-  return P(`底面の半径が${r}cm、母線の長さが${l}cmの円錐があります。<br>(1) 展開図で、側面になるおうぎ形の中心角を求めなさい。<br>(2) この円錐の表面積を求めなさい。（円周率はπ）`,`(1) ${c}°　(2) ${r*r+r*l}πcm${sup(2)}`,
+  return P(`底面の半径が${r}cm、母線の長さが${l}cmの円錐があります。<br>(1) 展開図で、側面になるおうぎ形の中心角を求めなさい。<br>(2) この円錐の表面積を求めなさい。（円周率はπ）`,`(1) ${c}°　(2) ${r*r+r*l}π cm${sup(2)}`,
    eqLines(`(1) おうぎ形の弧の長さは底面の円周と等しいので、中心角は 360° × <span class="frac"><span class="top">底面の半径</span><span class="bottom">母線の長さ</span></span>`,`360° × ${fr(r,l)} = ${c}°`,`(2) 側面積は π × ${l}${sup(2)} × ${fr(c,360)} = ${r*l}π、底面積は π × ${r}${sup(2)} = ${r*r}π`,`表面積は ${r*l}π + ${r*r}π = ${r*r+r*l}π（cm${sup(2)}）`),{blanks:['(1)','(2)']})});
 addVariants('t2_angle','triangle',
  d=>{if(d!==0)return null;const a=R(25,85),b=R(25,85);if(a+b>=170)return null;const rev=R(0,1)===1;

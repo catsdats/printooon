@@ -33,6 +33,7 @@
   'xt-prob-dice-prime-expr':m=>{const pr=v=>{if(v<2)return false;for(let i=2;i*i<=v;i++)if(v%i===0)return false;return true};const f={'2a+b':(a,b)=>2*a+b,'a+2b':(a,b)=>a+2*b,'ab+1':(a,b)=>a*b+1,'a2+b':(a,b)=>a*a+b}[m.e];let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(pr(f(a,b)))y++;return [y,36]},
   'xt-prob-dice-handicap':m=>{const sa=a=>m.kind==='add'?a+m.k:(a%2?2*a:a);let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const A=sa(a);if(m.ask==='win'?A>b:m.ask==='draw'?A===b:A<b)y++}return [y,36]},
   'xt-prob-dice-tri-sides':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const c=m.c;const tri=Math.abs(a-b)<c&&c<a+b;if(!tri)continue;if(m.kind==='any'||(m.kind==='iso'&&(a===b||a===c||b===c))||(m.kind==='equi'&&a===b&&b===c)||(m.kind==='scal'&&a!==b&&a!==c&&b!==c))y++}return [y,36]},
+  'xt-prob-cards-three':m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=a+1;b<=m.N;b++)for(let c=b+1;c<=m.N;c++){n++;const S=a+b+c;if(m.kind==='even'?S%2===0:m.kind==='mul3'?S%3===0:m.kind==='max'?c===m.k:b===m.k)y++}return [y,n]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -266,6 +267,13 @@
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき'+(bs.length?' b = '+bs.join('、')+' の'+bs.length+'通り':' 0通り'))}
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。3つの線分の長さが a cm、b cm、'+c+' cm であるとき、この3つの線分を3辺とする'+askT+'確率を求めよ。ただし、3つの線分で三角形ができるのは、いちばん長い線分の長さが、ほかの2つの線分の長さの和より小さいときである。また、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。いちばん長い線分がほかの2つの和より小さいのは、a ＜ b + '+c+'、b ＜ a + '+c+'、'+c+' ＜ a + b がすべて成り立つとき'+(kind==='iso'?'で、そのうち2辺以上の長さが等しいもの':kind==='scal'?'で、そのうち a、b、'+c+' がすべてちがうもの':'')+'。'+rows.join('、')+'。合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-cards-three',label:'カードを同時に3枚取り出すときの確率',method:'取り出す3枚の組を、小さい数から順に書き出して数えもれ・重なりを防ぐ。',year:2023,file:'math_mondai',gen(H){
+   const N=H.R(5,6),kind=['even','mul3','max','mid'][H.R(0,3)];const k=kind==='max'?H.R(3,N):kind==='mid'?H.R(2,N-1):0;const m={N,kind,k};const [y,n]=COUNT['xt-prob-cards-three'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const nums=[];for(let i=1;i<=N;i++)nums.push(i);const ok=(a,b,c)=>{const S=a+b+c;return kind==='even'?S%2===0:kind==='mul3'?S%3===0:kind==='max'?c===k:b===k};
+   const all=[],hit=[];for(let a=1;a<=N;a++)for(let b=a+1;b<=N;b++)for(let c=b+1;c<=N;c++){const t='（'+a+'、'+b+'、'+c+'）';all.push(t);if(ok(a,b,c))hit.push(t)}
+   const askT={even:'取り出した3枚のカードに書かれた数の和が偶数になる',mul3:'取り出した3枚のカードに書かれた数の和が3の倍数になる',max:'取り出した3枚のカードに書かれた数のうち、いちばん大きい数が '+k+' になる',mid:'取り出した3枚のカードに書かれた数のうち、2番目に大きい数が '+k+' になる'}[kind];
+   return {model:m,questionHtml:nums.join('、')+' の数字を1つずつ書いた '+N+' 枚のカードが袋に入っている。この袋から同時に3枚のカードを取り出すとき、'+askT+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'3枚の取り出し方は、'+all.join('、')+' の '+n+'通り。このうち条件にあてはまるのは '+hit.join('、')+' の '+y+'通り。よって確率は '+y+'/'+n+(v[0]===y&&v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}

@@ -42,4 +42,4 @@ addVariants('t1_propg','draw',
   return P('次の式のグラフを右の図にかきなさい。<br>'+parts.join('　'),'右の図',ex.join('<br>'),{fig:f.svg(),afig:g.svg(),draw:1})});
 addVariants('t1_solid','surface',
  d=>{if(d!==2)return null;const r=R(2,6),h=R(3,10);const side=2*r*h,bot=r*r,hemi=2*r*r;
-  return P(`底面の半径が${r}cm、高さが${h}cmの円柱の上に、半径${r}cmの半球をぴったりのせた立体があります。この立体の表面積を求めなさい。ただし、円周率は π とします。`,`${cf(side+bot+hemi)}πcm${sup(2)}`,eqLines(`円柱の側面：${h} × 2π × ${r} = ${side}π`,`円柱の底面：π × ${r}${sup(2)} = ${bot}π（上の面は半球でかくれる）`,`半球の曲面：4π × ${r}${sup(2)} ÷ 2 = ${hemi}π`,`${side}π + ${bot}π + ${hemi}π = ${side+bot+hemi}π（cm${sup(2)}）`))});
+  return P(`底面の半径が${r}cm、高さが${h}cmの円柱の上に、半径${r}cmの半球をぴったりのせた立体があります。この立体の表面積を求めなさい。ただし、円周率は π とします。`,`${cf(side+bot+hemi)}π cm${sup(2)}`,eqLines(`円柱の側面：${h} × 2π × ${r} = ${side}π`,`円柱の底面：π × ${r}${sup(2)} = ${bot}π（上の面は半球でかくれる）`,`半球の曲面：4π × ${r}${sup(2)} ÷ 2 = ${hemi}π`,`${side}π + ${bot}π + ${hemi}π = ${side+bot+hemi}π（cm${sup(2)}）`))});
