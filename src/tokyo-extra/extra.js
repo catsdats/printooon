@@ -102,6 +102,7 @@
   'xt-fn-parabola-ratio':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q;if(m.task===0)return lineStr(a*(q-p),a*p*q);if(m.task===1){let x=p,y=q;while(y){[x,y]=[y,x%y]}return (p/x)+' : '+(q/x)}return 'C(0, '+toFr(a*p*q)+')'},
   'xt-sp-cube-face-path':m=>{const {a,t,task}=m;if(task===0){if(t<=0||t>=a)return 'NG';return toFr(a*a*(a-t)/6)+' cm³'}return a+'√5 cm'},
   'xt-fn-parabola-min-path':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,yA=a*p*p,yB=a*q*q;const x=p*q*(p-q)/(p*p+q*q);if(m.task===0)return 'P('+toFr(x)+', 0)';if(m.task===1)return xtSurd((p+q)*(p+q)+(yA+yB)*(yA+yB))+' cm';const yq=a*(q-p)*x+a*p*q;return toFr(yq*(p+q)/2)+' cm²'},
+  'xt-fn-parabola-sym-tri':m=>{const a=m.a[0]/m.a[1],t=m.t;if(m.task===0)return toFr(t*(a*t*t-m.r))+' cm²';return 'P('+t+', '+toFr(a*t*t)+')'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -1110,6 +1111,25 @@
     else if(task===1)ex=step0+'このとき AP + PB = A′B。A′からBまでの、xの増加量は '+(p+q)+'、yの増加量は '+sg(yA+yB)+' なので、三平方の定理より A′B² = '+(p+q)+'² + '+sg(yA+yB)+'² = '+((p+q)*(p+q)+(yA+yB)*(yA+yB))+'。A′B > 0 なので、答え '+want;
     else{const slAB=a*(q-p),bAB=a*p*q,yq=slAB*x+bAB;ex=step0+stepL+'よって P('+xs+', 0)。直線ABの式は、傾き ('+sg(yB)+' − '+sg(yA)+') ÷ {'+q+' − (−'+p+')} = '+sg(slAB)+'、切片 '+sg(bAB)+' より '+lineStr(slAB,bAB)+'。点Pを通りy軸に平行な直線と直線ABとの交点をQとすると、Qのy座標は '+sg(slAB)+' × ('+xs+') + '+sg(bAB)+' = '+sg(yq)+' なので PQ = '+sg(yq)+'。△ABP = △APQ + △BPQ = 1/2 × '+sg(yq)+' × {'+q+' − (−'+p+')} = '+sg(yq*(p+q)/2)+'。答え '+want;}
     const px=q*0.55;const pts={O:[0,0],A:[-p,yA],B:[q,yB],P:[px,0]};const edges=[['A','P'],['P','B']];
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-sym-tri',label:'関数y＝ax²・y軸について対称な2点とy軸上の点でつくる三角形（面積・直角二等辺三角形・面積の比）',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'曲線はy軸について対称なので、点Qの座標は点Pのx座標の符号を変えたものになり、PQはx軸に平行。PQを底辺とみると、高さは点Pと点Rのy座標の差になる。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,3],[1,4]][H.R(0,3)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,6),y=a*t*t;if(!Number.isInteger(y)||y>36||y<1)continue;
+    let r,k=0;
+    if(task===0){r=H.R(-6,6);if(r===0||r>=y)continue}
+    else if(task===1){r=y-t;if(r<1)continue;if((ad*r)%t!==0)continue}
+    else{k=H.R(2,4);r=-y*(k-1);if(r<-24)continue}
+    const m={task,a:[an,ad],t,r};const want=SOLVE['xt-fn-parabola-sym-tri'](m);if(want.includes('NG'))continue;
+    const aT=ad===1?'':an+'/'+ad+' ';const rs=toFr(r);
+    const unit=task===0?'原点から点(1, 0)までの距離、および原点から点(0, 1)までの距離をそれぞれ1cmとする。':'';
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Pは曲線f上にあり、x座標は正の数である。点Qは曲線f上にあり、点Pとy軸について対称な点である。点Rはy軸上にあり、座標は (0, '+rs+') である。点Pと点Q、点Qと点R、点Rと点Pをそれぞれ結ぶ。'+unit;
+    const prompt=['点Pのx座標が '+t+' のとき、△PQR の面積は何cm²か。','△PQR が ∠PRQ = 90° の直角二等辺三角形となるとき、点Pの座標を求めよ。','△PQR の面積が △OPQ の面積の '+k+' 倍となるとき、点Pの座標を求めよ。'][task];
+    let ex;
+    if(task===0)ex='点Pのy座標は '+aT.trim()+(aT?' × ':'')+t+'² = '+y+' なので P('+t+', '+y+')。曲線fはy軸について対称なので Q(−'+t+', '+y+') で、PQはx軸に平行、PQ = '+t+' − (−'+t+') = '+(2*t)+' cm。PQを底辺とみると、高さは点Pと点Rのy座標の差で '+y+' − '+(r<0?'('+rs+')':rs)+' = '+(y-r)+' cm。△PQR = 1/2 × '+(2*t)+' × '+(y-r)+' = '+toFr(t*(y-r))+' (cm²)。答え '+want;
+    else if(task===1){const c=ad*r/t;ex='点Pのx座標を t (t > 0) とすると P(t, '+(aT?aT:'')+'t²)、Q(−t, '+(aT?aT:'')+'t²)。PQとy軸との交点をMとすると、点Mは線分PQの中点で、RM ⊥ PQ。△PQR が ∠PRQ = 90° の直角二等辺三角形のとき、△RMP も直角二等辺三角形になるので RM = PM。PM = t、RM = '+(aT?aT:'')+'t² − '+r+' なので、'+(aT?aT:'')+'t² − '+r+' = t。'+(ad===1?'':'両辺に '+ad+' をかけて整理すると、')+'t² − '+(ad===1?'':ad)+'t − '+(ad*r)+' = 0、(t − '+t+')(t + '+c+') = 0、t = '+t+'、−'+c+'。t > 0 より t = '+t+'。y座標は '+(aT?aT+'× ':'')+t+'² = '+y+'。答え '+want}
+    else ex='△PQR と △OPQ は、底辺PQが共通なので、面積の比は高さの比に等しい。点Pのy座標を p とすると、△OPQ の高さは p、△PQR の高さは p − ('+rs+') = p + '+(-r)+'。面積が '+k+' 倍なので p + '+(-r)+' = '+k+'p、'+(k-1===1?'':(k-1)+'p = '+(-r)+'、')+'p = '+y+'。'+(aT?aT:'')+'x² = '+y+' より x² = '+(t*t)+'、x > 0 なので x = '+t+'。答え '+want;
+    const pts={O:[0,0],P:[t,y],Q:[-t,y],R:[0,r]};const edges=[['P','Q'],['Q','R'],['R','P']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){

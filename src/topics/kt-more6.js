@@ -7,7 +7,7 @@ addVariants('t1_data','table',
  /* 基礎：階級の幅・最も多い階級・階級値 */
  d=>{if(d!==0)return null;const w=pick([5,10]),st=w===5?pick([10,15,20]):pick([0,10,20]);const k=5;const T=pick([20,25,30]);const fq=mkFreq(k,T,8);if(!fq)return null;const mi=fq.indexOf(Math.max(...fq));const unit=w===5?'回':'分';
   const rows=fq.map((v,i)=>[`${st+w*i} 以上 ${st+w*(i+1)} 未満`,v]);rows.push(['計',T]);const what=w===5?'反復横とびの回数':'家庭学習の時間';
-  return P(`右の表は、あるクラスの${what}をまとめたものです。<br>(1) 階級の幅を答えなさい。<br>(2) 度数がもっとも多い階級を答えなさい。<br>(3) (2)の階級の階級値を答えなさい。`,`(1) ${w}${unit}　(2) ${st+w*mi}${unit}以上${st+w*(mi+1)}${unit}未満　(3) ${st+w*mi+w/2}${unit}`,eqLines(`(1) 区間の大きさ ${st+w} − ${st} = ${w}（${unit}）`,`(2) 度数 ${fq[mi]} 人がもっとも多い`,`(3) 階級のまん中の値 (${st+w*mi} + ${st+w*(mi+1)}) ÷ 2 = ${st+w*mi+w/2}（${unit}）`),{fig:freqTable(rows,[`${what}(${unit})`,'度数(人)']),blanks:['(1)','(2)','(3)']})},
+  return P(`右の表は、あるクラスの${what}をまとめたものです。<br>(1) 階級の幅を答えなさい。<br>(2) 度数がもっとも多い階級を答えなさい。<br>(3) (2)の階級の階級値を答えなさい。`,`(1) ${w}${unit}　(2) ${st+w*mi}${unit}以上${st+w*(mi+1)}${unit}未満　(3) ${st+w*mi+w/2}${unit}`,eqLines(`(1) 階級の幅は、階級の区間の大きさ。${st+w} − ${st} = ${w}（${unit}）`,`(2) 度数 ${fq[mi]} 人がもっとも多い`,`(3) 階級のまん中の値 (${st+w*mi} + ${st+w*(mi+1)}) ÷ 2 = ${st+w*mi+w/2}（${unit}）`),{fig:freqTable(rows,[`${what}(${unit})`,'度数(人)']),blanks:['(1)','(2)','(3)']})},
  /* 標準・発展：度数分布表から平均値 */
  d=>{if(d<1)return null;const w=10,st=0;const k=d===1?4:5;const T=pick([10,20,25,40]);let fq;for(let t=0;t<300;t++){fq=mkFreq(k,T,T>20?12:6);if(fq&&(sum(fq.map((v,i)=>v*(st+w*i+w/2)))*10)%T===0)break;fq=null}if(!fq)return null;
   const mids=fq.map((_,i)=>st+w*i+w/2);const tot=sum(fq.map((v,i)=>v*mids[i]));const mean=tot/T;
