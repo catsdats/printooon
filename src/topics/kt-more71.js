@@ -5,7 +5,7 @@ addVariants('t3_circ','arc',
    const P_=L[i],Q=L[j],S=L[k];const angS=a1*u,angP=a2*u,angQ=a3*u;
    return P(`円周を${n}等分する点を、順に ${L.join('、')} とします。△${P_}${Q}${S} の3つの角 ∠${P_}、∠${Q}、∠${S} の大きさを、それぞれ求めなさい。`,
     `∠${P_} = ${angP}°、∠${Q} = ${angQ}°、∠${S} = ${angS}°`,
-    eqLines(`円周を${n}等分した1つ分の弧に対する中心角は 360° ÷ ${n} = ${360/n}°、円周角はその半分の ${u}°`,`∠${P_} は弧${Q}${S}（等分した弧${a2}つ分）に対する円周角なので　${u}° × ${a2} = ${angP}°`,`∠${Q} は弧${S}${P_}（${a3}つ分）に対する円周角なので　${u}° × ${a3} = ${angQ}°`,`∠${S} は弧${P_}${Q}（${a1}つ分）に対する円周角なので　${u}° × ${a1} = ${angS}°`,`（確かめ）${angP}° + ${angQ}° + ${angS}° = 180°`),{blanks:[`∠${P_}`,`∠${Q}`,`∠${S}`]})}return null});
+    eqLines(`円周を${n}等分した1つ分の弧に対する中心角は 360° ÷ ${n} = ${360/n}°、円周角はその半分の ${u}°`,`∠${P_} は弧${Q}${S}（等分した弧${a2}つ分）に対する円周角なので　${a2===1?u+'°':u+'° × '+a2+' = '+angP+'°'}`,`∠${Q} は弧${S}${P_}（${a3}つ分）に対する円周角なので　${a3===1?u+'°':u+'° × '+a3+' = '+angQ+'°'}`,`∠${S} は弧${P_}${Q}（${a1}つ分）に対する円周角なので　${a1===1?u+'°':u+'° × '+a1+' = '+angS+'°'}`,`（確かめ）${angP}° + ${angQ}° + ${angS}° = 180°`),{blanks:[`∠${P_}`,`∠${Q}`,`∠${S}`]})}return null});
 addVariants('t2_prob','dice',
  d=>{if(d!==1)return null;const kind=pick(['odd','even','mul3','diff','diff']);const k=R(1,4);
   let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const ok=kind==='odd'?(a*b)%2===1:kind==='even'?(a*b)%2===0:kind==='mul3'?(a*b)%3===0:Math.abs(a-b)===k;if(ok)y++}

@@ -85,6 +85,8 @@
   'xt-fn-parallel-rhombus':m=>{const k=m.k[0]/m.k[1],h=m.b1-m.b2;if(m.task===0)return lineStr(k,m.ys-k*m.s);if(h<=0)return 'NG';if(m.task===1){const t=m.S/h;return 'P('+toFr(t)+', '+toFr(k*t+m.b1)+')'}const t=h/Math.sqrt(1+k*k);return toFr(t)},
   'xt-sp-pyramid-parallel-cut':m=>{const {a,e,mm,nn}=m;const h2=e*e-a*a/2,h=Math.sqrt(h2);if(!Number.isInteger(h)||h<=0)return 'NG';const k=mm/(mm+nn);if(m.task===0){const s=a*k;if(!Number.isInteger(s*s))return 'NG';return (s*s)+' cm²'}return toFr(a*a*h/3*(1-k*k*k))+' cm³'},
   'xt-sp-cylinder-points':m=>{const {r,h,th}=m;if(m.task===0){const c2={60:1,90:2,120:3,180:4}[th]*r*r;return xtSurd(h*h+c2)+' cm'}if(th===180)return 'NG';if(th===90)return toFr(r*r*h/6)+' cm³';const v=r*r*h/12;const f=toFr(v).split('/');const nm=f[0]==='1'?'':f[0];return nm+'√3'+(f[1]?'/'+f[1]:'')+' cm³'},
+  'xt-fn-parabola-hk-mid':m=>{const d=m.d;if(m.task===0){const y0=m.s*m.s/d;return lineStr(-y0/m.s,y0)}
+   const t=(d+Math.sqrt(d*d+8*m.c*d))/2;if(t<=0||Math.abs(t-Math.round(t))>1e-9)return 'NG';return toFr(t)},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -863,6 +865,20 @@
     const ex=task===0?why+'。線分PRは底面に垂直なので、△PRQは ∠PRQ = 90° の直角三角形である。PQ² = PR² + QR² = '+(h*h)+' + '+c2+' = '+(h*h+c2)+' より PQ = '+want.replace(' cm','')+' (cm)。答え '+want
      :'三角すいの底面を△OQRとすると、PRは底面に垂直なので高さは PR = '+h+' cm。'+area+'。体積は 1/3 × △OQR × '+h+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cylFig(H,r,h,th,task),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-hk-mid',label:'関数y＝ax²・曲線上の点からひいた垂線と、対角線の中点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'曲線上の点のx座標を t とおくと、y座標は at² と表せる。長方形の辺の長さや対角線の中点の座標を t の式で表し、条件から t の方程式をつくって解く。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<300;tries++){const d=[1,2,3,4][H.R(0,3)];const aT=d===1?'':'1/'+d+' ';const s0=H.R(1,10);
+    let L=0,c=0;if(task===0&&(s0*s0/d>16||s0*s0%d||s0===d))continue;
+    if(task===1){if(s0<=d||s0*s0/d>25)continue;c=s0*(s0-d)/(2*d);if(!Number.isInteger(2*c))continue}
+    const m={task,d,s:s0,L,c};const want=SOLVE['xt-fn-parabola-hk-mid'](m);if(want.includes('NG'))continue;
+    const y0=s0*s0/d;
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。曲線f上にあり、x座標が正の数である点をPとする。点Pからx軸にひいた垂線とx軸との交点をH、点Pからy軸にひいた垂線とy軸との交点をKとする。座標軸の1目もりを1cmとする。';
+    const prompt=['点Pのx座標が '+s0+' のとき、2点H、Kを通る直線の式を求めよ。','線分HKの中点をMとする。点Mが一次関数 '+lineStr(1,c)+' のグラフ上にあるとき、点Pのx座標を求めよ。'][task];
+    const ex=task===0?'x = '+s0+' を y = '+aT+'x² に代入すると、点Pのy座標は '+toFr(y0)+'。よって H('+s0+', 0)、K(0, '+toFr(y0)+')。直線HKの傾きは (0 − '+toFr(y0)+') ÷ ('+s0+' − 0) = '+toFr(-y0/s0)+'、切片は点Kのy座標の '+toFr(y0)+' なので、'+want+'。答え '+want
+     :'点Pのx座標を t とすると、P(t, '+aT+'t²)、H(t, 0)、K(0, '+aT+'t²)。点Mは線分HKの中点なので、M(t/2, '+(d===1?'t²/2':'1/'+(2*d)+' t²')+')'+'。これを '+lineStr(1,c)+' に代入すると、t²/'+(2*d)+' = t/2 + '+toFr(c)+'。両辺に '+(2*d)+' をかけて整理すると t² − '+(d===1?'':d)+'t − '+toFr(2*d*c)+' = 0、(t − '+s0+')(t + '+(s0-d)+') = 0 より t = '+s0+'、−'+(s0-d)+'。t ＞ 0 なので t = '+s0+'。答え '+want;
+    const pts={O:[0,0],P:[s0,y0],H:[s0,0],K:[0,y0]};const edges=[['P','H'],['P','K']];let lines=[];if(task===1){pts.M=[s0/2,y0/2];edges.push(['H','K']);lines=[[1,c,'ℓ']]}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges,[[1/d,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
