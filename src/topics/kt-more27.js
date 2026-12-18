@@ -20,7 +20,7 @@ addVariants('t1_propg','readgraph',
   let m;do{m=pick([5,-5,7,-7,9,-9,10,-10,16,-16,24,-24])}while(Math.abs(m)<=6&&a%m===0);
   const f=plane([-6,6],[-6,6],4.2);plot(f,x=>a/x,0.2,6.6,{w:0.55});plot(f,x=>a/x,-6.6,-0.2,{w:0.55});const At=f.T(V(p,q));f.dot(At);f.text(vadd(At,V(p>0?2.6:-2.6,q>0?-2.4:3.6)),'A',{size:3.3});
   return P(`右の図の曲線は、点Aを通る反比例のグラフです。<br>(1) このグラフの式を求めなさい。<br>(2) このグラフ上で、${X} 座標が ${mn(m)} である点の ${Y} 座標を求めなさい。<br>(3) このグラフ上に点Pをとり、Pから ${X} 軸、${Y} 軸にそれぞれ垂線PQ、PRをひきます。原点をOとするとき、長方形OQPRの面積を求めなさい。`,
-   `(1) ${Y} = ${a<0?'−':''}${fS(Math.abs(a),X)}　(2) ${fr(a,m)}　(3) ${Math.abs(a)}`,eqLines(`(1) 点A (${mn(p)}, ${mn(q)}) を通るので、${Y} = ${fS('<i>a</i>',X)} に代入して <i>a</i> = ${mn(p)} × ${pn(q)} = ${mn(a)}`,`(2) ${Y} = ${mn(a)} ÷ ${pn(m)} = ${fr(a,m)}`,`(3) 長方形OQPRの横と縦は、Pの ${X} 座標と ${Y} 座標の絶対値。反比例では ${X}${Y} = ${mn(a)}（一定）なので、面積はPの位置にかかわらず ${Math.abs(a)}`),{fig:f.svg(),blanks:['(1)','(2)','(3)']})});
+   `(1) ${Y} = ${a<0?'−':''}${fS(Math.abs(a),X)}　(2) ${fr(a,m)}　(3) ${Math.abs(a)}`,eqLines(`(1) 点A (${mn(p)}, ${mn(q)}) を通るので、${Y} = ${fS('<i>a</i>',X)} に代入して <i>a</i> = ${mn(p)} × ${pn(q)} = ${mn(a)}`,`(2) ${X} = ${mn(m)} を代入して ${Y} = ${a*m<0?'−':''}${fS(Math.abs(a),Math.abs(m))}${gcd(Math.abs(a),Math.abs(m))>1?' = '+fr(a,m):''}`,`(3) 長方形OQPRの横と縦は、Pの ${X} 座標と ${Y} 座標の絶対値。反比例では ${X}${Y} = ${mn(a)}（一定）なので、面積はPの位置にかかわらず ${Math.abs(a)}`),{fig:f.svg(),blanks:['(1)','(2)','(3)']})});
 addVariants('t3_parab','cross',
  d=>{if(d!==0)return null;const a=pick([1,1,2]);let r1,r2;do{r1=R(-4,4);r2=R(-4,4)}while(!r1||!r2||r1>=r2||r1+r2===0);const m=a*(r1+r2),b=-a*r1*r2;
   const fac=r=>`(${X} ${r>0?'−':'+'} ${Math.abs(r)})`;const lineS=`${Y} = ${cf(m)}${X} ${b>0?'+':'−'} ${Math.abs(b)}`;

@@ -95,6 +95,9 @@
   'xt-sp-cone-path':m=>{const {r,k,task}=m,l=m.l;if(task===0){if(l<=r)return 'NG';const n=Math.pow(r,4)*(l*l-r*r)/9;return Number.isInteger(n)?xtSurd(n)+'π cm³':'NG'}if(task===1)return (360/k)+'°';
    const q=k===2?9*l*l/4:k===3?7*l*l/4:5*l*l/4;return Number.isInteger(q)?xtSurd(q)+' cm':'NG'},
   'xt-fn-parabola-isosceles':m=>{const a=m.a[0]/m.a[1],t=m.t,y=a*t*t;if(m.task===0)return 'B(0, '+toFr(2*y)+')';if(m.task===1)return lineStr(-a*t,2*y);return 'C(−'+(2*t)+', '+toFr(4*y)+')'},
+  'xt-sp-pyramid-side-path':m=>{const {a,l,task}=m;if(a%2||a*a>=2*l*l||a>=2*l)return 'NG';const sp=n=>{let k=1,r=n;for(let d=2;d*d<=r;d++)while(r%(d*d)===0){r/=d*d;k*=d}return [k,r]};
+   if(task===0){const [c,r]=sp(l*l-a*a/2);const co=a*a*c/3;if(!Number.isInteger(co))return 'NG';return (co===1&&r>1?'':co)+(r>1?'√'+r:'')+' cm³'}
+   const [c,r]=sp(l*l-a*a/4);const co=2*a*c/l;if(!Number.isInteger(co)&&r>1)return 'NG';return (Number.isInteger(co)?(co===1&&r>1?'':String(co)):toFr(co))+(r>1?'√'+r:'')+' cm'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -1012,6 +1015,19 @@
     if(task===2){pts.C=[-2*t,4*y];edges.push(['B','C'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-pyramid-side-path',label:'正四角すい・体積と、側面にそって辺上の点を通る2つの線分の長さの和の最小',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四角すいの高さは、頂点・底面の対角線の交点・底面の頂点でできる直角三角形で求める。側面を通る長さの最小は、2つの側面を切り開いて1つの平面に並べ、2点を結ぶ線分として考える。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<200;tries++){const a=2*H.R(1,8),l=H.R(3,18);const m={task,a,l};const want=SOLVE['xt-sp-pyramid-side-path'](m);if(want.includes('NG'))continue;
+    const h2=l*l-a*a/2,h1=l*l-a*a/4;if(task===0&&+(xtSurd(h2).split('√')[1]||1)>7)continue;if(task===1&&+(xtSurd(h1).split('√')[1]||1)>7)continue;
+    const base='右の図に示した立体O－ABCDは、底面ABCDが1辺 '+a+' cm の正方形で、OA = OB = OC = OD = '+l+' cm の正四角すいである。';
+    const prompt=['この正四角すいの体積は何cm³か。','辺OB上に点Pをとり、頂点Aと点P、点Pと頂点Cをそれぞれ結ぶ。AP + PC の長さが最も短くなるとき、AP + PC の長さは何cmか。'][task];
+    let ex;const v=want.replace(/ cm³?$/,'');
+    if(task===0)ex='底面の対角線ACとBDの交点をHとすると、OHはこの正四角すいの高さである。AC = '+a+'√2 cm なので AH = '+(a/2)+'√2 cm。△OAHは ∠OHA = 90° の直角三角形なので、OH² = OA² − AH² = '+l+'² − ('+(a/2)+'√2)² = '+(l*l)+' − '+(a*a/2)+' = '+h2+'、OH ＞ 0 より OH = '+xtSurd(h2)+' cm。体積は 1/3 × '+a+'² × '+xtSurd(h2)+' = '+v+' (cm³)。答え '+want;
+    else{const OM=xtSurd(h1);const sq=xtSurd(h1),c1=sq.includes('√')?(sq.split('√')[0]===''?1:+sq.split('√')[0]):+sq,r1=sq.includes('√')?'√'+sq.split('√')[1]:'';const ca=a*c1/l;const apT=(ca===1&&r1?'':toFr(ca))+r1;
+     ex='側面の△OABと△OBCを、辺OBで切り開いて1つの平面に並べて考える。AP + PC が最も短くなるのは、この平面で点A、P、Cが一直線上にあるときである。△OABと△OBCは合同な二等辺三角形なので、このとき AC ⊥ OB で AP = PC、APは△OABで頂点Aから辺OBにひいた垂線になる。辺ABの中点をMとすると OM ⊥ AB で、OM² = OA² − AM² = '+l+'² − '+(a/2)+'² = '+h1+'、OM = '+OM+' cm。△OABの面積を2通りに表すと、1/2 × '+a+' × '+OM+' = 1/2 × '+l+' × AP なので、'+l+' × AP = '+a+' × '+OM+'、AP = '+apT+' cm。よって AP + PC = 2 × AP = '+v+' (cm)。答え '+want}
+    const rr=(2*l*l-a*a)/(2*l*l);
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyrSideFig(H,a,Math.sqrt(h2),rr,task),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -1102,6 +1118,14 @@
   const lab=(p,t,dx,dy)=>body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.5" fill="#111"/>'+H.text(p[0]+dx,p[1]+dy,t);
   lab(O,'O',-4,-8);lab(A,'A',-6,16);lab(M,'M',-16,4);
   return H.svg(body,'本文と同じ寸法の比で描いた円すいの見取図。').replace('0 0 360 210','0 0 360 '+Math.ceil(By+ry+30));}
+ function pyrSideFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const O=[a/2,a/2,h],B=[a,0,0];const V={A:[0,0,0],B,C:[a,a,0],D:[0,a,0],O,P:[O[0]+(B[0]-O[0])*r,O[1]+(B[1]-O[1])*r,O[2]+(B[2]-O[2])*r]};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['O','A'],['O','B'],['O','C']].forEach(e=>seg(e[0],e[1]));[['C','D'],['D','A'],['O','D']].forEach(e=>seg(e[0],e[1],true));
+  if(task===1){seg('A','P');seg('P','C')}
+  const off={A:[-14,12],B:[4,14],C:[8,8],D:[-16,-2],O:[-4,-8],P:[-14,-4]};
+  for(const [n,P] of Object.entries(V)){if(n==='P'&&task!==1)continue;const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた正四角すいの見取図。').replace('0 0 360 210','0 0 360 300');}
  function pyramidFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const O=[a/2,a/2,h],C=[a,a,0];const V={A:[0,0,0],B:[a,0,0],C,D:[0,a,0],O,H:[a/2,a/2,0],P:[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r]};let body='';
   const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
