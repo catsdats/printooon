@@ -83,6 +83,7 @@
    if(m.task===0)return toFr((a-b)*s*s)+' cm';if(m.task===1)return 'R('+toFr(k*s)+', '+toFr(a*s*s)+')';return toFr((k-1)/(a-b))},
   'xt-sp-cube-corner-cut':m=>{const {a,p,q,r}=m;if(m.task===0){if(p!==q||q!==r||p%2||p>a)return 'NG';return (p*p/2)+'√3 cm²'}if(p*q*r%6||p>a||q>a||r>a)return 'NG';return (a*a*a-p*q*r/6)+' cm³'},
   'xt-fn-parallel-rhombus':m=>{const k=m.k[0]/m.k[1],h=m.b1-m.b2;if(m.task===0)return lineStr(k,m.ys-k*m.s);if(h<=0)return 'NG';if(m.task===1){const t=m.S/h;return 'P('+toFr(t)+', '+toFr(k*t+m.b1)+')'}const t=h/Math.sqrt(1+k*k);return toFr(t)},
+  'xt-sp-pyramid-parallel-cut':m=>{const {a,e,mm,nn}=m;const h2=e*e-a*a/2,h=Math.sqrt(h2);if(!Number.isInteger(h)||h<=0)return 'NG';const k=mm/(mm+nn);if(m.task===0){const s=a*k;if(!Number.isInteger(s*s))return 'NG';return (s*s)+' cm²'}return toFr(a*a*h/3*(1-k*k*k))+' cm³'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -814,6 +815,18 @@
     else{const T=task===1?S/h:t;pts={O:[0,0],A:[0,b1],B:[0,b2],P:[T,k*T+b1],Q:[T,k*T+b2]};lines=[[k,b1,'ℓ'],[k,b2,'m']];edges=[['A','B'],['P','Q']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===2?'number':task===0?'expression':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-pyramid-parallel-cut',label:'正四角すい・底面に平行な平面で切った切り口と立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に平行な平面で切ると、切り取られる上の部分ははじめの正四角すいと相似になる。相似比が k のとき、切り口の正方形の1辺は k 倍、体積は k³ 倍になる。高さは、頂点から底面の対角線の交点までの長さを三平方の定理で求める。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   const T=[[8,9,7],[12,11,7],[16,18,14]];
+   for(let tries=0;tries<200;tries++){const [a,e]=T[H.R(0,T.length-1)];const R2=a%3?[[1,1],[1,3],[3,1]]:[[1,1],[1,2],[2,1],[1,3],[3,1]];const [mm,nn]=R2[H.R(0,R2.length-1)];
+    const m={task,a,e,mm,nn};const want=SOLVE['xt-sp-pyramid-parallel-cut'](m);if(want.includes('NG'))continue;
+    const h=Math.sqrt(e*e-a*a/2),k=mm/(mm+nn),s=a*k;const kk=ft(fr(mm,mm+nn));
+    const base='右の図に示した立体O－ABCDは、底面ABCDが1辺 '+a+' cm の正方形で、OA = OB = OC = OD = '+e+' cm の正四角すいである。辺OA上に点Pを OP : PA = '+mm+' : '+nn+' となるようにとり、点Pを通り底面ABCDに平行な平面で正四角すいを切る。この平面と辺OB、OC、ODとの交点をそれぞれQ、R、Sとする。';
+    const prompt=task===0?'切り口の四角形PQRSの面積は何cm²か。':'正四角すいを切ってできる2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³か。';
+    const ex=task===0?'平面PQRSは底面に平行なので、正四角すいO－PQRSは正四角すいO－ABCDと相似で、相似比は OP : OA = '+mm+' : '+(mm+nn)+'。四角形PQRSは1辺が '+a+' × '+kk+' = '+s+' (cm) の正方形なので、面積は '+s+' × '+s+' = '+(s*s)+' (cm²)。答え '+want
+     :'底面の対角線の交点をHとすると、OHが正四角すいの高さになる。AC = '+a+'√2 cm より AH = '+(a/2)+'√2 cm、△OAHで OH² = OA² − AH² = '+(e*e)+' − '+(a*a/2)+' = '+(h*h)+' より OH = '+h+' (cm)。正四角すいO－ABCDの体積は 1/3 × '+a+' × '+a+' × '+h+' = '+toFr(a*a*h/3)+' (cm³)。正四角すいO－PQRSは正四角すいO－ABCDと相似で、相似比は '+mm+' : '+(mm+nn)+' なので、体積の比は '+(mm**3)+' : '+((mm+nn)**3)+'。頂点Aをふくむ方の立体の体積は '+toFr(a*a*h/3)+' × '+((mm+nn)**3-mm**3)+'/'+((mm+nn)**3)+' = '+toFr(a*a*h/3*(1-k**3))+' (cm³)。答え '+want;
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyrCutFig(H,a,h,k),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -881,6 +894,13 @@
      :'△ABDの面積は 1/2 × '+a+' × '+a+' = '+toFr(a*a/2)+' (cm²)。点Pから底面ABCDに垂線PIを引くと PI ∥ OH で、PC : OC = '+n+' : '+sm+' より PI = '+h+' × '+n+'/'+sm+' = '+PI+' (cm)。よって体積は 1/3 × '+toFr(a*a/2)+' × '+PI+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyramidFig(H,a,h,mm/sm,task),explanationHtml:ex};}
    return null;}} ];
+ function pyrCutFig(H,a,h,r){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const O=[a/2,a/2,h],L=(X)=>[O[0]+(X[0]-O[0])*r,O[1]+(X[1]-O[1])*r,O[2]+(X[2]-O[2])*r];const A=[0,0,0],B=[a,0,0],C=[a,a,0],D=[0,a,0];const V={A,B,C,D,O,P:L(A),Q:L(B),R:L(C),S:L(D)};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['O','A'],['O','B'],['O','C'],['P','Q'],['Q','R']].forEach(e=>seg(e[0],e[1]));[['C','D'],['D','A'],['O','D'],['R','S'],['S','P']].forEach(e=>seg(e[0],e[1],true));
+  const off={A:[-14,12],B:[4,14],C:[8,8],D:[-16,-2],O:[-4,-8],P:[-14,2],Q:[6,4],R:[8,0],S:[-14,-2]};
+  for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(/[PQRS]/.test(n)?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた正四角すいと、底面に平行な切り口の見取図。').replace('0 0 360 210','0 0 360 300');}
  function pyramidFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const O=[a/2,a/2,h],C=[a,a,0];const V={A:[0,0,0],B:[a,0,0],C,D:[0,a,0],O,H:[a/2,a/2,0],P:[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r]};let body='';
   const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);

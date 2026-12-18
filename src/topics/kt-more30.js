@@ -30,7 +30,7 @@ addVariants('t2_prob','balls',
  d=>{if(d!==1)return null;const [r,w,b]=pick([[2,1,1],[2,2,1],[3,1,1],[1,2,1],[2,1,2],[3,2,1],[1,1,2]]);const balls=[...Array(r)].map((_,i)=>['赤',r>1?'赤'+(i+1):'赤']).concat([...Array(w)].map((_,i)=>['白',w>1?'白'+(i+1):'白']),[...Array(b)].map((_,i)=>['青',b>1?'青'+(i+1):'青']));
   const pr=[];for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++)pr.push([balls[i],balls[j]]);const diff=R(0,1);const ok=pr.filter(([s,t])=>diff?s[0]!==t[0]:s[0]===t[0]);if(!ok.length)return null;
   return P(`袋の中に赤玉${r}個、白玉${w}個、青玉${b}個が入っています。この袋から同時に2個の玉を取り出すとき、${diff?'2個の玉の色がちがう':'2個の玉が同じ色である'}確率を求めなさい。`,fr(ok.length,pr.length),
-   eqLines(`玉を区別して書くと、取り出し方は　${pr.map(([s,t])=>'{'+s[1]+'、'+t[1]+'}').join('、')}　の ${pr.length}通り`,`${diff?'色がちがう':'同じ色の'}のは ${ok.length}通りなので　${fr(ok.length,pr.length)}`))});
+   eqLines(`玉を区別して書くと、取り出し方は　${pr.map(([s,t])=>'{'+s[1]+'、'+t[1]+'}').join('、')}　の ${pr.length}通り`,`${diff?'色がちがう':'同じ色の'}組み合わせは ${ok.length}通りなので　${fr(ok.length,pr.length)}`))});
 addVariants('t3_parab','graph',
  d=>{if(d!==1)return null;const a=pick([[1,2],[2,1],[1,4],[3,1],[-1,2],[-2,1],[1,3],[-1,4]]);let p,t;do{p=pick([-4,-3,-2,-1,1,2,3,4]);t=pick([-6,-5,-4,-3,-2,2,3,4,5,6])}while(Math.abs(p)===Math.abs(t)||(a[0]*p*p)%a[1]||(a[0]*t*t)%a[1]);const q=a[0]*p*p/a[1],yt=a[0]*t*t/a[1];
   const as=a[1]===1?cf(a[0]):(a[0]<0?'−':'')+fr(Math.abs(a[0]),a[1]),ms=a[1]===1?cf(-a[0]):(a[0]>0?'−':'')+fr(Math.abs(a[0]),a[1]);
