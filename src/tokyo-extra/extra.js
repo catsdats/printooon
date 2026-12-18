@@ -38,6 +38,9 @@
   'xt-prob-square-two-pieces':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%4;const ok=m.kind==='same'?r===0:m.kind==='opp'?r===2:r%2===1;if(ok)y++}return [y,36]},
   'xt-prob-dice-rect':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a*b,L=2*(a+b);if(m.kind==='gt'?S>L:m.kind==='eq'?S===L:S<L)y++}return [y,36]},
   'xt-prob-dice-median5':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=[...m.base,a,b].sort((p,q)=>p-q),S=v.reduce((p,q)=>p+q,0);if(m.kind==='med'?v[2]===m.k:S%5===0)y++}return [y,36]},
+  'xt-prob-officers':m=>{let y=0;const n=m.n,N=n*(n-1);for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const bi=i<m.g,bj=j<m.g;const ok=m.kind==='mixed'?bi!==bj:m.kind==='Ain'?(i===0||j===0):m.kind==='girlboy'?(!bi&&bj):(i<=1||j<=1);if(ok)y++}return [y,N]},
+  'xt-prob-grid-route':m=>{let y=0,N=0;const L=m.w+m.h;for(let b=0;b<(1<<L);b++){let r=0;for(let i=0;i<L;i++)if(b>>i&1)r++;if(r!==m.w)continue;N++;let x=0,z=0,hit=false;for(let i=0;i<L;i++){if(b>>i&1)x++;else z++;if(x===m.px&&z===m.py)hit=true}if(m.kind==='pass'?hit:!hit)y++}return [y,N]},
+  'xt-prob-spinner':m=>{const c=[];m.k.forEach((n,i)=>{for(let j=0;j<n;j++)c.push(i)});let y=0;for(const a of c)for(const b of c){const ok=m.kind==='same'?a===b:m.kind==='red1'?((a===0)!==(b===0)):(a+1)+(b+1)>=m.t;if(ok)y++}return [y,c.length*c.length]},
   'xt-prob-lottery-order':m=>{let y=0;const N=m.n;for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===j)continue;const a=i<m.w,b=j<m.w;const ok=m.kind==='B'?b:m.kind==='Aonly'?a&&!b:m.kind==='one'?a!==b:(a||b);if(ok)y++}return [y,N*(N-1)]},
   'xt-prob-dice-remove-cards':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=21-a-(b===a?0:b);if(m.kind==='odd'?S%2===1:m.kind==='mult3'?S%3===0:S>=m.k)y++}return [y,36]},
   'xt-prob-octagon-two':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%8;if(m.kind==='same'?r===0:m.kind==='long'?r===4:(r===1||r===7))y++}return [y,36]},
@@ -101,7 +104,7 @@
    const [c,r]=sp(l*l-a*a/4);const co=2*a*c/l;if(!Number.isInteger(co)&&r>1)return 'NG';return (Number.isInteger(co)?(co===1&&r>1?'':String(co)):toFr(co))+(r>1?'√'+r:'')+' cm'},
   'xt-fn-parabola-ratio':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q;if(m.task===0)return lineStr(a*(q-p),a*p*q);if(m.task===1){let x=p,y=q;while(y){[x,y]=[y,x%y]}return (p/x)+' : '+(q/x)}return 'C(0, '+toFr(a*p*q)+')'},
   'xt-sp-cube-face-path':m=>{const {a,t,task}=m;if(task===0){if(t<=0||t>=a)return 'NG';return toFr(a*a*(a-t)/6)+' cm³'}return a+'√5 cm'},
-  'xt-fn-parabola-min-path':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,yA=a*p*p,yB=a*q*q;const x=p*q*(p-q)/(p*p+q*q);if(m.task===0)return 'P('+toFr(x)+', 0)';if(m.task===1)return xtSurd((p+q)*(p+q)+(yA+yB)*(yA+yB))+' cm';const yq=a*(q-p)*x+a*p*q;return toFr(yq*(p+q)/2)+' cm²'},
+  'xt-fn-parabola-min-path':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,yA=a*p*p,yB=a*q*q;const x=p*q*(p-q)/(p*p+q*q);if(m.task===0)return 'P('+toFr(x)+', 0)';if(m.task===1)return xtSurd((p+q)*(p+q)+(yA+yB)*(yA+yB))+' cm';const sl=(yA+yB)/(p+q);return lineStr(sl,yB-sl*q)},
   'xt-fn-parabola-sym-tri':m=>{const a=m.a[0]/m.a[1],t=m.t;if(m.task===0)return toFr(t*(a*t*t-m.r))+' cm²';return 'P('+t+', '+toFr(a*t*t)+')'},
   'xt-sp-box-diag-point':m=>{const {a,b,c,t,task}=m;if(t<=0||t>=b)return 'NG';if(task===0)return xtSurd(a*a+t*t+c*c)+' cm';return toFr(a*b*c/3)+' cm³'},
   'xt-fn-parabola-iso-xaxis':m=>{const a=m.a[0]/m.a[1],t=m.s,y=a*t*t;const pp=(t*t+y*y)/(2*t);if(m.task===0)return xtSurd(t*t+y*y)+' cm';if(m.task===1)return 'P('+toFr(pp)+', 0)';return toFr(pp*y/2)+' cm²'},
@@ -375,6 +378,35 @@
    else{how='Aだけが当たるのは '+w+' × '+(n-w)+' = '+(w*(n-w))+'（通り）、Bだけが当たるのは '+(n-w)+' × '+w+' = '+(w*(n-w))+'（通り）で、合わせて'+y+'通り。';}
    return {model:m,questionHtml:'袋の中に、当たりくじが'+w+'本、はずれくじが'+(n-w)+'本、合わせて'+n+'本のくじが入っている。Aさんが先に1本引き、引いたくじを袋にもどさずに、続けてBさんが1本引く。このとき、'+cond+'確率を求めよ。ただし、どのくじが引かれることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'当たりくじを '+L.slice(0,w).join('、')+'、はずれくじを '+L.slice(w).join('、')+' と区別する。Aの引き方は'+n+'通り、そのそれぞれについてBの引き方は'+(n-1)+'通りなので、引き方は全部で '+n+' × '+(n-1)+' = '+N+'（通り）。'+how+'よって確率は '+y+'/'+N+(v[0]===y&&v[1]===N?'':' = '+ft(v))+'。'}}return null}},
+
+  {id:'xt-prob-officers',label:'くじで委員長と副委員長を選ぶ',method:'委員長と副委員長は役割がちがうので、(委員長, 副委員長)の組を順番を区別して数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const n=H.R(4,6),g=H.R(2,n-2),f=n-g;const kind=pick2(H,['mixed','Ain','girlboy','AorB']);const m={n,g,kind};const [y,N]=COUNT['xt-prob-officers'](m);if(y===0||y===N)continue;const v=fr(y,N);
+   const nm='ABCDEFG'.slice(0,n).split('');const boys=nm.slice(0,g),girls=nm.slice(g);
+   const cond=kind==='mixed'?'委員長と副委員長が男子1人と女子1人になる':kind==='Ain'?'Aが委員長か副委員長のどちらかに選ばれる':kind==='girlboy'?'委員長が女子、副委員長が男子になる':'AとBのうち少なくとも1人が選ばれる';
+   let how;if(kind==='mixed')how='委員長が男子で副委員長が女子になるのは '+g+' × '+f+' = '+(g*f)+'（通り）、委員長が女子で副委員長が男子になるのは '+f+' × '+g+' = '+(f*g)+'（通り）で、合わせて'+y+'通り。';
+   else if(kind==='Ain')how='Aが委員長になるのは、副委員長の選び方が'+(n-1)+'通り。Aが副委員長になるのも同じく'+(n-1)+'通り。合わせて'+y+'通り。';
+   else if(kind==='girlboy')how='委員長の女子の選び方が'+f+'通り、副委員長の男子の選び方が'+g+'通りなので、'+f+' × '+g+' = '+y+'（通り）。';
+   else{const z=(n-2)*(n-3);how='AもBも選ばれないのは、A、B以外の'+(n-2)+'人から選ぶときで '+(n-2)+' × '+(n-3)+' = '+z+'（通り）。よって、少なくとも1人が選ばれるのは '+N+' − '+z+' = '+y+'（通り）。';}
+   return {model:m,questionHtml:'男子の'+boys.join('、')+'の'+g+'人と、女子の'+girls.join('、')+'の'+f+'人、合わせて'+n+'人の中から、くじで委員長を1人選び、残りの'+(n-1)+'人の中から、くじで副委員長を1人選ぶ。このとき、'+cond+'確率を求めよ。ただし、どの人が選ばれることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'委員長の選び方は'+n+'通り、そのそれぞれについて副委員長の選び方は'+(n-1)+'通りなので、選び方は全部で '+n+' × '+(n-1)+' = '+N+'（通り）。'+how+'よって確率は '+y+'/'+N+(v[0]===y&&v[1]===N?'':' = '+ft(v))+'。'}}return null}},
+
+  {id:'xt-prob-grid-route',label:'最短の道順をくじで1つ選ぶ',method:'交差点ごとに、そこまでの道順の数を書きこんで数える。点を通る道順は、(その点までの道順) × (その点からの道順)。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const w=H.R(3,4),h=H.R(2,3),px=H.R(1,w-1),py=H.R(1,h-1);const kind=pick2(H,['pass','notpass']);const m={w,h,px,py,kind};const [y,N]=COUNT['xt-prob-grid-route'](m);if(y===0||y===N)continue;const v=fr(y,N);
+   const C=(a,b)=>{let r=1;for(let i=1;i<=b;i++)r=r*(a-b+i)/i;return Math.round(r)};const a1=C(px+py,px),a2=C(w-px+h-py,w-px),pass=a1*a2;
+   const how='点Aから点Pまでの道順は、東へ'+px+'区画、北へ'+py+'区画進む道順で'+a1+'通り。点Pから点Bまでの道順は、東へ'+(w-px)+'区画、北へ'+(h-py)+'区画進む道順で'+a2+'通り。よって点Pを通る道順は '+a1+' × '+a2+' = '+pass+'（通り）。'+(kind==='notpass'?'点Pを通らない道順は '+N+' − '+pass+' = '+y+'（通り）。':'');
+   return {model:m,questionHtml:'東西と南北に、それぞれ等しい間かくでまっすぐな道があり、碁盤の目のようになっている町がある。交差点Aから、東へ'+w+'区画、北へ'+h+'区画進んだ交差点をBとし、Aから東へ'+px+'区画、北へ'+py+'区画進んだ交差点をPとする。AからBまで、東か北にだけ進む最短の道順の中から、くじで1つの道順を選ぶ。このとき、選んだ道順が交差点Pを'+(kind==='pass'?'通る':'通らない')+'確率を求めよ。ただし、どの道順が選ばれることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'各交差点に、Aからそこまでの最短の道順の数を書きこんでいくと、AからBまでの最短の道順は全部で'+N+'通り。'+how+'よって確率は '+y+'/'+N+(v[0]===y&&v[1]===N?'':' = '+ft(v))+'。'}}return null}},
+
+  {id:'xt-prob-spinner',label:'色分けした円板の針を2回回す',method:'中心角が等しくなるように円板を細かく分け、どの部分に止まることも同様に確からしいとして、2回の止まり方を表に整理する。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const S=[[1,2,3,60],[1,1,4,60],[2,1,3,60],[1,3,4,45],[1,1,2,90],[3,1,4,45]][H.R(0,5)];const k=[S[0],S[1],S[2]],u=S[3];const kind=pick2(H,['same','red1','score']);const tt=kind==='score'?H.R(4,5):0;const m={k,kind,t:tt};const [y,N]=COUNT['xt-prob-spinner'](m);if(y===0||y===N)continue;const v=fr(y,N);
+   const n=k[0]+k[1]+k[2],col=['赤','青','白'];
+   const desc='円板が、中心角が '+k[0]*u+'° の赤の部分、'+k[1]*u+'° の青の部分、'+k[2]*u+'° の白の部分に分けられている。円板の中心にとめた針を回すと、針はいずれかの部分を指して止まる。';
+   const cond=kind==='same'?'2回とも同じ色の部分を指す':kind==='red1'?'赤の部分をちょうど1回指す':'赤を1点、青を2点、白を3点として、2回の得点の合計が'+tt+'点以上になる';
+   let how;if(kind==='same')how='2回とも赤は '+k[0]+' × '+k[0]+' = '+k[0]*k[0]+'、2回とも青は '+k[1]+' × '+k[1]+' = '+k[1]*k[1]+'、2回とも白は '+k[2]+' × '+k[2]+' = '+k[2]*k[2]+'（通り）で、合わせて'+y+'通り。';
+   else if(kind==='red1')how='1回目だけ赤は '+k[0]+' × '+(n-k[0])+' = '+k[0]*(n-k[0])+'（通り）、2回目だけ赤も'+k[0]*(n-k[0])+'通りで、合わせて'+y+'通り。';
+   else{const z=N-y;how='合計が'+tt+'点より小さくなる止まり方を数えると'+z+'通りなので、'+tt+'点以上になるのは '+N+' − '+z+' = '+y+'（通り）。';}
+   return {model:m,questionHtml:desc+'この針を2回回す。このとき、'+cond+'確率を求めよ。ただし、針が円板のどの位置を指して止まることも同様に確からしく、針が部分の境目を指して止まることはないものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'円板を、中心角が '+u+'° の'+n+'つの部分に等しく分けると、赤は'+k[0]+'つ分、青は'+k[1]+'つ分、白は'+k[2]+'つ分で、どの部分に止まることも同様に確からしい。2回の止まり方は全部で '+n+' × '+n+' = '+N+'（通り）。'+how+'よって確率は '+y+'/'+N+(v[0]===y&&v[1]===N?'':' = '+ft(v))+'。'}}return null}},
 
   {id:'xt-prob-dice-remove-cards',label:'さいころの目のカードを取り除いた残りの和',method:'残ったカードの数の和は、21から取り除いたカードの数の和をひいたもの。同じ目のときは1枚だけ取り除くことに注意して数える。',year:2025,file:'math_mondai',gen(H){
    for(let t=0;t<50;t++){const kind=pick2(H,['odd','mult3','ge']);const k=kind==='ge'?H.R(12,15):0;const m={kind,k};const [y,n]=COUNT['xt-prob-dice-remove-cards'](m);if(y===0||y===n)continue;const v=fr(y,n);
@@ -720,14 +752,14 @@
    const W=f==='max'?'大きい方':'小さい方';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。出た2つの目の数のうち'+W+'の数（2つの目の数が同じときはその数）が '+k+(cmp==='eq'?' になる':' 以上になる')+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。表に'+W+'の数を書きこむと、'+k+(cmp==='eq'?'になる':'以上になる')+'のは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
-  {id:'xt-data-relfreq-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'人数のちがう2つの組を相対度数でくらべる',method:'度数ではなく、全体に対する割合（相対度数）でくらべる。',year:2022,file:'02_mondai',gen(H){
+  {id:'xt-data-relfreq-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'人数のちがう2つの組を相対度数でくらべる',method:'度数ではなく、全体に対する割合（相対度数）でくらべる。',year:2022,file:'02_mondai',gen(H){for(let tt=0;tt<500;tt++){
    const C=pick2(H,[['通学時間','分',10],['1日の家庭学習の時間','分',20],['ハンドボール投げの記録','m',5]]);const [what,u,w]=C;const N1=[20,25,40][H.R(0,2)];let N2;do{N2=[20,25,40,50][H.R(0,3)]}while(N2===N1);
-   const mk=N=>{for(let t=0;t<200;t++){const c=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);c[r<12?0:r<35?1:r<65?2:r<88?3:4]++}if(c.every(v=>v>0))return c}return null};const c1=mk(N1),c2=mk(N2);if(!c1||!c2)return null;const th=H.R(2,3);
-   const s1=c1.slice(th).reduce((a,b)=>a+b,0),s2=c2.slice(th).reduce((a,b)=>a+b,0);const r1=s1/N1,r2=s2/N2;if(Math.abs(r1-r2)<0.04)return null;if((s1>s2)===(r1>r2))return null;
+   const mk=N=>{for(let t=0;t<200;t++){const c=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);c[r<12?0:r<35?1:r<65?2:r<88?3:4]++}if(c.every(v=>v>0))return c}return null};const c1=mk(N1),c2=mk(N2);if(!c1||!c2)continue;const th=H.R(2,3);
+   const s1=c1.slice(th).reduce((a,b)=>a+b,0),s2=c2.slice(th).reduce((a,b)=>a+b,0);const r1=s1/N1,r2=s2/N2;if(Math.abs(r1-r2)<0.04)continue;if((s1>s2)===(r1>r2))continue;
    const m={c1,c2,th};const ans=SOLVE['xt-data-relfreq-compare'](m);const f2=v=>v.toFixed(2);const lo=th*w;
    const rows=[0,1,2,3,4].map(i=>'<tr><td>'+(i*w)+'以上 '+((i+1)*w)+'未満</td><td>'+c1[i]+'</td><td>'+c2[i]+'</td></tr>').join('');
    return {model:m,questionHtml:'次の表は、ある中学校の1組と2組の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>1組（人）</th><th>2組（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N1+'</td><td>'+N2+'</td></tr></table>'+what+'が'+lo+u+'以上の生徒の割合が大きいのは、1組と2組のどちらか答えよ。',
-    answer:{value:ans,text:ans+'組'},explanationHtml:'人数がちがうので、度数ではなく相対度数でくらべる。'+lo+u+'以上の生徒は、1組が'+s1+'人で '+s1+'÷'+N1+'='+f2(r1)+'、2組が'+s2+'人で '+s2+'÷'+N2+'='+f2(r2)+'。人数だけを見ると'+(s1>s2?'1組':'2組')+'の方が多いが、割合が大きいのは'+ans+'組。答え '+ans+'組'}}},
+    answer:{value:ans,text:ans+'組'},explanationHtml:'人数がちがうので、度数ではなく相対度数でくらべる。'+lo+u+'以上の生徒は、1組が'+s1+'人で '+s1+'÷'+N1+'='+f2(r1)+'、2組が'+s2+'人で '+s2+'÷'+N2+'='+f2(r2)+'。人数だけを見ると'+(s1>s2?'1組':'2組')+'の方が多いが、割合が大きいのは'+ans+'組。答え '+ans+'組'}}return null}},
   {id:'xt-prob-line-up',label:'くじで決める横一列の並び方',method:'並び方をすべて数え、条件に合うものを数える（となり合う2人はひとまとまりと考えてもよい）。',year:2024,file:'math_mondai',gen(H){
    const n=H.R(4,5),kind=['adj','gap1','ends','notend','order'][H.R(0,4)];if(n===5&&kind==='order')return null;const m={n,kind};const [y,N]=COUNT['xt-prob-line-up'](m),v=fr(y,N);if(y===0||y===N)return null;
    const names='ABCDE'.slice(0,n).split('').join('、');const cond={adj:'AとBがとなり合う',gap1:'AとBの間にちょうど1人がいる',ends:'AとBが両はしにいる',notend:'Aがどちらのはしにもいない',order:'左から見て、A、B、Cがこの順に並ぶ（間にほかの人がいてもよい）'}[kind];
@@ -849,7 +881,7 @@
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<300;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q||a*q*q>40||a*p*p>40)continue;
     const k=a*(q-p),b=a*p*q;if(!Number.isInteger(2*k)||!Number.isInteger(2*b)||b===0)continue;
-    let t=0,L=0;if(task===1){t=H.R(-p+1,q-1);}if(task===2){const c=[];for(let v=1;v<q;v++)if(v>=q-p)c.push(v);if(!c.length)continue;t=c[H.R(0,c.length-1)];L=a*(q-t)*(t+p);if(!Number.isInteger(2*L))continue}
+    let t=0,L=0;if(task===1){t=H.R(-p+1,q-1);if(t===0)continue;}if(task===2){const c=[];for(let v=1;v<q;v++)if(v>=q-p)c.push(v);if(!c.length)continue;t=c[H.R(0,c.length-1)];L=a*(q-t)*(t+p);if(!Number.isInteger(2*L))continue}
     const m={task,a:[an,ad],p,q,t,L};const want=SOLVE['xt-fn-parabola-vseg'](m);if(want.includes('NG'))continue;
     const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';const sg=v=>v<0?'−'+(-v):String(v);const lT=lineStr(k,b);
     const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフ、直線ℓは一次関数 '+lT+' のグラフを表している。曲線fと直線ℓの2つの交点のうち、x座標が負の数である点をA、正の数である点をBとする。';
@@ -1020,8 +1052,8 @@
    return null}},
   {id:'xt-sp-cone-path',label:'円すい・体積と、側面を1周して母線の中点までかけたひもの長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'円すいの高さは、母線・半径・高さでできる直角三角形で三平方の定理を使う。側面の上の最短の長さは、展開図のおうぎ形にかいた線分として考え、中心角は 360° × (底面の半径) ÷ (母線の長さ) で求める。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;task=task===1?2:0;
-   for(let tries=0;tries<100;tries++){const k=H.R(2,4);const r=task===0?H.R(2,9):[2,4,6][H.R(0,2)];const l=task===0?H.R(r+1,15):k*r;
-    const m={task,r,k,l};const want=SOLVE['xt-sp-cone-path'](m);if(want.includes('NG'))continue;if(task===0){const rad=(xtSurd(l*l-r*r).split('√')[1]);if(rad&&+rad>7)continue}
+   for(let tries=0;tries<100;tries++){const k=H.R(2,4);const r=[2,4,6][H.R(0,2)];const l=k*r;
+    const m={task,r,k,l};const want=SOLVE['xt-sp-cone-path'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体は、頂点を点O、母線OAの長さが '+l+' cm、底面の半径が '+r+' cm の円すいである。点Aは底面の円周上の点、点Mは母線OAの中点である。';
     const prompt=['この円すいの体積は何cm³か。ただし、円周率はπとする。','','点Aから、円すいの側面にそって1周して点Mまで、ひもをゆるまないようにかける。ひもの長さがもっとも短くなるとき、そのひもの長さは何cmか。'][task];
     const ang=360/k;const h2=l*l-r*r;const hT=xtSurd(h2);
@@ -1100,18 +1132,18 @@
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[2,1],[1,3],[1,4]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
     const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||Math.max(yA,yB)>36)continue;
     const x=p*q*(p-q)/(p*p+q*q);const xs=toFr(x);if(xs==='NG'||xs.length>12)continue;let dn=1;while(Math.abs(Math.round(x*dn)-x*dn)>1e-9)dn++;if(dn>6)continue;
-    const m={task,a:[an,ad],p,q};const want=SOLVE['xt-fn-parabola-min-path'](m);
+    const m={task,a:[an,ad],p,q};const want=SOLVE['xt-fn-parabola-min-path'](m);if(task===2&&(want.length>22||/\d{2,}\//.test(want)))continue;
     const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
     const unit=task===0?'':'原点から点(1, 0)までの距離、および原点から点(0, 1)までの距離をそれぞれ1cmとする。';
     const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Aは曲線f上にあり、x座標は −'+p+'、点Bは曲線f上にあり、x座標は '+q+' である。点Pはx軸上を動く点とする。'+unit;
-    const prompt=['AP + PB の長さが最も短くなるとき、点Pの座標を求めよ。','AP + PB の長さが最も短くなるとき、AP + PB の長さは何cmか。','AP + PB の長さが最も短くなるとき、△ABP の面積は何cm²か。'][task];
+    const prompt=['AP + PB の長さが最も短くなるとき、点Pの座標を求めよ。','AP + PB の長さが最も短くなるとき、AP + PB の長さは何cmか。','AP + PB の長さが最も短くなるとき、2点B、Pを通る直線の式を求めよ。'][task];
     const sg=v=>toFr(v);const sl=(yB+yA)/(q+p),b=yB-sl*q;
     const step0='A(−'+p+', '+sg(yA)+')、B('+q+', '+sg(yB)+')。x軸について点Aと対称な点をA′とすると A′(−'+p+', −'+sg(yA)+') で、AP = A′P なので AP + PB = A′P + PB。これが最も短くなるのは、点Pが線分A′B上にあるとき。';
     const stepL='直線A′Bの傾きは {'+sg(yB)+' − (−'+sg(yA)+')} ÷ {'+q+' − (−'+p+')} = '+sg(sl)+'。y = '+sg(sl)+'x + b に点Bの座標を代入して、'+sg(yB)+' = '+sg(sl)+' × '+q+' + b、b = '+sg(b)+'。y = 0 とおくと、'+sg(sl)+'x '+(b<0?'− '+sg(-b):'+ '+sg(b))+' = 0、x = '+xs+'。';
     let ex;
     if(task===0)ex=step0+stepL+'答え '+want;
     else if(task===1)ex=step0+'このとき AP + PB = A′B。A′からBまでの、xの増加量は '+(p+q)+'、yの増加量は '+sg(yA+yB)+' なので、三平方の定理より A′B² = '+(p+q)+'² + '+sg(yA+yB)+'² = '+((p+q)*(p+q)+(yA+yB)*(yA+yB))+'。A′B > 0 なので、答え '+want;
-    else{const slAB=a*(q-p),bAB=a*p*q,yq=slAB*x+bAB;ex=step0+stepL+'よって P('+xs+', 0)。直線ABの式は、傾き ('+sg(yB)+' − '+sg(yA)+') ÷ {'+q+' − (−'+p+')} = '+sg(slAB)+'、切片 '+sg(bAB)+' より '+lineStr(slAB,bAB)+'。点Pを通りy軸に平行な直線と直線ABとの交点をQとすると、Qのy座標は '+sg(slAB)+' × ('+xs+') + '+sg(bAB)+' = '+sg(yq)+' なので PQ = '+sg(yq)+'。△ABP = △APQ + △BPQ = 1/2 × '+sg(yq)+' × {'+q+' − (−'+p+')} = '+sg(yq*(p+q)/2)+'。答え '+want;}
+    else ex=step0+'点Pは直線A′B上にあるので、2点B、Pを通る直線は直線A′Bと同じ。直線A′Bの傾きは {'+sg(yB)+' − (−'+sg(yA)+')} ÷ {'+q+' − (−'+p+')} = '+sg(sl)+'。y = '+sg(sl)+'x + b に点Bの座標を代入して、'+sg(yB)+' = '+sg(sl)+' × '+q+' + b、b = '+sg(b)+'。答え '+want;
     const px=q*0.55;const pts={O:[0,0],A:[-p,yA],B:[q,yB],P:[px,0]};const edges=[['A','P'],['P','B']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
@@ -1125,8 +1157,8 @@
     const m={task,a:[an,ad],t,r};const want=SOLVE['xt-fn-parabola-sym-tri'](m);if(want.includes('NG'))continue;
     const aT=ad===1?'':an+'/'+ad+' ';const rs=toFr(r);
     const unit=task===0?'原点から点(1, 0)までの距離、および原点から点(0, 1)までの距離をそれぞれ1cmとする。':'';
-    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Pは曲線f上にあり、x座標は正の数である。点Qは曲線f上にあり、点Pとy軸について対称な点である。点Rはy軸上にあり、座標は (0, '+rs+') である。点Pと点Q、点Qと点R、点Rと点Pをそれぞれ結ぶ。'+unit;
-    const prompt=['点Pのx座標が '+t+' のとき、△PQR の面積は何cm²か。','△PQR が ∠PRQ = 90° の直角二等辺三角形となるとき、点Pの座標を求めよ。','△PQR の面積が △OPQ の面積の '+k+' 倍となるとき、点Pの座標を求めよ。'][task];
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Pは曲線f上にあり、x座標は正の数である。点Qは曲線f上にあり、点Pとy軸について対称な点である。点Rはy軸上の点である。点Pと点Q、点Qと点R、点Rと点Pをそれぞれ結ぶ。'+unit;const rw='点Rの座標が (0, '+rs+') ';
+    const prompt=[rw+'、点Pのx座標が '+t+' のとき、△PQR の面積は何cm²か。',rw+'で、△PQR が ∠PRQ = 90° の直角二等辺三角形となるとき、点Pの座標を求めよ。',rw+'で、△PQR の面積が △OPQ の面積の '+k+' 倍となるとき、点Pの座標を求めよ。'][task];
     let ex;
     if(task===0)ex='点Pのy座標は '+aT.trim()+(aT?' × ':'')+t+'² = '+y+' なので P('+t+', '+y+')。曲線fはy軸について対称なので Q(−'+t+', '+y+') で、PQはx軸に平行、PQ = '+t+' − (−'+t+') = '+(2*t)+' cm。PQを底辺とみると、高さは点Pと点Rのy座標の差で '+y+' − '+(r<0?'('+rs+')':rs)+' = '+(y-r)+' cm。△PQR = 1/2 × '+(2*t)+' × '+(y-r)+' = '+toFr(t*(y-r))+' (cm²)。答え '+want;
     else if(task===1){const c=ad*r/t;ex='点Pのx座標を t (t > 0) とすると P(t, '+(aT?aT:'')+'t²)、Q(−t, '+(aT?aT:'')+'t²)。PQとy軸との交点をMとすると、点Mは線分PQの中点で、RM ⊥ PQ。△PQR が ∠PRQ = 90° の直角二等辺三角形のとき、△RMP も直角二等辺三角形になるので RM = PM。PM = t、RM = '+(aT?aT:'')+'t² − '+r+' なので、'+(aT?aT:'')+'t² − '+r+' = t。'+(ad===1?'':'両辺に '+ad+' をかけて整理すると、')+'t² − '+(ad===1?'':ad)+'t − '+(ad*r)+' = 0、(t − '+t+')(t + '+c+') = 0、t = '+t+'、−'+c+'。t > 0 より t = '+t+'。y座標は '+(aT?aT+'× ':'')+t+'² = '+y+'。答え '+want}
@@ -1148,7 +1180,7 @@
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[1,3],[2,1],[1,6],[2,3],[3,4]][H.R(0,7)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,8),y=a*t*t;if(!Number.isInteger(y)||y>40||y<2)continue;
     const pp=(t*t+y*y)/(2*t);let dn=1;while(Math.abs(Math.round(pp*dn)-pp*dn)>1e-9)dn++;if(dn>4||pp>48)continue;if(task===0&&H.R(0,2)===0&&!Number.isInteger(Math.sqrt(t*t+y*y)))continue;
-    const m={task,a:[an,ad],s:t};const want=SOLVE['xt-fn-parabola-iso-xaxis'](m);if(want.includes('NG'))continue;
+    const m={task,a:[an,ad],s:t};const want=SOLVE['xt-fn-parabola-iso-xaxis'](m);if(want.includes('NG'))continue;if(task===2&&/\//.test(want))continue;
     const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
     const unit=task===1?'':'原点から点(1, 0)までの距離、および原点から点(0, 1)までの距離をそれぞれ1cmとする。';
     const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Aは曲線f上にあり、x座標は '+t+' である。点Pはx軸上にあり、x座標は正の数である。点Oと点A、点Aと点P、点Pと点Oをそれぞれ結ぶ。'+unit;
@@ -1325,10 +1357,17 @@ function eqPrismFig(H,a,h,t,task){const k=.5,sq=a*Math.sqrt(3)/2,sx=Math.min(250
   const off={O:[-16,16],A:[6,-8],B:[2,16],P:[2,16],Q:[8,-4],R:[8,10]};
   for(const [name,P] of Object.entries(points)){const V=at(P),o=off[name]||[6,-6];body+='<circle cx="'+V[0]+'" cy="'+V[1]+'" r="1.5" fill="#111"/>'+H.text(V[0]+o[0],V[1]+o[1],name);}
   return H.svg(body,'本文と同じ条件から描いた図。直線は点の先まで続く。').replace('0 0 360 210','0 0 360 300');}
+ /* 大問の問1〜問3（問2）で図と数値がそろうように、どの問でも同じ乱数の列から作り、ほかの問でも同じ数値になる組だけを使う */
+ const BIG_SIG=m=>m&&typeof m.baseContext==='string'?m.baseContext.replace(/原点から点\(1, 0\)までの距離[^。]*。/,''):JSON.stringify(Object.entries(m||{}).filter(([k,v])=>!['task','extraId'].includes(k)&&!(BIG_TASKKEYS[k])&&(typeof v!=='object'||(Array.isArray(v)&&v.every(x=>typeof x==='number')))).sort((a,b)=>a[0]<b[0]?-1:1));
+ const BIG_TASKKEYS={};
+ function bigSame(d,H){if(H.task==null)return null;const parts=d.slot==='space'?2:3,t=H.task%parts,sd=H.R(1,2147483646);
+  const mk=(tt,k)=>{let st=(sd+k*7919)%2147483647||1;const rr=()=>{st=st*48271%2147483647;return (st-1)/2147483646};const R=(a,b)=>a+Math.floor(rr()*(b-a+1));const H2=Object.assign({},H,{R,s:()=>rr()<.5?-1:1,task:tt});let p=null;for(let i=0;i<40&&!p;i++)p=d.gen(H2);return p};
+  for(let k=0;k<80;k++){const mine=mk(t,k);if(!mine)continue;const sig=BIG_SIG(mine.model);let ok=true;for(let tt=0;tt<parts&&ok;tt++){if(tt===t)continue;const o=mk(tt,k);if(!o||BIG_SIG(o.model)!==sig)ok=false}if(ok)return mine}
+  return null}
  function register(api){
   for(const d of BIG)api.registerType({id:d.id,label:d.label,slot:d.slot,lane:d.lane,reviewStatus:'reviewed-original',references:[{...ref1(d.year,d.file)[0],section:3,item:d.item}],method:d.method,
    constraints:['図と本文は同じ数値モデルから作る','答えを別の方法（数値で解く）で独立に検算'],originalityChanges:['過去問の関数の大問の解き方を参考にした独自の構成','題材が出題されることを主張しない'],
-   verificationFamily:'extra_big',presentationKind:'graph-two-figures',generate:H=>{let p=null;for(let i=0;i<40&&!p;i++)p=d.gen(H);if(!p)throw Error(d.id+' generation failed');p.model.extraId=d.id;return p},answerText:p=>p.answer.text});
+   verificationFamily:'extra_big',presentationKind:'graph-two-figures',generate:H=>{let p=bigSame(d,H);if(!p)for(let i=0;i<40&&!p;i++)p=d.gen(H);if(!p)throw Error(d.id+' generation failed');p.model.extraId=d.id;return p},answerText:p=>p.answer.text});
   for(const d of DEFS)api.registerType({id:d.id,label:d.label,slot:d.slot||'short',lane:d.lane||'probability',reviewStatus:'reviewed-original',references:d.item?[{...ref1(d.year,d.file)[0],item:d.item}]:ref1(d.year,d.file),method:d.method,
    constraints:['有限個の全事象を数え上げて独立検算','中学範囲で解け、条件を本文に明示'],originalityChanges:['過去問の確率の領域から、場面と問う条件を変えた新作','題材が出題されることを主張しない'],
    verificationFamily:'extra_short',presentationKind:'short',generate:H=>{let p=null;for(let i=0;i<20&&!p;i++)p=d.gen(H);if(!p)p=d.gen(H);p.model.extraId=d.id;return p},answerText:p=>p.answer.text||ft(p.answer.value)});
