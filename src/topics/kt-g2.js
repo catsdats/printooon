@@ -102,7 +102,7 @@ topic('t2_angle','中2','平行線と角・多角形の角','角',[
    f.poly([A,Bv,Cv]).seg(Cv,Dv);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',V(Cv.x,-10));f.lab(Dv,'D',Cv);
    const ask=R(0,1);f.ang(A,Bv,Cv,ask?angText(180-b-c):'',{r:4});f.ang(Bv,Cv,A,angText(b),{r:4});f.ang(Cv,A,Dv,ask?'x':angText(180-c),{r:4});if(!ask)f.ang(A,Bv,Cv,'x',{r:4});
    return P('右の図で、∠x の大きさを求めなさい。',angText(ask?180-c:180-b-c),ask?`外角は、となりにない2つの内角の和に等しい。∠x = ${180-b-c}° + ${b}° = ${180-c}°`:`∠x = ${180-c}° − ${b}° = ${180-b-c}°（外角の性質）`,{fig:f.svg()})}
-  if(d===1){let a,B2,C2;do{a=R(30,100);B2=R(30,120)}while(180-a-B2<30);C2=180-a-B2;const Bv=V(0,0),Cv=V(40,0);const A=vint(Bv,vadd(Bv,V(Math.cos(B2*Math.PI/180),-Math.sin(B2*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(C2*Math.PI/180),-Math.sin(C2*Math.PI/180))));
+  if(d===1){let a,B2,C2;do{a=R(15,50)*2;B2=R(30,120)}while(180-a-B2<30);C2=180-a-B2;const Bv=V(0,0),Cv=V(40,0);const A=vint(Bv,vadd(Bv,V(Math.cos(B2*Math.PI/180),-Math.sin(B2*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(C2*Math.PI/180),-Math.sin(C2*Math.PI/180))));
    const ib=vadd(Bv,V(Math.cos(B2/2*Math.PI/180),-Math.sin(B2/2*Math.PI/180))),ic=vadd(Cv,V(-Math.cos(C2/2*Math.PI/180),-Math.sin(C2/2*Math.PI/180)));const Pp=vint(Bv,ib,Cv,ic);
    f.poly([A,Bv,Cv]).seg(Bv,Pp).seg(Cv,Pp);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.lab(Pp,'P',V(Pp.x,0),3.2);f.ang(A,Bv,Cv,angText(a),{r:4});f.ang(Bv,Cv,Pp,'',{r:5});f.ang(Bv,Pp,A,'',{r:5.6});f.ang(Cv,Bv,Pp,'',{r:5,n:2});f.ang(Cv,Pp,A,'',{r:5.6,n:2});f.ang(Pp,Bv,Cv,'x',{r:3.4});
    return P(`右の図の△ABCで、点Pは∠Bの二等分線と∠Cの二等分線の交点です。∠A = ${a}° のとき、∠x の大きさを求めなさい。`,angText(90+a/2),eqLines(`∠B + ∠C = 180° − ${a}° = ${180-a}°`,`∠PBC + ∠PCB = ${180-a}° ÷ 2 = ${(180-a)/2}°`,`∠x = 180° − ${(180-a)/2}° = ${90+a/2}°`),{fig:f.svg()})}

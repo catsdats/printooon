@@ -104,6 +104,7 @@
   'xt-fn-parabola-min-path':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,yA=a*p*p,yB=a*q*q;const x=p*q*(p-q)/(p*p+q*q);if(m.task===0)return 'P('+toFr(x)+', 0)';if(m.task===1)return xtSurd((p+q)*(p+q)+(yA+yB)*(yA+yB))+' cm';const yq=a*(q-p)*x+a*p*q;return toFr(yq*(p+q)/2)+' cm²'},
   'xt-fn-parabola-sym-tri':m=>{const a=m.a[0]/m.a[1],t=m.t;if(m.task===0)return toFr(t*(a*t*t-m.r))+' cm²';return 'P('+t+', '+toFr(a*t*t)+')'},
   'xt-sp-box-diag-point':m=>{const {a,b,c,t,task}=m;if(t<=0||t>=b)return 'NG';if(task===0)return xtSurd(a*a+t*t+c*c)+' cm';return toFr(a*b*c/3)+' cm³'},
+  'xt-fn-parabola-iso-xaxis':m=>{const a=m.a[0]/m.a[1],t=m.s,y=a*t*t;const pp=(t*t+y*y)/(2*t);if(m.task===0)return xtSurd(t*t+y*y)+' cm';if(m.task===1)return 'P('+toFr(pp)+', 0)';return toFr(pp*y/2)+' cm²'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -1142,6 +1143,24 @@
     const ex=task===0?'△EFPで、辺EFは面BFGCに垂直なので ∠EFP = 90°。三平方の定理より EP² = '+a+'² + '+t+'² = '+(a*a+t*t)+'。次に、辺AEは面EFGHに垂直なので ∠AEP = 90°。三平方の定理より AP² = AE² + EP² = '+c+'² + '+(a*a+t*t)+' = '+(a*a+t*t+c*c)+'。AP > 0 なので AP = '+want.replace(' cm','')+' (cm)。答え '+want
      :'四角すいP－AEHDの底面を長方形AEHDとすると、面積は '+b+' × '+c+' = '+(b*c)+' cm²。辺FGは面AEHDに平行で、辺FG上の点から面AEHDまでの距離は辺ABの長さに等しいので、高さは '+a+' cm（FP の長さに関係なく同じ）。体積は 1/3 × '+(b*c)+' × '+a+' = '+want.replace(' cm³','')+' (cm³)。（直方体の体積 '+(a*b*c)+' cm³ の 1/3 になっている）答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:boxDiagFig(H,a,b,c,t,task),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-iso-xaxis',label:'関数y＝ax²・曲線上の点Aと原点O、x軸上の点Pでつくる三角形が PO = PA の二等辺三角形になるとき',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点間の距離は、x座標の差とy座標の差を2辺とする直角三角形で三平方の定理を使う。PO = PA のときは PO² = PA² として、点Pのx座標を文字でおいて方程式をつくる。',year:2025,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[1,3],[2,1],[1,6],[2,3],[3,4]][H.R(0,7)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,8),y=a*t*t;if(!Number.isInteger(y)||y>40||y<2)continue;
+    const pp=(t*t+y*y)/(2*t);let dn=1;while(Math.abs(Math.round(pp*dn)-pp*dn)>1e-9)dn++;if(dn>4||pp>48)continue;if(task===0&&H.R(0,2)===0&&!Number.isInteger(Math.sqrt(t*t+y*y)))continue;
+    const m={task,a:[an,ad],s:t};const want=SOLVE['xt-fn-parabola-iso-xaxis'](m);if(want.includes('NG'))continue;
+    const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+    const unit=task===1?'':'原点から点(1, 0)までの距離、および原点から点(0, 1)までの距離をそれぞれ1cmとする。';
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Aは曲線f上にあり、x座標は '+t+' である。点Pはx軸上にあり、x座標は正の数である。点Oと点A、点Aと点P、点Pと点Oをそれぞれ結ぶ。'+unit;
+    const prompt=['線分OAの長さは何cmか。','△OAP が PO = PA の二等辺三角形となるとき、点Pの座標を求めよ。','△OAP が PO = PA の二等辺三角形となるとき、△OAP の面積は何cm²か。'][task];
+    const ys=String(y),ps=toFr(pp);const yA='点Aのy座標は '+(aT?aT.trim()+' × ':'')+t+'² = '+ys+' なので A('+t+', '+ys+')。';
+    const findP='点Pの座標を (p, 0) とすると PO = p。点Aから x軸に垂線AHをひくと H('+t+', 0) で、△AHP は ∠AHP = 90° の直角三角形なので PA² = (p − '+t+')² + '+ys+'²。PO = PA より PO² = PA² なので、p² = (p − '+t+')² + '+ys+'²、p² = p² − '+(2*t)+'p + '+(t*t)+' + '+(y*y)+'、'+(2*t)+'p = '+(t*t+y*y)+'、p = '+ps+'。';
+    let ex;
+    if(task===0)ex=yA+'点Aから x軸に垂線AHをひくと、OH = '+t+' cm、AH = '+ys+' cm の直角三角形AOHができる。三平方の定理より OA² = '+t+'² + '+ys+'² = '+(t*t+y*y)+'。OA > 0 なので、答え '+want;
+    else if(task===1)ex=yA+findP+'答え '+want;
+    else ex=yA+findP+'△OAP の底辺を PO = '+ps+' cm とすると、高さは点Aのy座標の '+ys+' cm なので、面積は 1/2 × '+ps+' × '+ys+' = '+want.replace(' cm²','')+' (cm²)。答え '+want;
+    const pts={O:[0,0],A:[t,y],P:[task===0?Math.max(pp,t+1):pp,0]};const edges=[['O','A'],['A','P']];
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
