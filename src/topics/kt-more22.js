@@ -25,7 +25,7 @@ addVariants('t2_linf','use',
  d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const P10=pick([4,5,6,8,10,12,15]),Q10=pick([2,3,4,5,6,8]);if(Q10>=P10)return null;const t=R(5,30);if(((P10-Q10)*t)%10)return null;const a=R(15,30),b=a-(P10-Q10)*t/10;if(!Number.isInteger(b)||b<5)return null;const L10=a*10-P10*t;if(L10<=0)return null;
   const s=v=>String(v/10),cs=v=>v===10?'':s(v),L=String(L10/10);
   return P(`長さ${a}cmのろうそくAと、長さ${b}cmのろうそくBがあります。Aは1分間に${s(P10)}cm、Bは1分間に${s(Q10)}cmずつ短くなります。2本に同時に火をつけるとき、AとBの長さが等しくなるのは火をつけてから何分後ですか。また、そのときの長さを求めなさい。`,`${t}分後、${L}cm`,
-   eqLines(`${X} 分後の長さを ${Y} cm とすると、A：${Y} = −${cs(P10)}${X} + ${a}、B：${Y} = −${cs(Q10)}${X} + ${b}`,`−${cs(P10)}${X} + ${a} = −${cs(Q10)}${X} + ${b}`,`${cs(P10-Q10)}${X} = ${a-b}、${X} = ${t}`,`${Y} = −${s(P10)} × ${t} + ${a} = ${L}`),{blanks:['時間','長さ']})})();if(_r)return _r}return null});
+   eqLines(`${X} 分後の長さを ${Y} cm とすると、A：${Y} = −${cs(P10)}${X} + ${a}、B：${Y} = −${cs(Q10)}${X} + ${b}`,`−${cs(P10)}${X} + ${a} = −${cs(Q10)}${X} + ${b}`,`${cs(P10-Q10)}${X} = ${a-b}、${X} = ${t}`,`${Y} = −${P10===10?t:s(P10)+' × '+t} + ${a} = ${L}`),{blanks:['時間','長さ']})})();if(_r)return _r}return null});
 addVariants('t2_prob','dice',
  d=>{if(d!==2)return null;const all=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)all.push([a,b]);
   let t,ok;for(let tr=0;tr<50;tr++){const p=pick([2,3,10]),k=pick([3,4,5]),m=pick([2,3]),q=pick([2,3]),L=R(6,14),r=pick([4,6]);

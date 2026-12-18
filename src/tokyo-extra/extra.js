@@ -43,6 +43,7 @@
   'xt-prob-octagon-two':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%8;if(m.kind==='same'?r===0:m.kind==='long'?r===4:(r===1||r===7))y++}return [y,36]},
   'xt-prob-dice-flip':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const down=[1,2,3,4,5,6].filter(k=>(a%k===0)!==(b%k===0));if(m.kind==='card'?down.includes(m.k):down.length===m.k)y++}return [y,36]},
   'xt-prob-pentagon-coins':m=>{let y=0;const N=2**m.n;for(let t=0;t<N;t++){let p=0;for(let i=0;i<m.n;i++)p+=(t>>i&1)?m.a:m.b;const r=p%5;if(m.kind==='v'?r===m.k:m.kind==='home'?r===0:m.kind==='diag'?(r===2||r===3):(r===1||r===4))y++}return [y,N]},
+  'xt-prob-dice-two-lines':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.ask==='x'?m.k:a*m.k;if(v%(a+b)===0)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -382,6 +383,13 @@
    const note=kind==='diag'?'頂点Aと結んで対角線になるのは頂点C、Dなので、':kind==='side'?'頂点Aと結んで辺になるのは頂点B、Eなので、':'';
    return {model:m,questionHtml:'正五角形ABCDEの頂点Aにコマを置く。1枚の硬貨を投げて、表が出たらコマを A→B→C→D→E→A→… の向きに頂点を '+a+' つ、裏が出たら同じ向きに頂点を '+b+' つ進める。硬貨を続けて'+n+'回投げたあと、'+cond+'確率を求めよ。ただし、硬貨の表と裏の出方は同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'硬貨の表と裏の出方は全部で 2<sup>'+n+'</sup> = '+N+'（通り）。5つ進むと頂点Aにもどるので、進んだ数を5でわった余りで止まる頂点が決まる。'+rows.join('、')+'。'+note+'条件に合うのは'+y+'通り。よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-two-lines',label:'さいころの目を傾きとする2直線の交点',method:'2つの式を連立させて交点の座標を a、b の式で表し、整数になる組を数える。',year:2024,file:'math_mondai',gen(H){
+   const k=pick2(H,[6,8,10,12]),ask=pick2(H,['x','x','y']);const m={k,ask};const [y,n]=COUNT['xt-prob-dice-two-lines'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const ok=(a,b)=>(ask==='x'?k:a*k)%(a+b)===0;const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、'))}
+   const ds=[];for(let s=2;s<=12;s++)if(k%s===0)ds.push(s);
+   const why='ax = −bx + '+k+' より (a + b)x = '+k+'、x = '+k+'/(a + b)、y = '+k+'a/(a + b)。'+(ask==='x'?'x座標が整数になるのは、a + b が '+k+' の約数のとき。a + b は2以上12以下なので、a + b = '+ds.join('、')+' のときで、':'y座標が整数になるのは、'+k+'a が a + b でわりきれるとき。1つずつ調べると、')+per.join('、')+' の'+y+'通り。';
+   return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。座標平面上に、直線 y = ax と直線 y = −bx + '+k+' をひくとき、2直線の交点の'+(ask==='x'?'x座標':'y座標')+'が整数になる確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
