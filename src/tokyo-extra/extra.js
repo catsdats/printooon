@@ -95,6 +95,7 @@
   'xt-data-rep-order':m=>{const a=[...m.v].sort((p,q)=>p-q),n=a.length;const mean=a.reduce((p,q)=>p+q,0)/n,med=(a[n/2-1]+a[n/2])/2;const cnt={};a.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number);if(modes.length!==1)return 'NG';const r=[['平均値',mean],['中央値',med],['最頻値',modes[0]]];if(new Set(r.map(x=>x[1])).size<3)return 'NG';return r.sort((p,q)=>q[1]-p[1]).map(x=>x[0]).join('、')},
   'xt-data-shift-summary':m=>{const f=x=>String(Math.round(x*10)/10);if(m.kind==='all')return '平均値 '+f(m.M+m.k)+'、中央値 '+f(m.Md+m.k)+'、範囲 '+f(m.Rg);return '平均値 '+f(m.M+m.k/m.N)+'、中央値 '+f(m.Md)+'、範囲 '+f(m.Rg+m.k)},
   'xt-data-two-unknown-range':m=>{const n=m.v.length+2;const S=m.M*n-m.v.reduce((p,q)=>p+q,0);const b=(S-m.k)/2,a=b+m.k;const all=m.v.concat([a,b]);return Math.max(...all)-Math.min(...all)},
+  'xt-data-regroup-mode':m=>{const g=[];for(let i=0;i<m.c.length;i+=2)g.push(m.c[i]+m.c[i+1]);const mx=Math.max(...g);if(g.filter(v=>v===mx).length>1)return NaN;return m.lo+10*g.indexOf(mx)+5},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -530,6 +531,15 @@
     const S=T-v.reduce((p,q)=>p+q,0);
     return {model:m,questionHtml:'次の表は、ある中学校の生徒'+n+'人の'+what+'を調べたものである。この'+n+'人の平均値は'+M+u+'で、生徒'+nm[ia]+'の値 <i>a</i> は、生徒'+nm[ib]+'の値 <i>b</i> より'+k+u+'大きかった。このとき、'+n+'人のデータの範囲を求めよ。'+tb,
      answer:{value:x,text:String(x)},explanationHtml:n+'人の合計は '+M+' × '+n+' = '+T+'（'+u+'）。<i>a</i>、<i>b</i> 以外の'+(n-2)+'人の合計は '+(T-S)+'なので、<i>a</i> + <i>b</i> = '+T+' − '+(T-S)+' = '+S+'。<i>a</i> − <i>b</i> = '+k+' と合わせて、<i>a</i> = '+a+'、<i>b</i> = '+b+'。最大値は'+mx+u+'、最小値は'+mn+u+'なので、範囲（単位は'+u+'）は '+mx+' − '+mn+' = '+x}}
+   return null}},
+  {id:'xt-data-regroup-mode',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'階級の幅を変えたときの最頻値',method:'となり合う2つの階級の度数をたして、幅10の階級の度数分布表をつくり直す。度数がいちばん多い階級の階級値が最頻値。',year:2025,file:'math_mondai',gen(H){
+   const [what,u,lo]=pick2(H,[['1日の通学時間','分',0],['ハンドボール投げの記録','m',10],['1日の家庭学習の時間','分',30]]);
+   for(let t=0;t<500;t++){const c=[];for(let i=0;i<8;i++)c.push(H.R(0,9));const N=c.reduce((p,q)=>p+q,0);if(N<25||N>40)continue;const mx5=Math.max(...c);if(c.filter(v=>v===mx5).length>1)continue;
+    const m={c,lo};const x=SOLVE['xt-data-regroup-mode'](m);if(!Number.isFinite(x))continue;const i5=c.indexOf(mx5);const old=lo+5*i5+2.5;if(Math.floor(i5/2)===(x-lo-5)/10)continue;
+    const g=[];for(let i=0;i<8;i+=2)g.push(c[i]+c[i+1]);
+    const tb='<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+c.map((v,i)=>'<tr><td>'+(lo+5*i)+'以上 '+(lo+5*i+5)+'未満</td><td>'+v+'</td></tr>').join('')+'<tr><td>計</td><td>'+N+'</td></tr></table>';
+    return {model:m,questionHtml:'次の度数分布表は、ある中学校の生徒'+N+'人の'+what+'を、階級の幅を5'+u+'としてまとめたものである。この表の階級の幅を10'+u+'に変えて、'+lo+u+'以上'+(lo+10)+u+'未満、'+(lo+10)+u+'以上'+(lo+20)+u+'未満、…の階級に整理し直したとき、最頻値は何'+u+'か。'+tb,
+     answer:{value:x,text:String(x)},explanationHtml:'となり合う2つの階級の度数をたすと、'+g.map((v,i)=>(lo+10*i)+u+'以上'+(lo+10*i+10)+u+'未満は '+c[2*i]+' + '+c[2*i+1]+' = '+v+'（人）').join('、')+'。度数がいちばん多いのは '+(x-5)+u+'以上'+(x+5)+u+'未満の階級で、幅5'+u+'のときの最頻値 '+old+u+' とはちがう階級になる。最頻値はこの階級の階級値なので、('+(x-5)+' + '+(x+5)+') ÷ 2 = '+x}}
    return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
