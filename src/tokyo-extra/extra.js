@@ -98,6 +98,7 @@
   'xt-sp-pyramid-side-path':m=>{const {a,l,task}=m;if(a%2||a*a>=2*l*l||a>=2*l)return 'NG';const sp=n=>{let k=1,r=n;for(let d=2;d*d<=r;d++)while(r%(d*d)===0){r/=d*d;k*=d}return [k,r]};
    if(task===0){const [c,r]=sp(l*l-a*a/2);const co=a*a*c/3;if(!Number.isInteger(co))return 'NG';return (co===1&&r>1?'':co)+(r>1?'√'+r:'')+' cm³'}
    const [c,r]=sp(l*l-a*a/4);const co=2*a*c/l;if(!Number.isInteger(co)&&r>1)return 'NG';return (Number.isInteger(co)?(co===1&&r>1?'':String(co)):toFr(co))+(r>1?'√'+r:'')+' cm'},
+  'xt-fn-parabola-ratio':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q;if(m.task===0)return lineStr(a*(q-p),a*p*q);if(m.task===1){let x=p,y=q;while(y){[x,y]=[y,x%y]}return (p/x)+' : '+(q/x)}return 'C(0, '+toFr(a*p*q)+')'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -1027,6 +1028,25 @@
      ex='側面の△OABと△OBCを、辺OBで切り開いて1つの平面に並べて考える。AP + PC が最も短くなるのは、この平面で点A、P、Cが一直線上にあるときである。△OABと△OBCは合同な二等辺三角形なので、このとき AC ⊥ OB で AP = PC、APは△OABで頂点Aから辺OBにひいた垂線になる。辺ABの中点をMとすると OM ⊥ AB で、OM² = OA² − AM² = '+l+'² − '+(a/2)+'² = '+h1+'、OM = '+OM+' cm。△OABの面積を2通りに表すと、1/2 × '+a+' × '+OM+' = 1/2 × '+l+' × AP なので、'+l+' × AP = '+a+' × '+OM+'、AP = '+apT+' cm。よって AP + PC = 2 × AP = '+v+' (cm)。答え '+want}
     const rr=(2*l*l-a*a)/(2*l*l);
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyrSideFig(H,a,Math.sqrt(h2),rr,task),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-ratio',label:'関数y＝ax²・曲線上の2点を通る直線とy軸との交点が、線分を分ける比',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点を通る直線の式は、傾きを（yの増加量）÷（xの増加量）で求め、1点の座標を代入して切片を求める。y軸で分けられた線分の比は、両端からy軸にひいた垂線の長さ（x座標の絶対値）の比に等しい。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,3],[1,4],[2,1],[3,1],[2,3],[3,2],[1,6]][H.R(0,8)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q)continue;
+    const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||Math.max(yA,yB)>48||a*p*q===0)continue;
+    let g=p,hh=q;while(hh){[g,hh]=[hh,g%hh]}const r=p/g,s2=q/g;if(task===1&&g===1&&Math.max(p,q)>6)continue;
+    const m={task,a:[an,ad],p,q};const want=SOLVE['xt-fn-parabola-ratio'](m);
+    const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は負の数、点Bのx座標は正の数である。2点A、Bを通る直線をℓとし、直線ℓとy軸との交点をCとする。';
+    const prompt=['点Aのx座標が −'+p+'、点Bのx座標が '+q+' のとき、直線ℓの式を求めよ。','点Aのx座標が −'+p+'、点Bのx座標が '+q+' のとき、AC : CB を最も簡単な整数の比で表せ。','点Bのx座標が '+q+' で、AC : CB = '+r+' : '+s2+' のとき、点Cの座標を求めよ。'][task];
+    const sl=a*(q-p),b=a*p*q;
+    const stepL='A(−'+p+', '+toFr(yA)+')、B('+q+', '+toFr(yB)+')。直線ℓの傾きは ('+toFr(yB)+' − '+toFr(yA)+') ÷ {'+q+' − (−'+p+')} = '+(sl<0?'−'+toFr(-sl):toFr(sl))+'。y = '+(sl<0?'−'+toFr(-sl):toFr(sl))+'x + b に点Bの座標を代入して、'+toFr(yB)+' = '+(sl<0?'−'+toFr(-sl):toFr(sl))+' × '+q+' + b、b = '+toFr(b)+'。';
+    const stepR='点A、Bからy軸にそれぞれ垂線AH、BKをひくと、AH ∥ BK なので △ACH ∽ △BCK となり、AC : CB = AH : BK。AHは点Aのx座標の絶対値、BKは点Bのx座標なので、';
+    let ex;
+    if(task===0)ex=stepL+'答え '+want;
+    else if(task===1)ex=stepR+'AC : CB = '+p+' : '+q+(g>1?' = '+r+' : '+s2:'')+'。答え '+want;
+    else ex=stepR+'AH : '+q+' = '+r+' : '+s2+'、AH = '+q+' × '+r+'/'+s2+' = '+p+'。よって点Aのx座標は −'+p+'。'+stepL+'点Cは直線ℓの切片なので、答え '+want;
+    const pts={O:[0,0],A:[-p,yA],B:[q,yB],C:[0,b]};const edges=[['A','B']];
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;

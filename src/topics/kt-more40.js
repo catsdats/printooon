@@ -3,7 +3,7 @@ addVariants('t1_plane','sector',
  d=>{if(d!==1)return null;const pT=k=>k===1?'π':k+'π';for(let t=0;t<200;t++){const r=pick([3,4,5,6,8,9,10,12]),a=pick([30,40,45,60,72,80,90,100,120,135,144,150,160,200,216,240,270,300]);const L=2*r*a/360,S=r*r*a/360;if(!Number.isInteger(L)||!Number.isInteger(S))continue;
   const g=gcd(a,360);const fT=fr(a/g,360/g);
   return P(`半径${r}cm、弧の長さが ${pT(L)} cm のおうぎ形があります。このおうぎ形の中心角と面積を求めなさい。（円周率はπ）`,`中心角 ${a}°、面積 ${pT(S)} cm<sup>2</sup>`,
-   eqLines(`円周は　2π × ${r} = ${pT(2*r)}（cm）`,`弧の長さは円周の　${pT(L)} ÷ ${pT(2*r)} = ${fT}`,`中心角は　360° × ${fT} = ${a}°`,`面積 ＝ π × ${r}<sup>2</sup> × ${fT} ＝ ${pT(S)}（cm<sup>2</sup>）`))}return null});
+   eqLines(`円周は　2π × ${r} = ${pT(2*r)}（cm）`,`弧の長さは円周の　${fS(pT(L),pT(2*r))} = ${fT}`,`中心角は　360° × ${fT} = ${a}°`,`面積 ＝ π × ${r}<sup>2</sup> × ${fT} ＝ ${pT(S)}（cm<sup>2</sup>）`))}return null});
 addVariants('t1_eqword','share',
  d=>{if(d!==2)return null;for(let t=0;t<200;t++){const a=R(3,6),c=a+R(1,3),x=R(6,15),dd=R(1,c-1);const b=(c-a)*x-c+dd;if(b<2)continue;const thing=pick([['えんぴつ','本'],['みかん','個'],['折り紙','枚'],['クッキー','枚']]);const [it,u]=thing;const tot=a*x+b;
   return P(`何人かの子どもに${it}を配ります。1人に${a}${u}ずつ配ると${b}${u}余ります。また、1人に${c}${u}ずつ配ると、最後の1人だけは${dd}${u}になります。子どもの人数と${it}の数を求めなさい。`,`${x}人、${tot}${u}`,
