@@ -46,8 +46,8 @@ addVariants('t3_quadword','move',
   return P(`右の図のような1辺${a}cmの正方形ABCDがあります。点PはAを出発して辺AB上をBまで毎秒1cmで、点QはPと同時にBを出発して辺BC上をCまで毎秒1cmで動きます。△PBQの面積が${S}cm${sup(2)}になるのは、出発してから何秒後ですか。`,`${lo}秒後と${hi}秒後`,
    eqLines(`出発してから ${X} 秒後とすると　PB = ${a} − ${X}（cm）、BQ = ${X}（cm）`,`${fr(1,2)} × (${a} − ${X}) × ${X} = ${S}`,`${X}${sup(2)} − ${a}${X} + ${2*S} = 0`,`(${X} − ${lo})(${X} − ${hi}) = 0　${X} = ${lo}、${hi}`,`0 ＜ ${X} ＜ ${a} なので、どちらも問題に合っている`),{fig:f.svg()})});
 addVariants('t2_angle','polygon',
- d=>{if(d===0)return null;const n=pick([6,8,9,10,12]);const inn=180*(n-2)/n,b=180/n;const r=21;const pts=range(0,n-1).map(i=>degV(-90-180/n+360*i/n,r));const nm='ABCDEFGHIJKL'.slice(0,n).split('');const [A,B,C,Dv]=pts;
+ d=>{if(d===0)return null;const n=pick([5,6,8,9,10,12]);const inn=180*(n-2)/n,b=180/n;const r=21;const pts=range(0,n-1).map(i=>degV(-90-180/n+360*i/n,r));const nm='ABCDEFGHIJKL'.slice(0,n).split('');const [A,B,C,Dv]=pts;
   const f=new Fig();f.poly(pts,{w:0.45});nm.forEach((s,i)=>f.lab(pts[i],s,V(0,0),3.2));f.seg(A,C);const k=d===1?0:1;
-  if(k)f.ang(C,A,Dv,'x',{r:4.2});else f.ang(A,B,C,'x',{r:4.2});const ask=k?'∠ACD':'∠BAC';const ans=k?inn-b:b;const nn=['','','','','','','六','','八','九','十','','十二'][n];
+  if(k)f.ang(C,A,Dv,'x',{r:4.2});else f.ang(A,B,C,'x',{r:4.2});const ask=k?'∠ACD':'∠BAC';const ans=k?inn-b:b;const nn=['','','','','','五','六','','八','九','十','','十二'][n];
   return P(`右の図の${nn}角形${nm.join('')}は正${nn}角形です。対角線ACをひくとき、∠x（${ask}）の大きさを求めなさい。`,`${ans}°`,
    eqLines(`正${nn}角形の1つの内角は　180° × ${n-2} ÷ ${n} = ${inn}°`,`△ABCは BA = BC の二等辺三角形なので　∠BAC = ∠BCA = (180° − ${inn}°) ÷ 2 = ${b}°`,k?`∠x = ∠BCD − ∠BCA = ${inn}° − ${b}° = ${ans}°`:`∠x = ${ans}°`),{fig:f.svg()})});

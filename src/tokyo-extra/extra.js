@@ -96,6 +96,7 @@
   'xt-data-shift-summary':m=>{const f=x=>String(Math.round(x*10)/10);if(m.kind==='all')return '平均値 '+f(m.M+m.k)+'、中央値 '+f(m.Md+m.k)+'、範囲 '+f(m.Rg);return '平均値 '+f(m.M+m.k/m.N)+'、中央値 '+f(m.Md)+'、範囲 '+f(m.Rg+m.k)},
   'xt-data-two-unknown-range':m=>{const n=m.v.length+2;const S=m.M*n-m.v.reduce((p,q)=>p+q,0);const b=(S-m.k)/2,a=b+m.k;const all=m.v.concat([a,b]);return Math.max(...all)-Math.min(...all)},
   'xt-data-regroup-mode':m=>{const g=[];for(let i=0;i<m.c.length;i+=2)g.push(m.c[i]+m.c[i+1]);const mx=Math.max(...g);if(g.filter(v=>v===mx).length>1)return NaN;return m.lo+10*g.indexOf(mx)+5},
+  'xt-data-sample-estimate':m=>{const v=m.kind==='mix'?m.N*(m.n-m.k)/m.k:m.T*m.k/m.n;return Number.isInteger(v)?v:NaN},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -540,6 +541,16 @@
     const tb='<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+c.map((v,i)=>'<tr><td>'+(lo+5*i)+'以上 '+(lo+5*i+5)+'未満</td><td>'+v+'</td></tr>').join('')+'<tr><td>計</td><td>'+N+'</td></tr></table>';
     return {model:m,questionHtml:'次の度数分布表は、ある中学校の生徒'+N+'人の'+what+'を、階級の幅を5'+u+'としてまとめたものである。この表の階級の幅を10'+u+'に変えて、'+lo+u+'以上'+(lo+10)+u+'未満、'+(lo+10)+u+'以上'+(lo+20)+u+'未満、…の階級に整理し直したとき、最頻値は何'+u+'か。'+tb,
      answer:{value:x,text:String(x)},explanationHtml:'となり合う2つの階級の度数をたすと、'+g.map((v,i)=>(lo+10*i)+u+'以上'+(lo+10*i+10)+u+'未満は '+c[2*i]+' + '+c[2*i+1]+' = '+v+'（人）').join('、')+'。度数がいちばん多いのは '+(x-5)+u+'以上'+(x+5)+u+'未満の階級で、幅5'+u+'のときの最頻値 '+old+u+' とはちがう階級になる。最頻値はこの階級の階級値なので、('+(x-5)+' + '+(x+5)+') ÷ 2 = '+x}}
+   return null}},
+  {id:'xt-data-sample-estimate',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'標本調査で全体の数を推定する',method:'標本での割合が、全体（母集団）での割合とほぼ等しいと考えて比例式をつくる。',year:2025,file:'math_mondai',gen(H){
+   const kind=H.R(0,1)?'mix':'ratio';
+   for(let t=0;t<500;t++){
+    if(kind==='mix'){const [obj,add,u]=pick2(H,[['白いビーズ','青いビーズ','個'],['白い碁石','黒い碁石','個'],['白いボタン','赤いボタン','個']]);const N=H.R(3,12)*10,n=H.R(4,10)*10,k=H.R(3,Math.floor(n/4));const m={kind,N,n,k};const x=SOLVE['xt-data-sample-estimate'](m);if(!Number.isFinite(x)||x%10||x<200||x>3000)continue;
+     return {model:m,questionHtml:'箱の中に'+obj+'がたくさん入っている。この箱の中に、'+obj+'と大きさが同じ'+add+'を'+N+u+'入れてよくかき混ぜ、そこから無作為に'+n+u+'取り出したところ、'+add+'が'+k+u+'ふくまれていた。はじめに箱の中に入っていた'+obj+'は、およそ何'+u+'と考えられるか。',
+      answer:{value:x,text:'およそ'+x+u},explanationHtml:'取り出した'+n+u+'のうち'+obj+'は '+n+' − '+k+' = '+(n-k)+'（'+u+'）。箱の中でも、'+add+'と'+obj+'の個数の比は、取り出したものの中の比 '+k+' : '+(n-k)+' とほぼ等しいと考えられる。はじめの'+obj+'を x '+u+'とすると '+N+' : x = '+k+' : '+(n-k)+'、'+k+'x = '+N+' × '+(n-k)+'、x = '+N*(n-k)+' ÷ '+k+' = '+x}}
+    else{const [who,what,tl,th]=pick2(H,[['ある市の中学生','1日に30分以上読書をしている',40,160],['ある中学校の生徒','自転車で通学している',6,18],['ある町の家庭','ペットを飼っている',20,80]]);const T=H.R(tl,th)*50,n=pick2(H,[40,50,60,80,100,120]),k=H.R(5,n-5);const m={kind,T,n,k};const x=SOLVE['xt-data-sample-estimate'](m);if(!Number.isFinite(x)||x%10)continue;const unit=who.includes('家庭')?'世帯':'人';
+     return {model:m,questionHtml:who+T+unit+'の中から'+n+unit+'を無作為に選んで調べたところ、'+what+'のは'+k+unit+'だった。'+who+T+unit+'のうち、'+what+'のは、およそ何'+unit+'と考えられるか。',
+      answer:{value:x,text:'およそ'+x+unit},explanationHtml:'選んだ'+n+unit+'の中で'+what+'割合は '+k+'/'+n+'。全体でもこの割合とほぼ等しいと考えられるので、'+T+' × '+k+'/'+n+' = '+x}}}
    return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
