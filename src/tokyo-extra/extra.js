@@ -40,6 +40,7 @@
   'xt-prob-dice-median5':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=[...m.base,a,b].sort((p,q)=>p-q),S=v.reduce((p,q)=>p+q,0);if(m.kind==='med'?v[2]===m.k:S%5===0)y++}return [y,36]},
   'xt-prob-lottery-order':m=>{let y=0;const N=m.n;for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===j)continue;const a=i<m.w,b=j<m.w;const ok=m.kind==='B'?b:m.kind==='Aonly'?a&&!b:m.kind==='one'?a!==b:(a||b);if(ok)y++}return [y,N*(N-1)]},
   'xt-prob-dice-remove-cards':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=21-a-(b===a?0:b);if(m.kind==='odd'?S%2===1:m.kind==='mult3'?S%3===0:S>=m.k)y++}return [y,36]},
+  'xt-prob-octagon-two':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%8;if(m.kind==='same'?r===0:m.kind==='long'?r===4:(r===1||r===7))y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -339,6 +340,15 @@
    const why=kind==='odd'?'残ったカードの数の和は、21 から取り除いたカードの数の和をひいたものなので、取り除いたカードの数の和が偶数のとき奇数になる。':kind==='mult3'?'残ったカードの数の和は、21 から取り除いたカードの数の和をひいたもので、21は3の倍数なので、取り除いたカードの数の和が3の倍数のとき3の倍数になる。':'残ったカードの数の和は、21 から取り除いたカードの数の和をひいたものなので、取り除いたカードの数の和が '+(21-k)+' 以下のとき'+k+'以上になる。';
    return {model:m,questionHtml:'1、2、3、4、5、6の数字を1つずつ書いた6枚のカードがある。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。数字がaのカードと、数字がbのカードを取り除く。ただし、a = b のときは、数字がaのカードを1枚だけ取り除く。このとき、'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'a = b のときは取り除くのは1枚だけである。目の出方は36通りで、条件に合うのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}return null}},
+
+  {id:'xt-prob-octagon-two',label:'正八角形の頂点を反対向きに進む2つのコマ',method:'2つのコマの間の頂点の数は a + b で決まる。a + b を8でわった余りで場合を分けて数える。',year:2025,file:'math_mondai',gen(H){
+   const kind=pick2(H,['same','long','side']);const m={kind};const [y,n]=COUNT['xt-prob-octagon-two'](m),v=fr(y,n);
+   const ok=(a,b)=>{const r=(a+b)%8;return kind==='same'?r===0:kind==='long'?r===4:(r===1||r===7)};
+   const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('(a, b) = '+bs.map(b=>'('+a+', '+b+')').join('、'))}
+   const cond=kind==='same'?'コマPとコマQが同じ頂点に止まる':kind==='long'?'線分PQが、正八角形の対角線のうちで最も長いものになる':'線分PQが、正八角形の辺になる';
+   const why=kind==='same'?'PとQが同じ頂点に止まるのは、2つのコマが合わせて8つ進んだとき、つまり a + b = 8 のとき。':kind==='long'?'最も長い対角線は、両はしの頂点の間に頂点が3つずつある対角線（AとEを結ぶ線分など）である。PとQの間が4つ分になるのは、a + b = 4 または a + b = 12 のとき。':'線分PQが辺になるのは、PとQがとなり合う頂点に止まるとき。そうなるのは、a + b を8でわった余りが1または7のとき、つまり a + b = 7、9 のとき（a + b = 1 にはならない）。';
+   return {model:m,questionHtml:'正八角形ABCDEFGHの頂点Aに、2つのコマP、Qを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマPは頂点Aから A→B→C→…の向きにaだけ頂点を1つずつ移動させ、コマQは頂点Aから A→H→G→…の向きにbだけ頂点を1つずつ移動させる。このとき、'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+per.join('、')+' の'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
