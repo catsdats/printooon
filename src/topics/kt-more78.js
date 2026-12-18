@@ -1,6 +1,6 @@
 /* --- 定期アップデート76：本を読む（全体の何分のいくつ・残りの何分のいくつ）・往復の平均の速さ --- */
 const frR78=(n,d)=>{const g=gcd(n,d);return d/g===1?String(n/g):fr(n/g,d/g)};
-addVariants('t1_eqword','share',
+addVariants('t1_eqword','ratio',
  d=>{if(d!==1)return null;for(let t=0;t<300;t++){const p=pick([3,4,5]),r=pick([3,4,5]),q=R(1,r-1);const u=R(1,12);const x=p*r*u;if(x<120||x>360)continue;
   const d1=x/p,rest1=x-d1,d2=rest1*q/r,N=rest1-d2;const who=pick(['Aさん','たけるさん','ゆいさん','Bさん']);
   return P(`${who}は本を読んでいます。1日目に全体の ${fr(1,p)} を読み、2日目に残りの ${fr(q,r)} を読んだところ、まだ ${N} ページ残っていました。この本は全部で何ページありますか。`,`${x}ページ`,

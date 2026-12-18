@@ -111,6 +111,7 @@
   'xt-data-sample-estimate':m=>{const v=m.kind==='mix'?m.N*(m.n-m.k)/m.k:m.T*m.k/m.n;return Number.isInteger(v)?v:NaN},
   'xt-data-box-atleast':m=>{const N=m.N,h=Math.floor(N/2),s0=N-h+1;const L=Math.floor(h/2)+1;const P=h%2?s0+(h-1)/2:s0+h/2;const Qp=h%2?s0+(h-1)/2:s0+h/2-1;return m.kind==='ge'?N-P+1:Qp-L+1},
   'xt-data-relfreq-estimate':m=>Math.round(m.c[m.c.length-1]*m.N/m.n[m.n.length-1]),
+  'xt-data-box-statements':m=>{const T=XT_BOXST;const tr=m.st.map(([k,x])=>T[k].f(m.g[x],m.g[1-x]));if(tr.filter(Boolean).length!==1)return 'NG';return 'アイウエ'[tr.indexOf(true)]},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -610,6 +611,20 @@
    const tbl='<table><tr><th>投げた回数（回）</th>'+n.map(k=>'<td>'+k+'</td>').join('')+'</tr><tr><th>'+ev.replace(/なる$/,'なった').replace(/向く$/,'向いた')+'回数（回）</th>'+c.map(k=>'<td>'+k+'</td>').join('')+'</tr></table>';
    return {model:m,questionHtml:obj+'を投げる実験をくり返し、'+ev+'回数を調べたところ、下の表のようになった。この結果から、この'+obj+'を '+N+' 回投げるとき、'+ev+'のはおよそ何回と考えられるか。'+tbl,
     answer:{value:x,text:'およそ'+x+'回'},explanationHtml:'投げる回数が多くなると、'+ev+'回数の相対度数は一定の値に近づいていく。いちばん多く投げた1000回のときの相対度数は '+c[4]+' ÷ 1000 = '+rf+' なので、'+N+' 回投げるときは '+N+' × '+rf+' = '+x}}},
+  {id:'xt-data-box-statements',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組の四分位数の表から正しい記述を選ぶ',method:'範囲は最大値 − 最小値、四分位範囲は第3四分位数 − 第1四分位数。それぞれの記述に出てくる値を表から読み、1つずつ大小をくらべて確かめる。',year:2024,file:'math_mondai',gen(H){
+   const [ctx,u]=pick2(H,[['1組と2組の生徒が1分間にとんだ長なわの回数','回'],['1組と2組の生徒の数学の小テストの得点','点'],['1組と2組の生徒の上体起こしの回数','回'],['1組と2組の生徒が1週間に読書をした時間','時間']]);
+   const mk=()=>{for(;;){const v=[H.R(2,10),0,0,0,0];v[1]=v[0]+H.R(2,7);v[2]=v[1]+H.R(2,7);v[3]=v[2]+H.R(2,7);v[4]=v[3]+H.R(2,8);return v}};
+   for(let tries=0;tries<300;tries++){const g=[mk(),mk()];const all=[];for(let k=0;k<XT_BOXST.length;k++)for(const x of [0,1])all.push([k,x]);
+    const pk=[];const used=new Set();const sh=all.slice();for(let i=sh.length-1;i>0;i--){const j=H.R(0,i);[sh[i],sh[j]]=[sh[j],sh[i]]}
+    for(const e of sh){if(used.has(e[0]))continue;used.add(e[0]);pk.push(e);if(pk.length===4)break}
+    const m={g,st:pk};const x=SOLVE['xt-data-box-statements'](m);if(x==='NG')continue;
+    const eq=pk.some(([k,xx])=>{const a=g[xx],b=g[1-xx];const v=[[a[4]-a[0],b[4]-b[0]],[a[3]-a[1],b[3]-b[1]],[a[2],b[3]],[a[1],b[2]],[2*(a[3]-a[1]),a[4]-a[0]],[a[0],b[1]]][k];return v[0]===v[1]});if(eq)continue;
+    const nm=['1組','2組'];const rows=[['最小値',0],['第1四分位数',1],['中央値',2],['第3四分位数',3],['最大値',4]];
+    const tbl='<table><tr><th></th><th>1組（'+u+'）</th><th>2組（'+u+'）</th></tr>'+rows.map(([r,i])=>'<tr><th>'+r+'</th><td>'+g[0][i]+'</td><td>'+g[1][i]+'</td></tr>').join('')+'</table>';
+    const L='アイウエ';const sts=pk.map(([k,xx],i)=>L[i]+'　'+XT_BOXST[k].t(nm[xx],nm[1-xx])).join('<br>');
+    const ex=pk.map(([k,xx],i)=>{const a=g[xx],b=g[1-xx];return L[i]+'：'+XT_BOXST[k].w(a,b,nm[xx],nm[1-xx])+' なので、'+(XT_BOXST[k].f(a,b)?'正しい':'正しくない')}).join('。<br>')+'。<br>答え '+x;
+    return {model:m,questionHtml:'下の表は、'+ctx+'について、最小値、四分位数、最大値をまとめたものである。この表からわかることとして正しいものを、次のア〜エのうちから1つ選び、記号で答えよ。'+tbl+sts,answer:{value:x,text:x},explanationHtml:ex}}
+   return null}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
@@ -707,6 +722,13 @@
  ];
 
  /* 大問3（関数）の新作。1問ずつ問1〜問3のどれかを作る */
+ const XT_BOXST=[
+  {t:(X,Y)=>X+'の範囲は、'+Y+'の範囲より大きい。',f:(a,b)=>a[4]-a[0]>b[4]-b[0],w:(a,b,X,Y)=>X+'の範囲は '+(a[4]-a[0])+'、'+Y+'の範囲は '+(b[4]-b[0])},
+  {t:(X,Y)=>X+'の四分位範囲は、'+Y+'の四分位範囲より大きい。',f:(a,b)=>a[3]-a[1]>b[3]-b[1],w:(a,b,X,Y)=>X+'の四分位範囲は '+(a[3]-a[1])+'、'+Y+'の四分位範囲は '+(b[3]-b[1])},
+  {t:(X,Y)=>X+'の中央値は、'+Y+'の第3四分位数より大きい。',f:(a,b)=>a[2]>b[3],w:(a,b,X,Y)=>X+'の中央値は '+a[2]+'、'+Y+'の第3四分位数は '+b[3]},
+  {t:(X,Y)=>X+'の第1四分位数は、'+Y+'の中央値より大きい。',f:(a,b)=>a[1]>b[2],w:(a,b,X,Y)=>X+'の第1四分位数は '+a[1]+'、'+Y+'の中央値は '+b[2]},
+  {t:(X,Y)=>X+'では、四分位範囲が範囲の半分より大きい。',f:(a,b)=>2*(a[3]-a[1])>a[4]-a[0],w:(a,b,X,Y)=>X+'の四分位範囲は '+(a[3]-a[1])+'、範囲の半分は '+((a[4]-a[0])/2)},
+  {t:(X,Y)=>X+'の最小値は、'+Y+'の第1四分位数より大きい。',f:(a,b)=>a[0]>b[1],w:(a,b,X,Y)=>X+'の最小値は '+a[0]+'、'+Y+'の第1四分位数は '+b[1]}];
  const BIG=[
   {id:'xt-fn-two-lines',label:'一次関数・2直線の交点とy軸に平行な線分の比',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、y軸に平行な線分の長さはy座標の差で表して、比の条件から方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[2,3],[4,1]][H.R(0,7)];const an=A[0],ad=A[1];const unit=an+ad;const cs=[];for(let v=4;v<=16;v++)if(v*ad%unit===0)cs.push(v);if(!cs.length)return null;const c=cs[H.R(0,cs.length-1)];const xA=c*ad/unit;
