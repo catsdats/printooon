@@ -88,6 +88,8 @@
   'xt-fn-parabola-hk-mid':m=>{const d=m.d;if(m.task===0){const y0=m.s*m.s/d;return lineStr(-y0/m.s,y0)}
    const t=(d+Math.sqrt(d*d+8*m.c*d))/2;if(t<=0||Math.abs(t-Math.round(t))>1e-9)return 'NG';return toFr(t)},
   'xt-fn-lattice-tri':m=>{const {a,b}=m;if(m.task===0)return lineStr(-b/a,b);let c=0;for(let x=0;x<=a;x++)for(let y=0;y<=b;y++){const lhs=b*x+a*y,in_=lhs<a*b&&x>0&&y>0,on=lhs<=a*b;if(m.task===1?in_:on)c++}return c+'個'},
+  'xt-fn-parabola-equal-area':m=>{const a=m.a[0]/m.a[1],{p,q,n}=m,c=a*p*q;if(m.task===0)return toFr(c*(p+q)/2)+' cm²';
+   if(m.task===2)return q>p?String(q-p):'NG';const D=(q-p)*(q-p)+4*(1+n)*p*q,r=((q-p)+Math.sqrt(D))/2;return Math.abs(r-Math.round(r))<1e-9&&r>q?String(Math.round(r)):'NG'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -915,6 +917,26 @@
      ex=(task===1?'辺上の点をふくまないので、x座標は 1 から '+(a-1)+' まで。':'x座標は 0 から '+a+' まで。')+'直線ℓの式は '+lT+' なので、x座標が決まると、点のy座標の上限は '+lT.slice(4)+' の値になる。'+parts.join('、')+'。合計すると '+parts.map(t=>t.match(/(\d+)個$/)[1]).join(' + ')+' = '+tot+'（個）。答え '+want}
     const pts={O:[0,0],A:[a,0],B:[0,b]};
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k,b,'ℓ']],[],[]),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-equal-area',label:'関数y＝ax²・△AOBと面積が等しい（何倍かの）三角形をつくる曲線上の点',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'底辺ABが共通な三角形は、高さが等しければ面積も等しい。y軸上に面積の条件を満たす点をとり、その点を通り直線ABに平行な直線と曲線の交点を求める（等積変形）。',year:2022,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[1,3]][H.R(0,3)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,8);if(p===q)continue;const n=H.R(1,3);
+    const m={task,a:[an,ad],p,q,n};const want=SOLVE['xt-fn-parabola-equal-area'](m);if(want.includes('NG'))continue;
+    const r=task===1?Number(want):task===2?q-p:0;const xs=[p,q].concat(r?[r]:[]);if(xs.some(x=>an*x*x%ad!==0||a*x*x>60))continue;
+    const c=a*p*q,k=a*(q-p),S=c*(p+q)/2;const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は −'+p+'、点Bのx座標は '+q+' である。点Oと点A、点Oと点B、点Aと点Bをそれぞれ結ぶ。';
+    const prompt=['座標軸の1目もりを1cmとする。△AOBの面積は何cm²か。','曲線f上にあり、x座標が点Bのx座標より大きい点をPとし、点Aと点P、点Bと点Pをそれぞれ結ぶ。△APBの面積が'+(n===1?'△AOBの面積と等しくなる':'△AOBの面積の'+n+'倍になる')+'とき、点Pのx座標を求めよ。','曲線f上にあり、x座標が0より大きく点Bのx座標より小さい点をPとし、点Aと点P、点Bと点Pをそれぞれ結ぶ。△APBの面積が△AOBの面積と等しくなるとき、点Pのx座標を求めよ。'][task];
+    const lT=lineStr(k,c);const sg=v=>v<0?'− '+(-v):'+ '+v;const cx=v=>(Math.abs(v)===1?'':Math.abs(v))+'x';
+    const step1='A(−'+p+', '+toFr(a*p*p)+')、B('+q+', '+toFr(a*q*q)+') なので、直線ABの傾きは ('+toFr(a*q*q)+' − '+toFr(a*p*p)+') ÷ {'+q+' − (−'+p+')} = '+toFr(k)+'、式は '+lT+'。直線ABとy軸の交点をCとすると C(0, '+toFr(c)+')。';
+    const stepS='△AOB = △AOC + △BOC = 1/2 × '+toFr(c)+' × '+p+' + 1/2 × '+toFr(c)+' × '+q+' = '+toFr(S);
+    let ex;
+    if(task===0)ex=step1+stepS+' (cm²)。答え '+want;
+    else if(task===1){const s2=(1+n)*p*q;const R=(1+n)*c;
+     ex=step1+stepS+'。y軸上に点R(0, '+toFr(R)+') をとると、CR = '+toFr(R)+' − '+toFr(c)+' = '+toFr(n*c)+' なので、△ARB = 1/2 × '+toFr(n*c)+' × ('+p+' + '+q+') = '+toFr(n*S)+(n===1?' で、△AOBと等しい':' で、△AOBの'+n+'倍')+'。点Rを通り直線ABに平行な直線上に点Pがあれば、△APBは△ARBと底辺ABが共通で高さが等しいので、面積も等しい。この直線の式は '+lineStr(k,R)+'。曲線fとの交点を求めると、'+aT+'x² = '+lineStr(k,R).slice(4)+'、'+(a===1?'移項して':'両辺を '+toFr(a)+' でわって移項すると')+' x² '+(q-p===0?'':(q>p?'− ':'+ ')+cx(q-p)+' ')+'− '+s2+' = 0、(x − '+r+')(x + '+(s2/r)+') = 0。x ＞ '+q+' より x = '+r+'。答え '+want}
+    else ex=step1+'点Pは直線ABについて点Oと同じ側にある。△APBと△AOBは底辺ABが共通なので、面積が等しくなるのは高さが等しいとき、つまり OP ∥ AB のときである。直線OPの式は y = '+(k===1?'':toFr(k))+'x。曲線fとの交点を求めると、'+aT+'x² = '+(k===1?'':toFr(k))+'x、'+(a===1?'':'両辺を '+toFr(a)+' でわって移項すると ')+'x² − '+cx(q-p)+' = 0、x(x − '+(q-p)+') = 0。x ＞ 0 より x = '+(q-p)+'。答え '+want;
+    const pts={O:[0,0],A:[-p,a*p*p],B:[q,a*q*q]};const edges=[['A','B'],['O','A'],['O','B']];
+    if(task>0){pts.P=[r,a*r*r];edges.push(['A','P'],['P','B'])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
