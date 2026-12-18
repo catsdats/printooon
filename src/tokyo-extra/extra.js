@@ -835,8 +835,29 @@
   {id:'xt-prob-hexagon-walk',label:'正六角形の頂点を進むコマ',method:'進む数を6でわった余りで、止まる頂点を決めて数える。',year:2022,file:'02_mondai',gen(H){
    const mode=H.R(0,1)?'sum':'prod',target=H.R(0,5);const m={mode,target};const [y,n]=COUNT['xt-prob-hexagon-walk'](m),v=fr(y,n);if(y===0)return null;const V='ABCDEF';
    return {model:m,questionHtml:'正六角形ABCDEFの頂点Aにコマを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマを頂点Aから、A→B→C→D→E→F→A→…の向きに、'+(mode==='sum'?'a + b':'a × b')+' の値と同じ数だけ頂点を1つずつ移動させるとき、コマが頂点'+V[target]+'に止まる確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}}
+    answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-cards-sum-rest',label:'取り出した2枚の和と残りの和',method:'5枚から2枚を取り出す10通りを書き出し、取り出した2枚の和と残り3枚の和をくらべる。',year:2024,file:'math_mondai',gen(H){
+   const sets=[[1,2,3,4,5],[1,2,4,6,7],[1,3,4,5,9],[2,3,5,6,8],[1,2,3,6,9],[1,4,5,7,8]];const c=sets[H.R(0,sets.length-1)];const kind=['gt','ge'][H.R(0,1)];const m={c,kind};
+   const [y,n]=COUNT['xt-prob-cards-sum-rest'](m),v=fr(y,n);if(y===0||y===n)return null;const T=c.reduce((a,b)=>a+b,0);
+   return {model:m,questionHtml:c.join('、')+' の数が1つずつ書かれた5枚のカードが入っている袋から、同時に2枚のカードを取り出す。取り出した2枚のカードに書かれた数の和が、袋に残った3枚のカードに書かれた数の和'+(kind==='gt'?'より大きくなる':'以上になる')+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は10通り。5枚の数の和は'+T+'なので、取り出した2枚の和が'+T+'の半分の'+(T/2)+(kind==='gt'?'より大きい':'以上の')+'ときを数えると'+y+'通り。よって確率は '+y+'/10'+(v[1]===10?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-balls-row',label:'玉を1列に並べたときの色の並び',method:'玉に番号をつけて区別し、並べ方をすべて数える（色だけの並びで数えるときは、どの並びも同様に確からしいことを確かめる）。',year:2025,file:'math_mondai',gen(H){
+   const [r,w]=[[2,2],[2,3],[3,2],[3,3],[1,3],[3,1]][H.R(0,5)];const kind=['noadj','ends','second'][H.R(0,2)];const m={r,w,kind};
+   const [y,n]=COUNT['xt-prob-balls-row'](m),v=fr(y,n);if(y===0||y===n)return null;const N=r+w;
+   const cond=kind==='noadj'?'同じ色の玉がとなり合わない':kind==='ends'?'左はしと右はしの玉が同じ色になる':'左から2番目の玉が赤玉になる';
+   const pat=[];(function rec(a,rr,ww){if(a.length===N){pat.push(a);return}if(rr)rec(a+'赤',rr-1,ww);if(ww)rec(a+'白',rr,ww-1)})('',r,w);
+   const ok=pat.filter(p=>kind==='noadj'?[...p].every((x,i)=>i===0||x!==p[i-1]):kind==='ends'?p[0]===p[N-1]:p[1]==='赤');
+   return {model:m,questionHtml:'袋の中に赤玉が'+r+'個、白玉が'+w+'個入っている。この袋から玉を1個ずつ取り出し、取り出した順に左から1列に並べていく。袋の中の玉をすべて並べたとき、'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'色だけを見た並び方は全部で'+pat.length+'通りあり、どの並び方も同じ確からしさで起こる。そのうち'+cond+'のは '+ok.join('、')+' の'+ok.length+'通り。よって確率は '+ok.length+'/'+pat.length+(fr(ok.length,pat.length)[1]===pat.length?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-cards-swap',label:'2人が1枚ずつカードを交換する',method:'Aが出すカード3通りとBが出すカード3通りの9通りについて、交換後の和を調べる。',year:2024,file:'math_mondai',gen(H){
+   const sets=[[[1,4,6],[2,3,5]],[[2,5,8],[3,4,7]],[[1,6,7],[2,4,9]],[[3,5,6],[1,7,8]],[[1,2,9],[3,4,6]],[[2,6,7],[1,5,9]],[[1,5,8],[2,6,7]],[[2,3,9],[4,5,6]],[[1,3,8],[2,5,6]],[[4,5,9],[2,7,8]]];const [A,B]=sets[H.R(0,sets.length-1)];const kind=['gt','eq'][H.R(0,1)];const m={A,B,kind};
+   const [y,n]=COUNT['xt-prob-cards-swap'](m),v=fr(y,n);if(y===0||y===n)return null;const sa=A.reduce((a,b)=>a+b,0),sb=B.reduce((a,b)=>a+b,0);
+   return {model:m,questionHtml:'Aさんは '+A.join('、')+' の数が1つずつ書かれた3枚のカードを、Bさんは '+B.join('、')+' の数が1つずつ書かれた3枚のカードを持っている。2人はそれぞれ自分のカードの中から1枚を選んで相手にわたし、カードを1枚ずつ交換する。交換したあと、Aさんの持っている3枚のカードに書かれた数の和が、Bさんの持っている3枚のカードに書かれた数の和'+(kind==='gt'?'より大きくなる':'と等しくなる')+'確率を求めよ。ただし、2人とも、どのカードを選ぶことも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'交換の仕方は 3 × 3 = 9通り。はじめの和はAさん'+sa+'、Bさん'+sb+'。Aさんが a のカードを、Bさんが b のカードをわたすと、Aさんの和は '+sa+' − a + b、Bさんの和は '+sb+' + a − b になる。'+(kind==='gt'?'Aさんの和の方が大きくなる':'2人の和が等しくなる')+'組を数えると'+y+'通り。よって確率は '+y+'/9'+(v[1]===9?'':' = '+ft(v))+'。'}}}
  ];
+ COUNT['xt-prob-cards-sum-rest']=m=>{const c=m.c,T=c.reduce((a,b)=>a+b,0);let y=0,n=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){n++;const s=c[i]+c[j];if(m.kind==='gt'?s>T-s:s>=T-s)y++}return [y,n]};
+ COUNT['xt-prob-balls-row']=m=>{const B=[];for(let i=0;i<m.r;i++)B.push('R'+i);for(let i=0;i<m.w;i++)B.push('W'+i);let y=0,n=0;const N=B.length;(function rec(a,used){if(a.length===N){n++;const c=a.map(x=>x[0]);if(m.kind==='noadj'?c.every((x,i)=>i===0||x!==c[i-1]):m.kind==='ends'?c[0]===c[N-1]:c[1]==='R')y++;return}for(let i=0;i<N;i++)if(!used[i]){used[i]=1;rec(a.concat(B[i]),used);used[i]=0}})([],[]);return [y,n]};
+ COUNT['xt-prob-cards-swap']=m=>{let y=0,n=0;const sa=m.A.reduce((a,b)=>a+b,0),sb=m.B.reduce((a,b)=>a+b,0);for(const a of m.A)for(const b of m.B){n++;const x=sa-a+b,z=sb+a-b;if(m.kind==='gt'?x>z:x===z)y++}return [y,n]};
 
  /* 大問3（関数）の新作。1問ずつ問1〜問3のどれかを作る */
  const XT_BOXST=[
