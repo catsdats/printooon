@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>都立の型 紙面チェック</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}iframe{position:absolute;left:-20000px;top:0;width:1200px;height:2000px}pre{white-space:pre-wrap}</style></head>
+<body>
+<h1>都立の型 紙面チェック（開発用）</h1>
+<p id="status">準備中…</p>
+<pre id="out"></pre>
+<iframe id="app" src="../../index.html"></iframe>
+<script>
+/* 各型を1つずつ実際の紙面に置き、ページをまたいだ回数・はみ出し・エラーを数える。
+   ?n=回数 &only=型ID の一部 &new=1（最近の型だけ）を使える。 */
+const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(20,+Q.get('n')||4)),ONLY=Q.get('only')||'';
+const out=document.getElementById('out'),status=document.getElementById('status');
+const log=t=>{out.textContent+=t+'\n';};
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
+async function run(){
+ const W=document.getElementById('app').contentWindow,T=W.TokyoExam,P=W.TokyoExamPaper,D=W.document;
+ if(!T||!P){status.textContent='読み込めませんでした';return;}
+ const host=D.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0';D.body.append(host);
+ const slots={activity:1,function:2,plane:3,space:4};
+ const jobs=[];for(const t of T.listTypes())if(slots[t.slot]&&(!ONLY||t.id.includes(ONLY)))jobs.push(t);
+ /* 大問1と組み合わせの確認：型を指定しない作成も入れる */
+ if(!ONLY)for(const scope of ['forecast','broad','focused'])jobs.push({id:'auto-'+scope,slot:null,scope});
+ const rows=[],sum={types:0,continued:0,clipped:0,errors:0};let done=0;
+ for(const t of jobs){
+  let cont=0,clip=0,err=0,first='';
+  for(let i=0;i<(t.slot?N:N*5);i++){
+   try{
+    const opt=t.slot?{mode:'mock',scope:'broad',seed:'fit'+i+t.id,typeSelection:{[t.slot]:t.id}}:{mode:'mock',scope:t.scope,seed:'fitauto'+i};
+    const b=T.generate(opt);P.render(b,host);
+    const qs=[...host.querySelectorAll('[data-tokyo-kind="question"]')];
+    /* ページ番号の並びから、大問ごとのページ数を数える */
+    let g=0,per=[];for(const sh of qs){if(sh.querySelector('.tokyo-major'))per[g++]=1;else per[g-1]++;}
+    const gi=t.slot?slots[t.slot]:-1;
+    if(t.slot?per[gi]>1:per.some(x=>x>1))cont++;
+    for(const body of host.querySelectorAll('.tokyo-body'))if(body.scrollHeight>body.clientHeight+2){clip++;if(!first)first='はみ出し '+(body.closest('[data-tokyo-kind]')?.dataset.tokyoKind||'');break;}
+   }catch(e){err++;if(!first)first=String(e.message).slice(0,80);}
+  }
+  const line=(t.slot?'大問'+(slots[t.slot]+1)+' ':'')+t.id+'  またぎ '+cont+'/'+(t.slot?N:N*5)+'  はみ出し '+clip+'  エラー '+err+(first?'  ('+first+')':'');
+  rows.push({id:t.id,slot:t.slot,cont,clip,err});log(line);
+  if(t.slot){sum.types++;if(cont)sum.continued++;}sum.clipped+=clip;sum.errors+=err;
+  status.textContent='確認中 '+(++done)+'/'+jobs.length;await new Promise(r=>setTimeout(r,0));
+ }
+ host.remove();
+ status.textContent='完了';
+ log('\n合計：型 '+sum.types+'、ページをまたいだ型 '+sum.continued+'、はみ出し '+sum.clipped+'、エラー '+sum.errors);
+ log('RESULT '+JSON.stringify(sum));
+}
+</script>
+</body></html>
