@@ -92,6 +92,8 @@
    if(m.task===2)return q>p?String(q-p):'NG';const D=(q-p)*(q-p)+4*(1+n)*p*q,r=((q-p)+Math.sqrt(D))/2;return Math.abs(r-Math.round(r))<1e-9&&r>q?String(Math.round(r)):'NG'},
   'xt-fn-quad-bisect':m=>{const {xa,ya,b,c}=m;if(m.task===0)return 'A('+xa+', '+ya+')';const S1=b*xa/2,S2=c*ya/2,S=S1+S2;if(m.task===1)return toFr(S)+' cm²';
    let xd,yd;if(S1>=S/2){xd=S/b;yd=b+(ya-b)/xa*xd}else{yd=S/c;xd=c-(c-xa)*yd/ya}if(Math.abs(S1-S/2)<1e-9)return 'NG';return lineStr(yd/xd,0)},
+  'xt-sp-cone-path':m=>{const {r,k,task}=m,l=m.l;if(task===0){if(l<=r)return 'NG';const n=Math.pow(r,4)*(l*l-r*r)/9;return Number.isInteger(n)?xtSurd(n)+'π cm³':'NG'}if(task===1)return (360/k)+'°';
+   const q=k===2?9*l*l/4:k===3?7*l*l/4:5*l*l/4;return Number.isInteger(q)?xtSurd(q)+' cm':'NG'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -960,6 +962,22 @@
     const pts={O:[0,0],A:[xa,ya],B:[0,b],C:[c,0]};const edges=task===0?[]:[['O','A']];if(task===2){pts.D=[xd,yd];edges.push(['O','D'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'number':'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k1,b,'ℓ'],[k2,-k2*c,'m']],edges,[]),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-cone-path',label:'円すい・体積と、側面を1周して母線の中点までかけたひもの長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'円すいの高さは、母線・半径・高さでできる直角三角形で三平方の定理を使う。側面の上の最短の長さは、展開図のおうぎ形にかいた線分として考え、中心角は 360° × (底面の半径) ÷ (母線の長さ) で求める。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;task=task===1?2:0;
+   for(let tries=0;tries<100;tries++){const k=H.R(2,4);const r=task===0?H.R(2,9):[2,4,6][H.R(0,2)];const l=task===0?H.R(r+1,15):k*r;
+    const m={task,r,k,l};const want=SOLVE['xt-sp-cone-path'](m);if(want.includes('NG'))continue;if(task===0){const rad=(xtSurd(l*l-r*r).split('√')[1]);if(rad&&+rad>7)continue}
+    const base='右の図に示した立体は、頂点を点O、母線OAの長さが '+l+' cm、底面の半径が '+r+' cm の円すいである。点Aは底面の円周上の点、点Mは母線OAの中点である。';
+    const prompt=['この円すいの体積は何cm³か。ただし、円周率はπとする。','','点Aから、円すいの側面にそって1周して点Mまで、ひもをゆるまないようにかける。ひもの長さがもっとも短くなるとき、そのひもの長さは何cmか。'][task];
+    const ang=360/k;const h2=l*l-r*r;const hT=xtSurd(h2);
+    const angEx='側面のおうぎ形の弧の長さは、底面の円周と等しく 2π × '+r+' = '+(2*r)+'π (cm)。半径 '+l+' cm の円の円周は '+(2*l)+'π cm なので、中心角は 360° × '+(2*r)+'π ÷ '+(2*l)+'π = '+ang+'°';
+    let ex;
+    if(task===0)ex='底面の円の中心をHとすると、△OAHは ∠OHA = 90° の直角三角形なので、OH² = OA² − AH² = '+l+'² − '+r+'² = '+h2+'、OH ＞ 0 より OH = '+hT+' cm。体積は 1/3 × π × '+r+'² × '+hT+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
+    else{const L=want.replace(' cm','');const tail=k===2?'中心角が180°なので、展開図で点A′、O、Mは一直線上にあり、求める長さは A′O + OM = '+l+' + '+(l/2)+' = '+L+' (cm)'
+      :k===4?'中心角が90°なので、展開図で△A′OMは ∠A′OM = 90° の直角三角形である。A′M² = '+l+'² + '+(l/2)+'² = '+(l*l+l*l/4)+' より A′M = '+L+' (cm)'
+      :'中心角が120°なので、点Mから直線A′Oにひいた垂線をMKとすると、∠MOK = 60° で、OK = '+toFr(l/4)+' cm、MK = '+xtSurd(3*l*l/16)+' cm。A′K = '+l+' + '+toFr(l/4)+' = '+toFr(5*l/4)+' (cm) なので、A′M² = ('+toFr(5*l/4)+')² + ('+xtSurd(3*l*l/16)+')² = '+toFr(7*l*l/4)+' より A′M = '+L+' (cm)';
+     ex=angEx+'。展開図で、点Aが移る点をA′とすると、もっとも短いひもは線分A′Mになる。'+tail+'。答え '+want}
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:coneFig(H,r,l),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -1043,6 +1061,13 @@
   const lab=(p,t,dx,dy)=>body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.5" fill="#111"/>'+H.text(p[0]+dx,p[1]+dy,t);
   lab(O,'O',-4,16);lab(Rp,'R',4,14);lab(Pp,'P',6,-6);lab(Qp,'Q',back?-14:(Qp[0]<Ox?-16:6),back?-6:14);
   return H.svg(body,'本文と同じ寸法の比で描いた円柱と、2つの底面の円周上の点の見取図。').replace('0 0 360 210','0 0 360 '+Math.ceil(Oy+ry+30));}
+ function coneFig(H,r,l){const h=Math.sqrt(l*l-r*r),sx=Math.min(110/r,190/h),rx=r*sx,ry=rx*.3,Ox=180,By=30+h*sx,Oy=By-h*sx;
+  const pt=deg=>[Ox+rx*Math.cos(deg*Math.PI/180),By+ry*Math.sin(deg*Math.PI/180)];const A=pt(115),O=[Ox,Oy],M=[(A[0]+Ox)/2,(A[1]+Oy)/2];
+  let body='<path d="M'+(Ox-rx)+' '+By+' A'+rx+' '+ry+' 0 0 0 '+(Ox+rx)+' '+By+'"/>'+'<path d="M'+(Ox-rx)+' '+By+' A'+rx+' '+ry+' 0 0 1 '+(Ox+rx)+' '+By+'" stroke-dasharray="5 4"/>';
+  body+=H.line(O,[Ox-rx,By])+H.line(O,[Ox+rx,By])+H.line(O,A);
+  const lab=(p,t,dx,dy)=>body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.5" fill="#111"/>'+H.text(p[0]+dx,p[1]+dy,t);
+  lab(O,'O',-4,-8);lab(A,'A',-6,16);lab(M,'M',-16,4);
+  return H.svg(body,'本文と同じ寸法の比で描いた円すいの見取図。').replace('0 0 360 210','0 0 360 '+Math.ceil(By+ry+30));}
  function pyramidFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const O=[a/2,a/2,h],C=[a,a,0];const V={A:[0,0,0],B:[a,0,0],C,D:[0,a,0],O,H:[a/2,a/2,0],P:[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r]};let body='';
   const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
