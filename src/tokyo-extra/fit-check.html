@@ -8,7 +8,7 @@
 <iframe id="app" src="../../index.html"></iframe>
 <script>
 /* 各型を1つずつ実際の紙面に置き、ページをまたいだ回数・はみ出し・エラーを数える。
-   ?n=回数 &only=型ID の一部 &new=1（最近の型だけ）を使える。 */
+   ?n=回数 &only=型ID の一部 を使える。?q1=回数 で大問1、&seeds=番号,番号 でその作成だけを確かめる。 */
 const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(20,+Q.get('n')||4)),ONLY=Q.get('only')||'';
 const out=document.getElementById('out'),status=document.getElementById('status');
 const log=t=>{out.textContent+=t+'\n';};
@@ -53,7 +53,8 @@ async function runQ1(T,P,D,M){
  const L=T.listTypes(),want=L.filter(t=>['angle','construction','short'].includes(t.slot));
  const st={};for(const t of want)st[t.id]={slot:t.slot,seen:0,cont:0,clip:0};
  const gcont=[0,0,0,0,0];let err=0,clipAll=0,first='';
- for(let i=0;i<M;i++){
+ const IDX=Q.get('seeds')?Q.get('seeds').split(',').map(Number).filter(Number.isInteger):[...Array(M).keys()];M=IDX.length;
+ for(let k=0;k<M;k++){const i=IDX[k];
   try{
    const b=T.generate({mode:'mock',scope:['forecast','broad','focused'][i%3],seed:'q1x'+i});P.render(b,host);
    const qs=[...host.querySelectorAll('[data-tokyo-kind="question"]')];
@@ -62,7 +63,7 @@ async function runQ1(T,P,D,M){
    let clipped=false;for(const body of host.querySelectorAll('.tokyo-body'))if(body.scrollHeight>body.clientHeight+2){clipped=true;clipAll++;break;}
    for(const pr of b.groups[0].problems){const id=pr.sourceType?.id||pr.family;if(!st[id])continue;st[id].seen++;if(per[0]>1)st[id].cont++;if(clipped)st[id].clip++;}
   }catch(e){err++;if(!first)first=String(e.message).slice(0,80);}
-  if(i%10===0){status.textContent='大問1 確認中 '+i+'/'+M;await new Promise(r=>setTimeout(r,0));}
+  if(k%10===0){status.textContent='大問1 確認中 '+k+'/'+M;await new Promise(r=>setTimeout(r,0));}
  }
  host.remove();status.textContent='完了';
  log('作成 '+M+' 回：ページをまたいだ回数 '+gcont.map((x,k)=>'大問'+(k+1)+' '+x).join('、')+'、はみ出し '+clipAll+'、エラー '+err+(first?' ('+first+')':''));
