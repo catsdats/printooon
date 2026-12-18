@@ -107,6 +107,7 @@
   'xt-data-two-unknown-range':m=>{const n=m.v.length+2;const S=m.M*n-m.v.reduce((p,q)=>p+q,0);const b=(S-m.k)/2,a=b+m.k;const all=m.v.concat([a,b]);return Math.max(...all)-Math.min(...all)},
   'xt-data-regroup-mode':m=>{const g=[];for(let i=0;i<m.c.length;i+=2)g.push(m.c[i]+m.c[i+1]);const mx=Math.max(...g);if(g.filter(v=>v===mx).length>1)return NaN;return m.lo+10*g.indexOf(mx)+5},
   'xt-data-sample-estimate':m=>{const v=m.kind==='mix'?m.N*(m.n-m.k)/m.k:m.T*m.k/m.n;return Number.isInteger(v)?v:NaN},
+  'xt-data-box-atleast':m=>{const N=m.N,h=Math.floor(N/2),s0=N-h+1;const L=Math.floor(h/2)+1;const P=h%2?s0+(h-1)/2:s0+h/2;const Qp=h%2?s0+(h-1)/2:s0+h/2-1;return m.kind==='ge'?N-P+1:Qp-L+1},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -580,6 +581,18 @@
      return {model:m,questionHtml:who+T+unit+'の中から'+n+unit+'を無作為に選んで調べたところ、'+what+'のは'+k+unit+'だった。'+who+T+unit+'のうち、'+what+'のは、およそ何'+unit+'と考えられるか。',
       answer:{value:x,text:'およそ'+x+unit},explanationHtml:'選んだ'+n+unit+'の中で'+what+'割合は '+k+'/'+n+'。全体でもこの割合とほぼ等しいと考えられるので、'+T+' × '+k+'/'+n+' = '+x}}}
    return null}},
+  {id:'xt-data-box-atleast',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'箱ひげ図の値から少なくとも何人いるかを考える',method:'データを小さい順に並べたとき、四分位数が何番目の値（または何番目と何番目の値の平均）かを調べ、その値以上・以下と言いきれる人数を数える。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,lo0]=pick2(H,[['数学の小テストの得点','点',2],['ハンドボール投げの記録','m',8],['1週間の読書時間','時間',1],['上体起こしの回数','回',10]]);
+   const N=H.R(20,39),kind=pick2(H,['ge','between']);const m={N,kind};const x=SOLVE['xt-data-box-atleast'](m);
+   const mn=lo0+H.R(0,2),a=mn+H.R(2,4),md=a+H.R(2,4),b=md+H.R(2,4),mx=b+H.R(2,5);
+   const h=Math.floor(N/2),s0=N-h+1;
+   const half=N%2?'中央値は小さい方から '+((N+1)/2)+' 番目の値なので、前半は 1〜'+h+' 番目、後半は '+s0+'〜'+N+' 番目の '+h+' 人ずつ。':'中央値は '+h+' 番目と '+(h+1)+' 番目の値の平均なので、前半は 1〜'+h+' 番目、後半は '+s0+'〜'+N+' 番目の '+h+' 人ずつ。';
+   const q1t=h%2?'第1四分位数は小さい方から '+((h+1)/2)+' 番目の値':'第1四分位数は '+(h/2)+' 番目と '+(h/2+1)+' 番目の値の平均なので、'+(h/2+1)+' 番目の値は '+a+u+'以上';
+   const q3t=h%2?'第3四分位数は小さい方から '+(s0+(h-1)/2)+' 番目の値':'第3四分位数は '+(s0+h/2-1)+' 番目と '+(s0+h/2)+' 番目の値の平均なので、'+(s0+h/2-1)+' 番目の値は '+b+u+'以下、'+(s0+h/2)+' 番目の値は '+b+u+'以上';
+   const L=Math.floor(h/2)+1,P=h%2?s0+(h-1)/2:s0+h/2,Qp=h%2?s0+(h-1)/2:s0+h/2-1;
+   const ex=half+(kind==='ge'?q3t+'。同じ値の人がいるとこれより多くなることもあるが、小さい方から '+P+' 番目から '+N+' 番目までの人は必ず '+b+u+'以上なので、少なくとも '+N+' − '+P+' + 1 = '+x:q1t+'、'+q3t+'。同じ値の人がいるとこれより多くなることもあるが、小さい方から '+L+' 番目から '+Qp+' 番目までの人は必ず '+a+u+'以上 '+b+u+'以下なので、少なくとも '+Qp+' − '+L+' + 1 = '+x);
+   const ask=kind==='ge'?what+'が '+b+u+'以上の生徒は、少なくとも何人いるか。':what+'が '+a+u+'以上 '+b+u+'以下の生徒は、少なくとも何人いるか。';
+   return {model:m,questionHtml:'ある学年の生徒'+N+'人の'+what+'を調べ、箱ひげ図に表すと、最小値 '+mn+u+'、第1四分位数 '+a+u+'、中央値 '+md+u+'、第3四分位数 '+b+u+'、最大値 '+mx+u+' であった。'+ask,answer:{value:x,text:x+'人'},explanationHtml:ex}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
