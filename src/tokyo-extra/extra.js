@@ -131,6 +131,8 @@
   'xt-data-correction':m=>{const a=m.v.slice(),b=m.v.slice();b[m.i]=m.to;const st=x=>{const s=x.slice().sort((p,q)=>p-q),n=s.length;return {mean:s.reduce((p,q)=>p+q,0)/n,med:n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,rng:s[n-1]-s[0]}};const A=st(a),B=st(b);const keep=[['平均値','mean'],['中央値','med'],['範囲','rng']].filter(([,k])=>A[k]===B[k]).map(([w])=>w);return keep.length?keep.join('、'):'NG'},
   'xt-data-median-class':m=>{const N=m.c.reduce((a,b)=>a+b,0);const pos=[N/2,N/2+1];const cls=v=>{let acc=0;for(let i=0;i<m.c.length;i++){acc+=m.c[i];if(acc>=v)return i}};const i=cls(pos[0]),j=cls(pos[1]);if(i!==j)return 'NG';const lab=i*m.w+m.u+'以上'+(i+1)*m.w+m.u+'未満';const mx=Math.max(...m.c);if(m.c.filter(v=>v===mx).length>1)return 'NG';const mode=m.c.indexOf(mx)*m.w+m.w/2;return '(1) '+lab+'の階級 (2) '+mode+m.u},
   'xt-data-relfreq-compare':m=>{const r=c=>c.slice(m.th).reduce((a,b)=>a+b,0)/c.reduce((a,b)=>a+b,0);return r(m.c1)>r(m.c2)?1:2},
+  'xt-data-remove-outlier':m=>{const v=m.v,N=v.length,S=v.reduce((a,b)=>a+b,0),X=v[N-1],w=v.slice(0,N-1);const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
+   const dm=S/N-(S-X)/(N-1),dd=med(v)-med(w);if(!Number.isInteger(S/N)||!Number.isInteger((S-X)/(N-1))||dd<=0)return 'NG';return '平均値 '+num(dm)+m.unit+'、中央値 '+num(dd)+m.unit},
   'xt-data-add-one':m=>m.mode==='median'?2*m.target-m.v[3]:8*m.target-m.v.reduce((x,y)=>x+y,0)
  };
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
@@ -711,6 +713,17 @@
    const names='ABCDE'.slice(0,n).split('').join('、');const cond={adj:'AとBがとなり合う',gap1:'AとBの間にちょうど1人がいる',ends:'AとBが両はしにいる',notend:'Aがどちらのはしにもいない',order:'左から見て、A、B、Cがこの順に並ぶ（間にほかの人がいてもよい）'}[kind];
    return {model:m,questionHtml:names+'の'+n+'人が、くじで順番を決めて横一列に並ぶ。'+cond+'確率を求めよ。ただし、どの並び方になることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:n+'人の並び方は全部で'+N+'通り。そのうち'+cond+'並び方は'+y+'通り。よって確率は '+y+'/'+N+' = '+ft(v)+'。'}}},
+  {id:'xt-data-remove-outlier',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'大きくはなれた値を除いたときの平均値と中央値の変化',method:'平均値は合計 ÷ 個数で、1つの値が大きくはなれていると大きく変わる。中央値は真ん中の順位の値なので、個数が1つ減ったときは真ん中の位置がずれる分だけ変わる。',year:2023,file:'02_mondai',gen(H){
+   const C=[['生徒が1か月に図書室で借りた本の冊数','冊',1,9,3],['生徒が先週1週間に家で学習した時間','時間',3,12,3],['生徒が1分間にできた計算問題の数','問',8,20,2],['生徒の家から最寄りの駅まで歩いてかかる時間','分',3,15,3]][H.R(0,3)];
+   const [ctx,u,lo,hi,k]=C;const N=H.R(0,1)?9:10;
+   for(let t=0;t<300;t++){const v=[];for(let i=0;i<N-1;i++)v.push(H.R(lo,hi));v.sort((a,b)=>a-b);const X=H.R(hi*k,hi*k+hi);v.push(X);
+    const m={v,unit:u};const ans=SOLVE['xt-data-remove-outlier'](m);if(ans==='NG')continue;if(new Set(v).size<N-3)continue;
+    const S=v.reduce((a,b)=>a+b,0),w=v.slice(0,N-1),S2=S-X;const n1=N%2?'小さい方から'+((N+1)/2)+'番目の値で '+v[(N-1)/2]+u:'小さい方から'+(N/2)+'番目と'+(N/2+1)+'番目の値の平均で ('+v[N/2-1]+' + '+v[N/2]+') ÷ 2 = '+num((v[N/2-1]+v[N/2])/2)+u;
+    const M=N-1;const n2=M%2?'小さい方から'+((M+1)/2)+'番目の値で '+w[(M-1)/2]+u:'小さい方から'+(M/2)+'番目と'+(M/2+1)+'番目の値の平均で ('+w[M/2-1]+' + '+w[M/2]+') ÷ 2 = '+num((w[M/2-1]+w[M/2])/2)+u;
+    const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
+    return {model:m,questionHtml:'次のデータは、ある中学校の'+N+'人の'+ctx+'を調べ、値の小さい順に並べたものである。<br>'+v.map(x=>x+u).join('、')+'<br>このデータから、ほかの値から大きくはなれている '+X+u+' を除いた'+(N-1)+'人のデータを考える。除く前とくらべて、平均値と中央値はそれぞれ何'+u+'小さくなるか。',
+     answer:{value:ans,text:ans},explanationHtml:'除く前：合計は '+S+u+'、平均値は '+S+' ÷ '+N+' = '+num(S/N)+u+'。中央値は'+n1+'。除いた後：合計は '+S+' − '+X+' = '+S2+u+'、平均値は '+S2+' ÷ '+(N-1)+' = '+num(S2/(N-1))+u+'。中央値は'+n2+'。平均値は '+num(S/N)+' − '+num(S2/(N-1))+' = '+num(S/N-S2/(N-1))+u+'、中央値は '+num(med(v))+' − '+num(med(w))+' = '+num(med(v)-med(w))+u+' 小さくなる。平均値は1つの大きくはなれた値の影響を大きく受けるが、中央値はあまり変わらない。答え '+ans}}
+   return null}},
   {id:'xt-data-add-one',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1つ加えたデータと代表値',method:'加えた値を x とし、並べ替えたときの位置や合計から x の式をつくる。',year:2022,file:'02_mondai',gen(H){
    const C=[['7人の生徒が先週、家で読書をした時間','分',20,95],['ある売店で7日間に売れ残ったおにぎりの個数','個',3,30],['7人の生徒が1か月に図書室で借りた本の冊数','冊',1,16],['7人の生徒が1分間にとんだ縄とびの回数','回',60,150],['7人の生徒の家から学校まで歩いてかかる時間','分',4,28]][H.R(0,4)];
    const [ctx,u,lo,hi]=C;const v=[];for(let i=0;i<7;i++)v.push(H.R(lo,hi));v.sort((a,b)=>a-b);if(new Set(v).size<6)return null;
