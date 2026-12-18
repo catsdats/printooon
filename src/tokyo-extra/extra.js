@@ -94,6 +94,7 @@
    let xd,yd;if(S1>=S/2){xd=S/b;yd=b+(ya-b)/xa*xd}else{yd=S/c;xd=c-(c-xa)*yd/ya}if(Math.abs(S1-S/2)<1e-9)return 'NG';return lineStr(yd/xd,0)},
   'xt-sp-cone-path':m=>{const {r,k,task}=m,l=m.l;if(task===0){if(l<=r)return 'NG';const n=Math.pow(r,4)*(l*l-r*r)/9;return Number.isInteger(n)?xtSurd(n)+'π cm³':'NG'}if(task===1)return (360/k)+'°';
    const q=k===2?9*l*l/4:k===3?7*l*l/4:5*l*l/4;return Number.isInteger(q)?xtSurd(q)+' cm':'NG'},
+  'xt-fn-parabola-isosceles':m=>{const a=m.a[0]/m.a[1],t=m.t,y=a*t*t;if(m.task===0)return 'B(0, '+toFr(2*y)+')';if(m.task===1)return lineStr(-a*t,2*y);return 'C(−'+(2*t)+', '+toFr(4*y)+')'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -977,6 +978,26 @@
       :'中心角が120°なので、点Mから直線A′Oにひいた垂線をMKとすると、∠MOK = 60° で、OK = '+toFr(l/4)+' cm、MK = '+xtSurd(3*l*l/16)+' cm。A′K = '+l+' + '+toFr(l/4)+' = '+toFr(5*l/4)+' (cm) なので、A′M² = ('+toFr(5*l/4)+')² + ('+xtSurd(3*l*l/16)+')² = '+toFr(7*l*l/4)+' より A′M = '+L+' (cm)';
      ex=angEx+'。展開図で、点Aが移る点をA′とすると、もっとも短いひもは線分A′Mになる。'+tail+'。答え '+want}
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:coneFig(H,r,l),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-isosceles',label:'関数y＝ax²・曲線上の点を頂点とし、底辺がy軸上にある二等辺三角形',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'二等辺三角形の頂点から底辺にひいた垂線は、底辺を2等分する。曲線上の点からy軸に垂線をひき、y座標を2倍して底辺のもう一方の端を求める。直線と曲線の交点は、式を連立して因数分解で求める。',year:2023,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,3],[1,4],[2,1],[3,1],[2,3],[3,2],[1,6],[3,4]][H.R(0,9)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,8);const y=a*t*t;
+    if(an*t*t%ad!==0||4*y>64||y<1)continue;
+    const m={task,a:[an,ad],t};const want=SOLVE['xt-fn-parabola-isosceles'](m);
+    const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Aは曲線f上にあり、x座標は '+t+' である。点Bはy軸上の点で、y座標は正の数である。点Oと点A、点Aと点B、点Oと点Bをそれぞれ結ぶ。△OABは OA = AB の二等辺三角形である。';
+    const prompt=['点Bの座標を求めよ。','2点A、Bを通る直線の式を求めよ。','直線ABと曲線fとの交点のうち、点Aと異なる点をCとする。点Cの座標を求めよ。'][task];
+    const stepB='A('+t+', '+toFr(y)+')。点Aからy軸にひいた垂線とy軸との交点をHとすると、H(0, '+toFr(y)+')。△OABは OA = AB の二等辺三角形なので、頂点Aから底辺OBにひいた垂線AHは底辺OBを2等分し、OH = HB。よって点Bのy座標は '+toFr(y)+' × 2 = '+toFr(2*y)+'。';
+    const lT=lineStr(-a*t,2*y);
+    const stepL='直線ABは傾きが ('+toFr(y)+' − '+toFr(2*y)+') ÷ ('+t+' − 0) = −'+toFr(a*t)+'、切片が '+toFr(2*y)+' なので、式は '+lT+'。';
+    const mul=a===1?'移項して':an===1?'両辺に '+ad+' をかけて移項すると':ad===1?'両辺を '+an+' でわって移項すると':'両辺に '+ad+'/'+an+' をかけて移項すると';
+    let ex;
+    if(task===0)ex=stepB+'答え '+want;
+    else if(task===1)ex=stepB+stepL+'答え '+want;
+    else ex=stepB+stepL+'曲線fとの交点を求めると、'+aT+'x² = '+lT.slice(4)+'、'+mul+' x² + '+(t===1?'':t)+'x − '+(2*t*t)+' = 0、(x − '+t+')(x + '+(2*t)+') = 0、x = '+t+'、−'+(2*t)+'。点Aと異なるので x = −'+(2*t)+'。このとき y = '+(aT?aT.trim()+' × ':'')+'(−'+(2*t)+')² = '+toFr(4*y)+'。答え '+want;
+    const pts={O:[0,0],A:[t,y],B:[0,2*y]};const edges=[['O','A'],['A','B'],['O','B']];
+    if(task===2){pts.C=[-2*t,4*y];edges.push(['B','C'])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;

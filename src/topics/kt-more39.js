@@ -2,7 +2,7 @@
 addVariants('t1_propg','use',
  d=>{if(d!==1)return null;for(let t=0;t<300;t++){const w=pick([10,20,25,40,50]),c=R(1,6);const g=gcd(c,w);const kn=c/g,kd=w/g;const Yv=R(2,15)*(kd>1?1:1)/2;const xv=Yv*w/c;if(!Number.isInteger(xv)||xv===w||Yv*2%1)continue;const L=pick([12,15,18,20]);const xm=L*w/c;if(!Number.isInteger(xm)||xm<=xv)continue;
   const kT=kd===1?String(kn):fr(kn,kd);const yT=Number.isInteger(Yv)?Yv:dec(Yv,1);
-  return P(`あるばねに ${X} g のおもりをつるしたときのばねののびを ${Y} cm とすると、${Y} は ${X} に比例し、${w}g のおもりをつるすと ${c}cm のびました。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ばねが ${yT}cm のびたとき、つるしたおもりは何gですか。<br>(3) このばねは、のびが ${L}cm までなら正しく使えます。正しく使えるときの ${X} の変域を、不等号を使って表しなさい。`,`(1) ${Y} = ${kT}${X}　(2) ${xv}g　(3) 0 ≦ ${X} ≦ ${xm}`,
+  return P(`あるばねに ${X} g のおもりをつるしたときのばねののびを ${Y} cm とすると、${Y} は ${X} に比例し、${w}gのおもりをつるすと ${c}cmのびました。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ばねが ${yT}cmのびたとき、つるしたおもりは何gですか。<br>(3) このばねは、のびが ${L}cmまでなら正しく使えます。正しく使えるときの ${X} の変域を、不等号を使って表しなさい。`,`(1) ${Y} = ${kT}${X}　(2) ${xv}g　(3) 0 ≦ ${X} ≦ ${xm}`,
    eqLines(`(1) ${Y} = ${MI('a')}${X} に ${X} = ${w}、${Y} = ${c} を代入して　${MI('a')} = ${kT}`,`(2) ${yT} = ${kT}${X}　→　${X} = ${xv}`,`(3) ${Y} = ${L} のとき ${X} = ${xm}。おもりの重さは0g以上なので　0 ≦ ${X} ≦ ${xm}`),{blanks:['(1)','(2)','(3)']})}return null});
 addVariants('t3_quadword','num',
  d=>{if(d!==2)return null;const ev=pick([0,1]);const n=ev?pick([10,12,14,16,18,20]):pick([9,11,13,15,17,19,21]);const m=n*n-8*n-4;const kd=ev?'偶数':'奇数';
