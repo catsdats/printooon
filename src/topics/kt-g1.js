@@ -246,7 +246,7 @@ topic('t1_data','中1','データの活用（代表値・度数分布）','デ',
   const T=sum(fq);const cum=fq.map((_,i)=>sum(fq.slice(0,i+1)));const th=R(2,k-2);const over=sum(fq.slice(th));const mi=fq.indexOf(Math.max(...fq));
   const i1=cum.findIndex(c=>c>=Math.ceil(T/2)),i2=cum.findIndex(c=>c>=Math.floor(T/2)+1);if(i1!==i2)return null;
   const pct=over/T;
-  return P(`右のヒストグラムは、あるクラスの生徒の通学時間を表したものです。<br>(1) 生徒は全部で何人ですか。<br>(2) 通学時間が${st+w*th}分以上の生徒は全体の何%ですか（小数第1位を四捨五入）。<br>(3) 中央値がふくまれる階級を答えなさい。`,`(1) ${T}人　(2) 約${Math.round(pct*100)}%　(3) ${st+w*i1}分以上${st+w*(i1+1)}分未満`,eqLines(`(1) ${fq.join(' + ')} = ${T}`,`(2) ${over} ÷ ${T} = ${dec(pct,3)} … 約 ${Math.round(pct*100)}%`,`(3) 小さい方から ${T%2?(T+1)/2:T/2+'、'+(T/2+1)} 番目がふくまれる階級`),{fig:histFig([st,w],fq,{unit:'(分)'}),blanks:['(1)','(2)','(3)']})}],
+  return P(`右のヒストグラムは、あるクラスの生徒の通学時間を表したものです。<br>(1) 生徒は全部で何人ですか。<br>(2) 通学時間が${st+w*th}分以上の生徒は全体の何%ですか（小数第1位を四捨五入）。<br>(3) 中央値がふくまれる階級を答えなさい。`,`(1) ${T}人　(2) ${(over*100)%T?'約':''}${Math.round(pct*100)}%　(3) ${st+w*i1}分以上${st+w*(i1+1)}分未満`,eqLines(`(1) ${fq.join(' + ')} = ${T}`,((over*100)%T?`(2) ${over} ÷ ${T} = ${dec(pct,3)} … 約 ${Math.round(pct*100)}%`:`(2) ${over} ÷ ${T} = ${+pct.toFixed(4)} なので ${(over*100)/T}%`),`(3) 小さい方から ${T%2?(T+1)/2:T/2+'、'+(T/2+1)} 番目がふくまれる階級`),{fig:histFig([st,w],fq,{unit:'(分)'}),blanks:['(1)','(2)','(3)']})}],
  ['relfreq','相対度数と確率','多数回の結果から確率を考える',d=>{
   const p=pick([0.42,0.38,0.55,0.61,0.28]);const ns=[100,200,500,1000,2000];const xs=ns.map(n=>Math.round(n*(p+(rnd()-0.5)*(0.12*100/n+0.01))));const rel=ns.map((n,i)=>xs[i]/n);
   const thing=pick(['ペットボトルのキャップを投げたとき、上向きになった','画びょうを投げたとき、針が上を向いた']);

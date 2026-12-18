@@ -84,6 +84,7 @@
   'xt-sp-cube-corner-cut':m=>{const {a,p,q,r}=m;if(m.task===0){if(p!==q||q!==r||p%2||p>a)return 'NG';return (p*p/2)+'√3 cm²'}if(p*q*r%6||p>a||q>a||r>a)return 'NG';return (a*a*a-p*q*r/6)+' cm³'},
   'xt-fn-parallel-rhombus':m=>{const k=m.k[0]/m.k[1],h=m.b1-m.b2;if(m.task===0)return lineStr(k,m.ys-k*m.s);if(h<=0)return 'NG';if(m.task===1){const t=m.S/h;return 'P('+toFr(t)+', '+toFr(k*t+m.b1)+')'}const t=h/Math.sqrt(1+k*k);return toFr(t)},
   'xt-sp-pyramid-parallel-cut':m=>{const {a,e,mm,nn}=m;const h2=e*e-a*a/2,h=Math.sqrt(h2);if(!Number.isInteger(h)||h<=0)return 'NG';const k=mm/(mm+nn);if(m.task===0){const s=a*k;if(!Number.isInteger(s*s))return 'NG';return (s*s)+' cm²'}return toFr(a*a*h/3*(1-k*k*k))+' cm³'},
+  'xt-sp-cylinder-points':m=>{const {r,h,th}=m;if(m.task===0){const c2={60:1,90:2,120:3,180:4}[th]*r*r;return xtSurd(h*h+c2)+' cm'}if(th===180)return 'NG';if(th===90)return toFr(r*r*h/6)+' cm³';const v=r*r*h/12;const f=toFr(v).split('/');const nm=f[0]==='1'?'':f[0];return nm+'√3'+(f[1]?'/'+f[1]:'')+' cm³'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -729,6 +730,7 @@
   {t:(X,Y)=>X+'の第1四分位数は、'+Y+'の中央値より大きい。',f:(a,b)=>a[1]>b[2],w:(a,b,X,Y)=>X+'の第1四分位数は '+a[1]+'、'+Y+'の中央値は '+b[2]},
   {t:(X,Y)=>X+'では、四分位範囲が範囲の半分より大きい。',f:(a,b)=>2*(a[3]-a[1])>a[4]-a[0],w:(a,b,X,Y)=>X+'の四分位範囲は '+(a[3]-a[1])+'、範囲の半分は '+((a[4]-a[0])/2)},
   {t:(X,Y)=>X+'の最小値は、'+Y+'の第1四分位数より大きい。',f:(a,b)=>a[0]>b[1],w:(a,b,X,Y)=>X+'の最小値は '+a[0]+'、'+Y+'の第1四分位数は '+b[1]}];
+ const xtSurd=n=>{let k=1,m=n;for(let d=2;d*d<=m;d++)while(m%(d*d)===0){m/=d*d;k*=d}return m===1?String(k):(k===1?'':k)+'√'+m};
  const BIG=[
   {id:'xt-fn-two-lines',label:'一次関数・2直線の交点とy軸に平行な線分の比',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、y軸に平行な線分の長さはy座標の差で表して、比の条件から方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[2,3],[4,1]][H.R(0,7)];const an=A[0],ad=A[1];const unit=an+ad;const cs=[];for(let v=4;v<=16;v++)if(v*ad%unit===0)cs.push(v);if(!cs.length)return null;const c=cs[H.R(0,cs.length-1)];const xA=c*ad/unit;
@@ -849,6 +851,19 @@
      :'底面の対角線の交点をHとすると、OHが正四角すいの高さになる。AC = '+a+'√2 cm より AH = '+(a/2)+'√2 cm、△OAHで OH² = OA² − AH² = '+(e*e)+' − '+(a*a/2)+' = '+(h*h)+' より OH = '+h+' (cm)。正四角すいO－ABCDの体積は 1/3 × '+a+' × '+a+' × '+h+' = '+toFr(a*a*h/3)+' (cm³)。正四角すいO－PQRSは正四角すいO－ABCDと相似で、相似比は '+mm+' : '+(mm+nn)+' なので、体積の比は '+(mm**3)+' : '+((mm+nn)**3)+'。頂点Aをふくむ方の立体の体積は '+toFr(a*a*h/3)+' × '+((mm+nn)**3-mm**3)+'/'+((mm+nn)**3)+' = '+toFr(a*a*h/3*(1-k**3))+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyrCutFig(H,a,h,k),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-cylinder-points',label:'円柱・2つの底面の円周上の点を結ぶ線分と三角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に垂直な線分をふくむ直角三角形をみつけ、三平方の定理を使う。底面の円の2つの半径と弦でできる三角形は、中心角が60°なら正三角形、90°なら直角二等辺三角形、120°なら頂角120°の二等辺三角形として長さや面積を求める。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<200;tries++){const r=[2,4,6][H.R(0,2)],h=H.R(3,10);const th=task===0?[60,90,120,180][H.R(0,3)]:[60,90,120][H.R(0,2)];
+    const m={task,r,h,th};const want=SOLVE['xt-sp-cylinder-points'](m);if(want.includes('NG'))continue;
+    const base='右の図に示した立体は、底面の半径が '+r+' cm、高さが '+h+' cm の円柱である。点Oは下の底面の中心、点Q、Rは下の底面の円周上の点、点Pは上の底面の円周上の点で、線分PRは底面に垂直である。'+(th===180?'線分QRは下の底面の直径である。':'∠QOR = '+th+'° とする。');
+    const prompt=task===0?'点Pと点Qを結んだとき、線分PQの長さは何cmか。':'4点O、P、Q、Rを頂点とする三角すいの体積は何cm³か。';
+    const c2={60:1,90:2,120:3,180:4}[th]*r*r;const cT=xtSurd(c2);
+    const why={60:'OQ = OR、∠QOR = 60° なので△OQRは正三角形で、QR = '+r+' cm',90:'△OQRは OQ = OR = '+r+' cm の直角二等辺三角形なので、QR = '+cT+' cm',120:'点Oから線分QRに垂線OMをひくと、∠QOM = 60°、QM = '+xtSurd(r*r*3/4)+' cm なので、QR = 2QM = '+cT+' cm',180:'線分QRは底面の円の直径なので、QR = '+(2*r)+' cm'}[th];
+    const area={90:'△OQR = 1/2 × '+r+' × '+r+' = '+toFr(r*r/2)+' (cm²)',60:'△OQRは1辺 '+r+' cm の正三角形で、高さは '+xtSurd(r*r*3/4)+' cm なので、△OQR = 1/2 × '+r+' × '+xtSurd(r*r*3/4)+' = '+xtSurd(r*r*r*r*3/16)+' (cm²)',120:'点Qから直線ROに垂線QHをひくと、∠QOH = 60° なので QH = '+xtSurd(r*r*3/4)+' cm。△OQR = 1/2 × OR × QH = 1/2 × '+r+' × '+xtSurd(r*r*3/4)+' = '+xtSurd(r*r*r*r*3/16)+' (cm²)'}[th];
+    const ex=task===0?why+'。線分PRは底面に垂直なので、△PRQは ∠PRQ = 90° の直角三角形である。PQ² = PR² + QR² = '+(h*h)+' + '+c2+' = '+(h*h+c2)+' より PQ = '+want.replace(' cm','')+' (cm)。答え '+want
+     :'三角すいの底面を△OQRとすると、PRは底面に垂直なので高さは PR = '+h+' cm。'+area+'。体積は 1/3 × △OQR × '+h+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cylFig(H,r,h,th,task),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -923,6 +938,15 @@
   const off={A:[-14,12],B:[4,14],C:[8,8],D:[-16,-2],O:[-4,-8],P:[-14,2],Q:[6,4],R:[8,0],S:[-14,-2]};
   for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(/[PQRS]/.test(n)?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
   return H.svg(body,'本文と同じ寸法の比で描いた正四角すいと、底面に平行な切り口の見取図。').replace('0 0 360 210','0 0 360 300');}
+ function cylFig(H,r,h,th,task){const sx=Math.min(120/r,190/(h+.7*r)),rx=r*sx,ry=rx*.32,Ox=180,Oy=40+h*sx+ry+20,Ty=Oy-h*sx;
+  const pt=(deg,y)=>[Ox+rx*Math.cos(deg*Math.PI/180),y+ry*Math.sin(deg*Math.PI/180)];const fR=60,fQ=60+th;const Rp=pt(fR,Oy),Qp=pt(fQ,Oy),Pp=pt(fR,Ty),O=[Ox,Oy];
+  let body='<ellipse cx="'+Ox+'" cy="'+Ty+'" rx="'+rx+'" ry="'+ry+'"/>'+'<path d="M'+(Ox-rx)+' '+Oy+' A'+rx+' '+ry+' 0 0 0 '+(Ox+rx)+' '+Oy+'"/>'+'<path d="M'+(Ox-rx)+' '+Oy+' A'+rx+' '+ry+' 0 0 1 '+(Ox+rx)+' '+Oy+'" stroke-dasharray="5 4"/>';
+  body+=H.line([Ox-rx,Oy],[Ox-rx,Ty])+H.line([Ox+rx,Oy],[Ox+rx,Ty]);
+  const back=Math.sin(fQ*Math.PI/180)<-1e-9;
+  body+=H.line(Pp,Rp)+H.line(Pp,Qp,true)+H.line(O,Qp,true)+H.line(O,Rp,true);if(task===1){body+=H.line(Qp,Rp,true)+H.line(Pp,O,true)}
+  const lab=(p,t,dx,dy)=>body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.5" fill="#111"/>'+H.text(p[0]+dx,p[1]+dy,t);
+  lab(O,'O',-4,16);lab(Rp,'R',4,14);lab(Pp,'P',6,-6);lab(Qp,'Q',back?-14:(Qp[0]<Ox?-16:6),back?-6:14);
+  return H.svg(body,'本文と同じ寸法の比で描いた円柱と、2つの底面の円周上の点の見取図。').replace('0 0 360 210','0 0 360 '+Math.ceil(Oy+ry+30));}
  function pyramidFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const O=[a/2,a/2,h],C=[a,a,0];const V={A:[0,0,0],B:[a,0,0],C,D:[0,a,0],O,H:[a/2,a/2,0],P:[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r]};let body='';
   const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
