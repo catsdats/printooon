@@ -76,6 +76,8 @@
    const g=x=>k*x+b-a*x*x;if(m.task===1)return toFr(g(m.t))+' cm';
    const D=k*k-4*a*(m.L-b);if(D<0)return 'NG';const rs=[(k+Math.sqrt(D))/(2*a),(k-Math.sqrt(D))/(2*a)].filter(x=>x>1e-9&&x<q-1e-9);if(rs.length!==1)return 'NG';return toFr(rs[0])},
   'xt-sp-eqprism-edge-point':m=>{const {a,h,t}=m;if(m.task===0){const q=t*t+3*a*a/4,r=Math.round(Math.sqrt(q));if(r*r!==q||a%2)return 'NG';return (a/2*r)+' cm²'}const g=(x,y)=>y?g(y,x%y):x;const G=g(t,3*h);return (t/G)+' : '+(3*h/G)},
+  'xt-fn-parabola-two':m=>{const a=m.a[0]/m.a[1],b=m.b[0]/m.b[1],s=m.s;const k=Math.sqrt(a/b);if(Math.abs(k-Math.round(k))>1e-9||a<=b)return 'NG';
+   if(m.task===0)return toFr((a-b)*s*s)+' cm';if(m.task===1)return 'R('+toFr(k*s)+', '+toFr(a*s*s)+')';return toFr((k-1)/(a-b))},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -711,6 +713,23 @@
     const ex=task===0?'辺BEは面ABCに垂直なので∠ABP = ∠CBP = 90°。AB = CB、BPは共通だから △ABP ≡ △CBP となり、AP = CP。AP² = '+a+'² + '+t+'² = '+(a*a+t*t)+'。辺ACの中点をMとすると、△APCは二等辺三角形なので PM ⊥ AC、AM = '+(a/2)+' cm。△APMで PM² = '+(a*a+t*t)+' − '+(a/2)+'² = '+q+'、PM ＞ 0 より PM = '+r+' (cm)。△APC = 1/2 × '+a+' × '+r+' = '+(a/2*r)+' (cm²)。答え '+want
      :'立体P－ABCは、△ABCを底面とし、高さがPB = '+t+' cm の三角すい。正三角柱は、同じ△ABCを底面とし、高さが '+h+' cm。△ABCの面積を S とすると、体積の比は 1/3 × S × '+t+' : S × '+h+' = '+t+' : '+(3*h)+' = '+want+'。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:task===0?'number':'expression',questionHtml:base+'<br>'+prompt,figureHtml:eqPrismFig(H,a,h,t,task),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-two',label:'関数y＝ax²・2つの放物線とx軸・y軸に平行な線分',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y軸に平行な線分の長さはy座標の差、x軸に平行な線分の長さはx座標の差で表す。y座標が等しい点のx座標は、y = ax² の式にy座標を代入して求める。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   const PAIRS=[[[1,1],[1,4],2],[[2,1],[1,2],2],[[1,2],[1,8],2],[[4,1],[1,1],2],[[1,1],[1,9],3],[[3,1],[1,3],3],[[9,4],[1,4],3]];
+   for(let tries=0;tries<100;tries++){const [A,B,k]=PAIRS[H.R(0,PAIRS.length-1)];const a=A[0]/A[1],b=B[0]/B[1];const s=H.R(1,4);if(a*s*s>36)continue;if(task<2&&!Number.isInteger(2*a*s*s))continue;
+    const m={task,a:A,b:B,s};const want=SOLVE['xt-fn-parabola-two'](m);if(want.includes('NG'))continue;
+    const cT=(n,d)=>d===1?(n===1?'':String(n)):n+'/'+d+' ';const aT=cT(A[0],A[1]),bT=cT(B[0],B[1]);
+    const cf=x=>x===1?'':Number.isInteger(x)?String(x):toFr(x)+' ';const mul=(c,v)=>c===''?v:c.trim()+' × '+v;
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフ、曲線gは関数 y = '+bT+'x² のグラフを表している。曲線f上にあり、x座標が正の数である点をPとする。点Pを通りy軸に平行な直線と曲線gとの交点をQ、点Pを通りx軸に平行な直線と曲線gとの交点のうち、x座標が正の数である点をRとする。座標軸の1目もりを1cmとする。';
+    const prompt=['点Pのx座標が '+s+' のとき、線分PQの長さは何cmか。','点Pのx座標が '+s+' のとき、点Rの座標を求めよ。','PQ = PR となるとき、点Pのx座標を求めよ。'][task];
+    const Y1=a*s*s,Y2=b*s*s,t2=(k-1)/(a-b);
+    const ex=task===0?'x = '+s+' のとき、点Pのy座標は '+mul(aT,s+'²')+' = '+toFr(Y1)+'、点Qのy座標は '+mul(bT,s+'²')+' = '+toFr(Y2)+'。点Pは点Qの上にあるので PQ = '+toFr(Y1)+' − '+toFr(Y2)+' = '+toFr(Y1-Y2)+'（cm）。答え '+want
+     :task===1?'点Pのy座標は '+mul(aT,s+'²')+' = '+toFr(Y1)+'。点Rは曲線g上にあり、y座標が '+toFr(Y1)+' なので、'+bT+'x² = '+toFr(Y1)+' より x² = '+toFr(Y1/b)+'。x ＞ 0 なので x = '+toFr(k*s)+'。答え '+want
+     :'点Pのx座標を t とすると、P(t, '+aT+'t²)、Q(t, '+bT+'t²) なので、PQ = '+aT+'t² − '+bT+'t² = '+cf(a-b)+'t²（cm）。点Rのx座標は、'+bT+'x² = '+aT+'t² より x² = '+cf(a/b)+'t²、x ＞ 0、t ＞ 0 なので x = '+k+'t。よって PR = '+k+'t − t = '+cf(k-1)+'t（cm）。PQ = PR より '+cf(a-b)+'t² = '+cf(k-1)+'t。t ＞ 0 なので両辺を t でわると '+cf(a-b)+'t = '+(k-1)+'、t = '+toFr(t2)+'。答え '+want;
+    const T=task===2?t2:s,Y=a*T*T;const pts={O:[0,0],P:[T,Y],Q:[T,b*T*T],R:[k*T,Y]};let edges=[['P','Q'],['P','R']];
+    if(task===0){delete pts.R;edges=[['P','Q']]}if(task===1){delete pts.Q;edges=[['P','R']]}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f'],[b,'g']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
