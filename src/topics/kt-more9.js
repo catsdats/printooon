@@ -23,7 +23,7 @@ addVariants('t3_circ','simc',
   const f=circBase();f.seg(Pp,B).seg(Pp,D);f.dot(Pp,{r:0.5});
   f.text(vadd(A,V(-2.2,4.2)),'A',{size:3.4});cl(f,B,'B');f.text(vadd(C,V(-2.2,-3)),'C',{size:3.4});cl(f,D,'D');f.text(vadd(Pp,V(3,0.9)),'P',{size:3.2});
   f.side(Pp,A,a+'cm',D,2.6,{size:3});const off=(U,W)=>{const h=vdist(U,W)/2;const sg=CR-Math.sqrt(CR*CR-h*h);return sg>6?2.8:sg+3.4};f.side(A,B,b+'cm',D,off(A,B),{size:3});f.side(Pp,C,c+'cm',B,2.6,{size:3});f.side(C,D,MI('x')+'cm',B,off(C,D),{size:3});
-  return P(`右の図のように、円の外の点Pから2本の直線をひき、円との交点を点Pに近い方からそれぞれA、B、およびC、Dとします。PA = ${a}cm、AB = ${b}cm、PC = ${c}cm のとき、${X} の値を求めなさい。`,`${X} = ${x}`,eqLines('線分AD、CBをひくと、△PAD と △PCB で','∠P は共通','∠PDA = ∠PBC（弧ACに対する円周角）','2組の角がそれぞれ等しいので △PAD ∽ △PCB',`PA : PC = PD : PB　→　${a} : ${c} = (${c} + ${X}) : ${a+b}`,`${c}(${c} + ${X}) = ${a} × ${a+b} = ${p}　→　${c} + ${X} = ${p/c}　→　${X} = ${x}`),{fig:f.svg()})});
+  return P(`右の図のように、円の外の点Pから2本の直線をひき、円との交点を点Pに近い方からそれぞれA、B、およびC、Dとし、CD = ${X} cm とします。PA = ${a}cm、AB = ${b}cm、PC = ${c}cm のとき、${X} の値を求めなさい。`,`${X} = ${x}`,eqLines('線分AD、CBをひくと、△PAD と △PCB で','∠P は共通','∠PDA = ∠PBC（弧ACに対する円周角）','2組の角がそれぞれ等しいので △PAD ∽ △PCB',`PA : PC = PD : PB　→　${a} : ${c} = (${c} + ${X}) : ${a+b}`,`${c}(${c} + ${X}) = ${a} × ${a+b} = ${p}　→　${c} + ${X} = ${p/c}　→　${X} = ${x}`),{fig:f.svg()})});
 
 /* --- 中3 相似条件：相似な三角形をえらぶ（文章のみ） --- */
 addVariants('t3_sim','cond',

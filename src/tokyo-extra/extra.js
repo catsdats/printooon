@@ -44,6 +44,7 @@
   'xt-prob-dice-flip':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const down=[1,2,3,4,5,6].filter(k=>(a%k===0)!==(b%k===0));if(m.kind==='card'?down.includes(m.k):down.length===m.k)y++}return [y,36]},
   'xt-prob-pentagon-coins':m=>{let y=0;const N=2**m.n;for(let t=0;t<N;t++){let p=0;for(let i=0;i<m.n;i++)p+=(t>>i&1)?m.a:m.b;const r=p%5;if(m.kind==='v'?r===m.k:m.kind==='home'?r===0:m.kind==='diag'?(r===2||r===3):(r===1||r===4))y++}return [y,N]},
   'xt-prob-dice-two-lines':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=m.ask==='x'?m.k:a*m.k;if(v%(a+b)===0)y++}return [y,36]},
+  'xt-prob-tetra-cube':m=>{let y=0;for(let a=1;a<=4;a++)for(let b=1;b<=6;b++){let ok;if(m.kind==='div')ok=b%a===0;else if(m.kind==='sq'){const r=Math.round(Math.sqrt(a*b));ok=r*r===a*b}else if(m.kind==='mult')ok=(a*b)%m.k===0;else if(m.kind==='prime'){const t=a+b;ok=t>1&&[2,3,5,7,11,13].includes(t)}else ok=b<m.k*a+m.c;if(ok)y++}return [y,24]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -414,6 +415,14 @@
    const why='ax = −bx + '+k+' より (a + b)x = '+k+'、x = '+k+'/(a + b)、y = '+k+'a/(a + b)。'+(ask==='x'?'x座標が整数になるのは、a + b が '+k+' の約数のとき。a + b は2以上12以下なので、a + b = '+ds.join('、')+' のときで、':'y座標が整数になるのは、'+k+'a が a + b でわりきれるとき。1つずつ調べると、')+per.join('、')+' の'+y+'通り。';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。座標平面上に、直線 y = ax と直線 y = −bx + '+k+' をひくとき、2直線の交点の'+(ask==='x'?'x座標':'y座標')+'が整数になる確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-tetra-cube',label:'正四面体のさいころと立方体のさいころを同時に投げる',method:'正四面体のさいころは4通り、立方体のさいころは6通りなので、出方は全部で 4 × 6 = 24（通り）。aの値ごとに、条件に合うbを数える。',year:2025,file:'math_mondai',gen(H){
+   const kind=pick2(H,['div','sq','mult','mult','prime','line','line','line']);const m={kind};if(kind==='line'){m.k=H.R(1,2);m.c=H.R(-1,2);if(m.k===2&&m.c===2)m.c=-2}if(kind==='mult')m.k=pick2(H,[3,4,6]);
+   const [y,n]=COUNT['xt-prob-tetra-cube'](m),v=fr(y,n);
+   const fx='y = '+(m.k===1?'':m.k)+'x'+(m.c>0?' + '+m.c:m.c<0?' − '+(-m.c):'');const cond=kind==='div'?'b ÷ a の値が整数になる':kind==='sq'?'√(ab) の値が整数になる':kind==='mult'?'積 ab が '+m.k+' の倍数になる':kind==='prime'?'和 a + b が素数になる':'座標平面上の点 (a, b) が、関数 '+fx+' のグラフより下側にある';
+   const q='1、2、3、4 の数字を1つずつ書いた正四面体のさいころAと、1から6までの目がある立方体のさいころBを同時に1回投げる。さいころAは底面に書かれた数をa、さいころBは出た目の数をbとする。このとき、'+cond+'確率を求めよ。'+(kind==='line'?'なお、点 (a, b) が '+fx+' のグラフ上にある場合は、下側にあるとは考えない。':'')+'ただし、さいころA、Bはともに、どの数が出ることも同様に確からしいものとする。';
+   const per=[];for(let a=1;a<=4;a++){const bs=[];for(let b=1;b<=6;b++){let ok;if(kind==='div')ok=b%a===0;else if(kind==='sq'){const r=Math.round(Math.sqrt(a*b));ok=r*r===a*b}else if(kind==='mult')ok=(a*b)%m.k===0;else if(kind==='prime')ok=[2,3,5,7,11,13].includes(a+b);else ok=b<m.k*a+m.c;if(ok)bs.push(b)}per.push('a = '+a+' のとき'+(bs.length?' b = '+bs.join('、')+' の'+bs.length+'通り':'はなし'))}
+   const rhs=(m.k===1?'':m.k)+'a'+(m.c>0?' + '+m.c:m.c<0?' − '+(-m.c):'');const lead=kind==='div'?'b ÷ a が整数になるのは、b が a の倍数のとき。':kind==='sq'?'√(ab) が整数になるのは、ab が整数の2乗（1、4、9、16、…）になるとき。':kind==='mult'?'a の値ごとに、ab が '+m.k+' の倍数になる b を調べる。':kind==='prime'?'a + b のとりうる値は 2 から 10 までで、このうち素数は 2、3、5、7。':'点 (a, b) が '+fx+' のグラフより下側にあるのは、b < '+rhs+' のとき。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:'さいころAの出方は4通り、さいころBの出方は6通りなので、出方は全部で 4 × 6 = 24（通り）。'+lead+per.join('、')+'で、合わせて'+y+'通り。確率は '+y+'/24'+(v[1]===24?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
