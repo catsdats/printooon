@@ -72,6 +72,9 @@
    if(m.task===0)return lineStr(a*m.s*m.s/m.s,0);
    if(m.task===1){const t=bis(t=>a*t*t-2*t,1e-6,1000);return '('+toFr(t)+', '+toFr(a*t*t)+')'}
    const t=bis(t=>2*(2*t+a*t*t)-m.L,0,1000);return toFr(t)},
+  'xt-fn-parabola-vseg':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,k=a*(q-p),b=a*p*q;if(m.task===0)return 'A(−'+p+', '+toFr(a*p*p)+')、B('+q+', '+toFr(a*q*q)+')';
+   const g=x=>k*x+b-a*x*x;if(m.task===1)return toFr(g(m.t))+' cm';
+   const D=k*k-4*a*(m.L-b);if(D<0)return 'NG';const rs=[(k+Math.sqrt(D))/(2*a),(k-Math.sqrt(D))/(2*a)].filter(x=>x>1e-9&&x<q-1e-9);if(rs.length!==1)return 'NG';return toFr(rs[0])},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -679,6 +682,25 @@
     :'点Pのx座標を t とすると、PQ = 2t cm、PS = '+aT+'t² cm。周の長さは 2(2t + '+aT+'t²) = '+L+' なので、'+aT+'t² + 2t − '+(L/2)+' = 0。'+mulT+'これを解くと t = '+s+'、'+toFr(-(L/2)/(a*s))+'。t > 0 なので t = '+s+'。答え '+want;
    const T=task===1?t1:s,Y=a*T*T;const pts={O:[0,0],P:[T,Y],Q:[-T,Y],R:[-T,0],S:[T,0]};const edges=task===0?[['O','P']]:[['P','Q'],['Q','R'],['R','S'],['S','P']];if(task===0){delete pts.Q;delete pts.R;delete pts.S}
    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}},
+  {id:'xt-fn-parabola-vseg',label:'関数y＝ax²・放物線と直線の交点とy軸に平行な線分の長さ',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2つのグラフの交点は、式を連立して解く。y軸に平行な線分の長さは、上にある点のy座標から下にある点のy座標をひいて、x座標の式で表す。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<300;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q||a*q*q>40||a*p*p>40)continue;
+    const k=a*(q-p),b=a*p*q;if(!Number.isInteger(2*k)||!Number.isInteger(2*b)||b===0)continue;
+    let t=0,L=0;if(task===1){t=H.R(-p+1,q-1);}if(task===2){const c=[];for(let v=1;v<q;v++)if(v>=q-p)c.push(v);if(!c.length)continue;t=c[H.R(0,c.length-1)];L=a*(q-t)*(t+p);if(!Number.isInteger(2*L))continue}
+    const m={task,a:[an,ad],p,q,t,L};const want=SOLVE['xt-fn-parabola-vseg'](m);if(want.includes('NG'))continue;
+    const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';const sg=v=>v<0?'−'+(-v):String(v);const lT=lineStr(k,b);
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフ、直線ℓは一次関数 '+lT+' のグラフを表している。曲線fと直線ℓの2つの交点のうち、x座標が負の数である点をA、正の数である点をBとする。';
+    const ext='曲線f上にあり、x座標が点Aのx座標より大きく点Bのx座標より小さい点をPとし、点Pを通りy軸に平行な直線と直線ℓとの交点をQとする。座標軸の1目もりを1cmとする。';
+    const prompt=['2点A、Bの座標をそれぞれ求めよ。',ext+'点Pのx座標が '+sg(t)+' のとき、線分PQの長さは何cmか。',ext+'点Pのx座標が正の数で、線分PQの長さが '+toFr(L)+' cm のとき、点Pのx座標を求めよ。'][task];
+    const poly=(v,sum,prod)=>v+'² '+(sum===0?'':(sum>0?'− ':'+ ')+(Math.abs(sum)===1?'':Math.abs(sum))+v+' ')+(prod===0?'':(prod>0?'+ ':'− ')+Math.abs(prod)+' ')+'= 0';
+    const fac=(v,r1,r2)=>(r2===0?[r2,r1]:[r1,r2]).map(r=>r===0?v:'('+v+(r>0?' − '+r:' + '+(-r))+')').join('');
+    const dv=an===1&&ad===1?'':'両辺を '+toFr(a)+' でわって整理すると ';
+    const ex=task===0?'2つの式から y を消去すると '+aT+'x² = '+lT.slice(4)+'。'+dv+poly('x',q-p,-p*q)+'、'+fac('x',-p,q)+' = 0 より x = −'+p+'、'+q+'。それぞれ y = '+aT+'x² に代入して y座標を求める。答え '+want
+     :task===1?'x = '+sg(t)+' を y = '+aT+'x² に代入すると、点Pのy座標は '+toFr(a*t*t)+'。'+lT+' に代入すると、点Qのy座標は '+toFr(k*t+b)+'。点Qは点Pの上にあるので PQ = '+toFr(k*t+b)+' − '+toFr(a*t*t)+' = '+toFr(k*t+b-a*t*t)+'（cm）。答え '+want
+     :'点Pのx座標を t とすると、点Pのy座標は '+aT+'t²、点Qのy座標は '+lT.slice(4).replace(/x/g,'t')+'。点Qは点Pの上にあるので PQ = ('+lT.slice(4).replace(/x/g,'t')+') − '+aT+'t² = '+toFr(L)+'。'+(dv?'移項して、t² の係数が1になるように整理すると ':'移項して整理すると ')+poly('t',q-p,t*(q-p-t))+'、'+fac('t',t,q-p-t)+' = 0 より t = '+t+(q-p-t===t?'':'、'+sg(q-p-t))+'。t ＞ 0 なので t = '+t+'。答え '+want;
+    const pts={O:[0,0],A:[-p,a*p*p],B:[q,a*q*q]};let edges=[];if(task>0){pts.P=[t,a*t*t];pts.Q=[t,k*t+b];edges=[['P','Q']]}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k,b,'ℓ']],edges,[[a,'f']]),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
