@@ -100,6 +100,7 @@
    const [c,r]=sp(l*l-a*a/4);const co=2*a*c/l;if(!Number.isInteger(co)&&r>1)return 'NG';return (Number.isInteger(co)?(co===1&&r>1?'':String(co)):toFr(co))+(r>1?'√'+r:'')+' cm'},
   'xt-fn-parabola-ratio':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q;if(m.task===0)return lineStr(a*(q-p),a*p*q);if(m.task===1){let x=p,y=q;while(y){[x,y]=[y,x%y]}return (p/x)+' : '+(q/x)}return 'C(0, '+toFr(a*p*q)+')'},
   'xt-sp-cube-face-path':m=>{const {a,t,task}=m;if(task===0){if(t<=0||t>=a)return 'NG';return toFr(a*a*(a-t)/6)+' cm³'}return a+'√5 cm'},
+  'xt-fn-parabola-min-path':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,yA=a*p*p,yB=a*q*q;const x=p*q*(p-q)/(p*p+q*q);if(m.task===0)return 'P('+toFr(x)+', 0)';if(m.task===1)return xtSurd((p+q)*(p+q)+(yA+yB)*(yA+yB))+' cm';const yq=a*(q-p)*x+a*p*q;return toFr(yq*(p+q)/2)+' cm²'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -1067,6 +1068,26 @@
     const ex=task===0?'三角すいP－EFGの底面を△EFGとすると、面積は 1/2 × '+a+' × '+a+' = '+toFr(a*a/2)+' cm²。辺AEは面EFGHに垂直なので、高さは PE = '+a+' − '+t+' = '+(a-t)+' cm。体積は 1/3 × '+toFr(a*a/2)+' × '+(a-t)+' = '+want.replace(' cm³','')+' (cm³)。答え '+want
      :'BP は面ABFE上、PH は面AEHD上にある。辺AEで2つの面を切り開いて1つの平面に並べると、2つの正方形が辺AEで並んだ長方形になる。BP + PH が最も短くなるのは、点Bと点Hを結ぶ線分が辺AEと交わる点にPがあるときで、その長さは、たて '+a+' cm、横 '+a+' × 2 = '+(2*a)+' cm の長方形の対角線の長さに等しい。三平方の定理より '+a+'² + '+(2*a)+'² = '+(5*a*a)+'、√'+(5*a*a)+' = '+want.replace(' cm','')+' (cm)。（このとき点Pは辺AEの中点になる）答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cubePathFig(H,a,t,task),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-min-path',label:'関数y＝ax²・x軸上の点Pを通る折れ線AP＋PBの長さが最も短くなるとき',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x軸について点Aと対称な点A′をとると AP = A′P なので、AP + PB = A′P + PB。これが最も短くなるのは、点Pが線分A′B上にあるとき。直線A′Bの式を求め、x軸との交点を考える。',year:2023,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[2,1],[1,3],[1,4]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
+    const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||Math.max(yA,yB)>36)continue;
+    const x=p*q*(p-q)/(p*p+q*q);const xs=toFr(x);if(xs==='NG'||xs.length>12)continue;let dn=1;while(Math.abs(Math.round(x*dn)-x*dn)>1e-9)dn++;if(dn>6)continue;
+    const m={task,a:[an,ad],p,q};const want=SOLVE['xt-fn-parabola-min-path'](m);
+    const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';
+    const unit=task===0?'':'原点から点(1, 0)までの距離、および原点から点(0, 1)までの距離をそれぞれ1cmとする。';
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。点Aは曲線f上にあり、x座標は −'+p+'、点Bは曲線f上にあり、x座標は '+q+' である。点Pはx軸上を動く点とする。'+unit;
+    const prompt=['AP + PB の長さが最も短くなるとき、点Pの座標を求めよ。','AP + PB の長さが最も短くなるとき、AP + PB の長さは何cmか。','AP + PB の長さが最も短くなるとき、△ABP の面積は何cm²か。'][task];
+    const sg=v=>toFr(v);const sl=(yB+yA)/(q+p),b=yB-sl*q;
+    const step0='A(−'+p+', '+sg(yA)+')、B('+q+', '+sg(yB)+')。x軸について点Aと対称な点をA′とすると A′(−'+p+', −'+sg(yA)+') で、AP = A′P なので AP + PB = A′P + PB。これが最も短くなるのは、点Pが線分A′B上にあるとき。';
+    const stepL='直線A′Bの傾きは {'+sg(yB)+' − (−'+sg(yA)+')} ÷ {'+q+' − (−'+p+')} = '+sg(sl)+'。y = '+sg(sl)+'x + b に点Bの座標を代入して、'+sg(yB)+' = '+sg(sl)+' × '+q+' + b、b = '+sg(b)+'。y = 0 とおくと、'+sg(sl)+'x '+(b<0?'− '+sg(-b):'+ '+sg(b))+' = 0、x = '+xs+'。';
+    let ex;
+    if(task===0)ex=step0+stepL+'答え '+want;
+    else if(task===1)ex=step0+'このとき AP + PB = A′B。A′からBまでの、xの増加量は '+(p+q)+'、yの増加量は '+sg(yA+yB)+' なので、三平方の定理より A′B² = '+(p+q)+'² + '+sg(yA+yB)+'² = '+((p+q)*(p+q)+(yA+yB)*(yA+yB))+'。A′B > 0 なので、答え '+want;
+    else{const slAB=a*(q-p),bAB=a*p*q,yq=slAB*x+bAB;ex=step0+stepL+'よって P('+xs+', 0)。直線ABの式は、傾き ('+sg(yB)+' − '+sg(yA)+') ÷ {'+q+' − (−'+p+')} = '+sg(slAB)+'、切片 '+sg(bAB)+' より '+lineStr(slAB,bAB)+'。点Pを通りy軸に平行な直線と直線ABとの交点をQとすると、Qのy座標は '+sg(slAB)+' × ('+xs+') + '+sg(bAB)+' = '+sg(yq)+' なので PQ = '+sg(yq)+'。△ABP = △APQ + △BPQ = 1/2 × '+sg(yq)+' × {'+q+' − (−'+p+')} = '+sg(yq*(p+q)/2)+'。答え '+want;}
+    const px=q*0.55;const pts={O:[0,0],A:[-p,yA],B:[q,yB],P:[px,0]};const edges=[['A','P'],['P','B']];
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;

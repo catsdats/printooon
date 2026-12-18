@@ -154,7 +154,7 @@ function conGen(d){
 /* 斜投影（キャビネット図）：奥行き方向 (cos30,−sin30)*0.5 */
 function obl(x,y,z,s=1){return V((x+z*0.45*0.866)*s,(-y-z*0.45*0.5)*s)}
 function prismFig(base,h,s,lab=[]){/* base: [[x,z],...] in floor, 高さ h */const f=new Fig();const B=base.map(([x,z])=>obl(x,0,z,s)),T=base.map(([x,z])=>obl(x,h,z,s));
- const n=base.length;/* 隠れる辺：奥側の頂点（zが最大）に接する辺を点線 */const zmax=Math.max(...base.map(p=>p[1]));const hid=i=>base[i][1]===zmax&&base.filter(p=>p[1]===zmax).length===1;
+ const n=base.length;/* 隠れる辺：奥側の頂点（zが最大）に接する辺を点線 */const zmax=Math.max(...base.map(p=>p[1]));const back=base.map((p,i)=>i).filter(i=>base[i][1]===zmax);const hi=back.reduce((m,i)=>base[i][0]<base[m][0]?i:m,back[0]);const hid=i=>i===hi;
  for(let i=0;i<n;i++){const j=(i+1)%n;f.seg(T[i],T[j],{w:0.4});f.seg(B[i],B[j],{w:0.4,dash:(hid(i)||hid(j))?'1.2 1':null});f.seg(B[i],T[i],{w:0.4,dash:hid(i)?'1.2 1':null})}
  return {f,B,T}}
 function cylFig(r,h,s,cone){const f=new Fig();s=Math.max(s,10/r);if(h*s>52)s=Math.max(52/h,Math.min(s,10/r));const rx=r*s,ry=r*s*0.4,H=h*s;const c0=V(0,0),c1=V(0,-H);
