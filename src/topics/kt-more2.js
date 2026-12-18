@@ -67,7 +67,7 @@ addVariants('t3_sim','mid',
   return P(`右の図の四角形ABCDで、点E、F、G、Hはそれぞれ辺AB、BC、CD、DAの中点です。対角線 AC = ${p}cm、BD = ${q}cm のとき、四角形EFGHの周の長さを求めなさい。`,`${p+q}cm`,eqLines(`△ABCで中点連結定理より EF = ${fr(1,2)}AC = ${fr(p,2)}（cm）、同じように △ACD で HG = ${fr(p,2)}（cm）`,`△ABDで EH = ${fr(1,2)}BD = ${fr(q,2)}（cm）、△BCD で FG = ${fr(q,2)}（cm）`,`周の長さ = ${fr(p,2)} × 2 + ${fr(q,2)} × 2 = ${p+q}（cm）`),{fig:f.svg()})});
 addVariants('t3_sim','ratio',
  d=>{if(d!==2)return null;let m,n;do{m=R(1,4);n=R(m+1,5)}while(gcd(m,n)!==1);const V0=m**3*R(1,4)*pick([2,3,5]);const big=V0/m**3*n**3;const shape=pick(['円柱','円錐','三角柱','正四角錐']);
-  return P(`相似な2つの${shape}A、Bがあり、AとBの表面積の比は ${m*m} : ${n*n} です。Aの体積が${V0}cm${sup(3)}のとき、Bの体積を求めなさい。`,`${big}cm${sup(3)}`,eqLines(`表面積の比が ${m*m} : ${n*n} = ${m}${sup(2)} : ${n}${sup(2)} なので、相似比は ${m} : ${n}`,`体積比は ${m}${sup(3)} : ${n}${sup(3)} = ${m**3} : ${n**3}`,`B = ${V0} × ${n**3} ÷ ${m**3} = ${big}（cm${sup(3)}）`))});
+  return P(`相似な2つの${shape}A、Bがあり、AとBの表面積の比は ${m*m} : ${n*n} です。Aの体積が${V0}cm${sup(3)}のとき、Bの体積を求めなさい。`,`${big}cm${sup(3)}`,eqLines(`表面積の比が ${m*m} : ${n*n} = ${m}${sup(2)} : ${n}${sup(2)} なので、相似比は ${m} : ${n}`,`体積比は ${m}${sup(3)} : ${n}${sup(3)} = ${m**3} : ${n**3}`,`B = ${V0} × ${n**3}${m**3===1?'':' ÷ '+m**3} = ${big}（cm${sup(3)}）`))});
 
 /* --- 中1 空間図形 --- */
 addVariants('t1_solid','surface',

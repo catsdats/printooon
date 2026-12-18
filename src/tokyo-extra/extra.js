@@ -41,6 +41,7 @@
   'xt-prob-lottery-order':m=>{let y=0;const N=m.n;for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===j)continue;const a=i<m.w,b=j<m.w;const ok=m.kind==='B'?b:m.kind==='Aonly'?a&&!b:m.kind==='one'?a!==b:(a||b);if(ok)y++}return [y,N*(N-1)]},
   'xt-prob-dice-remove-cards':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=21-a-(b===a?0:b);if(m.kind==='odd'?S%2===1:m.kind==='mult3'?S%3===0:S>=m.k)y++}return [y,36]},
   'xt-prob-octagon-two':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%8;if(m.kind==='same'?r===0:m.kind==='long'?r===4:(r===1||r===7))y++}return [y,36]},
+  'xt-prob-dice-flip':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const down=[1,2,3,4,5,6].filter(k=>(a%k===0)!==(b%k===0));if(m.kind==='card'?down.includes(m.k):down.length===m.k)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -361,6 +362,16 @@
    return {model:m,questionHtml:'正八角形ABCDEFGHの頂点Aに、2つのコマP、Qを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマPは頂点Aから A→B→C→…の向きにaだけ頂点を1つずつ移動させ、コマQは頂点Aから A→H→G→…の向きにbだけ頂点を1つずつ移動させる。このとき、'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+per.join('、')+' の'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
+  {id:'xt-prob-dice-flip',label:'さいころの目の約数のカードを裏返す',method:'2回とも裏返されたカードは表にもどる。ちょうど1回だけ裏返されたカードが裏向きになる。',year:2024,file:'math_mondai',gen(H){
+   const kind=pick2(H,['card','card','count']);const k=kind==='card'?H.R(2,6):H.R(1,3);const m={kind,k};const [y,n]=COUNT['xt-prob-dice-flip'](m),v=fr(y,n);
+   const down=(a,b)=>[1,2,3,4,5,6].filter(j=>(a%j===0)!==(b%j===0));
+   const q='1、2、3、4、5、6 の数字を1つずつ書いた6枚のカードが、すべて表向きに並べてある。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。まず、aの約数が書かれたカードをすべて裏返し、次に、bの約数が書かれたカードをすべて裏返す。ただし、裏向きのカードを裏返すと表向きになるものとする。このとき、'+(kind==='card'?'最後に '+k+' のカードが裏向きになっている確率':'最後に裏向きになっているカードがちょうど'+k+'枚である確率')+'を求めよ。'+DICE;
+   let why;
+   if(kind==='card'){const ms=[1,2,3,4,5,6].filter(x=>x%k===0),c=ms.length;
+    why='a、b の両方の約数になっているカードは2回裏返されて表向きにもどるので、裏向きになるのは a、b のどちらか一方だけの約数になっているカードである。'+k+' のカードが裏向きになるのは、a、b のうち一方だけが '+k+' の倍数のとき。1から6までの '+k+' の倍数は '+ms.join('、')+' の'+c+'個なので、aだけが '+k+' の倍数になるのは '+c+' × '+(6-c)+' = '+(c*(6-c))+'（通り）、bだけのときも '+(c*(6-c))+'通りで、合わせて'+y+'通り。';}
+   else{const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(down(a,b).length===k)bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、'))}
+    why='a、b の両方の約数になっているカードは2回裏返されて表向きにもどるので、裏向きになるのは a、b のどちらか一方だけの約数になっているカードである。'+'たとえば a = 4、b = 6 のとき、4の約数は1、2、4、6の約数は1、2、3、6なので、裏向きは 3、4、6 の3枚になる。このように調べると、裏向きがちょうど'+k+'枚になるのは、'+per.join('、')+' の'+y+'通り。';}
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
