@@ -7,7 +7,7 @@ addVariants('t2_linf','use',
  d=>{if(d!==1)return null;const T=R(18,32),k=6;const h1=pick([1.5,2,2.5,3,3.5]);const t1=T-k*h1;let v,h2;for(let i=0;i<50;i++){h2=R(2,8)/2;if(h2!==h1)break}v=T-k*h2;
   const s=x=>String(x).replace('-','−');
   return P(`気温は、地上から1km高くなるごとに6℃ずつ下がるものとします。地上の気温が${T}℃のとき、地上からの高さが x km の地点の気温を y℃とします。<br>(1) y を x の式で表しなさい。<br>(2) 地上からの高さが ${h1}km の地点の気温を求めなさい。<br>(3) 気温が ${s(v)}℃ になるのは、地上からの高さが何kmの地点ですか。`,`(1) y = −6x + ${T}　(2) ${s(t1)}℃　(3) ${h2}km`,
-   eqLines(`(1) 1km高くなるごとに6℃下がるので変化の割合は −6、x = 0 のとき y = ${T}　よって y = −6x + ${T}`,`(2) y = −6 × ${h1} + ${T} = ${s(t1)}`,`(3) ${s(v)} = −6x + ${T}、6x = ${T} − ${v<0?'('+s(v)+')':v} = ${T-v}、x = ${h2}`),{blanks:['(1)','(2)','(3)']})});
+   eqLines(`(1) 1km高くなるごとに6℃下がるので変化の割合は −6、x = 0 のとき y = ${T}　よって y = −6x + ${T}`,`(2) y = −6 × ${h1} + ${T} = ${s(t1)}`,(v===0?`(3) 0 = −6x + ${T}、6x = ${T}、x = ${h2}`:`(3) ${s(v)} = −6x + ${T}、6x = ${T} − ${v<0?'('+s(v)+')':v} = ${T-v}、x = ${h2}`)),{blanks:['(1)','(2)','(3)']})});
 addVariants('t2_box','quart',
  d=>{if(d!==2)return null;const q=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length,md=z=>z.length%2?z[(z.length-1)/2]:(z[z.length/2-1]+z[z.length/2])/2,h=Math.floor(n/2);return {s,q1:md(s.slice(0,h)),q2:md(s),q3:md(s.slice(n-h))}};
   for(let t=0;t<300;t++){const base=Array.from({length:11},()=>R(8,30)).sort((x,y)=>x-y);const i=R(0,10),wrong=base[i];const Y=R(5,33);if(Y===wrong)continue;const good=base.slice();good[i]=Y;

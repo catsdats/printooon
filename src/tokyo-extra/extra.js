@@ -109,6 +109,7 @@
   'xt-data-regroup-mode':m=>{const g=[];for(let i=0;i<m.c.length;i+=2)g.push(m.c[i]+m.c[i+1]);const mx=Math.max(...g);if(g.filter(v=>v===mx).length>1)return NaN;return m.lo+10*g.indexOf(mx)+5},
   'xt-data-sample-estimate':m=>{const v=m.kind==='mix'?m.N*(m.n-m.k)/m.k:m.T*m.k/m.n;return Number.isInteger(v)?v:NaN},
   'xt-data-box-atleast':m=>{const N=m.N,h=Math.floor(N/2),s0=N-h+1;const L=Math.floor(h/2)+1;const P=h%2?s0+(h-1)/2:s0+h/2;const Qp=h%2?s0+(h-1)/2:s0+h/2-1;return m.kind==='ge'?N-P+1:Qp-L+1},
+  'xt-data-relfreq-estimate':m=>Math.round(m.c[m.c.length-1]*m.N/m.n[m.n.length-1]),
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -601,6 +602,13 @@
    const ex=half+(kind==='ge'?q3t+'。同じ値の人がいるとこれより多くなることもあるが、小さい方から '+P+' 番目から '+N+' 番目までの人は必ず '+b+u+'以上なので、少なくとも '+N+' − '+P+' + 1 = '+x:q1t+'、'+q3t+'。同じ値の人がいるとこれより多くなることもあるが、小さい方から '+L+' 番目から '+Qp+' 番目までの人は必ず '+a+u+'以上 '+b+u+'以下なので、少なくとも '+Qp+' − '+L+' + 1 = '+x);
    const ask=kind==='ge'?what+'が '+b+u+'以上の生徒は、少なくとも何人いるか。':what+'が '+a+u+'以上 '+b+u+'以下の生徒は、少なくとも何人いるか。';
    return {model:m,questionHtml:'ある学年の生徒'+N+'人の'+what+'を調べ、箱ひげ図に表すと、最小値 '+mn+u+'、第1四分位数 '+a+u+'、中央値 '+md+u+'、第3四分位数 '+b+u+'、最大値 '+mx+u+' であった。'+ask,answer:{value:x,text:x+'人'},explanationHtml:ex}}},
+  {id:'xt-data-relfreq-estimate',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'投げた回数を増やしたときの相対度数から起こる回数を予想する',method:'投げた回数が多いほど相対度数は一定の値に近づくので、いちばん多く投げたときの相対度数を、起こりやすさの目安として使う。',year:2023,file:'math_mondai',gen(H){
+   const [obj,ev]=pick2(H,[['ペットボトルのキャップ','上向きになる'],['画びょう','針が上を向く'],['紙コップ','横向きになる'],['ボタン','表向きになる']]);
+   const p=H.R(25,75)/100;const n=[50,100,200,500,1000];const c=n.map((k,i)=>i===n.length-1?Math.round(p*k):Math.max(1,Math.round(k*(p+(H.R(-8,8)/100)/(i+1)))));
+   const N=pick2(H,[2000,3000,4000,5000]);const m={n,c,N};const x=SOLVE['xt-data-relfreq-estimate'](m);const rf=c[4]/1000;
+   const tbl='<table><tr><th>投げた回数（回）</th>'+n.map(k=>'<td>'+k+'</td>').join('')+'</tr><tr><th>'+ev.replace(/なる$/,'なった').replace(/向く$/,'向いた')+'回数（回）</th>'+c.map(k=>'<td>'+k+'</td>').join('')+'</tr></table>';
+   return {model:m,questionHtml:obj+'を投げる実験をくり返し、'+ev+'回数を調べたところ、下の表のようになった。この結果から、この'+obj+'を '+N+' 回投げるとき、'+ev+'のはおよそ何回と考えられるか。'+tbl,
+    answer:{value:x,text:'およそ'+x+'回'},explanationHtml:'投げる回数が多くなると、'+ev+'回数の相対度数は一定の値に近づいていく。いちばん多く投げた1000回のときの相対度数は '+c[4]+' ÷ 1000 = '+rf+' なので、'+N+' 回投げるときは '+N+' × '+rf+' = '+x}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
