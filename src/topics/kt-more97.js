@@ -1,0 +1,6 @@
+/* --- 定期アップデート96：同じ数のカードがあるときの2人のカードゲーム --- */
+addVariants('t2_prob','cards',
+ d=>{if(d!==2)return null;for(let t=0;t<100;t++){const n=pick([4,5]);const base=shuffle(range(1,6)).slice(0,n-1).sort((a,b)=>a-b);const dup=pick(base);const cs=base.concat([dup]).sort((a,b)=>a-b);
+  const all=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)all.push([cs[i],cs[j]]);const win=all.filter(s=>s[0]>s[1]).length,draw=all.filter(s=>s[0]===s[1]).length;
+  return P(`${cs.join('、')} の数字を1つずつ書いた${n}枚のカードがあります。AさんとBさんが、この中から、Aさん、Bさんの順に1枚ずつカードをひき、大きい数のカードをひいた方を勝ちとします。ただし、ひいたカードはもとにもどさず、同じ数のときは引き分けとします。<br>(1) 引き分けになる確率を求めなさい。<br>(2) Aさんが勝つ確率を求めなさい。`,`(1) ${fr(draw,all.length)}　(2) ${fr(win,all.length)}`,
+   eqLines(`${dup} のカードは2枚あるので、区別して ${dup}<sub>ア</sub>、${dup}<sub>イ</sub> とする`,`Aさんのひき方は ${n} 通り、そのそれぞれについてBさんのひき方は ${n-1} 通りなので、全部で ${n} × ${n-1} = ${all.length} 通り`,`(1) 引き分けになるのは、2人が ${dup}<sub>ア</sub> と ${dup}<sub>イ</sub> をひくときで、(A, B) = (${dup}<sub>ア</sub>, ${dup}<sub>イ</sub>)、(${dup}<sub>イ</sub>, ${dup}<sub>ア</sub>) の ${draw} 通り。確率は ${fr(draw,all.length)}`,`(2) 引き分け以外の ${all.length-draw} 通りは、Aさんが勝つ場合とBさんが勝つ場合が、2人のカードを入れかえると1対1に対応するので同じ数ずつある`,`Aさんが勝つのは (${all.length} − ${draw}) ÷ 2 = ${win} 通り。確率は ${fr(win,all.length)}`),{blanks:['(1)','(2)']})}return null});
