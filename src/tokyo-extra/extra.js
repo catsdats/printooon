@@ -103,6 +103,7 @@
   'xt-sp-cube-face-path':m=>{const {a,t,task}=m;if(task===0){if(t<=0||t>=a)return 'NG';return toFr(a*a*(a-t)/6)+' cm³'}return a+'√5 cm'},
   'xt-fn-parabola-min-path':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,yA=a*p*p,yB=a*q*q;const x=p*q*(p-q)/(p*p+q*q);if(m.task===0)return 'P('+toFr(x)+', 0)';if(m.task===1)return xtSurd((p+q)*(p+q)+(yA+yB)*(yA+yB))+' cm';const yq=a*(q-p)*x+a*p*q;return toFr(yq*(p+q)/2)+' cm²'},
   'xt-fn-parabola-sym-tri':m=>{const a=m.a[0]/m.a[1],t=m.t;if(m.task===0)return toFr(t*(a*t*t-m.r))+' cm²';return 'P('+t+', '+toFr(a*t*t)+')'},
+  'xt-sp-box-diag-point':m=>{const {a,b,c,t,task}=m;if(t<=0||t>=b)return 'NG';if(task===0)return xtSurd(a*a+t*t+c*c)+' cm';return toFr(a*b*c/3)+' cm³'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -1132,6 +1133,16 @@
     const pts={O:[0,0],P:[t,y],Q:[-t,y],R:[0,r]};const edges=[['P','Q'],['Q','R'],['R','P']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-box-diag-point',label:'直方体・辺上の点と頂点を結ぶ線分の長さと、辺上の点を頂点とする四角すいの体積（点がどこにあっても体積が変わらない）',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'空間の線分の長さは、その線分をふくむ直角三角形を見つけて三平方の定理を2回使う。四角すいの高さは、頂点から底面までの距離で、辺FGは面AEHDに平行なので、点Pが辺FG上のどこにあっても高さは同じになる。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<200;tries++){const a=H.R(2,9),b=H.R(3,10),c=H.R(2,9),t=H.R(1,b-1);if(a===b&&b===c)continue;if(Math.max(a,b,c)>3*Math.min(a,c))continue;const m={task,a,b,c,t};const want=SOLVE['xt-sp-box-diag-point'](m);if(want.includes('NG'))continue;
+    if(task===0&&!/^\d+ cm$|^\d+√\d+ cm$/.test(want))continue;if(task===0&&/√/.test(want)&&H.R(0,2)>0)continue;
+    const base='右の図に示した立体ABCD－EFGHは、AB = '+a+' cm、AD = '+b+' cm、AE = '+c+' cm の直方体である。辺FG上にあり、頂点F、頂点Gのいずれにも一致しない点をPとする。';
+    const prompt=['FP = '+t+' cm のとき、頂点Aと点Pを結んだ線分APの長さは何cmか。','FP = '+t+' cm のとき、点Pと頂点A、点Pと頂点D、点Pと頂点E、点Pと頂点Hをそれぞれ結んでできる四角すいP－AEHDの体積は何cm³か。'][task];
+    const ex=task===0?'△EFPで、辺EFは面BFGCに垂直なので ∠EFP = 90°。三平方の定理より EP² = '+a+'² + '+t+'² = '+(a*a+t*t)+'。次に、辺AEは面EFGHに垂直なので ∠AEP = 90°。三平方の定理より AP² = AE² + EP² = '+c+'² + '+(a*a+t*t)+' = '+(a*a+t*t+c*c)+'。AP > 0 なので AP = '+want.replace(' cm','')+' (cm)。答え '+want
+     :'四角すいP－AEHDの底面を長方形AEHDとすると、面積は '+b+' × '+c+' = '+(b*c)+' cm²。辺FGは面AEHDに平行で、辺FG上の点から面AEHDまでの距離は辺ABの長さに等しいので、高さは '+a+' cm（FP の長さに関係なく同じ）。体積は 1/3 × '+(b*c)+' × '+a+' = '+want.replace(' cm³','')+' (cm³)。（直方体の体積 '+(a*b*c)+' cm³ の 1/3 になっている）答え '+want;
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:boxDiagFig(H,a,b,c,t,task),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -1238,6 +1249,14 @@
   const off={A:[-14,-4],B:[-2,-8],C:[6,-6],D:[-6,-8],E:[-14,14],F:[0,16],G:[8,14],H:[-16,4],P:[-16,4]};
   for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
   return H.svg(body,'本文と同じ寸法の比で描いた立方体の見取図。').replace('0 0 360 210','0 0 360 300');}
+ function boxDiagFig(H,a,b,c,t,task){const k=.5,sx=Math.min(250/(a+k*b*.8),220/(c+k*b*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const V={A:[0,0,c],B:[a,0,c],C:[a,b,c],D:[0,b,c],E:[0,0,0],F:[a,0,0],G:[a,b,0],H:[0,b,0],P:[a,t,0]};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['C','D'],['D','A'],['A','E'],['B','F'],['C','G'],['E','F'],['F','G']].forEach(e=>seg(e[0],e[1]));[['E','H'],['H','G'],['D','H']].forEach(e=>seg(e[0],e[1],true));
+  if(task===0)seg('A','P');else{seg('P','A');seg('P','D');seg('P','E',true);seg('P','H',true)}
+  const off={A:[-14,-4],B:[-2,-8],C:[6,-6],D:[-6,-8],E:[-14,14],F:[-4,16],G:[8,14],H:[-16,4],P:[8,8]};
+  for(const [n,Q] of Object.entries(V)){const q=at(Q),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた直方体の見取図。').replace('0 0 360 210','0 0 360 300');}
  function pyramidFig(H,a,h,r,task){const k=.5,sx=Math.min(250/(a+k*.8*a),230/(h+k*.6*a)),at=([x,y,z])=>[60+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const O=[a/2,a/2,h],C=[a,a,0];const V={A:[0,0,0],B:[a,0,0],C,D:[0,a,0],O,H:[a/2,a/2,0],P:[O[0]+(C[0]-O[0])*r,O[1]+(C[1]-O[1])*r,O[2]+(C[2]-O[2])*r]};let body='';
   const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
