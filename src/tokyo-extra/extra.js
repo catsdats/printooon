@@ -39,6 +39,7 @@
   'xt-prob-dice-rect':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=a*b,L=2*(a+b);if(m.kind==='gt'?S>L:m.kind==='eq'?S===L:S<L)y++}return [y,36]},
   'xt-prob-dice-median5':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const v=[...m.base,a,b].sort((p,q)=>p-q),S=v.reduce((p,q)=>p+q,0);if(m.kind==='med'?v[2]===m.k:S%5===0)y++}return [y,36]},
   'xt-prob-lottery-order':m=>{let y=0;const N=m.n;for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i===j)continue;const a=i<m.w,b=j<m.w;const ok=m.kind==='B'?b:m.kind==='Aonly'?a&&!b:m.kind==='one'?a!==b:(a||b);if(ok)y++}return [y,N*(N-1)]},
+  'xt-prob-dice-remove-cards':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=21-a-(b===a?0:b);if(m.kind==='odd'?S%2===1:m.kind==='mult3'?S%3===0:S>=m.k)y++}return [y,36]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -329,6 +330,15 @@
    else{how='Aだけが当たるのは '+w+' × '+(n-w)+' = '+(w*(n-w))+'（通り）、Bだけが当たるのは '+(n-w)+' × '+w+' = '+(w*(n-w))+'（通り）で、合わせて'+y+'通り。';}
    return {model:m,questionHtml:'袋の中に、当たりくじが'+w+'本、はずれくじが'+(n-w)+'本、合わせて'+n+'本のくじが入っている。Aさんが先に1本引き、引いたくじを袋にもどさずに、続けてBさんが1本引く。このとき、'+cond+'確率を求めよ。ただし、どのくじが引かれることも同様に確からしいものとする。',
     answer:{value:v,text:ft(v)},explanationHtml:'当たりくじを '+L.slice(0,w).join('、')+'、はずれくじを '+L.slice(w).join('、')+' と区別する。Aの引き方は'+n+'通り、そのそれぞれについてBの引き方は'+(n-1)+'通りなので、引き方は全部で '+n+' × '+(n-1)+' = '+N+'（通り）。'+how+'よって確率は '+y+'/'+N+(v[0]===y&&v[1]===N?'':' = '+ft(v))+'。'}}return null}},
+
+  {id:'xt-prob-dice-remove-cards',label:'さいころの目のカードを取り除いた残りの和',method:'残ったカードの数の和は、21から取り除いたカードの数の和をひいたもの。同じ目のときは1枚だけ取り除くことに注意して数える。',year:2025,file:'math_mondai',gen(H){
+   for(let t=0;t<50;t++){const kind=pick2(H,['odd','mult3','ge']);const k=kind==='ge'?H.R(12,15):0;const m={kind,k};const [y,n]=COUNT['xt-prob-dice-remove-cards'](m);if(y===0||y===n)continue;const v=fr(y,n);
+   const ok=(a,b)=>{const S=21-a-(b===a?0:b);return kind==='odd'?S%2===1:kind==='mult3'?S%3===0:S>=k};
+   const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、')+' の'+bs.length+'通り')}
+   const cond=kind==='odd'?'残ったカードに書かれた数の和が奇数になる':kind==='mult3'?'残ったカードに書かれた数の和が3の倍数になる':'残ったカードに書かれた数の和が'+k+'以上になる';
+   const why=kind==='odd'?'残ったカードの数の和は、21 から取り除いたカードの数の和をひいたものなので、取り除いたカードの数の和が偶数のとき奇数になる。':kind==='mult3'?'残ったカードの数の和は、21 から取り除いたカードの数の和をひいたもので、21は3の倍数なので、取り除いたカードの数の和が3の倍数のとき3の倍数になる。':'残ったカードの数の和は、21 から取り除いたカードの数の和をひいたものなので、取り除いたカードの数の和が '+(21-k)+' 以下のとき'+k+'以上になる。';
+   return {model:m,questionHtml:'1、2、3、4、5、6の数字を1つずつ書いた6枚のカードがある。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。数字がaのカードと、数字がbのカードを取り除く。ただし、a = b のときは、数字がaのカードを1枚だけ取り除く。このとき、'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:why+'a = b のときは取り除くのは1枚だけである。目の出方は36通りで、条件に合うのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}return null}},
 
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
