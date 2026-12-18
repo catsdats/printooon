@@ -75,6 +75,7 @@
   'xt-fn-parabola-vseg':m=>{const a=m.a[0]/m.a[1],p=m.p,q=m.q,k=a*(q-p),b=a*p*q;if(m.task===0)return 'A(−'+p+', '+toFr(a*p*p)+')、B('+q+', '+toFr(a*q*q)+')';
    const g=x=>k*x+b-a*x*x;if(m.task===1)return toFr(g(m.t))+' cm';
    const D=k*k-4*a*(m.L-b);if(D<0)return 'NG';const rs=[(k+Math.sqrt(D))/(2*a),(k-Math.sqrt(D))/(2*a)].filter(x=>x>1e-9&&x<q-1e-9);if(rs.length!==1)return 'NG';return toFr(rs[0])},
+  'xt-sp-eqprism-edge-point':m=>{const {a,h,t}=m;if(m.task===0){const q=t*t+3*a*a/4,r=Math.round(Math.sqrt(q));if(r*r!==q||a%2)return 'NG';return (a/2*r)+' cm²'}const g=(x,y)=>y?g(y,x%y):x;const G=g(t,3*h);return (t/G)+' : '+(3*h/G)},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -701,6 +702,16 @@
     const pts={O:[0,0],A:[-p,a*p*p],B:[q,a*q*q]};let edges=[];if(task>0){pts.P=[t,a*t*t];pts.Q=[t,k*t+b];edges=[['P','Q']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k,b,'ℓ']],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-eqprism-edge-point',label:'正三角柱・辺上の点と2つの頂点を結ぶ三角形と三角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'合同な直角三角形から二等辺三角形であることを見つけ、底辺の中点と結んで高さを三平方の定理で求める。錐と柱の体積の比は、底面が共通なら高さの比で決まる。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<300;tries++){const a=[2,4,6,8,10,12][H.R(0,5)];const h=H.R(4,12);const t=H.R(1,h-1);const m={task,a,h,t};const want=SOLVE['xt-sp-eqprism-edge-point'](m);if(want.includes('NG'))continue;
+    const base='右の図に示した立体ABC－DEFは、△ABCと△DEFが1辺 '+a+' cm の正三角形で、AD = BE = CF = '+h+' cm の正三角柱である。辺BE上にあり、頂点B、頂点Eのいずれにも一致しない点をPとし、BP = '+t+' cm とする。点Pと頂点A、点Pと頂点Cをそれぞれ結ぶ。';
+    const prompt=['△APCの面積は何cm²か。','立体P－ABCの体積と、正三角柱ABC－DEFの体積の比を、最も簡単な整数の比で表せ。'][task];
+    const q=t*t+3*a*a/4,r=Math.round(Math.sqrt(q));
+    const ex=task===0?'辺BEは面ABCに垂直なので∠ABP = ∠CBP = 90°。AB = CB、BPは共通だから △ABP ≡ △CBP となり、AP = CP。AP² = '+a+'² + '+t+'² = '+(a*a+t*t)+'。辺ACの中点をMとすると、△APCは二等辺三角形なので PM ⊥ AC、AM = '+(a/2)+' cm。△APMで PM² = '+(a*a+t*t)+' − '+(a/2)+'² = '+q+'、PM ＞ 0 より PM = '+r+' (cm)。△APC = 1/2 × '+a+' × '+r+' = '+(a/2*r)+' (cm²)。答え '+want
+     :'立体P－ABCは、△ABCを底面とし、高さがPB = '+t+' cm の三角すい。正三角柱は、同じ△ABCを底面とし、高さが '+h+' cm。△ABCの面積を S とすると、体積の比は 1/3 × S × '+t+' : S × '+h+' = '+t+' : '+(3*h)+' = '+want+'。答え '+want;
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:task===0?'number':'expression',questionHtml:base+'<br>'+prompt,figureHtml:eqPrismFig(H,a,h,t,task),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -790,6 +801,14 @@
   [['A','B'],['B','C'],['C','A'],['A','D'],['B','E'],['C','F'],['D','E'],['D','F']].forEach(e=>seg(e[0],e[1]));seg('E','F',true);
   if(task===0)seg('E','P');else{seg('P','B');seg('P','E');seg('P','C',true);seg('P','F',true)}
   const off={A:[6,-6],B:[-14,-4],C:[-4,-8],D:[6,14],E:[-14,14],F:[4,14],P:[8,4]};
+  for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた三角柱の見取図。').replace('0 0 360 210','0 0 360 300');}
+function eqPrismFig(H,a,h,t,task){const k=.5,sq=a*Math.sqrt(3)/2,sx=Math.min(250/(a+k*sq*.4),230/(h+k*sq*.6)),at=([x,y,z])=>[60+(x+k*.4*(y+sq))*sx,270-(z+k*.6*(y+sq))*sx];
+  const V={A:[0,0,h],B:[a/2,-sq,h],C:[a,0,h],D:[0,0,0],E:[a/2,-sq,0],F:[a,0,0],P:[a/2,-sq,h-t]};let body='';
+  const seg=(p,q,dash)=>body+=H.line(at(V[p]),at(V[q]),dash);
+  [['A','B'],['B','C'],['C','A'],['A','D'],['B','E'],['C','F'],['D','E'],['E','F']].forEach(e=>seg(e[0],e[1]));seg('D','F',true);
+  seg('P','A');seg('P','C');
+  const off={A:[-14,-4],B:[-14,2],C:[6,-6],D:[-14,14],E:[-4,16],F:[6,14],P:[8,6]};
   for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
   return H.svg(body,'本文と同じ寸法の比で描いた三角柱の見取図。').replace('0 0 360 210','0 0 360 300');}
  function graph2(H,points,lines,edges,curves){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
