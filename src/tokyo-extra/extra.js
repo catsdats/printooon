@@ -141,6 +141,7 @@
   'xt-data-remove-outlier':m=>{const v=m.v,N=v.length,S=v.reduce((a,b)=>a+b,0),X=v[N-1],w=v.slice(0,N-1);const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
    const dm=S/N-(S-X)/(N-1),dd=med(v)-med(w);if(!Number.isInteger(S/N)||!Number.isInteger((S-X)/(N-1))||dd<=0)return 'NG';return '平均値 '+num(dm)+m.unit+'、中央値 '+num(dd)+m.unit},
   'xt-data-mean-bounds':m=>{const N=m.c.reduce((a,b)=>a+b,0);const L=m.c.reduce((a,v,i)=>a+(m.s0+i*m.w)*v,0);const lo=L/N,hi=(L+m.w*N)/N;if(Math.round(lo*10)!==lo*10)return 'NG';const f=x=>String(Math.round(x*10)/10);return f(lo)+m.u+'以上'+f(hi)+m.u+'未満'},
+  'xt-data-mode-median':m=>{const ok=a=>{const v=[...m.K,a].sort((x,y)=>x-y);const med=v[5];const c={};v.forEach(x=>c[x]=(c[x]||0)+1);const mx=Math.max(...Object.values(c));const modes=Object.keys(c).filter(k=>c[k]===mx).map(Number);return modes.length===1&&modes[0]===med};const sol=[];for(let a=m.lo;a<=m.hi;a++)if(ok(a))sol.push(a);return sol.length===1?sol[0]:null},
   'xt-data-add-one':m=>m.mode==='median'?2*m.target-m.v[3]:8*m.target-m.v.reduce((x,y)=>x+y,0)
  };
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
@@ -748,6 +749,19 @@
     const rows=x.map((v,i)=>'<tr><td>'+(s0+i*w)+'以上 '+(s0+(i+1)*w)+'未満</td><td>'+v+'</td></tr>').join('');
     return {model:m,questionHtml:'次の表は、ある中学校の'+N+'人の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>この表だけでは、もとの'+N+'人の記録の平均値はわからない。この'+N+'人の記録の平均値として考えられる値は、何'+u+'以上何'+u+'未満か。',
      answer:{value:ans,text:ans},explanationHtml:'どの人の記録も、その人が入っている階級の最小の値以上、最大の値未満である。全員の記録が、それぞれの階級の最小の値だったとすると、合計は '+x.map((v,i)=>(s0+i*w)+' × '+v).join(' + ')+' = '+L+u+'で、平均値は '+L+' ÷ '+N+' = '+f(L/N)+u+'。本当の合計はこれ以上なので、平均値は '+f(L/N)+u+'以上。また、どの人の記録もそれぞれの階級の最大の値より小さいので、合計は '+x.map((v,i)=>(s0+(i+1)*w)+' × '+v).join(' + ')+' = '+U+u+'より小さく、平均値は '+U+' ÷ '+N+' = '+f(U/N)+u+'未満。（階級値を使って求めた平均値 '+f((L+U)/2/N)+u+' は、この範囲のちょうど真ん中になる）答え '+ans}}
+   return null}},
+  {id:'xt-data-mode-median',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1人分の値がわからないデータで、最頻値と中央値が等しくなる値',method:'11人の中央値は小さい方から6番目。aがどこに入るかで中央値が変わるので場合に分け、それぞれで最頻値がただ1つで中央値と等しくなるかを調べる。',year:2025,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['10点満点の小テストの得点','点',0,10],['1か月に図書室で借りた本の冊数','冊',0,8],['1週間に部活動に参加した日数','日',0,7],['1日に家で勉強した時間','時間',0,5]]);
+   for(let tries=0;tries<300;tries++){const K=[];for(let i=0;i<10;i++)K.push(H.R(Math.max(lo,1),hi));const m={K,lo,hi};const x=SOLVE['xt-data-mode-median'](m);if(x==null)continue;
+    const S=K.slice().sort((a,b)=>a-b);const s5=S[4],s6=S[5];if(s5===s6&&H.R(0,2))continue;
+    const cnt={};K.forEach(v=>cnt[v]=(cnt[v]||0)+1);const vals=Object.keys(cnt).map(Number).sort((a,b)=>a-b);
+    const shown=K.map(String);const q='次のデータは、ある中学校の生徒11人の'+what+'を調べたものである。ただし、1人分の値は <i>a</i>'+u+'で、<i>a</i> は'+lo+'以上'+hi+'以下の整数である。<br>'+shown.join('、')+'、<i>a</i>（'+u+'）<br>このデータの最頻値がただ1つに決まり、その値が中央値と等しいとき、<i>a</i> の値を求めよ。';
+    const info=a=>{const v=[...K,a].sort((p,q)=>p-q);const c={};v.forEach(t=>c[t]=(c[t]||0)+1);const mx=Math.max(...Object.values(c));const modes=Object.keys(c).filter(k=>c[k]===mx).map(Number);return {med:v[5],modes,mx}};
+    const cases=s5===s6?[[lo,hi,'<i>a</i> がどの値でも','5番目と6番目がどちらも '+s5+u+' なので、中央値は '+s5+u]]:[[lo,s5,'<i>a</i> ≦ '+s5,'中央値は '+s5+u],[s5,s6,s5+' ≦ <i>a</i> ≦ '+s6,'中央値は <i>a</i>'+u],[s6,hi,'<i>a</i> ≧ '+s6,'中央値は '+s6+u]];
+    const caseTxt=cases.map(([l,h,cond,md])=>{const hit=[];for(let a=l;a<=h;a++){const I=info(a);if(I.modes.length===1&&I.modes[0]===I.med)hit.push(a)}return cond+(s5===s6?'、':' のとき、')+md+'。'+(hit.length?'最頻値がこれと等しくなるのは <i>a</i> = '+hit.join('、')+' のとき。':'最頻値がこれと等しくなる <i>a</i> はない。')}).join('<br>');
+    const I=info(x);
+    const ex='<i>a</i> 以外の10人を小さい順に並べると '+S.join('、')+'（'+u+'）。11人の中央値は小さい方から6番目の値'+(s5===s6?'。':'なので、<i>a</i> がどこに入るかで場合に分ける。')+'<br>また、<i>a</i> 以外の10人の人数は '+vals.map(v=>v+u+'が'+cnt[v]+'人').join('、')+'。<i>a</i> と同じ値の人数が1人ふえる。<br>'+caseTxt+'<br><i>a</i> = '+x+' のとき、'+x+u+'の人数は'+((cnt[x]||0)+1)+'人で、最頻値は '+I.modes[0]+u+'、中央値も '+I.med+u+'。答え <i>a</i> = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:num(x)},explanationHtml:ex}}
    return null}},
   {id:'xt-data-add-one',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1つ加えたデータと代表値',method:'加えた値を x とし、並べ替えたときの位置や合計から x の式をつくる。',year:2022,file:'02_mondai',gen(H){
    const C=[['7人の生徒が先週、家で読書をした時間','分',20,95],['ある売店で7日間に売れ残ったおにぎりの個数','個',3,30],['7人の生徒が1か月に図書室で借りた本の冊数','冊',1,16],['7人の生徒が1分間にとんだ縄とびの回数','回',60,150],['7人の生徒の家から学校まで歩いてかかる時間','分',4,28]][H.R(0,4)];

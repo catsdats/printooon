@@ -43,7 +43,7 @@ addVariants('t3_quadword','move',
  d=>{if(d!==1)return null;const a=R(8,14);let t;do{t=R(1,a-1)}while(2*t===a||((a-t)*t)%2);const S=(a-t)*t/2,t2=a-t,lo=Math.min(t,t2),hi=Math.max(t,t2);
   const f=new Fig();const A=V(-12,-12),B=V(-12,12),C=V(12,12),D=V(12,-12);const Pp=vadd(A,vmul(vsub(B,A),0.4)),Q=vadd(B,vmul(vsub(C,B),0.4));f.poly([A,B,C,D]).poly([Pp,B,Q],{fill:'#e6e6e6'});
   f.lab(A,'A',[A,B,C,D],3.2);f.lab(B,'B',[A,B,C,D],3.2);f.lab(C,'C',[A,B,C,D],3.2);f.lab(D,'D',[A,B,C,D],3.2);f.dot(Pp).dot(Q);f.text(vadd(Pp,V(-3.2,0)),'P',{size:3.2});f.text(vadd(Q,V(0,3.4)),'Q',{size:3.2});
-  return P(`右の図のような1辺${a}cmの正方形ABCDがあります。点PはAを出発して辺AB上をBまで毎秒1cmで、点QはPと同時にBを出発して辺BC上をCまで毎秒1cmで動きます。△PBQの面積が${S}cm${sup(2)}になるのは、出発してから何秒後ですか。`,`${lo}秒後と${hi}秒後`,
+  return P(`右の図のような1辺${a}cmの正方形ABCDがあります。点PはAを出発して辺AB上をBまで毎秒1cmで、点QはPと同時にBを出発して辺BC上をCまで毎秒1cmで動きます。△PBQの面積が${S}cm${sup(2)}になるのは、出発してから何秒後ですか。すべて答えなさい。`,`${lo}秒後と${hi}秒後`,
    eqLines(`出発してから ${X} 秒後とすると　PB = ${a} − ${X}（cm）、BQ = ${X}（cm）`,`${fr(1,2)} × (${a} − ${X}) × ${X} = ${S}`,`${X}${sup(2)} − ${a}${X} + ${2*S} = 0`,`(${X} − ${lo})(${X} − ${hi}) = 0　${X} = ${lo}、${hi}`,`0 ＜ ${X} ＜ ${a} なので、どちらも問題に合っている`),{fig:f.svg()})});
 addVariants('t2_angle','polygon',
  d=>{if(d===0)return null;const n=pick([5,6,8,9,10,12]);const inn=180*(n-2)/n,b=180/n;const r=21;const pts=range(0,n-1).map(i=>degV(-90-180/n+360*i/n,r));const nm='ABCDEFGHIJKL'.slice(0,n).split('');const [A,B,C,Dv]=pts;
