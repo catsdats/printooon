@@ -90,6 +90,8 @@
   'xt-fn-lattice-tri':m=>{const {a,b}=m;if(m.task===0)return lineStr(-b/a,b);let c=0;for(let x=0;x<=a;x++)for(let y=0;y<=b;y++){const lhs=b*x+a*y,in_=lhs<a*b&&x>0&&y>0,on=lhs<=a*b;if(m.task===1?in_:on)c++}return c+'個'},
   'xt-fn-parabola-equal-area':m=>{const a=m.a[0]/m.a[1],{p,q,n}=m,c=a*p*q;if(m.task===0)return toFr(c*(p+q)/2)+' cm²';
    if(m.task===2)return q>p?String(q-p):'NG';const D=(q-p)*(q-p)+4*(1+n)*p*q,r=((q-p)+Math.sqrt(D))/2;return Math.abs(r-Math.round(r))<1e-9&&r>q?String(Math.round(r)):'NG'},
+  'xt-fn-quad-bisect':m=>{const {xa,ya,b,c}=m;if(m.task===0)return 'A('+xa+', '+ya+')';const S1=b*xa/2,S2=c*ya/2,S=S1+S2;if(m.task===1)return toFr(S)+' cm²';
+   let xd,yd;if(S1>=S/2){xd=S/b;yd=b+(ya-b)/xa*xd}else{yd=S/c;xd=c-(c-xa)*yd/ya}if(Math.abs(S1-S/2)<1e-9)return 'NG';return lineStr(yd/xd,0)},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -937,6 +939,26 @@
     const pts={O:[0,0],A:[-p,a*p*p],B:[q,a*q*q]};const edges=[['A','B'],['O','A'],['O','B']];
     if(task>0){pts.P=[r,a*r*r];edges.push(['A','P'],['P','B'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-quad-bisect',label:'一次関数・2直線と座標軸でできる四角形の面積と、原点を通って面積を2等分する直線',slot:'function',lane:'linear',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2直線の交点は式を連立して求める。四角形は対角線で2つの三角形に分けて面積を求める。原点を通る直線がどの辺と交わるかは、分けた三角形の面積と全体の半分をくらべて決める。',year:2021,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<600;tries++){const xa=H.R(1,6),ya=H.R(2,9),b=H.R(1,ya-1),c=xa+H.R(1,6);
+    if((ya-b)%xa!==0||ya%(c-xa)!==0)continue;const k1=(ya-b)/xa,k2=-ya/(c-xa);if(k1===0)continue;
+    const m={task,xa,ya,b,c};const want=SOLVE['xt-fn-quad-bisect'](m);if(want.includes('NG'))continue;
+    const S1=b*xa/2,S2=c*ya/2,S=S1+S2;let xd,yd,onBA=S1>S/2;if(onBA){xd=S/b;yd=b+k1*xd}else{yd=S/c;xd=c-(c-xa)*yd/ya}
+    if(task===2&&(Math.round(xd*6)!==xd*6||Math.round(yd*6)!==yd*6))continue;
+    const lT=lineStr(k1,b),mT=lineStr(k2,-k2*c);
+    const base='右の図で、点Oは原点、直線ℓは一次関数 '+lT+' のグラフ、直線mは一次関数 '+mT+' のグラフを表している。直線ℓと直線mの交点をA、直線ℓとy軸の交点をB、直線mとx軸の交点をCとする。';
+    const prompt=['点Aの座標を求めよ。','座標軸の1目もりを1cmとする。四角形OBACの面積は何cm²か。','点Oを通り、四角形OBACの面積を2等分する直線の式を求めよ。'][task];
+    const stepA=lT.slice(4)+' = '+mT.slice(4)+' を解くと x = '+xa+'、このとき y = '+ya+'。';
+    const stepS='四角形OBACを線分OAで△OBAと△OACに分ける。B(0, '+b+')、C('+c+', 0) なので、△OBA = 1/2 × '+b+' × '+xa+' = '+toFr(S1)+'、△OAC = 1/2 × '+c+' × '+ya+' = '+toFr(S2)+'。四角形OBAC = '+toFr(S1)+' + '+toFr(S2)+' = '+toFr(S);
+    let ex;
+    if(task===0)ex='点Aは2直線の交点なので、'+stepA+'答え '+want;
+    else if(task===1)ex=stepA.replace(/^/,'点Aの座標は、')+stepS+' (cm²)。答え '+want;
+    else if(onBA)ex='点Aの座標は、'+stepA+stepS+'。全体の半分は '+toFr(S/2)+' で、△OBA ＞ '+toFr(S/2)+' なので、点Oを通り面積を2等分する直線は辺BAと交わる。その交点をDとし、点Dのx座標を d とすると、△OBD = 1/2 × '+b+' × d = '+toFr(S/2)+' より d = '+toFr(xd)+'。点Dは直線ℓ上にあるので、y座標は '+toFr(k1)+' × '+toFr(xd)+' + '+b+' = '+toFr(yd)+'。直線ODの傾きは '+toFr(yd)+' ÷ '+toFr(xd)+(Number.isInteger(xd)?'':' = '+toFr(yd)+' × '+toFr(1/xd))+' = '+toFr(yd/xd)+'。答え '+want;
+    else ex='点Aの座標は、'+stepA+stepS+'。全体の半分は '+toFr(S/2)+' で、△OBA ＜ '+toFr(S/2)+' なので、点Oを通り面積を2等分する直線は辺ACと交わる。その交点をDとし、点Dのy座標を e とすると、△OCD = 1/2 × '+c+' × e = '+toFr(S/2)+' より e = '+toFr(yd)+'。点Dは直線m上にあるので、'+toFr(yd)+' = '+mT.slice(4)+' を解いて x = '+toFr(xd)+'。直線ODの傾きは '+toFr(yd)+' ÷ '+toFr(xd)+(Number.isInteger(xd)?'':' = '+toFr(yd)+' × '+toFr(1/xd))+' = '+toFr(yd/xd)+'。答え '+want;
+    const pts={O:[0,0],A:[xa,ya],B:[0,b],C:[c,0]};const edges=task===0?[]:[['O','A']];if(task===2){pts.D=[xd,yd];edges.push(['O','D'])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'number':'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k1,b,'ℓ'],[k2,-k2*c,'m']],edges,[]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
