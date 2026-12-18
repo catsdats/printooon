@@ -15,7 +15,7 @@ addVariants('t1_propg','draw',
 addVariants('t1_eqword','ratio',
  d=>{if(d!==0)return null;const [a,b]=pick([[2,3],[3,5],[1,4],[4,7],[3,4],[2,5],[5,8]]);const c=b*R(2,12)*10,x=a*c/b;const ctx=pick([['ドレッシングを作るのに、酢とサラダ油を','酢','サラダ油','mL'],['コーヒー牛乳を作るのに、コーヒーと牛乳を','コーヒー','牛乳','mL'],['ジュースを作るのに、果汁と水を','果汁','水','mL']]);
   return P(`${ctx[0]} ${a} : ${b} の割合で混ぜます。${ctx[2]}を ${c}${ctx[3]} 使うとき、${ctx[1]}は何${ctx[3]}使えばよいですか。`,`${x}${ctx[3]}`,
-   eqLines(`${ctx[1]}を ${X} ${ctx[3]} とすると　${X} : ${c} = ${a} : ${b}`,`${b}${X} = ${c} × ${a}`,`${X} = ${x}`))});
+   eqLines(`${ctx[1]}を ${X} ${ctx[3]} とすると　${X} : ${c} = ${a} : ${b}`,(a===1?`${b}${X} = ${c}`:`${b}${X} = ${c} × ${a}`),`${X} = ${x}`))});
 addVariants('t2_simword','speed',
  d=>{if(d!==2)return null;let v,L,t1,t2,B1,B2;for(let k=0;k<300;k++){v=R(15,30);L=R(10,30)*10;t1=R(20,40);t2=R(t1+8,t1+40);B1=v*t1-L;B2=v*t2-L;if(B1>=200&&B1%10===0&&B2%10===0)break;v=0}if(!v)return null;
   return P(`一定の速さで走る列車が、長さ${B1.toLocaleString()}mの鉄橋Aを渡り始めてから渡り終わるまでに${t1}秒かかりました。また、長さ${B2.toLocaleString()}mの鉄橋Bを渡り始めてから渡り終わるまでには${t2}秒かかりました。この列車の長さと、秒速何mで走っているかを求めなさい。`,`長さ ${L}m、秒速 ${v}m`,

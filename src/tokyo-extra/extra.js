@@ -87,6 +87,7 @@
   'xt-sp-cylinder-points':m=>{const {r,h,th}=m;if(m.task===0){const c2={60:1,90:2,120:3,180:4}[th]*r*r;return xtSurd(h*h+c2)+' cm'}if(th===180)return 'NG';if(th===90)return toFr(r*r*h/6)+' cm³';const v=r*r*h/12;const f=toFr(v).split('/');const nm=f[0]==='1'?'':f[0];return nm+'√3'+(f[1]?'/'+f[1]:'')+' cm³'},
   'xt-fn-parabola-hk-mid':m=>{const d=m.d;if(m.task===0){const y0=m.s*m.s/d;return lineStr(-y0/m.s,y0)}
    const t=(d+Math.sqrt(d*d+8*m.c*d))/2;if(t<=0||Math.abs(t-Math.round(t))>1e-9)return 'NG';return toFr(t)},
+  'xt-fn-lattice-tri':m=>{const {a,b}=m;if(m.task===0)return lineStr(-b/a,b);let c=0;for(let x=0;x<=a;x++)for(let y=0;y<=b;y++){const lhs=b*x+a*y,in_=lhs<a*b&&x>0&&y>0,on=lhs<=a*b;if(m.task===1?in_:on)c++}return c+'個'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -898,6 +899,22 @@
      :'点Pのx座標を t とすると、P(t, '+aT+'t²)、H(t, 0)、K(0, '+aT+'t²)。点Mは線分HKの中点なので、M(t/2, '+(d===1?'t²/2':'1/'+(2*d)+' t²')+')'+'。これを '+lineStr(1,c)+' に代入すると、t²/'+(2*d)+' = t/2 + '+toFr(c)+'。両辺に '+(2*d)+' をかけて整理すると t² − '+(d===1?'':d)+'t − '+toFr(2*d*c)+' = 0、(t − '+s0+')(t + '+(s0-d)+') = 0 より t = '+s0+'、−'+(s0-d)+'。t ＞ 0 なので t = '+s0+'。答え '+want;
     const pts={O:[0,0],P:[s0,y0],H:[s0,0],K:[0,y0]};const edges=[['P','H'],['P','K']];let lines=[];if(task===1){pts.M=[s0/2,y0/2];edges.push(['H','K']);lines=[[1,c,'ℓ']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges,[[1/d,'f']]),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-lattice-tri',label:'一次関数・直線と座標軸で囲まれた三角形の中の、座標が整数の点',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x座標を1つ決めるごとに、直線の式から y の上限を求め、その範囲にある整数の y を数えて合計する。辺の上の点をふくむかどうかに注意する。',year:2023,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<300;tries++){const a=H.R(3,8),b=H.R(2,7);if(a===b)continue;const g=(x,y)=>y?g(y,x%y):x;if(task>0&&g(a,b)===1&&H.R(0,2)>0)continue;
+    const m={task,a,b};const want=SOLVE['xt-fn-lattice-tri'](m);if(want.includes('NG')||(task===1&&parseInt(want)<4))continue;
+    const k=-b/a;const lT=lineStr(k,b);
+    const base='右の図で、点Oは原点、点Aの座標は ('+a+', 0)、点Bの座標は (0, '+b+') であり、直線ℓは2点A、Bを通る直線を表している。';
+    const prompt=['直線ℓの式を求めよ。','△OABの内部にあり、x座標、y座標がともに整数である点は全部で何個あるか。ただし、△OABの辺上の点はふくまないものとする。','△OABの辺上または内部にあり、x座標、y座標がともに整数である点は全部で何個あるか。'][task];
+    const yv=x=>b-b*x/a;const ys=x=>toFr(yv(x));
+    let ex;
+    if(task===0)ex='直線ℓは点Bを通るので、切片は '+b+'。傾きは (0 − '+b+') ÷ ('+a+' − 0) = '+toFr(k)+'。よって '+lT+'。答え '+want;
+    else{const parts=[];let tot=0;const xs=[];for(let x=task===1?1:0;x<=(task===1?a-1:a);x++)xs.push(x);
+     for(const x of xs){const v=yv(x);const c=task===1?Math.ceil(v-1e-9)-1:Math.floor(v+1e-9)+1;tot+=c;parts.push('x = '+x+' のとき、y座標は '+(task===1?'0 ＜ y ＜ '+ys(x):'0 ≦ y ≦ '+ys(x))+' の整数で '+c+'個')}
+     ex=(task===1?'辺上の点をふくまないので、x座標は 1 から '+(a-1)+' まで。':'x座標は 0 から '+a+' まで。')+'直線ℓの式は '+lT+' なので、x座標が決まると、点のy座標の上限は '+lT.slice(4)+' の値になる。'+parts.join('、')+'。合計すると '+parts.map(t=>t.match(/(\d+)個$/)[1]).join(' + ')+' = '+tot+'（個）。答え '+want}
+    const pts={O:[0,0],A:[a,0],B:[0,b]};
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k,b,'ℓ']],[],[]),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
