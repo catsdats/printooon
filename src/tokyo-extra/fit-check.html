@@ -17,6 +17,7 @@ async function run(){
  const W=document.getElementById('app').contentWindow,T=W.TokyoExam,P=W.TokyoExamPaper,D=W.document;
  if(!T||!P){status.textContent='読み込めませんでした';return;}
  const host=D.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0';D.body.append(host);
+ if(Q.get('q1'))return runQ1(T,P,D,Math.max(30,Math.min(600,+Q.get('q1')||150)));
  const slots={activity:1,function:2,plane:3,space:4};
  const jobs=[];for(const t of T.listTypes())if(slots[t.slot]&&(!ONLY||t.id.includes(ONLY)))jobs.push(t);
  /* 大問1と組み合わせの確認：型を指定しない作成も入れる */
@@ -45,6 +46,34 @@ async function run(){
  status.textContent='完了';
  log('\n合計：型 '+sum.types+'、ページをまたいだ型 '+sum.continued+'、はみ出し '+sum.clipped+'、エラー '+sum.errors);
  log('RESULT '+JSON.stringify(sum));
+}
+/* ?q1=回数：大問1（角度・作図・小問）の型は大問1の中で選ばれるので、型を指定しない作成をたくさん置いて確かめる */
+async function runQ1(T,P,D,M){
+ const host=D.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0';D.body.append(host);
+ const L=T.listTypes(),want=L.filter(t=>['angle','construction','short'].includes(t.slot));
+ const st={};for(const t of want)st[t.id]={slot:t.slot,seen:0,cont:0,clip:0};
+ const gcont=[0,0,0,0,0];let err=0,clipAll=0,first='';
+ for(let i=0;i<M;i++){
+  try{
+   const b=T.generate({mode:'mock',scope:['forecast','broad','focused'][i%3],seed:'q1x'+i});P.render(b,host);
+   const qs=[...host.querySelectorAll('[data-tokyo-kind="question"]')];
+   let g=0,per=[],firstSheet=[];for(const sh of qs){if(sh.querySelector('.tokyo-major')){per[g]=1;firstSheet[g]=sh;g++;}else per[g-1]++;}
+   per.forEach((x,k)=>{if(x>1)gcont[k]++;});
+   let clipped=false;for(const body of host.querySelectorAll('.tokyo-body'))if(body.scrollHeight>body.clientHeight+2){clipped=true;clipAll++;break;}
+   for(const pr of b.groups[0].problems){const id=pr.sourceType?.id||pr.family;if(!st[id])continue;st[id].seen++;if(per[0]>1)st[id].cont++;if(clipped)st[id].clip++;}
+  }catch(e){err++;if(!first)first=String(e.message).slice(0,80);}
+  if(i%10===0){status.textContent='大問1 確認中 '+i+'/'+M;await new Promise(r=>setTimeout(r,0));}
+ }
+ host.remove();status.textContent='完了';
+ log('作成 '+M+' 回：ページをまたいだ回数 '+gcont.map((x,k)=>'大問'+(k+1)+' '+x).join('、')+'、はみ出し '+clipAll+'、エラー '+err+(first?' ('+first+')':''));
+ for(const sl of ['angle','construction','short']){
+  const ids=Object.keys(st).filter(k=>st[k].slot===sl);
+  log('\n'+sl+'（'+ids.length+'）');
+  for(const k of ids)log('  '+k+'  出た '+st[k].seen+'  大問1がまたいだ '+st[k].cont+'  はみ出し '+st[k].clip);
+ }
+ const unseen=Object.keys(st).filter(k=>!st[k].seen);
+ log('\n一度も出なかった型 '+unseen.length+'：'+unseen.join(' '));
+ log('RESULT '+JSON.stringify({made:M,groupContinued:gcont,clipped:clipAll,errors:err,unseen}));
 }
 </script>
 </body></html>
