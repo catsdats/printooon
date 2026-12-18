@@ -49,7 +49,7 @@ topic('t2_linf','中2','一次関数（グラフ・利用）','一',[
   if(d===0)return P(q+'点Pの座標を求めなさい。',`P(${mn(px)}, ${mn(py)})`,eqLines(`${lin(n1,b1)} = ${lin(n2,b2)} を解いて ${X} = ${mn(px)}`,`${Y} = ${mn(py)}`),{fig:f.svg()});
   if(d===1)return P(q+'△PABの面積を求めなさい。ただし、座標の1目もりを1cmとします。',`${nice(S)} cm${sup(2)}`,eqLines(`交点 P(${mn(px)}, ${mn(py)})`,`AB = ${b1} − ${pn(b2)} = ${b1-b2} を底辺とすると、高さは P の x 座標の絶対値 ${Math.abs(px)}`,`${fr(1,2)} × ${b1-b2} × ${Math.abs(px)} = ${nice(S)}`),{fig:f.svg()});
   const m=b1+b2;/* 中点 M(0,m/2) */const sl=[2*py-m,2*px];
-  return P(q+'点Pを通り、△PABの面積を2等分する直線の式を求めなさい。',`<i>y</i> = ${lin(sl,[m,2])}`,eqLines(`ABの中点 M(0, ${fr(m,2)}) を通る直線は △PAB を2等分する`,`P(${mn(px)}, ${mn(py)}) と M を通るので 傾き ＝ (${mn(py)} − ${m<0?'('+fr(m,2)+')':fr(m,2)}) ÷ ${pn(px)} = ${fr(sl[0],sl[1])}`,`<i>y</i> = ${lin(sl,[m,2])}`),{fig:f.svg()})}],
+  return P(q+'点Pを通り、△PABの面積を2等分する直線の式を求めなさい。',`<i>y</i> = ${lin(sl,[m,2])}`,eqLines(`ABの中点を M(0, ${fr(m,2)}) とすると、△PAM と △PBM は底辺 AM = BM で高さが共通なので面積が等しい。よって直線PMは △PAB の面積を2等分する`,`P(${mn(px)}, ${mn(py)}) と M を通るので 傾き ＝ (${mn(py)} − ${m<0?'('+fr(m,2)+')':fr(m,2)}) ÷ (${mn(px)} − 0) = ${fr(sl[0],sl[1])}`,`<i>y</i> = ${lin(sl,[m,2])}`),{fig:f.svg()})}],
  ['draw','グラフをかく','切片の点から傾きの分だけ進む',d=>{
   const f=plane([-6,6],[-6,6],4.2),g=plane([-6,6],[-6,6],4.2);const parts=[],ex=[];
   if(d<2){const cs=[];while(cs.length<2){const dd=d===0?1:pick([2,3]),n=R(-3,3),b=R(-4,4);if(n&&(d===0||gcd(n,dd)===1)&&!cs.some(c=>c[0]===n&&c[1]===dd))cs.push([n,dd,b])}

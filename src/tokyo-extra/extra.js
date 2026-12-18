@@ -137,6 +137,7 @@
   'xt-data-relfreq-compare':m=>{const r=c=>c.slice(m.th).reduce((a,b)=>a+b,0)/c.reduce((a,b)=>a+b,0);return r(m.c1)>r(m.c2)?1:2},
   'xt-data-remove-outlier':m=>{const v=m.v,N=v.length,S=v.reduce((a,b)=>a+b,0),X=v[N-1],w=v.slice(0,N-1);const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
    const dm=S/N-(S-X)/(N-1),dd=med(v)-med(w);if(!Number.isInteger(S/N)||!Number.isInteger((S-X)/(N-1))||dd<=0)return 'NG';return '平均値 '+num(dm)+m.unit+'、中央値 '+num(dd)+m.unit},
+  'xt-data-mean-bounds':m=>{const N=m.c.reduce((a,b)=>a+b,0);const L=m.c.reduce((a,v,i)=>a+(m.s0+i*m.w)*v,0);const lo=L/N,hi=(L+m.w*N)/N;if(Math.round(lo*10)!==lo*10)return 'NG';const f=x=>String(Math.round(x*10)/10);return f(lo)+m.u+'以上'+f(hi)+m.u+'未満'},
   'xt-data-add-one':m=>m.mode==='median'?2*m.target-m.v[3]:8*m.target-m.v.reduce((x,y)=>x+y,0)
  };
  const pick2=(H,a)=>a[H.R(0,a.length-1)];
@@ -727,6 +728,15 @@
     const med=a=>{const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
     return {model:m,questionHtml:'次のデータは、ある中学校の'+N+'人の'+ctx+'を調べ、値の小さい順に並べたものである。<br>'+v.map(x=>x+u).join('、')+'<br>このデータから、ほかの値から大きくはなれている '+X+u+' を除いた'+(N-1)+'人のデータを考える。除く前とくらべて、平均値と中央値はそれぞれ何'+u+'小さくなるか。',
      answer:{value:ans,text:ans},explanationHtml:'除く前：合計は '+S+u+'、平均値は '+S+' ÷ '+N+' = '+num(S/N)+u+'。中央値は'+n1+'。除いた後：合計は '+S+' − '+X+' = '+S2+u+'、平均値は '+S2+' ÷ '+(N-1)+' = '+num(S2/(N-1))+u+'。中央値は'+n2+'。平均値は '+num(S/N)+' − '+num(S2/(N-1))+' = '+num(S/N-S2/(N-1))+u+'、中央値は '+num(med(v))+' − '+num(med(w))+' = '+num(med(v)-med(w))+u+' 小さくなる。平均値は1つの大きくはなれた値の影響を大きく受けるが、中央値はあまり変わらない。答え '+ans}}
+   return null}},
+  {id:'xt-data-mean-bounds',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表から、もとのデータの平均値がとりうる範囲',method:'どの人の記録も、その階級の最小の値以上、最大の値未満にある。全員が階級の最小の値だったときの平均値と、最大の値だったときの平均値を求め、その間に本当の平均値があると考える。',year:2024,file:'02_mondai',gen(H){
+   const [what,u,w,s0]=pick2(H,[['通学時間','分',10,0],['通学時間','分',5,5],['ハンドボール投げの記録','m',4,8],['1週間の読書時間','分',30,0],['50m走の記録','秒',1,6]]);
+   for(let t=0;t<300;t++){const N=[20,25,30,40][H.R(0,3)];const x=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);x[r<12?0:r<36?1:r<66?2:r<88?3:4]++}if(!x.every(v=>v>0))continue;
+    const m={c:x,w,u,s0};const ans=SOLVE['xt-data-mean-bounds'](m);if(ans==='NG')continue;
+    const L=x.reduce((a,v,i)=>a+(s0+i*w)*v,0),U=x.reduce((a,v,i)=>a+(s0+(i+1)*w)*v,0);const f=v=>String(Math.round(v*10)/10);
+    const rows=x.map((v,i)=>'<tr><td>'+(s0+i*w)+'以上 '+(s0+(i+1)*w)+'未満</td><td>'+v+'</td></tr>').join('');
+    return {model:m,questionHtml:'次の表は、ある中学校の'+N+'人の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>この表だけでは、もとの'+N+'人の記録の平均値はわからない。この'+N+'人の記録の平均値として考えられる値は、何'+u+'以上何'+u+'未満か。',
+     answer:{value:ans,text:ans},explanationHtml:'どの人の記録も、その人が入っている階級の最小の値以上、最大の値未満である。全員の記録が、それぞれの階級の最小の値だったとすると、合計は '+x.map((v,i)=>(s0+i*w)+' × '+v).join(' + ')+' = '+L+u+'で、平均値は '+L+' ÷ '+N+' = '+f(L/N)+u+'。本当の合計はこれ以上なので、平均値は '+f(L/N)+u+'以上。また、どの人の記録もそれぞれの階級の最大の値より小さいので、合計は '+x.map((v,i)=>(s0+(i+1)*w)+' × '+v).join(' + ')+' = '+U+u+'より小さく、平均値は '+U+' ÷ '+N+' = '+f(U/N)+u+'未満。（階級値を使って求めた平均値 '+f((L+U)/2/N)+u+' は、この範囲のちょうど真ん中になる）答え '+ans}}
    return null}},
   {id:'xt-data-add-one',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1つ加えたデータと代表値',method:'加えた値を x とし、並べ替えたときの位置や合計から x の式をつくる。',year:2022,file:'02_mondai',gen(H){
    const C=[['7人の生徒が先週、家で読書をした時間','分',20,95],['ある売店で7日間に売れ残ったおにぎりの個数','個',3,30],['7人の生徒が1か月に図書室で借りた本の冊数','冊',1,16],['7人の生徒が1分間にとんだ縄とびの回数','回',60,150],['7人の生徒の家から学校まで歩いてかかる時間','分',4,28]][H.R(0,4)];
