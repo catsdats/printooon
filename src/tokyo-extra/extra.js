@@ -78,6 +78,7 @@
   'xt-sp-eqprism-edge-point':m=>{const {a,h,t}=m;if(m.task===0){const q=t*t+3*a*a/4,r=Math.round(Math.sqrt(q));if(r*r!==q||a%2)return 'NG';return (a/2*r)+' cm²'}const g=(x,y)=>y?g(y,x%y):x;const G=g(t,3*h);return (t/G)+' : '+(3*h/G)},
   'xt-fn-parabola-two':m=>{const a=m.a[0]/m.a[1],b=m.b[0]/m.b[1],s=m.s;const k=Math.sqrt(a/b);if(Math.abs(k-Math.round(k))>1e-9||a<=b)return 'NG';
    if(m.task===0)return toFr((a-b)*s*s)+' cm';if(m.task===1)return 'R('+toFr(k*s)+', '+toFr(a*s*s)+')';return toFr((k-1)/(a-b))},
+  'xt-sp-cube-corner-cut':m=>{const {a,p,q,r}=m;if(m.task===0){if(p!==q||q!==r||p%2||p>a)return 'NG';return (p*p/2)+'√3 cm²'}if(p*q*r%6||p>a||q>a||r>a)return 'NG';return (a*a*a-p*q*r/6)+' cm³'},
   'xt-fn-line-rect':m=>{const k=m.k[0]/m.k[1],c=m.c,y=x=>c-k*x,xA=c/k;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    if(m.task===0){const x=bis(x=>y(x)-x,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
    if(m.task===1){const x=bis(x=>xA*y(x)/2-m.S,0,xA);return '('+toFr(x)+', '+toFr(y(x))+')'}
@@ -731,6 +732,18 @@
     if(task===0){delete pts.R;edges=[['P','Q']]}if(task===1){delete pts.Q;edges=[['P','R']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f'],[b,'g']]),explanationHtml:ex};}
    return null}},
+  {id:'xt-sp-cube-corner-cut',label:'立方体・1つの頂点に集まる3辺上の点を通る平面で切る',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'切り取られる立体は、頂点Aに集まる3辺が互いに垂直な三角すいになる。切り口の三角形は辺の長さを三平方の定理で求め、体積は直角をつくる2辺を底面、残りの1辺を高さとみる。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<300;tries++){const a=[4,6,8,10,12][H.R(0,4)];let p,q,r;
+    if(task===0){p=q=r=2*H.R(1,a/2-1)}else{p=H.R(1,a-1);q=H.R(1,a-1);r=H.R(1,a-1);if(p===q&&q===r)continue;if(p*q*r%6)continue}
+    const m={task,a,p,q,r};const want=SOLVE['xt-sp-cube-corner-cut'](m);if(want.includes('NG'))continue;
+    const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺AB上の点をP、辺AD上の点をQ、辺AE上の点をRとし、3点P、Q、Rを通る平面で立方体を切る。';
+    const prompt=task===0?'AP = AQ = AR = '+p+' cm のとき、切り口の△PQRの面積は何cm²か。':'AP = '+p+' cm、AQ = '+q+' cm、AR = '+r+' cm のとき、立方体を切ってできる2つの立体のうち、頂点Gをふくむ方の立体の体積は何cm³か。';
+    const h=p/2;const co=v=>v===1?'':String(v);
+    const ex=task===0?'△APQ、△AQR、△ARPは、どれも直角をはさむ2辺が '+p+' cm の直角二等辺三角形なので合同で、PQ = QR = RP。PQ² = '+p+'² + '+p+'² = '+(2*p*p)+' より PQ = '+p+'√2 (cm)。△PQRは正三角形なので、点Pから辺QRに垂線PMをひくと、点Mは辺QRの中点で QM = '+co(h)+'√2 cm。△PQMで PM² = PQ² − QM² = '+(2*p*p)+' − '+(2*h*h)+' = '+(2*p*p-2*h*h)+' より PM = '+co(h)+'√6 (cm)。面積は 1/2 × '+p+'√2 × '+co(h)+'√6 = '+co(p*h/2)+'√12 = '+co(p*h)+'√3 (cm²)。答え '+want
+     :'切り取られる立体は三角すいA－PQRで、辺AB、AD、AEは互いに垂直なので、△APQを底面とすると高さはARになる。体積は 1/3 × (1/2 × '+p+' × '+q+') × '+r+' = '+toFr(p*q*r/6)+' (cm³)。立方体の体積は '+a+'³ = '+(a*a*a)+' (cm³) なので、頂点Gをふくむ方の立体の体積は '+(a*a*a)+' − '+toFr(p*q*r/6)+' = '+toFr(a*a*a-p*q*r/6)+' (cm³)。答え '+want;
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cubeCutFig(H,a,p,q,r),explanationHtml:ex};}
+   return null}},
   {id:'xt-fn-parabola-line',label:'関数y＝ax²・放物線上の2点を通る直線とy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'変域は原点をふくむかで最小値が決まる。直線の式は2点の座標から、y軸上の点との三角形はy軸で2つに分けて面積を表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,4],[1,2],[1,3],[3,4],[1,1],[2,3]][H.R(0,5)];const an=A[0],ad=A[1];const a=an/ad;
    const okx=[];for(let v=1;v<=8;v++)if(an*v*v%ad===0&&a*v*v<=48)okx.push(v);if(okx.length<2)return null;
@@ -830,6 +843,14 @@ function eqPrismFig(H,a,h,t,task){const k=.5,sq=a*Math.sqrt(3)/2,sx=Math.min(250
   const off={A:[-14,-4],B:[-14,2],C:[6,-6],D:[-14,14],E:[-4,16],F:[6,14],P:[8,6]};
   for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
   return H.svg(body,'本文と同じ寸法の比で描いた三角柱の見取図。').replace('0 0 360 210','0 0 360 300');}
+ function cubeCutFig(H,a,p,q,r){const k=.5,sx=Math.min(250/(a+k*a*.8),230/(a+k*a*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const V={A:[0,0,a],B:[a,0,a],C:[a,a,a],D:[0,a,a],E:[0,0,0],F:[a,0,0],G:[a,a,0],H:[0,a,0],P:[p,0,a],Q:[0,q,a],R:[0,0,a-r]};let body='';
+  const seg=(u,v,dash)=>body+=H.line(at(V[u]),at(V[v]),dash);
+  [['A','B'],['B','C'],['C','D'],['D','A'],['A','E'],['B','F'],['C','G'],['E','F'],['F','G']].forEach(e=>seg(e[0],e[1]));[['E','H'],['H','G'],['D','H']].forEach(e=>seg(e[0],e[1],true));
+  seg('P','Q');seg('Q','R');seg('R','P');
+  const off={A:[-14,-4],B:[-2,-8],C:[6,-6],D:[-6,-8],E:[-14,14],F:[0,16],G:[8,14],H:[-16,4],P:[4,14],Q:[-4,-8],R:[-14,6]};
+  for(const [n,P] of Object.entries(V)){if(['P','Q','R'].includes(n)&&['B','D','E'].some(m=>V[m].every((c,i)=>Math.abs(c-P[i])<1e-9)))continue;const pt=at(P),o=off[n];body+=(['P','Q','R'].includes(n)?'<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="1.5" fill="#111"/>':'')+H.text(pt[0]+o[0],pt[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた立方体の見取図。').replace('0 0 360 210','0 0 360 300');}
  function graph2(H,points,lines,edges,curves){const vals=Object.values(points);vals.push([0,0]);const xs=vals.map(p=>p[0]),ys=vals.map(p=>p[1]);const dx=Math.max(...xs)-Math.min(...xs)||1,dy=Math.max(...ys)-Math.min(...ys)||1;
   const lx=Math.min(...xs)-.3*dx,hx=Math.max(...xs)+.3*dx,ly=Math.min(...ys)-.3*dy,hy=Math.max(...ys)+.3*dy;const sx=260/(hx-lx),sy=220/(hy-ly),at=p=>[180+(p[0]-(lx+hx)/2)*sx,150-(p[1]-(ly+hy)/2)*sy];let body='';
   body+=H.line(at([lx,0]),at([hx,0]))+H.line(at([0,ly]),at([0,hy]));const X=at([hx,0]),Y=at([0,hy]);body+=H.text(X[0]+8,X[1]+7,'x')+H.text(Y[0]+8,Y[1],'y');
