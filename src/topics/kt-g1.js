@@ -217,7 +217,8 @@ function median(a){const s=a.slice().sort((x,y)=>x-y),n=s.length;return n%2?s[(n
 const nice=v=>Number.isInteger(v)?String(v):String(Math.round(v*100)/100);
 function histFig(cls,freq,o={}){const f=new Fig();const bw=7,hu=o.hu||3;const n=freq.length;const mx=Math.max(...freq);
  const top=Math.ceil(mx/2)*2;for(let y=0;y<=top;y+=2){f.seg(V(0,-y*hu),V(n*bw,-y*hu),{w:0.15,col:'#999',nob:1});f.text(V(-1.5,-y*hu),String(y),{size:2.8,anchor:'end'})}
- freq.forEach((v,i)=>{if(v)f.poly([V(i*bw,0),V(i*bw,-v*hu),V((i+1)*bw,-v*hu),V((i+1)*bw,0)],{w:0.4,fill:'#e8e8e8'})});
+ freq.forEach((v,i)=>{if(v&&!(o.hide||[]).includes(i))f.poly([V(i*bw,0),V(i*bw,-v*hu),V((i+1)*bw,-v*hu),V((i+1)*bw,0)],{w:0.4,fill:'#e8e8e8'})});
+ if(o.hide){const a=Math.min(...o.hide),b=Math.max(...o.hide)+1;f.poly([V(a*bw,0),V(a*bw,-top*hu),V(b*bw,-top*hu),V(b*bw,0)],{w:0.3,dash:'1.2,1',fill:'#fff'});f.text(V((a+b)*bw/2,-top*hu/2),'？',{size:4})}
  f.seg(V(0,0),V(n*bw+2,0),{w:0.4});f.seg(V(0,0),V(0,-top*hu-2),{w:0.4});
  for(let i=0;i<=n;i++)f.text(V(i*bw,3),String(cls[0]+cls[1]*i),{size:2.7});f.text(V(n*bw+2,6.5),o.unit||'',{size:2.8,anchor:'end'});f.text(V(-1,-top*hu-4.5),'(人)',{size:2.8});
  f.pts.push(V(-6,-top*hu-6),V(n*bw+4,8));return f.svg()}

@@ -42,6 +42,7 @@
   'xt-prob-dice-remove-cards':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const S=21-a-(b===a?0:b);if(m.kind==='odd'?S%2===1:m.kind==='mult3'?S%3===0:S>=m.k)y++}return [y,36]},
   'xt-prob-octagon-two':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const r=(a+b)%8;if(m.kind==='same'?r===0:m.kind==='long'?r===4:(r===1||r===7))y++}return [y,36]},
   'xt-prob-dice-flip':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const down=[1,2,3,4,5,6].filter(k=>(a%k===0)!==(b%k===0));if(m.kind==='card'?down.includes(m.k):down.length===m.k)y++}return [y,36]},
+  'xt-prob-pentagon-coins':m=>{let y=0;const N=2**m.n;for(let t=0;t<N;t++){let p=0;for(let i=0;i<m.n;i++)p+=(t>>i&1)?m.a:m.b;const r=p%5;if(m.kind==='v'?r===m.k:m.kind==='home'?r===0:m.kind==='diag'?(r===2||r===3):(r===1||r===4))y++}return [y,N]},
   'xt-prob-dice-dist':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const q=a*a+b*b;if(m.lt?q<m.r*m.r:q<=m.r*m.r)y++}return [y,36]},
   'xt-prob-coin-line':m=>{let y=0;const N=2**m.n;for(let s=0;s<N;s++){let p=0;for(let i=0;i<m.n;i++)p+=(s>>i&1)?m.up:-m.down;if(m.kind==='eq'?p===m.k:m.kind==='pos'?p>0:p<0)y++}return [y,N]},
   'xt-prob-dice-eq':m=>{let y=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(EQOK(m,a,b))y++;return [y,36]},
@@ -372,6 +373,14 @@
    else{const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(down(a,b).length===k)bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、'))}
     why='a、b の両方の約数になっているカードは2回裏返されて表向きにもどるので、裏向きになるのは a、b のどちらか一方だけの約数になっているカードである。'+'たとえば a = 4、b = 6 のとき、4の約数は1、2、4、6の約数は1、2、3、6なので、裏向きは 3、4、6 の3枚になる。このように調べると、裏向きがちょうど'+k+'枚になるのは、'+per.join('、')+' の'+y+'通り。';}
    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-pentagon-coins',label:'硬貨の表裏で正五角形の頂点を進むコマ',method:'表の回数ごとに進む数の合計を求め、5でわった余りで止まる頂点を決める。',year:2023,file:'math_mondai',gen(H){
+   const n=H.R(3,4),a=H.R(1,3);let b=H.R(1,3);if(a===b)return null;const kind=pick2(H,['v','v','home','diag','side']);const V5='ABCDE';const m={n,a,b,kind};if(kind==='v')m.k=H.R(1,4);
+   const [y,N]=COUNT['xt-prob-pentagon-coins'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const rows=[];for(let h=n;h>=0;h--){const tot=h*a+(n-h)*b;let c=1;for(let i=0;i<h;i++)c=c*(n-i)/(i+1);rows.push('表'+h+'回・裏'+(n-h)+'回（'+c+'通り）：'+tot+'進んで頂点'+V5[tot%5])}
+   const cond=kind==='v'?'コマが頂点'+V5[m.k]+'にある':kind==='home'?'コマが頂点Aにある':kind==='diag'?'コマがある頂点と頂点Aを結ぶ線分が、正五角形の対角線になる':'コマがある頂点と頂点Aを結ぶ線分が、正五角形の辺になる';
+   const note=kind==='diag'?'頂点Aと結んで対角線になるのは頂点C、Dなので、':kind==='side'?'頂点Aと結んで辺になるのは頂点B、Eなので、':'';
+   return {model:m,questionHtml:'正五角形ABCDEの頂点Aにコマを置く。1枚の硬貨を投げて、表が出たらコマを A→B→C→D→E→A→… の向きに頂点を '+a+' つ、裏が出たら同じ向きに頂点を '+b+' つ進める。硬貨を続けて'+n+'回投げたあと、'+cond+'確率を求めよ。ただし、硬貨の表と裏の出方は同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'硬貨の表と裏の出方は全部で 2<sup>'+n+'</sup> = '+N+'（通り）。5つ進むと頂点Aにもどるので、進んだ数を5でわった余りで止まる頂点が決まる。'+rows.join('、')+'。'+note+'条件に合うのは'+y+'通り。よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
