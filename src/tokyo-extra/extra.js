@@ -115,6 +115,7 @@
   'xt-data-box-atleast':m=>{const N=m.N,h=Math.floor(N/2),s0=N-h+1;const L=Math.floor(h/2)+1;const P=h%2?s0+(h-1)/2:s0+h/2;const Qp=h%2?s0+(h-1)/2:s0+h/2-1;return m.kind==='ge'?N-P+1:Qp-L+1},
   'xt-data-relfreq-estimate':m=>Math.round(m.c[m.c.length-1]*m.N/m.n[m.n.length-1]),
   'xt-data-box-statements':m=>{const T=XT_BOXST;const tr=m.st.map(([k,x])=>T[k].f(m.g[x],m.g[1-x]));if(tr.filter(Boolean).length!==1)return 'NG';return 'アイウエ'[tr.indexOf(true)]},
+  'xt-data-base-diff':m=>{const sm=m.d.reduce((a,b)=>a+b,0);if(m.mode==='mean')return m.base+sm/m.d.length;return m.base+m.d.length*(m.mean-m.base)-(sm-m.d[m.hide])},
   'xt-data-cumrel':m=>{const N=m.c.reduce((a,b)=>a+b,0);let t=0;for(let i=0;i<=m.k;i++)t+=m.c[i];return Math.round(t/N*1000)/1000},
   'xt-data-iqr-unknown':m=>{const s=m.v.slice().sort((p,q)=>p-q).concat([1e9]),n=s.length;const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(n/2);const lo=s.slice(0,h),hi=s.slice(n-h);if(m.mode==='med')return md(s);return md(hi)-md(lo)},
   'xt-data-hidden-freq':m=>{const cm=k=>m.lo+m.w*k+m.w/2;let K=0,KS=0;m.c.forEach((v,k)=>{if(k!==m.i&&k!==m.j){K+=v;KS+=v*cm(k)}});const r1=m.N-K,r2=m.N*m.M-KS;const b=(r2-cm(m.i)*r1)/(cm(m.j)-cm(m.i)),a=r1-b;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>0))return 'NG';return 'ア '+a+'、イ '+b},
@@ -628,6 +629,24 @@
     const ex=pk.map(([k,xx],i)=>{const a=g[xx],b=g[1-xx];return L[i]+'：'+XT_BOXST[k].w(a,b,nm[xx],nm[1-xx])+' なので、'+(XT_BOXST[k].f(a,b)?'正しい':'正しくない')}).join('。<br>')+'。<br>答え '+x;
     return {model:m,questionHtml:'下の表は、'+ctx+'について、最小値、四分位数、最大値をまとめたものである。この表からわかることとして正しいものを、次のア〜エのうちから1つ選び、記号で答えよ。'+tbl+sts,answer:{value:x,text:x},explanationHtml:ex}}
    return null}},
+  {id:'xt-data-base-diff',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'基準の値との差で表したデータと平均値',method:'基準の値との差の平均を求め、基準の値にたす。わからない値は、差の合計がいくつになればよいかを考えて求める。',year:2023,file:'math_mondai',gen(H){
+   const C=[['8人の生徒の身長','cm',150,165,'基準の身長との差（cm）'],['ある店の8日間の来店者数','人',90,140,'基準の人数との差（人）'],['8人の生徒が1分間にとんだ縄とびの回数','回',80,120,'基準の回数との差（回）'],['8人の生徒の数学の小テストの得点','点',60,75,'基準の得点との差（点）']][H.R(0,3)];
+   const [ctx,u,lo,hi,rl]=C;const base=H.R(lo,hi);const mode=H.R(0,1)?'mean':'hide';
+   const d=[];for(let i=0;i<8;i++)d.push(H.R(-9,9));if(mode==='mean'){const r0=((d.reduce((a,b)=>a+b,0)%8)+8)%8;d[7]-=r0;if(d[7]<-9)d[7]+=8}if(new Set(d).size<6||d.every(v=>v>=0)||d.every(v=>v<=0))return null;
+   const sm=d.reduce((a,b)=>a+b,0);const hide=H.R(0,7);
+   if(mode==='mean'&&(sm%8!==0||sm===0))return null;
+   const mdiff=H.R(-4,4);const mean=base+mdiff;
+   const m={mode,d,base,hide,mean};const x=SOLVE['xt-data-base-diff'](m);
+   if(mode==='hide'){const dx=x-base;if(dx<-12||dx>12||dx===d[hide])return null;d[hide]=dx}
+   const names='ABCDEFGH'.split('');const sg=v=>v>0?'+'+v:v<0?'−'+(-v):'0';
+   const shown=d.map((v,i)=>mode==='hide'&&i===hide?'　':sg(v));
+   const tbl='<table><tr><th>'+(ctx.includes('来店')?'日':'生徒')+'</th>'+names.map(t=>'<td>'+t+'</td>').join('')+'</tr><tr><th>'+rl+'</th>'+shown.map(t=>'<td>'+t+'</td>').join('')+'</tr></table>';
+   const who=ctx.includes('来店')?names[hide]+'の日':'生徒'+names[hide];
+   const q='次の表は、'+ctx+'を調べ、'+base+u+'を基準にして、基準の値との差を表したものである。基準の値より大きいときは正の数、小さいときは負の数で表している。'+tbl+(mode==='mean'?'8'+(ctx.includes('来店')?'日間':'人')+'の'+ctx.replace(/^8人の生徒の|^8人の生徒が|^ある店の8日間の/,'')+'の平均値は何'+u+'か。':who+'の差は、表に書かれていない。8'+(ctx.includes('来店')?'日間':'人')+'の'+ctx.replace(/^8人の生徒の|^8人の生徒が|^ある店の8日間の/,'')+'の平均値が '+mean+u+' であるとき、'+who+'の値は何'+u+'か。');
+   const sumOther=d.reduce((a,b,i)=>i===hide?a:a+b,0);
+   const ex=mode==='mean'?'基準の値との差の合計は '+d.map((v,i)=>i===0?(v<0?'−'+(-v):String(v)):(v<0?' − '+(-v):' + '+v)).join('')+' = '+sg(sm).replace('+','')+'。差の平均は '+sg(sm).replace('+','')+' ÷ 8 = '+sg(sm/8).replace('+','')+' なので、平均値は '+base+(sm>0?' + '+sm/8:' − '+(-sm/8))+' = '+x
+     :'平均値 '+mean+u+' は、基準の値'+(mdiff>0?'より '+mdiff+u+'大きい':mdiff<0?'より '+(-mdiff)+u+'小さい':'と等しい')+'ので、差の平均は '+sg(mdiff).replace('+','')+'、差の合計は '+sg(mdiff).replace('+','')+' × 8 = '+sg(8*mdiff).replace('+','')+' になる。'+who+'以外の7つの差の合計は '+sg(sumOther).replace('+','')+' なので、'+who+'の差は '+sg(8*mdiff).replace('+','')+(sumOther<0?' − ('+sg(sumOther)+')':' − '+sumOther)+' = '+sg(d[hide]).replace('+','')+'。よって '+base+(d[hide]>=0?' + '+d[hide]:' − '+(-d[hide]))+' = '+x;
+   return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}},
   {id:'xt-data-combined-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値',method:'平均値 × 人数 で合計を出し、合計どうしを使って全体（または一方）の平均値を求める。',year:2022,file:'02_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室で借りた本の冊数','冊'],['50m走の記録','秒'],['1日の家庭学習の時間','分'],['小テストの得点','点']]);
    const mode=H.R(0,1)?'whole':'part';const tenth=u==='秒'||u==='冊';const sc=tenth?10:1,lo=u==='秒'?75:u==='冊'?10:u==='分'?30:50,hi=u==='秒'?95:u==='冊'?60:u==='分'?120:90;
