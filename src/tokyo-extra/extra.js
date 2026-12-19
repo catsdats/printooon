@@ -1269,8 +1269,39 @@
     const rows=A.map((v,k)=>'<tr><td>'+(lo+w*k)+'以上 '+(lo+w*(k+1))+'未満</td><td>'+v+'</td><td>'+B[k]+'</td></tr>').join('');
     const q='次の表は、ある中学校の1組'+nA+'人と2組'+nB+'人の'+what+'を調べ、度数分布表にまとめたものである。1組と2組を合わせた'+(nA+nB)+'人の記録の最頻値を求めよ。<table><tr><th>階級（'+u+'）</th><th>1組（人）</th><th>2組（人）</th></tr>'+rows+'<tr><td>計</td><td>'+nA+'</td><td>'+nB+'</td></tr></table>';
     const ex='階級ごとに1組と2組の度数をたすと、小さい階級から順に '+C.join('人、')+'人になる。度数がもっとも多いのは '+(lo+w*ic)+u+'以上'+(lo+w*ic+w)+u+'未満の階級（'+C[ic]+'人）で、1組だけ、2組だけの最頻値の階級とはちがう。最頻値はこの階級の階級値なので ('+(lo+w*ic)+' + '+(lo+w*ic+w)+') ÷ 2 = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}return null}},
+  {id:'xt-prob-bag-three',label:'袋から3個の玉を同時に取り出す',method:'玉に番号をつけて区別し、3個の組を書き出して全部の数を求めてから、条件に合う組を色ごとに数える。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const r=H.R(2,4),w=H.R(2,3);if(r+w>6)continue;const kind=['two-red','at-least-white','same'][H.R(0,2)];const m={r,w,kind};const [y,n]=COUNT['xt-prob-bag-three'](m),v=fr(y,n);if(y===0||y===n)continue;if(kind==='same'&&w<3)continue;
+    const C2=x=>x*(x-1)/2,C3=x=>x*(x-1)*(x-2)/6,N=r+w;
+    const cond={'two-red':'赤玉がちょうど2個である','at-least-white':'白玉が少なくとも1個ふくまれる','same':'3個とも同じ色である'}[kind];
+    const body={'two-red':'赤玉2個の選び方が'+C2(r)+'通り、白玉1個の選び方が'+w+'通りなので '+C2(r)+' × '+w+' = '+y+'（通り）',
+     'at-least-white':'白玉が1個もふくまれない（3個とも赤玉の）取り出し方は'+C3(r)+'通りなので、白玉が少なくとも1個ふくまれるのは '+n+' − '+C3(r)+' = '+y+'（通り）',
+     'same':'3個とも赤玉が'+C3(r)+'通り、3個とも白玉が'+C3(w)+'通りで、合わせて'+y+'通り'}[kind];
+    const q='袋の中に、赤玉が'+r+'個、白玉が'+w+'個、合わせて'+N+'個の玉が入っている。この袋から同時に3個の玉を取り出すとき、取り出した3個のうち'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。';
+    const ex='赤玉を R1〜R'+r+'、白玉を W1〜W'+w+' と区別すると、'+N+'個から3個を取り出す取り出し方は全部で'+n+'通り。このうち、'+body+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-octagon-triangle',label:'正八角形の頂点から3点を選んでできる三角形',method:'3点の選び方を全部数えてから、直径になる2点をふくむかどうか、頂点から等しい距離にある2点かどうかで分けて数える。',year:2024,file:'math_mondai',gen(H){
+   const kind=['right','iso','rightiso'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-octagon-triangle'](m),v=fr(y,n);
+   const cond={right:'直角三角形になる',iso:'二等辺三角形になる',rightiso:'直角二等辺三角形になる'}[kind];
+   const body={right:'正八角形の8つの頂点は1つの円周上にあり、直径の両端になる2点をふくむとき、半円の弧に対する円周角が90°になるので直角三角形になる。直径は4本あり、残りの1点の選び方は6通りなので 4 × 6 = '+y+'（通り）',
+    iso:'二等辺三角形の頂角になる頂点を1つ決めると、その頂点から左右に同じ数だけ進んだ2点の組が3通りある。頂角になる頂点は8通りなので 8 × 3 = '+y+'（通り）。正三角形はできないので、重なりはない',
+    rightiso:'直径の両端の2点と、その直径からもっともはなれた頂点を選ぶと直角二等辺三角形になる。直径は4本あり、それぞれに2通りずつあるので 4 × 2 = '+y+'（通り）'}[kind];
+   const q='正八角形ABCDEFGHの8つの頂点から、くじで3つの頂点を選び、その3点を頂点とする三角形をつくる。このとき、'+cond+'確率を求めよ。ただし、どの3つの頂点が選ばれることも同様に確からしいものとする。';
+   const ex='8つの頂点から3つを選ぶ選び方は、全部で '+n+' 通り。このうち、'+body+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-above-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'平均値より大きい記録の人数',method:'すべての値の合計を人数でわって平均値を求め、平均値より大きい値を数える。',year:2023,file:'math_mondai',gen(H){
+   const [what,u]=pick2(H,[['1か月に読んだ本の冊数','冊'],['小テストの得点','点'],['1週間に運動した日数','日'],['ハンドボール投げの記録','m']]);
+   for(let t=0;t<500;t++){const N=[8,9,10][H.R(0,2)];const lo=u==='日'?0:u==='冊'?0:u==='点'?2:10,hi=u==='日'?7:u==='冊'?12:u==='点'?10:30;const v=Array.from({length:N},()=>H.R(lo,hi));const S=v.reduce((a,b)=>a+b,0);if(S%N)continue;const M=S/N;
+    const m={v};const x=SOLVE['xt-data-above-mean'](m);if(x<2||x>N-2)continue;if(v.includes(M)===false&&H.R(0,1))continue;
+    const q='次のデータは、ある'+N+'人の'+what+'を調べたものである。'+v.join('、')+'（'+u+'）　記録が平均値より大きい人は何人か求めよ。';
+    const big=v.filter(z=>z>M);
+    const ex='合計は '+v.join(' + ')+' = '+S+' なので、平均値は '+S+' ÷ '+N+' = '+M+'（'+u+'）。'+M+u+'より大きい値は '+big.join('、')+' で、平均値以下の人が'+(N-x)+'人いるので、平均値より大きい人は '+N+' − '+(N-x)+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-bag-three']=m=>{const B=[...Array(m.r).fill('R'),...Array(m.w).fill('W')];let y=0,n=0;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)for(let k=j+1;k<B.length;k++){n++;const s=[B[i],B[j],B[k]];const R=s.filter(z=>z==='R').length;if(m.kind==='two-red'?R===2:m.kind==='at-least-white'?R<3:(R===3||R===0))y++}return [y,n]};
+ COUNT['xt-prob-octagon-triangle']=m=>{let y=0,n=0;const P=k=>[Math.cos(k*Math.PI/4),Math.sin(k*Math.PI/4)];const d2=(a,b)=>{const p=P(a),q=P(b);return Math.round(((p[0]-q[0])**2+(p[1]-q[1])**2)*1e6)};
+  for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)for(let c=b+1;c<8;c++){n++;const s=[d2(a,b),d2(b,c),d2(a,c)].sort((x,z)=>x-z);const right=Math.abs(s[0]+s[1]-s[2])<10,iso=s[0]===s[1]||s[1]===s[2];if(m.kind==='right'?right:m.kind==='iso'?iso:right&&iso)y++}return [y,n]};
+ SOLVE['xt-data-above-mean']=m=>{const S=m.v.reduce((a,b)=>a+b,0),M=S/m.v.length;return m.v.filter(z=>z>M).length};
  const SOLIDV={cube:{desc:'立方体ABCD－EFGHがある。',v:'ABCDEFGH'.split(''),e:['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'],P:{A:[0,0,1],B:[1,0,1],C:[1,1,1],D:[0,1,1],E:[0,0,0],F:[1,0,0],G:[1,1,0],H:[0,1,0]}},
   pyramid:{desc:'底面が正方形ABCDで、頂点がOの正四角すいO－ABCDがある。',v:'OABCD'.split(''),e:['OA','OB','OC','OD','AB','BC','CD','DA']},
   prism:{desc:'底面が三角形ABCと三角形DEFの三角柱ABC－DEFがある。',v:'ABCDEF'.split(''),e:['AB','BC','CA','DE','EF','FD','AD','BE','CF']}};
