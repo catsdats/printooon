@@ -1197,8 +1197,31 @@
    const kind=['same','adj','gap'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-weekdays'](m),v=fr(y,n);const D=['月','火','水','木','金'];
    const cond=kind==='same'?'2人が同じ曜日を選ぶ':kind==='adj'?'2人が選んだ曜日がとなり合う（月と火のように1日ちがい）':'2人が選んだ曜日の間が2日以上あく（月と木のように3日以上ちがう）';
    const ex='2人の選び方は 5 × 5 = 25（通り）。'+(kind==='same'?'同じ曜日になるのは、月月、火火、水水、木木、金金 の5通り。':kind==='adj'?'となり合うのは、（月, 火）（火, 水）（水, 木）（木, 金）の4組で、AさんとBさんを入れかえた場合もあるので 4 × 2 = 8（通り）。':'3日以上ちがうのは、（月, 木）（月, 金）（火, 金）の3組で、入れかえた場合もあるので 3 × 2 = 6（通り）。')+'よって確率は '+y+'/25'+(v[1]===25?'':' = '+ft(v))+'。';
-   return {model:m,questionHtml:'AさんとBさんが、月曜日から金曜日までの5日間のうち、図書館に行く日をそれぞれ1日ずつくじで選ぶ。'+cond+'確率を求めよ。ただし、それぞれがどの曜日を選ぶことも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}}
+   return {model:m,questionHtml:'AさんとBさんが、月曜日から金曜日までの5日間のうち、図書館に行く日をそれぞれ1日ずつくじで選ぶ。'+cond+'確率を求めよ。ただし、それぞれがどの曜日を選ぶことも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-stairs-coin',label:'硬貨の表裏で階段を上る',method:'硬貨を投げる回数ごとに、表と裏の出方を樹形図で書き出し、上った段数の合計を調べる。',year:2025,file:'math_mondai',gen(H){
+   const n=H.R(3,4),u=[[2,1],[3,1],[2,0]][H.R(0,2)],k0=H.R(0,1);const tot=[];for(let b=0;b<2**n;b++){let s=0;for(let i=0;i<n;i++)s+=(b>>i&1)?u[0]:u[1];tot.push(s)}const vals=[...new Set(tot)].sort((a,b)=>a-b);const k=vals[1+H.R(0,Math.max(0,vals.length-3))];const kind=['eq','ge'][k0];const m={n,u,k,kind};const [y,N]=COUNT['xt-prob-stairs-coin'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const rule='表が出たら'+u[0]+'段上り、裏が出たら'+(u[1]?u[1]+'段上る':'その場にとどまる');
+   const cond=kind==='eq'?'ちょうど'+k+'段目にいる':k+'段目以上にいる';
+   const byH=[];for(let h=0;h<=n;h++){const st=h*u[0]+(n-h)*u[1];let c=1;for(let i=0;i<h;i++)c=c*(n-i)/(i+1);byH.push([h,st,c])}
+   const ok=st=>kind==='eq'?st===k:st>=k;const used=byH.filter(x=>ok(x[1]));
+   const ex='表と裏の出方は全部で 2 の'+n+'乗 = '+N+'（通り）。表が出た回数で上った段数が決まり、'+byH.map(x=>'表'+x[0]+'回なら'+x[1]+'段（'+x[2]+'通り）').join('、')+'。'+cond.replace('いる','いるの')+'は、'+used.map(x=>'表'+x[0]+'回の'+x[2]+'通り').join('と')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'階段の0段目にいるAさんが、硬貨を1回投げるごとに、'+rule+'。硬貨を'+n+'回投げたあとに、Aさんが'+cond+'確率を求めよ。ただし、硬貨の表と裏が出ることは同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-count-from-correction',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1人の記録を直したときの平均値の変化から人数を求める',method:'1人の記録が何点ふえたかで、合計がふえた点数がわかる。平均値の変化 × 人数 = 合計の変化 を使う。',year:2025,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const n=[20,24,25,30,32,35,40][H.R(0,6)],dm=[0.2,0.25,0.3,0.4,0.5][H.R(0,4)],D=Math.round(n*dm*100)/100;if(!Number.isInteger(D)||D<4||D>30)continue;const a=H.R(10,60-D);const b=a+D;const m={a,b,dm};const x=SOLVE['xt-data-count-from-correction'](m);if(x!==n)continue;
+    const q='あるクラスで小テストを行い、全員の得点の平均値を求めた。その後、1人の得点を'+a+'点と記録していたのはまちがいで、正しくは'+b+'点であることがわかった。正しい得点で計算し直すと、平均値は'+dm+'点高くなった。このクラスの人数を求めよ。';
+    const ex='1人の得点が '+b+' − '+a+' = '+D+'（点）ふえたので、合計点は'+D+'点ふえた。平均値は 合計点 ÷ 人数 なので、平均値の変化 × 人数 = 合計の変化。人数を n 人とすると '+dm+' × n = '+D+'。よって n = '+D+' ÷ '+dm+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}},
+  {id:'xt-data-quartile-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表で第1四分位数・第3四分位数がふくまれる階級',method:'データを中央値で前半と後半に分け、それぞれの中央値の位置を累積度数でさがす。',year:2025,file:'math_mondai',gen(H){
+   const [what,u,w]=[['通学時間','分',10],['1週間の読書時間','分',30],['ハンドボール投げの記録','m',5]][H.R(0,2)];const N=[20,24,28,32,36][H.R(0,4)],which=['q1','q3'][H.R(0,1)];
+   let c=null;for(let t=0;t<400&&!c;t++){const x=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);x[r<12?0:r<35?1:r<62?2:r<85?3:4]++}if(x.every(v=>v>0)&&SOLVE['xt-data-quartile-class']({c:x,w,u,which})!=='NG')c=x}if(!c)return null;
+   const m={c,w,u,which};const ans=SOLVE['xt-data-quartile-class'](m);const acc=[];c.reduce((a,b,i)=>(acc[i]=a+b),0);const h=N/2,p1=which==='q1'?h/2:h+h/2;
+   const rows=c.map((v,i)=>'<tr><td>'+(i*w)+'以上 '+((i+1)*w)+'未満</td><td>'+v+'</td></tr>').join('');const nm=which==='q1'?'第1四分位数':'第3四分位数';
+   return {model:m,questionHtml:'次の表は、ある中学校の'+N+'人の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>'+nm+'がふくまれる階級を答えよ。',
+    answer:{value:ans,text:ans},explanationHtml:N+'人を小さい順に並べると、中央値で前半'+h+'人と後半'+h+'人に分かれる。'+nm+'は'+(which==='q1'?'前半':'後半')+h+'人の中央値なので、小さい方から'+p1+'番目と'+(p1+1)+'番目の値の平均。累積度数は '+acc.join('、')+' なので、どちらも同じ階級に入る。答え '+ans}}}
  ];
+ COUNT['xt-prob-stairs-coin']=m=>{let y=0,N=0;for(let b=0;b<2**m.n;b++){N++;let s=0;for(let i=0;i<m.n;i++)s+=(b>>i&1)?m.u[0]:m.u[1];if(m.kind==='eq'?s===m.k:s>=m.k)y++}return [y,N]};
+ SOLVE['xt-data-count-from-correction']=m=>Math.round((m.b-m.a)/m.dm);
+ SOLVE['xt-data-quartile-class']=m=>{const N=m.c.reduce((a,b)=>a+b,0);if(N%4)return 'NG';const h=N/2,p=m.which==='q1'?h/2:h+h/2;const cls=k=>{let a=0;for(let i=0;i<m.c.length;i++){a+=m.c[i];if(k<=a)return i}return -1};const i1=cls(p),i2=cls(p+1);if(i1!==i2)return 'NG';return (i1*m.w)+m.u+'以上'+((i1+1)*m.w)+m.u+'未満'};
  COUNT['xt-prob-two-sided-cards']=m=>{let y=0,n=0;const isP=s=>{if(s<2)return false;for(let d=2;d*d<=s;d++)if(s%d===0)return false;return true};for(const a of m.C[0])for(const b of m.C[1])for(const c of m.C[2]){n++;const s=a+b+c;if(m.kind==='even'?s%2===0:m.kind==='ge'?s>=m.k:isP(s))y++}return [y,n]};
  COUNT['xt-prob-cards-sum-of-two']=m=>{let y=0,n=0;for(let a=1;a<=m.nmax;a++)for(let b=a+1;b<=m.nmax;b++)for(let c=b+1;c<=m.nmax;c++){n++;const hit=a+b===c;if(m.kind==='sum'?hit:!hit)y++}return [y,n]};
  COUNT['xt-prob-weekdays']=m=>{let y=0,n=0;for(let a=0;a<5;a++)for(let b=0;b<5;b++){n++;const d=Math.abs(a-b);if(m.kind==='same'?d===0:m.kind==='adj'?d===1:d>=3)y++}return [y,n]};
