@@ -872,8 +872,28 @@
    const kind=['eq90','ge90','le60'][H.R(0,2)],bm=['p6','x2'][H.R(0,1)];const m={kind,bm};const [y,n]=COUNT['xt-prob-dice-clock'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond=kind==='eq90'?'∠AOB = 90°':kind==='ge90'?'∠AOB が 90° 以上':'∠AOB が 60° 以下';const Bt=bm==='p6'?'(b + 6) 時':'2b 時';
    return {model:m,questionHtml:'時計の文字盤の中心をOとする。大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。文字盤の a 時の目もりの位置を点A、'+Bt+'の目もりの位置を点Bとするとき、'+cond+'になる確率を求めよ。なお、∠AOB は 180° 以下の角とし、点Aと点Bが重なるときは条件に合わないものとする。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'となり合う時の目もりの間の角は 360° ÷ 12 = 30°。Aは a 時、Bは '+Bt+'の位置にあり、2点の間の目もりの数を k（6以下）とすると ∠AOB = 30° × k。'+(kind==='eq90'?'k = 3':kind==='ge90'?'k が 3 以上':'k が 1 以上 2 以下')+'になる組を、36通りの表で数えると'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}}
+    answer:{value:v,text:ft(v)},explanationHtml:'となり合う時の目もりの間の角は 360° ÷ 12 = 30°。Aは a 時、Bは '+Bt+'の位置にあり、2点の間の目もりの数を k（6以下）とすると ∠AOB = 30° × k。'+(kind==='eq90'?'k = 3':kind==='ge90'?'k が 3 以上':'k が 1 以上 2 以下')+'になる組を、36通りの表で数えると'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-quadrant',label:'さいころの目から決まる点がどの部分にあるか',method:'点の座標を (a − p, b − q) と表し、x 座標・y 座標の符号で場合を分けて36通りを数える。',year:2025,file:'math_mondai',gen(H){
+   const p=H.R(2,4),q=H.R(2,4),kind=['q1','q2or4','axis'][H.R(0,2)];const m={p,q,kind};const [y,n]=COUNT['xt-prob-dice-quadrant'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='q1'?'点Pの x 座標も y 座標も正の数になる':kind==='q2or4'?'点Pの x 座標と y 座標の符号が異なる（一方が正の数で、もう一方が負の数）':'点Pが x 軸上または y 軸上にある';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。座標が (a − '+p+', b − '+q+') である点をPとするとき、'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'x 座標 a − '+p+' は、a が '+p+' より大きいと正、'+p+' のとき0、小さいと負。y 座標 b − '+q+' も同じように b と '+q+' の大小で決まる。'+(kind==='q1'?'a ＞ '+p+'（'+(6-p)+'通り）かつ b ＞ '+q+'（'+(6-q)+'通り）なので '+(6-p)+' × '+(6-q)+' = '+y+'通り。':kind==='q2or4'?'(a ＞ '+p+' かつ b ＜ '+q+') が '+(6-p)+' × '+(q-1)+' = '+((6-p)*(q-1))+'通り、(a ＜ '+p+' かつ b ＞ '+q+') が '+(p-1)+' × '+(6-q)+' = '+((p-1)*(6-q))+'通りで、合わせて'+y+'通り。':'a = '+p+' のときが6通り、b = '+q+' のときが6通りで、両方が重なる1通りを除いて '+y+'通り。')+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-arith',label:'3つの数が等しい間かくで並ぶ確率',method:'3つの数を小さい順に並べ、真ん中の数が両はしの数の平均になる組を数える。',year:2024,file:'math_mondai',gen(H){
+   const c=H.R(1,6),kind=['arith','mid'][H.R(0,1)];const m={c,kind};const [y,n]=COUNT['xt-prob-dice-arith'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='arith'?'3つの数 a、b、'+c+' を小さい順に並べると、となり合う2つの数の差がどちらも同じ（0もふくむ）になる':c+' が3つの数 a、b、'+c+' の平均値に等しくなる';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。'+cond+'確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:(kind==='arith'?'3つの数が等しい間かくで並ぶのは、どれか1つが残りの2つの数の平均になるときである。':c+' が平均値になるのは、a + b + '+c+' = '+c+' × 3、つまり a + b = '+(2*c)+' のときである。')+'36通りを表で調べると、条件に合うのは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-board',label:'番号のついたマスとさいころの目',method:'マスの位置を行と列で表し、2つのマスの位置の関係ごとに36通りを数える。',year:2025,file:'math_mondai',gen(H){
+   const kind=['adj','col','diag'][H.R(0,2)],w=[3,2][H.R(0,1)];const m={kind,w};const [y,n]=COUNT['xt-prob-dice-board'](m),v=fr(y,n);if(y===0)return null;
+   const cond=kind==='adj'?'2つのマスが辺を共有してとなり合う':kind==='col'?'2つのマスが同じ列（縦にならぶ位置）にある':'2つのマスが頂点だけを共有する（ななめにとなり合う）';
+   const rows=w===3?'上の段に左から 1、2、3、下の段に左から 4、5、6':'上の段に左から 1、2、中の段に左から 3、4、下の段に左から 5、6';
+   const P=k=>[Math.floor((k-1)/w),(k-1)%w],pairs=[];for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++){const [r1,c1]=P(a),[r2,c2]=P(b),dr=Math.abs(r1-r2),dc=Math.abs(c1-c2);if(kind==='adj'?dr+dc===1:kind==='col'?dc===0:dr===1&&dc===1)pairs.push('{'+a+'、'+b+'}')}
+   return {model:m,questionHtml:'次のような、1から6までの番号を1つずつ書いた6つのマスがあり、'+rows+' が並んでいる。大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数と同じ番号のマスと、小さいさいころの出た目の数と同じ番号のマスを選ぶ。'+cond+'確率を求めよ。なお、2つのさいころの目が同じときは、条件に合わないものとする。'+DICE+'<div style="display:grid;width:'+(7*w)+'mm;grid-template-columns:repeat('+w+',7mm);border-left:1px solid #000;border-top:1px solid #000;margin-top:2mm">'+[1,2,3,4,5,6].map(k=>'<span style="border-right:1px solid #000;border-bottom:1px solid #000;height:7mm;line-height:7mm;text-align:center">'+k+'</span>').join('')+'</div>',
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は36通り。条件に合うマスの組は '+pairs.join('、')+' の'+pairs.length+'組で、大小の入れかえを考えて '+pairs.length+' × 2 = '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}}
  ];
+ COUNT['xt-prob-dice-quadrant']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const x=a-m.p,z=b-m.q;if(m.kind==='q1'?x>0&&z>0:m.kind==='q2or4'?x*z<0:x===0||z===0)y++}return [y,n]};
+ COUNT['xt-prob-dice-arith']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const t=[a,b,m.c].sort((x,z)=>x-z);if(m.kind==='arith'?t[1]-t[0]===t[2]-t[1]:a+b+m.c===3*m.c)y++}return [y,n]};
+ COUNT['xt-prob-dice-board']=m=>{let y=0,n=0;const w=m.w||3;const P=k=>[Math.floor((k-1)/w),(k-1)%w];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;if(a===b)continue;const [r1,c1]=P(a),[r2,c2]=P(b),dr=Math.abs(r1-r2),dc=Math.abs(c1-c2);if(m.kind==='adj'?dr+dc===1:m.kind==='col'?dc===0:dr===1&&dc===1)y++}return [y,n]};
  SOLVE['xt-data-iqr-max']=m=>{const s=m.vals.slice().sort((a,b)=>a-b);const q1=(s[1]+s[2])/2,q3=(s[6]+s[7])/2;let x=s[0]+m.k*(q3-q1);const all=[...s,x].sort((a,b)=>a-b);if(all[8]!==x)return NaN;const Q1=(all[1]+all[2])/2,Q3=(all[6]+all[7])/2;return Math.abs((all[8]-all[0])-m.k*(Q3-Q1))<1e-9?x:NaN};
  SOLVE['xt-data-max-min-mean']=m=>{const mx=m.n*m.mean-(m.n-1)*m.m2;return mx-m.R};
  COUNT['xt-prob-dice-clock']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const B=m.bm==='x2'?2*b:b+6;let d=Math.abs(B-a)%12;d=Math.min(d,12-d);if(d===0)continue;const ang=30*d;if(m.kind==='eq90'?ang===90:m.kind==='ge90'?ang>=90:ang<=60)y++}return [y,n]};
