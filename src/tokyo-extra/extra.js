@@ -950,8 +950,32 @@
     const m={n1,a,b,c:cc};if(SOLVE['xt-data-group-size'](m)!==x)continue;
     const q='ある中学校のA組とB組で同じテストを行った。A組'+n1+'人の得点の平均値は'+a+'点、B組の得点の平均値は'+b+'点で、A組とB組を合わせた全員の得点の平均値は'+cc+'点だった。B組の人数は何人か。';
     const ex='B組の人数を x 人とする。得点の合計について、'+a+' × '+n1+' + '+b+'x = '+cc+'('+n1+' + x)。'+(a*n1)+' + '+b+'x = '+(cc*n1)+' + '+cc+'x より、'+(b-cc>0?(b-cc)+'x = '+(cc*n1-a*n1):(cc-b)+'x = '+(a*n1-cc*n1))+'。よって x = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-circle-chord',label:'円周を等分する点から2点を選んでできる線分',method:'2点の選び方をすべて数え、2点の間にある弧が円周の何等分分かで線分の種類を調べる。',year:2025,file:'math_mondai',gen(H){
+   const n=[6,8,10,12][H.R(0,3)];const ks=['dia','ang'];if(n===6||n===12)ks.push('side');const kind=ks[H.R(0,ks.length-1)];const m={n,kind};const [y,N]=COUNT['xt-prob-circle-chord'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const cond=kind==='dia'?'2点を結ぶ線分が円の中心Oを通る':kind==='side'?'2点を結ぶ線分の長さが円の半径と等しくなる':'2点をそれぞれ中心Oと結んでできる角（180°以下の方）が 90° 以上になる';
+   const st=360/n;let ex='円周上の'+n+'個の点から2点を選ぶ選び方は全部で'+N+'通り。となり合う2点と中心Oを結んでできる角は 360° ÷ '+n+' = '+st+'° である。';
+   if(kind==='dia')ex+='線分が中心Oを通るのは、2点の間の角が180°になる、向かい合う2点を選ぶときで、'+y+'通り。';
+   else if(kind==='side')ex+='線分の長さが半径と等しいのは、2点と中心Oでできる三角形が正三角形になる、つまり2点の間の角が60°になるときで、'+y+'通り。';
+   else {const gs=[];for(let g=1;g<=n/2;g++)if(st*g>=90)gs.push(g);ex+='角が90°以上になるのは、2点の間が '+gs.map(g=>st*g+'°').join('、')+' のときで、'+gs.map(g=>g===n/2?n/2:n).join(' + ')+' = '+y+'（通り）。'}
+   ex+='よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'円Oの円周を'+n+'等分する'+n+'個の点がある。この'+n+'個の点から同時に2点を選ぶとき、'+cond+'確率を求めよ。ただし、どの2点が選ばれることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-coin-bag',label:'硬貨の表裏で袋を決めて玉を取り出す',method:'2つの袋の玉の数が同じなので、硬貨の表裏と玉の取り出し方を組にして、すべて同様に確からしいとして数える。',year:2024,file:'math_mondai',gen(H){
+   const k=H.R(3,4),r1=H.R(0,k),r2=H.R(0,k);if(r1===r2)return null;const kind=['red','white'][H.R(0,1)];const m={k,r1,r2,kind};const [y,n]=COUNT['xt-prob-coin-bag'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const bag=r=>(r?'赤玉'+r+'個':'')+(r&&k-r?'と':'')+(k-r?'白玉'+(k-r)+'個':'');
+   const col=kind==='red'?'赤玉':'白玉';const a=kind==='red'?r1:k-r1,b=kind==='red'?r2:k-r2;
+   return {model:m,questionHtml:'袋Aには'+bag(r1)+'、袋Bには'+bag(r2)+'が入っている。硬貨を1枚投げ、表が出たら袋Aから、裏が出たら袋Bから玉を1個取り出す。取り出した玉が'+col+'である確率を求めよ。ただし、硬貨の表と裏の出方、どの玉が取り出されることも、それぞれ同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'袋A、袋Bの玉はどちらも'+k+'個なので、玉を1個ずつ区別すると、硬貨の表裏と玉の取り出し方の組は 2 × '+k+' = '+n+'（通り）で、どれも同様に確からしい。'+col+'が出るのは、表で袋Aの'+col+'が出る'+a+'通りと、裏で袋Bの'+col+'が出る'+b+'通りの、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-gloves',label:'左右の手ぶくろを2つ取り出す',method:'手ぶくろを1つずつ区別して2つの選び方を書き出し、左右や組がそろうかを調べる。',year:2025,file:'math_mondai',gen(H){
+   const p=H.R(2,3),kind=['pair','lr','same'][H.R(0,2)];const m={p,kind};const [y,n]=COUNT['xt-prob-gloves'](m),v=fr(y,n);
+   const names=['赤','青','白'].slice(0,p);const all=[];names.forEach(c=>{all.push(c+'の左');all.push(c+'の右')});
+   const cond=kind==='pair'?'取り出した2つが同じ色の左右1組になる':kind==='lr'?'左手用と右手用が1つずつになる':'2つとも左手用、または2つとも右手用になる';
+   const ex='手ぶくろを '+all.join('、')+' と区別すると、2つの取り出し方は全部で'+n+'通り。'+(kind==='pair'?'同じ色の左右1組になるのは、'+names.map(c=>c+'の左と'+c+'の右').join('、')+' の'+y+'通り。':kind==='lr'?'左手用'+p+'つから1つ、右手用'+p+'つから1つ選ぶので、'+p+' × '+p+' = '+y+'（通り）。':'左手用どうし、右手用どうしの組は、それぞれ'+(y/2)+'通りずつで、合わせて'+y+'通り。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:names.join('、')+'の'+p+'色の手ぶくろが、それぞれ左手用と右手用1つずつ、合わせて'+(2*p)+'つ箱に入っている。この箱から同時に2つの手ぶくろを取り出すとき、'+cond+'確率を求めよ。ただし、どの手ぶくろが取り出されることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}}
  ];
+ COUNT['xt-prob-circle-chord']=m=>{const n=m.n;let y=0,N=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){N++;const g=Math.min(j-i,n-j+i),ang=360*g/n;if(m.kind==='dia'?ang===180:m.kind==='side'?ang===60:ang>=90)y++}return [y,N]};
+ COUNT['xt-prob-coin-bag']=m=>{let y=0,n=0;for(const s of ['A','B']){const r=s==='A'?m.r1:m.r2;for(let b=0;b<m.k;b++){n++;const red=b<r;if(m.kind==='red'?red:!red)y++}}return [y,n]};
+ COUNT['xt-prob-gloves']=m=>{const it=[];for(let c=0;c<m.p;c++){it.push([c,'L']);it.push([c,'R'])}let y=0,n=0;for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){n++;const a=it[i],b=it[j];if(m.kind==='pair'?(a[0]===b[0]&&a[1]!==b[1]):m.kind==='lr'?a[1]!==b[1]:a[1]===b[1])y++}return [y,n]};
  COUNT['xt-prob-color-die']=m=>{const f=[];for(let i=0;i<m.a;i++)f.push('r');for(let i=0;i<m.b;i++)f.push('b');for(let i=0;i<m.c;i++)f.push('w');let y=0,n=0;for(const p of f)for(const q of f){n++;if(m.kind==='same'?p===q:m.kind==='red'?(p==='r'||q==='r'):p!==q)y++}return [y,n]};
  COUNT['xt-prob-signed-cards']=m=>{const c=m.c;let y=0,n=0;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){n++;const p=c[i]*c[j],s=c[i]+c[j];if(m.kind==='neg'?p<0:m.kind==='pos'?p>0:m.kind==='sumpos'?s>0:s===0)y++}return [y,n]};
  SOLVE['xt-data-group-size']=m=>{for(let x=1;x<=200;x++)if(m.a*m.n1+m.b*x===m.c*(m.n1+x))return x;return null};
