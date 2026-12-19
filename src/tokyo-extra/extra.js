@@ -995,8 +995,30 @@
     let ex;if(kind==='mean'){ex='得点の合計は '+c.map((x,i)=>i+' × '+x).join(' + ')+' = '+S+'（点）。平均値は '+S+' ÷ '+N+' = '+f(x)}
     else{const lo=Math.floor((N+1)/2),hi=Math.ceil((N+1)/2);const at=r=>{let acc=0;for(let i=0;i<6;i++){acc+=c[i];if(acc>=r)return i}};const cum=[];let acc=0;c.forEach((v,i)=>{acc+=v;cum.push(i+'点まで'+acc+'人')});
      ex='得点の低い方から人数を数えると、'+cum.join('、')+'。'+(lo===hi?N+'人の中央値は低い方から'+lo+'番目の得点なので、中央値は '+at(lo)+'点。よって中央値 = '+f(x):N+'人の中央値は低い方から'+lo+'番目と'+hi+'番目の得点の平均で、'+lo+'番目は'+at(lo)+'点、'+hi+'番目は'+at(hi)+'点なので、('+at(lo)+' + '+at(hi)+') ÷ 2 = '+f(x))}
-    return {model:m,questionHtml:q,answer:{value:x,text:f(x)+'点'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:f(x)+'点'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-round-table',label:'円形のテーブルの席をくじで決める',method:'Aさんの席を1つ決めると、Bさんは残りの席のどれにも同じように座るので、条件にあう席の数を数える。',year:2025,file:'math_mondai',gen(H){
+   const n=[4,5,6,8][H.R(0,3)],ks=['adj','notadj'];if(n%2===0)ks.push('opp');const kind=ks[H.R(0,ks.length-1)];const m={n,kind};const [y,N]=COUNT['xt-prob-round-table'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const names='ABCDEFGH'.slice(0,n).split('').join('、');
+   const cond=kind==='adj'?'AさんとBさんがとなり合って座る':kind==='notadj'?'AさんとBさんがとなり合わずに座る':'AさんとBさんが向かい合って座る';
+   const ex='Aさんがどの席に座っても、Bさんは残りの'+(n-1)+'席のどれかに同じように座る。'+(kind==='opp'?'Aさんと向かい合う席は1席なので、確率は 1/'+(n-1):kind==='adj'?'Aさんのとなりの席は両どなりの2席なので、確率は 2/'+(n-1):'Aさんのとなりでない席は '+(n-1)+' − 2 = '+(n-3)+'（席）なので、確率は '+(n-3)+'/'+(n-1))+(v[1]===n-1?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:names+'の'+n+'人が、円形のテーブルのまわりに等しい間かくで並んだ'+n+'つの席に、くじで1人ずつ座る。'+cond+'確率を求めよ。ただし、どの座り方も同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-coins-match',label:'2人が硬貨を投げて表の枚数をくらべる',method:'2人の硬貨の表裏の出方をすべて組み合わせ、表の枚数を比べて数える。',year:2024,file:'math_mondai',gen(H){
+   const [a,b]=[[2,2],[3,2],[2,1],[3,3]][H.R(0,3)],kind=['win','draw'][H.R(0,1)];const m={a,b,kind};const [y,n]=COUNT['xt-prob-coins-match'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const C=k=>[[1],[1,1],[1,2,1],[1,3,3,1]][k];const ca=C(a),cb=C(b);
+   const row=(k,c)=>c.map((x,i)=>'表'+i+'枚：'+x+'通り').join('、');
+   let ex='Aさんの'+a+'枚の表裏の出方は'+(2**a)+'通り（'+row(a,ca)+'）、Bさんの'+b+'枚の出方は'+(2**b)+'通り（'+row(b,cb)+'）で、組み合わせは全部で '+(2**a)+' × '+(2**b)+' = '+n+'（通り）。';
+   const parts=[];for(let i=0;i<=a;i++)for(let j=0;j<=b;j++){if(kind==='win'?i>j:i===j)parts.push(ca[i]+' × '+cb[j])}
+   ex+=(kind==='win'?'Aさんの表の枚数がBさんより多い':'表の枚数が同じになる')+'のは、'+parts.join(' + ')+' = '+y+'（通り）。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'Aさんは硬貨を'+a+'枚、Bさんは硬貨を'+b+'枚、それぞれ同時に投げる。'+(kind==='win'?'Aさんの硬貨の表が出た枚数が、Bさんの硬貨の表が出た枚数より多くなる':'2人の硬貨の表が出た枚数が等しくなる')+'確率を求めよ。ただし、どの硬貨も表と裏の出方は同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-three-groups',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'3つの組を合わせた平均値',method:'それぞれの組の合計（平均値 × 人数）を求めて加え、全体の人数でわる。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<500;t++){const ns=[H.R(25,35),H.R(25,35),H.R(25,35)],ms=[H.R(50,80),H.R(50,80),H.R(50,80)];const N=ns[0]+ns[1]+ns[2],S=ns[0]*ms[0]+ns[1]*ms[1]+ns[2]*ms[2];if((S*10)%N)continue;const m={ns,ms};const x=SOLVE['xt-data-three-groups'](m);
+    const q='ある中学校の3年生は1組から3組まであり、数学のテストの得点の平均値は、1組（'+ns[0]+'人）が'+ms[0]+'点、2組（'+ns[1]+'人）が'+ms[1]+'点、3組（'+ns[2]+'人）が'+ms[2]+'点だった。3年生全員の得点の平均値を求めよ。';
+    const ex='それぞれの組の得点の合計は、'+ms.map((v,i)=>v+' × '+ns[i]+' = '+v*ns[i]).join('、')+'（点）。3年生全員の合計は '+ms.map((v,i)=>v*ns[i]).join(' + ')+' = '+S+'（点）、人数は '+ns.join(' + ')+' = '+N+'（人）なので、平均値は '+S+' ÷ '+N+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-round-table']=m=>{const n=m.n;let y=0,N=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(a===b)continue;N++;const g=Math.min((a-b+n)%n,(b-a+n)%n);if(m.kind==='adj'?g===1:m.kind==='notadj'?g!==1:2*g===n)y++}return [y,N]};
+ COUNT['xt-prob-coins-match']=m=>{let y=0,n=0;const bits=x=>x.toString(2).split('').filter(c=>c==='1').length;for(let p=0;p<2**m.a;p++)for(let q=0;q<2**m.b;q++){n++;const i=bits(p),j=bits(q);if(m.kind==='win'?i>j:i===j)y++}return [y,n]};
+ SOLVE['xt-data-three-groups']=m=>{const N=m.ns.reduce((a,b)=>a+b,0);return Math.round(m.ns.reduce((a,x,i)=>a+x*m.ms[i],0)*10/N)/10};
  COUNT['xt-prob-ball-color-num']=m=>{const b=m.b;let y=0,n=0;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){n++;const p=b[i],q=b[j];if(m.kind==='both'?(p[0]!==q[0]&&p[1]!==q[1]):m.kind==='color'?p[0]===q[0]:p[1]===q[1])y++}return [y,n]};
  COUNT['xt-prob-dice-reroll']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const again=m.rule==='even'?a%2===0:a<=3;const s=again?a+b:a;if(s>=m.k)y++}return [y,n]};
  SOLVE['xt-data-score-table']=m=>{const c=m.c,N=c.reduce((a,b)=>a+b,0);if(m.kind==='mean')return c.reduce((a,x,i)=>a+x*i,0)/N;const v=[];c.forEach((x,i)=>{for(let k=0;k<x;k++)v.push(i)});return N%2?v[(N-1)/2]:(v[N/2-1]+v[N/2])/2};
