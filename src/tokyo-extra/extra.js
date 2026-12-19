@@ -1056,8 +1056,29 @@
     const m={n1,n2,a,b};const x=SOLVE['xt-data-group-percent'](m);
     const q='ある中学校で、運動部に入っているかを調べた。2年生'+n1+'人では'+a+'%、3年生'+n2+'人では'+b+'%の生徒が運動部に入っていた。2年生と3年生を合わせると、運動部に入っている生徒は全体の何%か。';
     const ex='運動部に入っている生徒は、2年生では '+n1+' × '+a+'/100 = '+c1+'（人）、3年生では '+n2+' × '+b+'/100 = '+c2+'（人）。合わせて '+(c1+c2)+'人で、全体は '+(n1+n2)+'人なので、'+(c1+c2)+' ÷ '+(n1+n2)+' × 100 = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'%'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'%'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-domino',label:'2つの数が書かれた札を1枚取り出す',method:'札をすべて書き出して全部で何枚あるかを数え、条件にあう札を数える。',year:2025,file:'math_mondai',gen(H){
+   const mx=H.R(3,4),kind=['same','sum','diff'][H.R(0,2)];const k=kind==='sum'?H.R(2,mx+1):kind==='diff'?H.R(1,2):0;const m={mx,kind,k};const [y,n]=COUNT['xt-prob-domino'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const all=[];for(let a=0;a<=mx;a++)for(let b=a;b<=mx;b++)all.push([a,b]);const ok=all.filter(p=>kind==='same'?p[0]===p[1]:kind==='sum'?p[0]+p[1]===k:p[1]-p[0]===k);
+   const cond=kind==='same'?'取り出した札の2つの数が同じである':kind==='sum'?'取り出した札の2つの数の和が'+k+'になる':'取り出した札の2つの数の差が'+k+'になる';
+   const nm=p=>'['+p[0]+'、'+p[1]+']';
+   return {model:m,questionHtml:'0から'+mx+'までの整数から、同じ数を2回選んでもよいものとして2つの数を選び、その2つの数を1枚の札に書く。数の組み合わせがちがう札をすべて1枚ずつつくり、袋に入れた（たとえば、[0、1] と [1、0] は同じ札とする）。この袋から札を1枚取り出すとき、'+cond+'確率を求めよ。ただし、どの札が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'札は '+all.map(nm).join('、')+' の'+n+'枚。このうち'+cond.replace('取り出した札の','')+'のは '+ok.map(nm).join('、')+' の'+y+'枚。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-guess-answers',label:'選択問題にあてずっぽうで答える',method:'それぞれの問題の答え方を組み合わせて全体の数を出し、正解の数ごとに数える。',year:2024,file:'math_mondai',gen(H){
+   const c=H.R(3,4),q=H.R(2,3),kind=['atleast1','exact1','all'][H.R(0,2)];const m={c,q,kind};const [y,n]=COUNT['xt-prob-guess-answers'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='atleast1'?'少なくとも1問は正解する':kind==='exact1'?'ちょうど1問だけ正解する':q+'問とも正解する';
+   const wrong=(c-1)**q;
+   const ex='1問ごとに答え方が'+c+'通りあるので、'+q+'問の答え方は全部で '+Array(q).fill(c).join(' × ')+' = '+n+'（通り）。'+(kind==='atleast1'?'1問も正解しないのは、どの問題も正解以外の'+(c-1)+'通りから選ぶときで '+Array(q).fill(c-1).join(' × ')+' = '+wrong+'（通り）。少なくとも1問正解するのは '+n+' − '+wrong+' = '+y+'（通り）。':kind==='exact1'?'正解する1問の選び方が'+q+'通りで、残りの'+(q-1)+'問はそれぞれ正解以外の'+(c-1)+'通りなので、'+q+' × '+Array(q-1).fill(c-1).join(' × ')+' = '+y+'（通り）。':q+'問とも正解する答え方は1通り。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'ア〜'+'アイウエ'[c-1]+'の'+c+'つの選択肢から正しいものを1つ選ぶ問題が'+q+'問ある。どの問題も正解は1つずつである。それぞれの問題で選択肢を1つずつでたらめに選んで答えるとき、'+cond+'確率を求めよ。ただし、どの選択肢を選ぶことも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-color-grid',label:'硬貨の表裏で4つのますに色をぬる',method:'4つのますの色のぬり方を表と裏の出方としてすべて数え、条件にあうぬり方を数える。',year:2025,file:'math_mondai',gen(H){
+   const kind=['proper','allsame','two','top'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-color-grid'](m),v=fr(y,n);
+   const cond=kind==='proper'?'辺で接しているますどうしが、すべてちがう色になる':kind==='allsame'?'4つのますがすべて同じ色になる':kind==='two'?'赤と青のますが2つずつになる':'上の段の2つのますが同じ色になる';
+   const ex='4つのますのそれぞれについて赤か青の2通りがあるので、ぬり方は全部で 2 × 2 × 2 × 2 = 16（通り）。'+(kind==='proper'?'辺で接しているますがすべてちがう色になるのは、左上と右下が同じ色、右上と左下がもう一方の色になるときで、2通り。':kind==='allsame'?'すべて赤、すべて青の2通り。':kind==='two'?'赤にする2つのますの選び方は、左上と右上、左上と左下、左上と右下、右上と左下、右上と右下、左下と右下の6通り。':'上の段の2つのますが同じ色になるのは、上の段が「赤赤」「青青」の2通りで、そのそれぞれについて下の段のぬり方が4通りあるので、2 × 4 = 8（通り）。')+'よって確率は '+y+'/16'+(v[1]===16?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'正方形を縦と横にそれぞれ2等分して、4つの小さな正方形のます（左上、右上、左下、右下）に分けた。それぞれのますについて硬貨を1枚ずつ投げ、表が出たら赤、裏が出たら青でぬる。'+cond+'確率を求めよ。ただし、硬貨の表と裏の出方は同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}}
  ];
+ COUNT['xt-prob-domino']=m=>{let y=0,n=0;for(let a=0;a<=m.mx;a++)for(let b=a;b<=m.mx;b++){n++;if(m.kind==='same'?a===b:m.kind==='sum'?a+b===m.k:b-a===m.k)y++}return [y,n]};
+ COUNT['xt-prob-guess-answers']=m=>{let y=0,n=0;const tot=m.c**m.q;for(let x=0;x<tot;x++){n++;let r=0,t=x;for(let i=0;i<m.q;i++){if(t%m.c===0)r++;t=Math.floor(t/m.c)}if(m.kind==='atleast1'?r>=1:m.kind==='exact1'?r===1:r===m.q)y++}return [y,n]};
+ COUNT['xt-prob-color-grid']=m=>{let y=0,n=0;for(let x=0;x<16;x++){n++;const c=[0,1,2,3].map(i=>x>>i&1);/* 0 左上,1 右上,2 左下,3 右下 */const adj=[[0,1],[0,2],[1,3],[2,3]];const red=c.filter(v=>v).length;if(m.kind==='proper'?adj.every(([a,b])=>c[a]!==c[b]):m.kind==='allsame'?(red===0||red===4):m.kind==='two'?red===2:c[0]===c[1])y++}return [y,n]};
  COUNT['xt-prob-coin-streak']=m=>{let y=0,N=0;for(let b=0;b<2**m.n;b++){N++;let s='';for(let i=m.n-1;i>=0;i--)s+=(b>>i&1)?'H':'T';if(m.kind==='run2'?s.includes('HH'):m.kind==='norun'?!s.includes('HH'):!s.includes('HH')&&!s.includes('TT'))y++}return [y,N]};
  COUNT['xt-prob-points-triangle']=m=>{const P=m.shape==='sq'?[[0,0],[2,0],[2,2],[0,2],[1,1]]:[...[0,1,2,3,4,5].map(i=>[Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3)]),[0,0]];const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,eq=(a,b)=>Math.abs(a-b)<1e-9;let y=0,N=0;
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)for(let k=j+1;k<P.length;k++){N++;const a=P[i],b=P[j],c=P[k];const ar=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;if(m.kind==='tri'){if(ar>1e-9)y++;continue}if(ar<1e-9)continue;const s=[d2(a,b),d2(b,c),d2(c,a)].sort((x,z)=>x-z);
