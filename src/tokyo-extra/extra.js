@@ -910,8 +910,28 @@
    const [y,n]=COUNT['xt-prob-sticks-triangle'](m),v=fr(y,n);if(y===0||y===n)return null;
    const ok=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const [a,b,d]=[c[i],c[j],c[k]];if(kind==='tri'?a+b>d:a*a+b*b===d*d)ok.push('{'+a+'、'+b+'、'+d+'}')}
    return {model:m,questionHtml:'長さが '+c.join('cm、')+'cm の5本の棒が箱に入っている。この箱から同時に3本の棒を取り出すとき、取り出した3本の棒で'+(kind==='tri'?'三角形をつくることができる':'直角三角形をつくることができる')+'確率を求めよ。ただし、どの棒が取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'3本の取り出し方は10通り。'+(kind==='tri'?'三角形ができるのは、いちばん長い棒が残りの2本の長さの和より短いときで、':'直角三角形ができるのは、いちばん長い棒の長さの2乗が残りの2本の長さの2乗の和に等しいときで、')+ok.join('、')+' の'+y+'通り。よって確率は '+y+'/10'+(v[1]===10?'':' = '+ft(v))+'。'}}}
+    answer:{value:v,text:ft(v)},explanationHtml:'3本の取り出し方は10通り。'+(kind==='tri'?'三角形ができるのは、いちばん長い棒が残りの2本の長さの和より短いときで、':'直角三角形ができるのは、いちばん長い棒の長さの2乗が残りの2本の長さの2乗の和に等しいときで、')+ok.join('、')+' の'+y+'通り。よって確率は '+y+'/10'+(v[1]===10?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-bracket',label:'くじで決めるトーナメントの組み合わせ',method:'自分の位置を1つ決め、残りの人がどの位置に入るかを数える（同じ1回戦の相手の位置は1つだけ）。',year:2025,file:'math_mondai',gen(H){
+   const n=[4,6,8][H.R(0,2)],kind=['meet','notmeet'][H.R(0,1)];if(n===6&&kind==='notmeet')return null;const m={n,kind};const [y,N]=COUNT['xt-prob-bracket'](m),v=fr(y,N);
+   const names='ABCDEFGH'.slice(0,n).split('').join('、');const pairs=n/2;
+   return {model:m,questionHtml:names+' の'+n+'人が、1回戦は2人ずつの'+pairs+'試合を行うトーナメントで試合をする。1回戦の組み合わせは、'+n+'人がくじで'+n+'つの位置（1番から'+n+'番）に入って決め、1番と2番、3番と4番、…が1回戦で対戦する。AさんとBさんが1回戦で'+(kind==='meet'?'対戦する':'対戦しない')+'確率を求めよ。ただし、どの入り方も同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'Aさんがどの位置に入っても、残りの'+(n-1)+'つの位置のうち、Aさんと1回戦で対戦する位置は1つだけである。Bさんはこの'+(n-1)+'つの位置のどれにも同じように入るので、対戦する確率は 1/'+(n-1)+(kind==='meet'?'':'、対戦しない確率は 1 − 1/'+(n-1)+' = '+ft(v))+'。'+(kind==='meet'?'よって確率は '+ft(v)+'。':'')}}},
+  {id:'xt-prob-dice-line-pass',label:'さいころの目を係数とする直線が点を通る',method:'直線の式に点の座標を代入して a と b の関係式をつくり、36通りから当てはまる組を数える。',year:2024,file:'math_mondai',gen(H){
+   const px=H.R(1,3),py=H.R(px+2,4*px+6),form=['ab','ba'][H.R(0,1)];const m={px,py,form};const [y,n]=COUNT['xt-prob-dice-line-pass'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const eq=form==='ab'?'y = ax + b':'y = bx − a';const rel=form==='ab'?py+' = '+(px===1?'':px)+'a + b':py+' = '+(px===1?'':px)+'b − a';
+   const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){if(form==='ab'?px*a+b===py:px*b-a===py)hits.push('('+a+', '+b+')')}
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。直線 '+eq+' が点 ('+px+', '+py+') を通る確率を求めよ。'+DICE,
+    answer:{value:v,text:ft(v)},explanationHtml:'点 ('+px+', '+py+') を通るので、'+eq+' に x = '+px+'、y = '+py+' を代入して '+rel+'。これを満たす (a, b) は '+hits.join('、')+' の'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-coins-draw',label:'袋の中の硬貨を2枚取り出したときの金額',method:'硬貨を1枚ずつ区別して、2枚の取り出し方をすべて書き出し、合計金額を調べる。',year:2025,file:'math_mondai',gen(H){
+   const sets=[[100,100,50,10],[100,50,50,10],[500,100,100,50],[100,50,10,10],[50,50,10,5],[100,100,10,10,50]];const c=sets[H.R(0,sets.length-1)];const sums=[];for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)sums.push(c[i]+c[j]);
+   const cand=[...new Set(sums)].sort((a,b)=>a-b);const k=cand[H.R(1,cand.length-1)];const kind=['ge','eq'][H.R(0,1)];const m={c,k,kind};const [y,n]=COUNT['xt-prob-coins-draw'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cnt={};c.forEach(x=>cnt[x]=(cnt[x]||0)+1);const desc=Object.keys(cnt).sort((a,b)=>b-a).map(x=>x+'円硬貨が'+cnt[x]+'枚').join('、');
+   return {model:m,questionHtml:'袋の中に、'+desc+'の、合わせて'+c.length+'枚の硬貨が入っている。この袋から同時に2枚の硬貨を取り出すとき、取り出した2枚の金額の合計が '+k+'円'+(kind==='ge'?'以上':'')+'になる確率を求めよ。ただし、どの硬貨が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'同じ金額の硬貨も区別して考えると、2枚の取り出し方は'+n+'通り。それぞれの合計金額は '+sums.join('、')+'（円）で、'+k+'円'+(kind==='ge'?'以上':'')+'になるのは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}}
  ];
+ COUNT['xt-prob-bracket']=m=>{const n=m.n;let y=0,N=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(a===b)continue;N++;const meet=Math.floor(a/2)===Math.floor(b/2);if(m.kind==='meet'?meet:!meet)y++}return [y,N]};
+ COUNT['xt-prob-dice-line-pass']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;if(m.form==='ab'?m.px*a+b===m.py:m.px*b-a===m.py)y++}return [y,n]};
+ COUNT['xt-prob-coins-draw']=m=>{let y=0,n=0;const c=m.c;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){n++;const s=c[i]+c[j];if(m.kind==='ge'?s>=m.k:s===m.k)y++}return [y,n]};
  SOLVE['xt-data-sample-total']=m=>{const mean=m.v.reduce((a,b)=>a+b,0)/m.v.length;return mean*m.N/m.k};
  SOLVE['xt-data-ge-percent']=m=>{const N=m.c.reduce((a,b)=>a+b,0);return m.c.slice(m.k).reduce((a,b)=>a+b,0)*100/N};
  COUNT['xt-prob-sticks-triangle']=m=>{let y=0,n=0;const c=m.c.slice().sort((a,b)=>a-b);for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){n++;if(m.kind==='tri'?c[i]+c[j]>c[k]:c[i]*c[i]+c[j]*c[j]===c[k]*c[k])y++}return [y,n]};
