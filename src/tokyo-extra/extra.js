@@ -1242,8 +1242,42 @@
     const cond=r===0?'大きい方の数を小さい方の数でわったとき、わり切れる':'大きい方の数を小さい方の数でわったときの余りが'+r+'になる';
     const q=lo+'、'+Array.from({length:cnt-1},(_,i)=>lo+1+i).join('、')+' の数が1つずつ書かれた'+cnt+'枚のカードが入った袋がある。この袋から同時に2枚のカードを取り出すとき、取り出した2枚のカードに書かれた数のうち、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。';
     const ex=cnt+'枚から2枚を取り出す取り出し方は、全部で '+cnt+' × '+(cnt-1)+' ÷ 2 = '+n+'（通り）。このうち、'+cond.replace(/(わり切れる|になる)$/,'$1のは')+'、'+P.join('、')+'の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
-    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-solid-vertices',label:'立体の2つの頂点を選んで結ぶ線分',method:'2つの頂点の選び方を全部数えてから、結んだ線分が辺になる組、面の対角線になる組などに分けて数える。',year:2024,file:'math_mondai',gen(H){
+   const sol=['cube','pyramid','prism'][H.R(0,2)];const kinds=sol==='cube'?['edge','face','space']:['edge','notedge'];const kind=kinds[H.R(0,kinds.length-1)];const m={sol,kind};const [y,n]=COUNT['xt-prob-solid-vertices'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const S=SOLIDV[sol];const V=S.v.length,E=S.e.length;
+   const cond={edge:'結んだ線分が、この立体の辺になる',notedge:'結んだ線分が、この立体の辺にならない',face:'結んだ線分が、立方体の面の対角線になる',space:'結んだ線分が、立方体のどの面の上にもない'}[kind];
+   const body={edge:'このうち辺になるのは、辺の数と同じ'+E+'通り',notedge:'このうち辺になるのは'+E+'通りなので、辺にならないのは '+n+' − '+E+' = '+y+'（通り）',
+    face:'このうち、面の対角線は1つの面に2本ずつあり、面は6つあるので 2 × 6 = '+y+'（通り）',space:'このうち、辺が12通り、面の対角線が 2 × 6 = 12（通り）なので、どの面の上にもない線分は '+n+' − 12 − 12 = '+y+'（通り）'}[kind];
+   const q=S.desc+'この立体の'+V+'個の頂点から、くじで2つの頂点を選び、その2つの頂点を結ぶ。このとき、'+cond+'確率を求めよ。ただし、どの2つの頂点が選ばれることも同様に確からしいものとする。';
+   const ex='2つの頂点の選び方は、全部で '+V+' × '+(V-1)+' ÷ 2 = '+n+'（通り）。'+body+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-number-multiples',label:'番号のカードを1枚ひいたときの倍数',method:'aの倍数、bの倍数の個数をそれぞれ数え、両方の倍数（最小公倍数の倍数）を2回数えないように考える。',year:2023,file:'math_mondai',gen(H){
+   const [a,b]=[[2,3],[3,4],[3,5],[2,5],[4,6],[4,5]][H.R(0,5)],N=[20,24,30,36,40][H.R(0,4)],kind=['or','neither','only'][H.R(0,2)];const m={N,a,b,kind};const [y,n]=COUNT['xt-prob-number-multiples'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const L=a*b/((x,z)=>{while(z){[x,z]=[z,x%z]}return x})(a,b);const na=Math.floor(N/a),nb=Math.floor(N/b),nl=Math.floor(N/L),or=na+nb-nl;
+   const cond={or:a+'の倍数または'+b+'の倍数である',neither:a+'の倍数でも'+b+'の倍数でもない',only:a+'の倍数であるが、'+b+'の倍数ではない'}[kind];
+   const body={or:a+'の倍数または'+b+'の倍数であるのは '+na+' + '+nb+' − '+nl+' = '+y+'（枚）',neither:a+'の倍数または'+b+'の倍数であるのは '+na+' + '+nb+' − '+nl+' = '+or+'（枚）なので、どちらの倍数でもないのは '+N+' − '+or+' = '+y+'（枚）',only:a+'の倍数のうち、'+b+'の倍数でもあるものを除いて '+na+' − '+nl+' = '+y+'（枚）'}[kind];
+   const q='1から'+N+'までの整数が1つずつ書かれた'+N+'枚のカードがある。このカードをよくきって1枚をひくとき、ひいたカードに書かれた数が'+cond+'確率を求めよ。ただし、どのカードをひくことも同様に確からしいものとする。';
+   const ex='1から'+N+'までの整数のうち、'+a+'の倍数は'+na+'個、'+b+'の倍数は'+nb+'個、'+a+'と'+b+'の両方の倍数（'+L+'の倍数）は'+nl+'個。'+body+'。よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-merge-mode',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組の度数分布表を合わせたときの最頻値',method:'階級ごとに2つの組の度数を合計して全体の度数分布表をつくり、度数がもっとも多い階級の階級値を答える。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,w,lo]=pick2(H,[['通学時間','分',10,0],['1日の家庭学習の時間','分',20,0],['ハンドボール投げの記録','m',5,10],['1週間の読書時間','分',30,0]]);
+   const top=a=>{const M=Math.max(...a);return a.filter(x=>x===M).length===1?a.indexOf(M):-1};
+   for(let t=0;t<800;t++){const A=Array.from({length:5},()=>H.R(0,9)),B=Array.from({length:5},()=>H.R(0,9));const nA=A.reduce((s,x)=>s+x,0),nB=B.reduce((s,x)=>s+x,0);if(nA<18||nA>32||nB<18||nB>32)continue;
+    const C=A.map((x,k)=>x+B[k]);const ia=top(A),ib=top(B),ic=top(C);if(ia<0||ib<0||ic<0||ic===ia||ic===ib)continue;
+    const m={A,B,w,lo};const x=SOLVE['xt-data-merge-mode'](m);if(x!==lo+w*ic+w/2)continue;
+    const rows=A.map((v,k)=>'<tr><td>'+(lo+w*k)+'以上 '+(lo+w*(k+1))+'未満</td><td>'+v+'</td><td>'+B[k]+'</td></tr>').join('');
+    const q='次の表は、ある中学校の1組'+nA+'人と2組'+nB+'人の'+what+'を調べ、度数分布表にまとめたものである。1組と2組を合わせた'+(nA+nB)+'人の記録の最頻値を求めよ。<table><tr><th>階級（'+u+'）</th><th>1組（人）</th><th>2組（人）</th></tr>'+rows+'<tr><td>計</td><td>'+nA+'</td><td>'+nB+'</td></tr></table>';
+    const ex='階級ごとに1組と2組の度数をたすと、小さい階級から順に '+C.join('人、')+'人になる。度数がもっとも多いのは '+(lo+w*ic)+u+'以上'+(lo+w*ic+w)+u+'未満の階級（'+C[ic]+'人）で、1組だけ、2組だけの最頻値の階級とはちがう。最頻値はこの階級の階級値なので ('+(lo+w*ic)+' + '+(lo+w*ic+w)+') ÷ 2 = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}return null}}
  ];
+ const SOLIDV={cube:{desc:'立方体ABCD－EFGHがある。',v:'ABCDEFGH'.split(''),e:['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'],P:{A:[0,0,1],B:[1,0,1],C:[1,1,1],D:[0,1,1],E:[0,0,0],F:[1,0,0],G:[1,1,0],H:[0,1,0]}},
+  pyramid:{desc:'底面が正方形ABCDで、頂点がOの正四角すいO－ABCDがある。',v:'OABCD'.split(''),e:['OA','OB','OC','OD','AB','BC','CD','DA']},
+  prism:{desc:'底面が三角形ABCと三角形DEFの三角柱ABC－DEFがある。',v:'ABCDEF'.split(''),e:['AB','BC','CA','DE','EF','FD','AD','BE','CF']}};
+ COUNT['xt-prob-solid-vertices']=m=>{const S=SOLIDV[m.sol];const isE=(p,q)=>S.e.includes(p+q)||S.e.includes(q+p);let y=0,n=0;for(let i=0;i<S.v.length;i++)for(let j=i+1;j<S.v.length;j++){n++;const p=S.v[i],q=S.v[j];let ok;
+  if(m.kind==='edge')ok=isE(p,q);else if(m.kind==='notedge')ok=!isE(p,q);else{const a=S.P[p],b=S.P[q];const d=a.reduce((s,x,k)=>s+(x-b[k])**2,0);ok=m.kind==='face'?d===2:d===3}if(ok)y++}return [y,n]};
+ COUNT['xt-prob-number-multiples']=m=>{let y=0,n=0;for(let k=1;k<=m.N;k++){n++;const A=k%m.a===0,B=k%m.b===0;if(m.kind==='or'?A||B:m.kind==='neither'?!A&&!B:A&&!B)y++}return [y,n]};
+ SOLVE['xt-data-merge-mode']=m=>{const C=m.A.map((x,k)=>x+m.B[k]);const M=Math.max(...C);if(C.filter(x=>x===M).length!==1)return NaN;const i=C.indexOf(M);return m.lo+m.w*i+m.w/2};
  const OKCD=(m,a,b)=>m.kind==='sum'?a+b===m.k:m.kind==='div'?a%b===0:(a*b)%m.k===0;
  COUNT['xt-prob-card-and-die']=m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=1;b<=6;b++){n++;if(OKCD(m,a,b))y++}return [y,n]};
  COUNT['xt-prob-grid-two-cells']=m=>{const C=[];for(let i=0;i<m.r;i++)for(let j=0;j<m.c;j++)C.push([i,j]);let y=0,n=0;for(let p=0;p<C.length;p++)for(let q=p+1;q<C.length;q++){n++;const di=Math.abs(C[p][0]-C[q][0]),dj=Math.abs(C[p][1]-C[q][1]);const side=di+dj===1,touch=di<=1&&dj<=1,line=di===0||dj===0;if(m.kind==='side'?side:m.kind==='line'?line:m.kind==='touch'?touch:!touch)y++}return [y,n]};
