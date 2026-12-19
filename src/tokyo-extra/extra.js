@@ -1107,8 +1107,28 @@
    for(let t=0;t<500;t++){const n=[8,10][H.R(0,1)],v=[];for(let i=0;i<n;i++)v.push(H.R(12,48));const s=v.slice().sort((a,b)=>a-b);if(new Set(s).size<n)continue;const lo=s[n/2-1],hi=s[n/2];if(hi-lo<2||(lo+hi)%2)continue;const m={v};const x=SOLVE['xt-data-median-keep'](m);
     const q='次のデータは、あるクラスで50点満点の小テストを受けた生徒'+n+'人の得点である。<br>'+v.join('、')+'（点）<br>このテストの日に欠席した1人が後日同じテストを受け、その得点を加えた'+(n+1)+'人のデータで中央値を求めたところ、'+n+'人のときの中央値と同じになった。後日受けた生徒の得点を求めよ。';
     const ex=n+'人の得点を小さい順に並べると、'+s.join('、')+'。中央値は'+(n/2)+'番目と'+(n/2+1)+'番目の平均で、('+lo+' + '+hi+') ÷ 2 = '+x+'（点）。'+(n+1)+'人になると、中央値は小さい方から'+(n/2+1)+'番目の値になる。加えた得点が'+lo+'点以下なら中央値は'+lo+'点、'+hi+'点以上なら'+hi+'点になり、どちらも'+x+'点ではない。'+lo+'点より大きく'+hi+'点より小さいときは、加えた得点そのものが中央値になる。よって、後日受けた生徒の得点は ('+lo+' + '+hi+') ÷ 2 = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-dice-unit-fractions',label:'さいころの目を分母とする2つの分数の和',method:'a の値ごとに、1/a + 1/b が条件に合う b を調べて数える。a が大きいほど 1/a は小さくなることを使う。',year:2025,file:'math_mondai',gen(H){
+   const kind=['eqhalf','gt1','lehalf','int'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-dice-unit-fractions'](m),v=fr(y,n);
+   const cond=kind==='eqhalf'?'1/2 になる':kind==='gt1'?'1 より大きくなる':kind==='int'?'整数になる':'1/2 以下になる';
+   const ok=(a,b)=>kind==='eqhalf'?2*(a+b)===a*b:kind==='gt1'?a+b>a*b:kind==='int'?(a+b)%(a*b)===0:2*(a+b)<=a*b;
+   const parts=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)parts.push('a = '+a+' のとき b = '+bs.join('、')+'（'+bs.length+'通り）')}
+   const ex='1/a + 1/b = (a + b)/ab なので、a、b の組ごとに比べる。'+(kind==='eqhalf'?'1/a + 1/b = 1/2 は、2(a + b) = ab と同じこと。':kind==='gt1'?'1/a + 1/b ＞ 1 は、a + b ＞ ab と同じこと。':kind==='int'?'1/a + 1/b が整数になるのは、a + b が ab で割り切れるとき。':'1/a + 1/b ≦ 1/2 は、2(a + b) ≦ ab と同じこと。')+'条件に合うのは、'+parts.join('、')+'。合わせて'+y+'通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。1/a + 1/b の値が'+cond+'確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-dice-three-order',label:'さいころを3回投げたときの目の並び方',method:'目の出方は 6 × 6 × 6 = 216 通り。条件に合う目の組み合わせを選んでから、その並べ方が何通りあるかを考える。',year:2024,file:'math_mondai',gen(H){
+   const kind=['inc','diff','two','nondec'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-dice-three-order'](m),v=fr(y,n);
+   const cond=kind==='inc'?'a ＜ b ＜ c となる':kind==='diff'?'a、b、c がすべて異なる数になる':kind==='two'?'a、b、c のうち、ちょうど2つだけが同じ数になる':'a ≦ b ≦ c となる';
+   const ex='目の出方は全部で 6 × 6 × 6 = 216（通り）。'+(kind==='inc'?'1から6までの数から異なる3つの数を選ぶ選び方は 6 × 5 × 4 ÷ (3 × 2 × 1) = 20（通り）で、選んだ3つの数を小さい順に a、b、c とする並べ方は1通りずつなので、20通り。':kind==='diff'?'a は6通り、b は a 以外の5通り、c は a、b 以外の4通りなので、6 × 5 × 4 = 120（通り）。':kind==='two'?'同じ数になる2回の選び方は (a, b)、(a, c)、(b, c) の3通り、その数は6通り、残りの1回はそれ以外の5通りなので、3 × 6 × 5 = 90（通り）。':'3つとも異なる数のときは、選んだ3つの数を小さい順に並べる1通りずつで20通り。ちょうど2つが同じ数のときは、同じ数の選び方が6通り、もう1つの数が5通りで、並べ方は1通りずつなので30通り。3つとも同じ数のときは6通り。合わせて 20 + 30 + 6 = 56（通り）。')+'よって確率は '+y+'/216 = '+ft(v)+'。';
+   return {model:m,questionHtml:'1つのさいころを3回続けて投げ、1回目、2回目、3回目に出た目の数を、それぞれ a、b、c とする。'+cond+'確率を求めよ。ただし、さいころは1から6までのどの目が出ることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-add-keep-range',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'範囲を変えずに平均値を上げる1人の得点',method:'範囲が変わらないのは、加える値が最小値以上・最大値以下のとき。平均値の条件は、合計の条件に直して考える。',year:2025,file:'math_mondai',gen(H){
+   for(let t=0;t<800;t++){const n=H.R(7,9),v=[];for(let i=0;i<n;i++)v.push(H.R(15,48));const S=v.reduce((a,b)=>a+b,0),mn=Math.min(...v),mx=Math.max(...v);const k=H.R(25,40);const m={v,k};const x=SOLVE['xt-data-add-keep-range'](m);if(x==null)continue;const L=k*(n+1)-S;if(L<=mn||x<3||x>12)continue;
+    const q='次のデータは、あるクラスで50点満点の小テストを受けた生徒'+n+'人の得点である。<br>'+v.join('、')+'（点）<br>このテストの日に欠席した1人が後日同じテストを受け、その得点を加えた'+(n+1)+'人のデータを調べたところ、範囲は'+n+'人のときと変わらず、平均値は'+k+'点以上になった。後日受けた生徒の得点は整数であるとき、考えられる得点は全部で何通りあるか求めよ。';
+    const ex=n+'人の得点の最小値は'+mn+'点、最大値は'+mx+'点で、合計は'+S+'点。範囲が変わらないのは、加えた得点が'+mn+'点以上'+mx+'点以下のとき。平均値が'+k+'点以上になるのは、'+(n+1)+'人の合計が '+k+' × '+(n+1)+' = '+(k*(n+1))+'（点）以上のときなので、加えた得点は '+(k*(n+1))+' − '+S+' = '+L+'（点）以上。よって、考えられる得点は'+L+'点以上'+mx+'点以下で、'+mx+' − '+L+' + 1 = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'通り'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-dice-unit-fractions']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const L=a+b,R=a*b;if(m.kind==='eqhalf'?2*L===R:m.kind==='gt1'?L>R:m.kind==='int'?L%R===0:2*L<=R)y++}return [y,n]};
+ COUNT['xt-prob-dice-three-order']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){n++;const d=new Set([a,b,c]).size;if(m.kind==='inc'?a<b&&b<c:m.kind==='diff'?d===3:m.kind==='two'?d===2:a<=b&&b<=c)y++}return [y,n]};
+ SOLVE['xt-data-add-keep-range']=m=>{const S=m.v.reduce((a,b)=>a+b,0),n=m.v.length,mn=Math.min(...m.v),mx=Math.max(...m.v);let c=0;for(let x=0;x<=50;x++)if(x>=mn&&x<=mx&&(S+x)>=m.k*(n+1))c++;return c||null};
  COUNT['xt-prob-dice-parabola']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const L=b*m.cd,R=m.cn*a*a;if(m.kind==='on'?L===R:m.kind==='above'?L>R:L<R)y++}return [y,n]};
  COUNT['xt-prob-three-places']=m=>{const k=m.k;let y=0,n=0;for(let a=0;a<k;a++)for(let b=0;b<k;b++)for(let c=0;c<k;c++){n++;const d=new Set([a,b,c]).size;if(m.kind==='alldiff'?d===3:m.kind==='allsame'?d===1:m.kind==='ab'?a===b:d===2)y++}return [y,n]};
  SOLVE['xt-data-median-keep']=m=>{const s=m.v.slice().sort((a,b)=>a-b),n=s.length;return (s[n/2-1]+s[n/2])/2};
