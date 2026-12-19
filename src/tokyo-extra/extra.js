@@ -1320,8 +1320,31 @@
     const rows=f.map((v,i)=>'<tr><td>'+(lo+w*i)+'以上 '+(lo+w*(i+1))+'未満</td><td>'+v+'</td></tr>').join('');
     const q='次の表は、ある学年の'+N+'人の'+what+'を度数分布表にまとめたものである。'+what+'の値が大きい方から'+k+'番目の人は、どの階級に入っているか答えよ。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>';
     const ex='値の大きい階級から順に度数をたしていくと、'+top.map((i,j)=>(lo+w*i)+u+'以上の人は'+steps[j]+'人').join('、')+'になる。高い方から'+k+'番目の人は、はじめて'+k+'人以上になる階級に入っている。答え '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x},explanationHtml:ex}}return null}},
+  {id:'xt-prob-coin-operations',label:'硬貨の表裏で数の計算をくり返す',method:'硬貨を投げた結果の並び方を樹形図で書き出し、それぞれ最後の数を計算して条件に合うものを数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<200;t++){const s0=H.R(1,3),mul=H.R(2,3),add=H.R(1,4),times=H.R(2,3);const vals=[];for(let b=0;b<2**times;b++){let v=s0;for(let i=0;i<times;i++)v=(b>>(times-1-i)&1)?v*mul:v+add;vals.push(v)}const sv=[...new Set(vals)].sort((a,b)=>a-b);if(sv.length<3)continue;const k=sv[H.R(1,sv.length-1)];const m={s0,mul,add,times,k};const [y,n]=COUNT['xt-prob-coin-operations'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const list=[];for(let b=0;b<2**times;b++){let x=s0,seq='';for(let i=0;i<times;i++){const h=(b>>(times-1-i)&1);seq+=h?'表':'裏';x=h?x*mul:x+add}list.push(seq+'→'+x)}
+    const q='はじめに、黒板に '+s0+' と書いてある。硬貨を1回投げるごとに、表が出たら黒板の数を'+mul+'倍した数に、裏が出たら黒板の数に'+add+'をたした数に書きかえる。硬貨を'+times+'回投げたあと、黒板の数が'+k+'以上になる確率を求めよ。ただし、硬貨の表と裏が出ることは同様に確からしいものとする。';
+    const ex='表と裏の出方は全部で '+n+' 通りで、最後の数は '+list.join('、')+'。'+k+'以上になるのは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-cards-sum-third',label:'3枚のカードのうち2枚の和が残りの1枚に等しい',method:'同時に取り出す3枚の組をすべて書き出し、小さい2枚の和が大きい1枚と等しい組を数える。',year:2023,file:'math_mondai',gen(H){
+   const N=[5,6,7][H.R(0,2)],kind=['eq','not'][H.R(0,1)];const m={N,kind};const [y,n]=COUNT['xt-prob-cards-sum-third'](m),v=fr(y,n);
+   const T=[];for(let a=1;a<=N;a++)for(let b=a+1;b<=N;b++)if(a+b<=N)T.push('{'+a+'、'+b+'、'+(a+b)+'}');
+   const cond=kind==='eq'?'取り出した3枚のうち、2枚のカードの数の和が、残りの1枚のカードの数と等しくなる':'取り出した3枚のうち、どの2枚のカードの数の和も、残りの1枚のカードの数と等しくならない';
+   const q='1から'+N+'までの数が1つずつ書かれた'+N+'枚のカードがある。この中から同時に3枚のカードを取り出すとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。';
+   const ex=N+'枚から3枚を取り出す取り出し方は全部で'+n+'通り。小さい2枚の和が大きい1枚と等しくなる組は、'+T.join('、')+'の'+T.length+'通り'+(kind==='eq'?'':'なので、等しくならないのは '+n+' − '+T.length+' = '+y+'（通り）')+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-between-quartiles',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'第1四分位数以上第3四分位数以下の値の個数',method:'データを小さい順に並べて第1四分位数と第3四分位数を求め、その間（両はしをふくむ）にある値を数える。',year:2024,file:'math_mondai',gen(H){
+   const [what,u]=pick2(H,[['1か月に読んだ本の冊数','冊'],['小テストの得点','点'],['1週間の家庭学習の時間','時間'],['反復横とびの回数','回']]);
+   for(let t=0;t<500;t++){const N=[8,9,10,11,12][H.R(0,4)];const lo=u==='回'?35:u==='点'?2:1,hi=u==='回'?60:u==='点'?20:u==='時間'?15:12;const v=Array.from({length:N},()=>H.R(lo,hi));const m={v};const x=SOLVE['xt-data-between-quartiles'](m);if(x===N||x<3)continue;
+    const s=v.slice().sort((a,b)=>a-b);const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(N/2);const q1=md(s.slice(0,h)),q3=md(s.slice(N-h));if(!Number.isInteger(q1*2)||!Number.isInteger(q3*2))continue;
+    const q='次のデータは、ある'+N+'人の'+what+'を調べたものである。'+v.join('、')+'（'+u+'）　記録が第1四分位数以上、第3四分位数以下である人は何人か求めよ。';
+    const ex='小さい順に並べると '+s.join('、')+'。前半'+h+'個の中央値が第1四分位数で '+num(q1)+u+'、後半'+h+'個の中央値が第3四分位数で '+num(q3)+u+'。'+num(q1)+u+'以上'+num(q3)+u+'以下の値は '+s.filter(z=>z>=q1&&z<=q3).join('、')+' で、それ以外の人が'+(N-x)+'人いるので、人数は '+N+' − '+(N-x)+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-coin-operations']=m=>{let y=0,n=0;for(let b=0;b<2**m.times;b++){n++;let v=m.s0;for(let i=0;i<m.times;i++)v=(b>>(m.times-1-i)&1)?v*m.mul:v+m.add;if(v>=m.k)y++}return [y,n]};
+ COUNT['xt-prob-cards-sum-third']=m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=a+1;b<=m.N;b++)for(let c=b+1;c<=m.N;c++){n++;const e=a+b===c;if(m.kind==='eq'?e:!e)y++}return [y,n]};
+ SOLVE['xt-data-between-quartiles']=m=>{const s=m.v.slice().sort((a,b)=>a-b),N=s.length,h=Math.floor(N/2);const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const q1=md(s.slice(0,h)),q3=md(s.slice(N-h));return s.filter(z=>z>=q1&&z<=q3).length};
  COUNT['xt-prob-pairs']=m=>{const ppl=Array.from({length:m.N},(_,i)=>i);const out=[];const rec=(rest,acc)=>{if(!rest.length){out.push(acc);return}const a=rest[0];for(let j=1;j<rest.length;j++){const b=rest[j];rec(rest.filter((_,k)=>k!==0&&k!==j),acc.concat([[a,b]]))}};rec(ppl,[]);
   const tog=(P,a,b)=>P.some(([x,z])=>(x===a&&z===b)||(x===b&&z===a));let y=0;for(const P of out){const ok=m.kind==='AB'?tog(P,0,1):m.kind==='notAB'?!tog(P,0,1):tog(P,0,1)&&tog(P,2,3);if(ok)y++}return [y,out.length]};
  COUNT['xt-prob-draw-until-red']=m=>{const B=[...Array(m.r).fill('R'),...Array(m.w).fill('W')];const idx=B.map((_,i)=>i);let y=0,n=0;const perm=(a,acc)=>{if(!a.length){n++;const first=acc.findIndex(i=>B[i]==='R')+1;if(m.kind==='first'?first===m.k:first<=m.k)y++;return}for(let i=0;i<a.length;i++)perm(a.filter((_,j)=>j!==i),acc.concat([a[i]]))};perm(idx,[]);return [y,n]};
