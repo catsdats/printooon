@@ -1031,8 +1031,38 @@
     const r=v.slice();r.splice(r.indexOf(rv),1);const rs=r.sort((a,b)=>a-b),k=rs.length;
     const q='次のデータは、ある学級の生徒'+n+'人のハンドボール投げの記録である。<br>'+v.join('、')+'（m）<br>このうち、'+rv+'mと記録した1人は、投げるときに線をふみこえていたことがわかったので、その記録を除いた'+(n-1)+'人のデータで中央値を求め直す。求め直した中央値を求めよ。';
     const ex='除いたあとの'+k+'人の記録を小さい順に並べると、'+rs.join('、')+'。'+(k%2?k+'人の中央値は小さい方から'+((k+1)/2)+'番目の値なので、中央値 = '+x:k+'人の中央値は小さい方から'+(k/2)+'番目と'+(k/2+1)+'番目の値の平均なので、('+rs[k/2-1]+' + '+rs[k/2]+') ÷ 2 = '+x);
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'m'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'m'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-coin-streak',label:'硬貨を続けて投げたときの表の続き方',method:'表と裏の出方を樹形図ですべて書き出し、表が続けて出るところがあるかを1つずつ調べる。',year:2024,file:'math_mondai',gen(H){
+   const n=H.R(3,4),kind=['run2','norun','alt'][H.R(0,2)];const m={n,kind};const [y,N]=COUNT['xt-prob-coin-streak'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const all=[];for(let b=0;b<2**n;b++){let s='';for(let i=n-1;i>=0;i--)s+=(b>>i&1)?'表':'裏';all.push(s)}
+   const ok=all.filter(s=>kind==='run2'?s.includes('表表'):kind==='norun'?!s.includes('表表'):!s.includes('表表')&&!s.includes('裏裏'));
+   const cond=kind==='run2'?'表が2回以上続けて出るところがある':kind==='norun'?'表が2回続けて出ることがない':'表と裏が交互に出る';
+   return {model:m,questionHtml:'1枚の硬貨を'+n+'回続けて投げるとき、'+cond+'確率を求めよ。ただし、硬貨の表と裏の出方は同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'表と裏の出方は全部で '+Array(n).fill(2).join(' × ')+' = '+N+'（通り）。このうち'+cond+'のは、'+ok.join('、')+' の'+y+'通り。よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-points-triangle',label:'図形の頂点と中心から3点を選んでできる三角形',method:'3点の選び方をすべて数え、一直線上に並ぶ3点や、条件にあう三角形の数を調べる。',year:2025,file:'math_mondai',gen(H){
+   const shape=['sq','hex'][H.R(0,1)],kind=shape==='sq'?['tri','right','area'][H.R(0,2)]:['tri','eq'][H.R(0,1)];const m={shape,kind};const [y,N]=COUNT['xt-prob-points-triangle'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const desc=shape==='sq'?'1辺が2cmの正方形ABCDの4つの頂点と、対角線の交点O の合わせて5つの点':'正六角形ABCDEFの6つの頂点と、対角線AD、BE、CF の交点O の合わせて7つの点';
+   const cond=kind==='tri'?'3点を結んで三角形ができる':kind==='right'?'3点を結んでできる図形が直角三角形になる':kind==='area'?'3点を結んで面積が 1cm² の三角形ができる':'3点を結んでできる図形が正三角形になる';
+   let ex='5つの点から3点を選ぶ選び方は全部で'+N+'通り。';
+   if(shape==='hex')ex='7つの点から3点を選ぶ選び方は全部で'+N+'通り。';
+   if(kind==='tri')ex+=(shape==='sq'?'このうち A、O、C と B、O、D の2通りは一直線上に並ぶので三角形にならない。':'このうち A、O、D と B、O、E と C、O、F の3通りは一直線上に並ぶので三角形にならない。')+'三角形ができるのは '+N+' − '+(N-y)+' = '+y+'（通り）。';
+   else if(kind==='right')ex+='4つの頂点から3つを選ぶ4通りは、どれも直角二等辺三角形になる。点O と、となり合う2つの頂点を選ぶ4通りも、∠O = 90° の直角二等辺三角形になる。合わせて'+y+'通り。';
+   else if(kind==='area')ex+='面積が 1cm² になるのは、点O と、となり合う2つの頂点を選ぶ △OAB、△OBC、△OCD、△ODA の4通り（4つの頂点から3つを選んだ三角形の面積は 2cm²）。';
+   else ex+='正三角形になるのは、1つおきの頂点を選ぶ △ACE、△BDF の2通りと、点O と、となり合う2つの頂点を選ぶ6通りで、合わせて'+y+'通り。';
+   ex+='よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:desc+'がある。この中から同時に3点を選ぶとき、'+cond+'確率を求めよ。ただし、どの3点が選ばれることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-group-percent',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの集団の割合から全体の割合を求める',method:'それぞれの集団の人数を割合から求めて加え、全体の人数でわって百分率にする。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<500;t++){const n1=H.R(4,20)*5,n2=H.R(4,20)*5,a=H.R(1,19)*5,b=H.R(1,19)*5;if(a===b)continue;const c1=n1*a/100,c2=n2*b/100;if(!Number.isInteger(c1)||!Number.isInteger(c2))continue;const pct=(c1+c2)*100/(n1+n2);if(!Number.isInteger(pct*10))continue;
+    const m={n1,n2,a,b};const x=SOLVE['xt-data-group-percent'](m);
+    const q='ある中学校で、運動部に入っているかを調べた。2年生'+n1+'人では'+a+'%、3年生'+n2+'人では'+b+'%の生徒が運動部に入っていた。2年生と3年生を合わせると、運動部に入っている生徒は全体の何%か。';
+    const ex='運動部に入っている生徒は、2年生では '+n1+' × '+a+'/100 = '+c1+'（人）、3年生では '+n2+' × '+b+'/100 = '+c2+'（人）。合わせて '+(c1+c2)+'人で、全体は '+(n1+n2)+'人なので、'+(c1+c2)+' ÷ '+(n1+n2)+' × 100 = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'%'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-coin-streak']=m=>{let y=0,N=0;for(let b=0;b<2**m.n;b++){N++;let s='';for(let i=m.n-1;i>=0;i--)s+=(b>>i&1)?'H':'T';if(m.kind==='run2'?s.includes('HH'):m.kind==='norun'?!s.includes('HH'):!s.includes('HH')&&!s.includes('TT'))y++}return [y,N]};
+ COUNT['xt-prob-points-triangle']=m=>{const P=m.shape==='sq'?[[0,0],[2,0],[2,2],[0,2],[1,1]]:[...[0,1,2,3,4,5].map(i=>[Math.cos(i*Math.PI/3),Math.sin(i*Math.PI/3)]),[0,0]];const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,eq=(a,b)=>Math.abs(a-b)<1e-9;let y=0,N=0;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)for(let k=j+1;k<P.length;k++){N++;const a=P[i],b=P[j],c=P[k];const ar=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;if(m.kind==='tri'){if(ar>1e-9)y++;continue}if(ar<1e-9)continue;const s=[d2(a,b),d2(b,c),d2(c,a)].sort((x,z)=>x-z);
+   if(m.kind==='right'?eq(s[0]+s[1],s[2]):m.kind==='area'?eq(ar,1):eq(s[0],s[2]))y++}return [y,N]};
+ SOLVE['xt-data-group-percent']=m=>Math.round((m.n1*m.a+m.n2*m.b)/(m.n1+m.n2)*10)/10;
  COUNT['xt-prob-relay-order']=m=>{const n=m.n;let y=0,N=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++)for(let c=0;c<n;c++){if(a===b||b===c||a===c)continue;N++;const s=[a,b,c];if(m.kind==='first'?a===0:m.kind==='both'?(s.includes(0)&&s.includes(1)):(s.includes(0)&&c!==0))y++}return [y,N]};
  COUNT['xt-prob-special-die']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(const f of m.faces){n++;if(m.kind==='sum'?a+f===m.k:m.kind==='even'?(a*f)%2===0:a>f)y++}return [y,n]};
  SOLVE['xt-data-median-remove']=m=>{const r=m.v.slice();r.splice(r.indexOf(m.rv),1);r.sort((a,b)=>a-b);const k=r.length;return k%2?r[(k-1)/2]:(r[k/2-1]+r[k/2])/2};
