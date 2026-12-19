@@ -1089,8 +1089,29 @@
    for(let t=0;t<300;t++){const mean=H.R(20,40)+[0,0.5][H.R(0,1)],rg=H.R(10,30),k=[2,3,4,5][H.R(0,3)],c=[0,5,10,20][H.R(0,3)],kind=['mean','range'][H.R(0,1)];const full=Math.round(50*k+c);const m={mean,rg,k,c,kind};const x=SOLVE['xt-data-scale-mean'](m);if(!Number.isInteger(x*10))continue;
     const q='あるクラスで50点満点の小テストを行ったところ、得点の平均値は'+mean+'点、範囲は'+rg+'点だった。このテストの結果を成績に使うため、全員の得点をそれぞれ'+k+'倍'+(c?'して'+c+'点を加える':'する')+'ことにした。直したあとの得点の'+(kind==='mean'?'平均値':'範囲')+'を求めよ。';
     const ex=kind==='mean'?'全員の得点を'+k+'倍すると合計も'+k+'倍になるので、平均値も'+k+'倍になる。'+(c?'さらに全員に'+c+'点を加えると、平均値も'+c+'点増える。':'')+'よって '+mean+' × '+k+(c?' + '+c:'')+' = '+x:'最大値と最小値もそれぞれ'+k+'倍'+(c?'して'+c+'点を加えたものになる':'になる')+'ので、その差は'+k+'倍になる'+(c?'（加えた'+c+'点は差には関係しない）':'')+'。よって '+rg+' × '+k+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-dice-parabola',label:'さいころの目で決まる点と放物線の位置',method:'a の値ごとにグラフ上の点の y 座標を求め、それと b の大小を比べて、条件に合う b の個数を数える。',year:2025,file:'math_mondai',gen(H){
+   const [cn,cd]=[[1,2],[1,3],[1,4]][H.R(0,2)],kind=['on','above','below'][H.R(0,2)];const m={cn,cd,kind};const [y,n]=COUNT['xt-prob-dice-parabola'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const aT=cn+'/'+cd+' ';const cond=kind==='on'?'上にある':kind==='above'?'より上側にある':'より下側にある';
+   const yv=a=>{const f=fr(cn*a*a,cd);return ft(f)};const cnt=a=>{let k=0;for(let b=1;b<=6;b++){const L=b*cd,R=cn*a*a;if(kind==='on'?L===R:kind==='above'?L>R:L<R)k++}return k};
+   const parts=[];for(let a=1;a<=6;a++){const k=cnt(a);if(k)parts.push('a = '+a+' のとき、y 座標は '+yv(a)+' で、b は'+k+'通り')}
+   const ex='x 座標が a のときのグラフ上の点の y 座標は '+aT+'a²。点Pがグラフ'+cond+'のは、b がこの値'+(kind==='on'?'と等しい':kind==='above'?'より大きい':'より小さい')+'とき。'+parts.join('、')+'。ほかの a では1つもない。合わせて'+y+'通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、座標が (a, b) である点をPとする。点Pが関数 y = '+aT+'x² のグラフ'+cond+'確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-three-places',label:'3人がそれぞれ行き先を選ぶときの確率',method:'3人の選び方を（Aの行き先, Bの行き先, Cの行き先）の組で表すと、全部で（場所の数）³ 通りあり、どれも同様に確からしい。',year:2024,file:'math_mondai',gen(H){
+   const k=H.R(3,4),kind=['alldiff','allsame','ab','two'][H.R(0,3)];const m={k,kind};const [y,n]=COUNT['xt-prob-three-places'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const pl=['図書館','公園','駅前の広場','美術館'].slice(0,k);
+   const cond=kind==='alldiff'?'3人がそれぞれ異なる場所に行く':kind==='allsame'?'3人が同じ場所に行く':kind==='ab'?'AさんとBさんが同じ場所に行く':'3人のうち、ちょうど2人だけが同じ場所に行く';
+   const ex='3人の行き先の選び方は、それぞれ'+k+'通りずつなので '+k+' × '+k+' × '+k+' = '+n+'（通り）。'+(kind==='alldiff'?'Aさんの行き先は'+k+'通り、Bさんはそれ以外の'+(k-1)+'通り、Cさんはさらにそれ以外の'+(k-2)+'通りなので、'+k+' × '+(k-1)+' × '+(k-2)+' = '+y+'（通り）。':kind==='allsame'?'3人とも同じ場所になるのは、その場所の選び方だけなので'+y+'通り。':kind==='ab'?'AさんとBさんが同じ場所になるのは、その場所が'+k+'通りで、Cさんの行き先が'+k+'通りなので、'+k+' × '+k+' = '+y+'（通り）。':'同じ場所に行く2人の組は3通り、その2人の行き先は'+k+'通り、残りの1人はそれ以外の'+(k-1)+'通りなので、3 × '+k+' × '+(k-1)+' = '+y+'（通り）。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'Aさん、Bさん、Cさんの3人が、'+pl.join('、')+'の'+k+'か所のうちどこか1か所を選んで行く。'+cond+'確率を求めよ。ただし、3人のそれぞれが、どの場所を選ぶことも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-median-keep',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1人加えても中央値が変わらないときの記録',method:'人数が偶数から奇数になると、中央値は「まん中の2つの平均」から「まん中の1つの値」に変わることを使う。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<500;t++){const n=[8,10][H.R(0,1)],v=[];for(let i=0;i<n;i++)v.push(H.R(12,48));const s=v.slice().sort((a,b)=>a-b);if(new Set(s).size<n)continue;const lo=s[n/2-1],hi=s[n/2];if(hi-lo<2||(lo+hi)%2)continue;const m={v};const x=SOLVE['xt-data-median-keep'](m);
+    const q='次のデータは、あるクラスで50点満点の小テストを受けた生徒'+n+'人の得点である。<br>'+v.join('、')+'（点）<br>このテストの日に欠席した1人が後日同じテストを受け、その得点を加えた'+(n+1)+'人のデータで中央値を求めたところ、'+n+'人のときの中央値と同じになった。後日受けた生徒の得点を求めよ。';
+    const ex=n+'人の得点を小さい順に並べると、'+s.join('、')+'。中央値は'+(n/2)+'番目と'+(n/2+1)+'番目の平均で、('+lo+' + '+hi+') ÷ 2 = '+x+'（点）。'+(n+1)+'人になると、中央値は小さい方から'+(n/2+1)+'番目の値になる。加えた得点が'+lo+'点以下なら中央値は'+lo+'点、'+hi+'点以上なら'+hi+'点になり、どちらも'+x+'点ではない。'+lo+'点より大きく'+hi+'点より小さいときは、加えた得点そのものが中央値になる。よって、後日受けた生徒の得点は ('+lo+' + '+hi+') ÷ 2 = '+x;
     return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-dice-parabola']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const L=b*m.cd,R=m.cn*a*a;if(m.kind==='on'?L===R:m.kind==='above'?L>R:L<R)y++}return [y,n]};
+ COUNT['xt-prob-three-places']=m=>{const k=m.k;let y=0,n=0;for(let a=0;a<k;a++)for(let b=0;b<k;b++)for(let c=0;c<k;c++){n++;const d=new Set([a,b,c]).size;if(m.kind==='alldiff'?d===3:m.kind==='allsame'?d===1:m.kind==='ab'?a===b:d===2)y++}return [y,n]};
+ SOLVE['xt-data-median-keep']=m=>{const s=m.v.slice().sort((a,b)=>a-b),n=s.length;return (s[n/2-1]+s[n/2])/2};
  COUNT['xt-prob-lunch-menu']=m=>{let y=0,n=0;for(let i=0;i<m.a;i++)for(let j=0;j<m.b;j++)for(let k=0;k<m.c;k++){n++;if(m.kind==='both'?(i===0&&j===0):m.kind==='either'?(i===0||j===0):j!==0)y++}return [y,n]};
  COUNT['xt-prob-bag-transfer']=m=>{const A=[];for(let i=0;i<m.ra;i++)A.push('r');for(let i=0;i<m.wa;i++)A.push('w');let y=0,n=0;for(const x of A){const B=[];for(let i=0;i<m.rb;i++)B.push('r');for(let i=0;i<m.wb;i++)B.push('w');B.push(x);for(const z of B){n++;if(z==='r')y++}}return [y,n]};
  SOLVE['xt-data-scale-mean']=m=>m.kind==='mean'?Math.round((m.mean*m.k+m.c)*10)/10:m.rg*m.k;
