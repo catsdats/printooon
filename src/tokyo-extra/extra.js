@@ -1014,8 +1014,28 @@
    for(let t=0;t<500;t++){const ns=[H.R(25,35),H.R(25,35),H.R(25,35)],ms=[H.R(50,80),H.R(50,80),H.R(50,80)];const N=ns[0]+ns[1]+ns[2],S=ns[0]*ms[0]+ns[1]*ms[1]+ns[2]*ms[2];if((S*10)%N)continue;const m={ns,ms};const x=SOLVE['xt-data-three-groups'](m);
     const q='ある中学校の3年生は1組から3組まであり、数学のテストの得点の平均値は、1組（'+ns[0]+'人）が'+ms[0]+'点、2組（'+ns[1]+'人）が'+ms[1]+'点、3組（'+ns[2]+'人）が'+ms[2]+'点だった。3年生全員の得点の平均値を求めよ。';
     const ex='それぞれの組の得点の合計は、'+ms.map((v,i)=>v+' × '+ns[i]+' = '+v*ns[i]).join('、')+'（点）。3年生全員の合計は '+ms.map((v,i)=>v*ns[i]).join(' + ')+' = '+S+'（点）、人数は '+ns.join(' + ')+' = '+N+'（人）なので、平均値は '+S+' ÷ '+N+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-relay-order',label:'くじで選んだ3人のリレーの走る順番',method:'第1走者、第2走者、第3走者の順に選び方を数え、かけ合わせて全体の数を出す。',year:2024,file:'math_mondai',gen(H){
+   const n=[4,5][H.R(0,1)],kind=['first','both','anchor-not'][H.R(0,2)];const m={n,kind};const [y,N]=COUNT['xt-prob-relay-order'](m),v=fr(y,N);if(y===0||y===N)return null;
+   const names='ABCDE'.slice(0,n).split('').join('、');
+   const cond=kind==='first'?'Aさんが第1走者になる':kind==='both'?'AさんとBさんがどちらも選ばれる':'Aさんが選ばれ、しかも第3走者（アンカー）にならない';
+   const ex='第1走者、第2走者、第3走者の決まり方は全部で '+n+' × '+(n-1)+' × '+(n-2)+' = '+N+'（通り）。'+(kind==='first'?'Aさんが第1走者のとき、第2走者、第3走者の決まり方は '+(n-1)+' × '+(n-2)+' = '+y+'（通り）。':kind==='both'?'AさんとBさんが入る2つの走順の決まり方は 3 × 2 = 6（通り）、残りの1つの走順に入る人は'+(n-2)+'通りなので、6 × '+(n-2)+' = '+y+'（通り）。':'Aさんが第1走者か第2走者になるのは2通りで、そのそれぞれで残りの2つの走順の決まり方が '+(n-1)+' × '+(n-2)+' = '+((n-1)*(n-2))+'（通り）なので、2 × '+((n-1)*(n-2))+' = '+y+'（通り）。')+'よって確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:names+'の'+n+'人の中から、くじで3人を選び、選んだ順に第1走者、第2走者、第3走者としてリレーを走る。'+cond+'確率を求めよ。ただし、どの選び方も同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-special-die',label:'目の数字がふつうとちがうさいころ',method:'ふつうのさいころと特別なさいころの6面をそれぞれ区別して36通りの表をつくり、和や積を調べる。',year:2025,file:'math_mondai',gen(H){
+   const faces=[[1,1,2,2,3,3],[0,0,1,1,2,2],[1,2,2,3,3,3],[2,2,4,4,6,6],[0,1,1,2,2,2]][H.R(0,4)];const kind=['sum','even','gt'][H.R(0,2)];const k=kind==='sum'?H.R(4,8):0;const m={faces,kind,k};const [y,n]=COUNT['xt-prob-special-die'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='sum'?'出た目の数の和が'+k+'になる':kind==='even'?'出た目の数の積が偶数になる':'ふつうのさいころの目の数が、特別なさいころの目の数より大きくなる';
+   const ex='特別なさいころの6面を区別すると、2つのさいころの目の出方は 6 × 6 = 36（通り）。特別なさいころの目 '+faces.join('、')+' のそれぞれについて、条件にあうふつうのさいころの目の数を数えると、'+faces.map(f=>{let c=0;for(let a=1;a<=6;a++){if(kind==='sum'?a+f===k:kind==='even'?(a*f)%2===0:a>f)c++}return c}).join(' + ')+' = '+y+'（通り）。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'1から6までの目があるふつうのさいころと、6つの面に '+faces.join('、')+' の数が1つずつ書かれた特別なさいころがある。この2つのさいころを同時に1回投げるとき、'+cond+'確率を求めよ。ただし、どちらのさいころも、どの面が出ることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-median-remove',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1つの値を除いたときの中央値',method:'残ったデータを小さい順に並べ直し、個数が偶数か奇数かで中央値の位置を決める。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<500;t++){const n=H.R(8,12),v=[];for(let i=0;i<n;i++)v.push(H.R(10,40));const s=v.slice().sort((a,b)=>a-b);if(new Set(s).size<n-2)continue;const ri=H.R(0,n-1),rv=v[ri];const m={v,rv};const x=SOLVE['xt-data-median-remove'](m);const before=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;if(x===before)continue;
+    const r=v.slice();r.splice(r.indexOf(rv),1);const rs=r.sort((a,b)=>a-b),k=rs.length;
+    const q='次のデータは、ある学級の生徒'+n+'人のハンドボール投げの記録である。<br>'+v.join('、')+'（m）<br>このうち、'+rv+'mと記録した1人は、投げるときに線をふみこえていたことがわかったので、その記録を除いた'+(n-1)+'人のデータで中央値を求め直す。求め直した中央値を求めよ。';
+    const ex='除いたあとの'+k+'人の記録を小さい順に並べると、'+rs.join('、')+'。'+(k%2?k+'人の中央値は小さい方から'+((k+1)/2)+'番目の値なので、中央値 = '+x:k+'人の中央値は小さい方から'+(k/2)+'番目と'+(k/2+1)+'番目の値の平均なので、('+rs[k/2-1]+' + '+rs[k/2]+') ÷ 2 = '+x);
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'m'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-relay-order']=m=>{const n=m.n;let y=0,N=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++)for(let c=0;c<n;c++){if(a===b||b===c||a===c)continue;N++;const s=[a,b,c];if(m.kind==='first'?a===0:m.kind==='both'?(s.includes(0)&&s.includes(1)):(s.includes(0)&&c!==0))y++}return [y,N]};
+ COUNT['xt-prob-special-die']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(const f of m.faces){n++;if(m.kind==='sum'?a+f===m.k:m.kind==='even'?(a*f)%2===0:a>f)y++}return [y,n]};
+ SOLVE['xt-data-median-remove']=m=>{const r=m.v.slice();r.splice(r.indexOf(m.rv),1);r.sort((a,b)=>a-b);const k=r.length;return k%2?r[(k-1)/2]:(r[k/2-1]+r[k/2])/2};
  COUNT['xt-prob-round-table']=m=>{const n=m.n;let y=0,N=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(a===b)continue;N++;const g=Math.min((a-b+n)%n,(b-a+n)%n);if(m.kind==='adj'?g===1:m.kind==='notadj'?g!==1:2*g===n)y++}return [y,N]};
  COUNT['xt-prob-coins-match']=m=>{let y=0,n=0;const bits=x=>x.toString(2).split('').filter(c=>c==='1').length;for(let p=0;p<2**m.a;p++)for(let q=0;q<2**m.b;q++){n++;const i=bits(p),j=bits(q);if(m.kind==='win'?i>j:i===j)y++}return [y,n]};
  SOLVE['xt-data-three-groups']=m=>{const N=m.ns.reduce((a,b)=>a+b,0);return Math.round(m.ns.reduce((a,x,i)=>a+x*m.ms[i],0)*10/N)/10};
