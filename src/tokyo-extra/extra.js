@@ -1124,8 +1124,28 @@
    for(let t=0;t<800;t++){const n=H.R(7,9),v=[];for(let i=0;i<n;i++)v.push(H.R(15,48));const S=v.reduce((a,b)=>a+b,0),mn=Math.min(...v),mx=Math.max(...v);const k=H.R(25,40);const m={v,k};const x=SOLVE['xt-data-add-keep-range'](m);if(x==null)continue;const L=k*(n+1)-S;if(L<=mn||x<3||x>12)continue;
     const q='次のデータは、あるクラスで50点満点の小テストを受けた生徒'+n+'人の得点である。<br>'+v.join('、')+'（点）<br>このテストの日に欠席した1人が後日同じテストを受け、その得点を加えた'+(n+1)+'人のデータを調べたところ、範囲は'+n+'人のときと変わらず、平均値は'+k+'点以上になった。後日受けた生徒の得点は整数であるとき、考えられる得点は全部で何通りあるか求めよ。';
     const ex=n+'人の得点の最小値は'+mn+'点、最大値は'+mx+'点で、合計は'+S+'点。範囲が変わらないのは、加えた得点が'+mn+'点以上'+mx+'点以下のとき。平均値が'+k+'点以上になるのは、'+(n+1)+'人の合計が '+k+' × '+(n+1)+' = '+(k*(n+1))+'（点）以上のときなので、加えた得点は '+(k*(n+1))+' − '+S+' = '+L+'（点）以上。よって、考えられる得点は'+L+'点以上'+mx+'点以下で、'+mx+' − '+L+' + 1 = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'通り'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'通り'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-cards-split',label:'6枚のカードを2人で3枚ずつ分ける',method:'Aさんが取る3枚の組を書き出すと20通りあり、どれも同様に確からしい。Bさんの3枚は残りで決まる。',year:2025,file:'math_mondai',gen(H){
+   const kind=['both12','noconsec','sumge','even'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-cards-split'](m),v=fr(y,n);
+   const cond=kind==='both12'?'Aさんのカードに、1と2の両方がふくまれる':kind==='noconsec'?'Aさんの3枚のカードの中に、続いた2つの数（1と2、2と3のような組）がない':kind==='sumge'?'Aさんの3枚のカードの数の和が、Bさんの3枚のカードの数の和より3以上大きい':'Aさんの3枚のカードの数の和が偶数になる';
+   const ok=t=>{const s=t[0]+t[1]+t[2];return kind==='both12'?t.includes(1)&&t.includes(2):kind==='noconsec'?(t[1]-t[0]>1&&t[2]-t[1]>1):kind==='sumge'?s-(21-s)>=3:s%2===0};
+   const hits=[];for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++)for(let c=b+1;c<=6;c++)if(ok([a,b,c]))hits.push('{'+a+', '+b+', '+c+'}');
+   const ex='Aさんが取る3枚の組は、{1, 2, 3}、{1, 2, 4}、…、{4, 5, 6} の20通り。'+(kind==='sumge'?'6枚の数の和は21なので、Aさんの和を s とするとBさんの和は 21 − s。s − (21 − s) ≧ 3 より s ≧ 12。':'')+'条件に合う組は、'+hits.join('、')+' の'+y+'通り。よって確率は '+y+'/20'+(v[1]===20?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'1、2、3、4、5、6 の数字を1つずつ書いた6枚のカードがある。この6枚をよくきって、Aさんが3枚を同時に取り、残りの3枚をBさんが取る。'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-cube-walk',label:'立方体の頂点を辺にそって移動する点',method:'1回の移動で、いる頂点に集まる3本の辺から1本を選ぶので、2回で 3 × 3 通り、3回で 3 × 3 × 3 通りの移動のしかたがあり、どれも同様に確からしい。',year:2024,file:'math_mondai',gen(H){
+   const kind=['back2','opp3','near3','face2'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-cube-walk'](m),v=fr(y,n);const k=kind==='back2'||kind==='face2'?2:3;
+   const cond=kind==='back2'?'2回移動したあと、点Pが頂点Aにある':kind==='opp3'?'3回移動したあと、点Pが頂点Gにある':kind==='near3'?'3回移動したあと、点Pが頂点Bにある':'2回移動したあと、点Pが頂点Cにある';
+   const ex=(k===2?'移動のしかたは全部で 3 × 3 = 9（通り）。':'移動のしかたは全部で 3 × 3 × 3 = 27（通り）。')+(kind==='back2'?'1回目にB、D、Eのどこに移っても、2回目にAへもどる辺は1本ずつなので、3 × 1 = 3（通り）。':kind==='face2'?'Cにとなり合う頂点はB、D、Gで、そのうちAととなり合うのはBとDの2つ。A→B→C、A→D→C の2通り。':kind==='opp3'?'Gへ行くには、3回とも、Aからはなれる向きに進む必要がある。1回目は3通り、2回目はもどらない2通り、3回目はGへ向かう1通りなので、3 × 2 × 1 = 6（通り）。':'Bへ3回で行く道すじを数える。A→B→A→B、A→B→C→B、A→B→F→B、A→D→A→B、A→D→C→B、A→E→A→B、A→E→F→B の7通り。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'立方体ABCD-EFGHがあり、辺AE、BF、CG、DHは底面ABCDに垂直である。点Pははじめ頂点Aにあり、1回の移動ごとに、そのときいる頂点に集まる3本の辺のうち1本をくじで選び、その辺にそってとなりの頂点へ移る。'+cond+'確率を求めよ。ただし、どの辺が選ばれることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-dice-product-digit',label:'2つの目の積の一の位の数',method:'6×6の表に積を書きこみ、一の位の数だけを見て数える。',year:2024,file:'math_mondai',gen(H){
+   const dg=[0,5,6,4][H.R(0,3)];const m={dg};const [y,n]=COUNT['xt-prob-dice-product-digit'](m),v=fr(y,n);
+   const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if((a*b)%10===dg)hits.push('('+a+', '+b+')');
+   const ex='a × b の一の位が'+dg+'になるのは、積が'+(dg===0?'10、20、30':dg===5?'5、15、25':dg===6?'6、16、36':'4、24')+'のいずれかになるとき。(a, b) の組は '+hits.join('、')+' の'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。積 a × b の一の位の数が'+dg+'になる確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}}
  ];
+ COUNT['xt-prob-cards-split']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++)for(let c=b+1;c<=6;c++){n++;const s=a+b+c;if(m.kind==='both12'?(a===1&&b===2):m.kind==='noconsec'?(b-a>1&&c-b>1):m.kind==='sumge'?2*s-21>=3:s%2===0)y++}return [y,n]};
+ COUNT['xt-prob-cube-walk']=m=>{const V={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]};const nb=v=>Object.keys(V).filter(w=>V[w].reduce((s,x,i)=>s+Math.abs(x-V[v][i]),0)===1);const k=m.kind==='back2'||m.kind==='face2'?2:3,goal=m.kind==='back2'?'A':m.kind==='opp3'?'G':m.kind==='near3'?'B':'C';let y=0,n=0;const go=(v,d)=>{if(d===k){n++;if(v===goal)y++;return}for(const w of nb(v))go(w,d+1)};go('A',0);return [y,n]};
+ COUNT['xt-prob-dice-product-digit']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;if((a*b)%10===m.dg)y++}return [y,n]};
  COUNT['xt-prob-dice-unit-fractions']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const L=a+b,R=a*b;if(m.kind==='eqhalf'?2*L===R:m.kind==='gt1'?L>R:m.kind==='int'?L%R===0:2*L<=R)y++}return [y,n]};
  COUNT['xt-prob-dice-three-order']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){n++;const d=new Set([a,b,c]).size;if(m.kind==='inc'?a<b&&b<c:m.kind==='diff'?d===3:m.kind==='two'?d===2:a<=b&&b<=c)y++}return [y,n]};
  SOLVE['xt-data-add-keep-range']=m=>{const S=m.v.reduce((a,b)=>a+b,0),n=m.v.length,mn=Math.min(...m.v),mx=Math.max(...m.v);let c=0;for(let x=0;x<=50;x++)if(x>=mn&&x<=mx&&(S+x)>=m.k*(n+1))c++;return c||null};
