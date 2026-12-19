@@ -889,8 +889,32 @@
    const rows=w===3?'上の段に左から 1、2、3、下の段に左から 4、5、6':'上の段に左から 1、2、中の段に左から 3、4、下の段に左から 5、6';
    const P=k=>[Math.floor((k-1)/w),(k-1)%w],pairs=[];for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++){const [r1,c1]=P(a),[r2,c2]=P(b),dr=Math.abs(r1-r2),dc=Math.abs(c1-c2);if(kind==='adj'?dr+dc===1:kind==='col'?dc===0:dr===1&&dc===1)pairs.push('{'+a+'、'+b+'}')}
    return {model:m,questionHtml:'次のような、1から6までの番号を1つずつ書いた6つのマスがあり、'+rows+' が並んでいる。大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数と同じ番号のマスと、小さいさいころの出た目の数と同じ番号のマスを選ぶ。'+cond+'確率を求めよ。なお、2つのさいころの目が同じときは、条件に合わないものとする。'+DICE+'<div style="display:grid;width:'+(7*w)+'mm;grid-template-columns:repeat('+w+',7mm);border-left:1px solid #000;border-top:1px solid #000;margin-top:2mm">'+[1,2,3,4,5,6].map(k=>'<span style="border-right:1px solid #000;border-bottom:1px solid #000;height:7mm;line-height:7mm;text-align:center">'+k+'</span>').join('')+'</div>',
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は36通り。条件に合うマスの組は '+pairs.join('、')+' の'+pairs.length+'組で、大小の入れかえを考えて '+pairs.length+' × 2 = '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}}
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は36通り。条件に合うマスの組は '+pairs.join('、')+' の'+pairs.length+'組で、大小の入れかえを考えて '+pairs.length+' × 2 = '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+  {id:'xt-data-sample-total',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'標本の平均値から全体の量を推定する',method:'無作為に取り出した標本の平均値を、全体の1個あたりの量と考えて、全体の個数にかける。',year:2024,file:'math_mondai',gen(H){
+   const [what,unit,big,lo,hi,u2,k]=pick2(H,[['ある畑でとれたたまねぎ','g','kg',150,260,'kg',1000],['ある工場で作ったクッキー','g','kg',8,16,'kg',1000],['ある果樹園でとれたりんご','g','kg',240,340,'kg',1000],['ある養鶏場で集めたたまご','g','kg',52,68,'kg',1000]]);
+   for(let t=0;t<300;t++){const n=pick2(H,[5,8,10]),N=pick2(H,[1500,2000,3000,4000,5000,6000,8000]);const v=[];for(let i=0;i<n;i++)v.push(H.R(lo,hi));const sum=v.reduce((a,b)=>a+b,0);if(sum%n)continue;const mean=sum/n;const tot=mean*N/k;if(!Number.isInteger(tot))continue;
+    const m={v,N,k};if(SOLVE['xt-data-sample-total'](m)!==tot)continue;
+    const q=what+'が全部で'+N.toLocaleString('en-US')+'個ある。この中から'+n+'個を無作為に取り出して、1個ずつ重さを量ったところ、次のようになった。<br>'+v.join('、')+'（'+unit+'）<br>'+N.toLocaleString('en-US')+'個全部の重さは、およそ何'+u2+'と考えられるか。';
+    const ex='取り出した'+n+'個の重さの合計は '+sum+unit+'で、平均値は '+sum+' ÷ '+n+' = '+num(mean)+'（'+unit+'）。全体でも1個あたりおよそ'+num(mean)+unit+'と考えられるので、'+num(mean)+' × '+N+' = '+(mean*N)+'（'+unit+'）。'+u2+'で表すと '+(mean*N)+' ÷ '+k+' = '+tot;
+    return {model:m,questionHtml:q,answer:{value:tot,text:'およそ'+num(tot)+u2},explanationHtml:ex}}return null}},
+  {id:'xt-data-ge-percent',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表から、ある値以上の人数の割合を求める',method:'その値以上の階級の度数をたし、度数の合計でわって百分率にする。',year:2023,file:'math_mondai',gen(H){
+   const [what,u,st,w]=pick2(H,[['ハンドボール投げの記録','m',10,5],['1日の家庭学習の時間','分',0,20],['通学時間','分',0,10],['50m走の記録','秒',7,0.5]]);
+   for(let t=0;t<400;t++){const N=pick2(H,[20,25,40,50]),c=[];let rest=N;for(let i=0;i<4;i++){const x=H.R(1,Math.max(1,Math.floor(rest/2)));c.push(x);rest-=x}if(rest<1)continue;c.push(rest);const k=H.R(2,4);const ge=c.slice(k).reduce((a,b)=>a+b,0);const pct=ge*100/N;if(!Number.isInteger(pct)||pct===0)continue;
+    const m={c,k};if(SOLVE['xt-data-ge-percent'](m)!==pct)continue;const f=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+    const rows=c.map((x,i)=>f(st+w*i)+'以上 '+f(st+w*(i+1))+'未満：'+x+'人').join('<br>');
+    const q='次は、ある学年の生徒'+N+'人の'+what+'（'+u+'）を度数分布表にまとめたものである。<br>'+rows+'<br>記録が'+f(st+w*k)+u+'以上の生徒は、全体の何%か。';
+    const ex=f(st+w*k)+u+'以上の階級の度数は '+(c.length-k>1?c.slice(k).join(' + ')+' = ':'')+ge+'（人）。全体は'+N+'人なので、'+ge+' ÷ '+N+' × 100 = '+pct;
+    return {model:m,questionHtml:q,answer:{value:pct,text:pct+'%'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-sticks-triangle',label:'棒を3本選んで三角形をつくる',method:'5本から3本を選ぶ10通りを書き出し、いちばん長い辺が残りの2辺の和より短いかどうかで調べる。',year:2025,file:'math_mondai',gen(H){
+   const sets=[[2,3,4,5,7],[1,2,3,4,5],[2,3,5,6,8],[3,4,5,7,9],[1,3,4,6,7],[2,4,5,6,9],[3,4,6,8,10]];const c=sets[H.R(0,sets.length-1)];const kind=['tri','right'][H.R(0,1)];const m={c,kind};
+   const [y,n]=COUNT['xt-prob-sticks-triangle'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const ok=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const [a,b,d]=[c[i],c[j],c[k]];if(kind==='tri'?a+b>d:a*a+b*b===d*d)ok.push('{'+a+'、'+b+'、'+d+'}')}
+   return {model:m,questionHtml:'長さが '+c.join('cm、')+'cm の5本の棒が箱に入っている。この箱から同時に3本の棒を取り出すとき、取り出した3本の棒で'+(kind==='tri'?'三角形をつくることができる':'直角三角形をつくることができる')+'確率を求めよ。ただし、どの棒が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'3本の取り出し方は10通り。'+(kind==='tri'?'三角形ができるのは、いちばん長い棒が残りの2本の長さの和より短いときで、':'直角三角形ができるのは、いちばん長い棒の長さの2乗が残りの2本の長さの2乗の和に等しいときで、')+ok.join('、')+' の'+y+'通り。よって確率は '+y+'/10'+(v[1]===10?'':' = '+ft(v))+'。'}}}
  ];
+ SOLVE['xt-data-sample-total']=m=>{const mean=m.v.reduce((a,b)=>a+b,0)/m.v.length;return mean*m.N/m.k};
+ SOLVE['xt-data-ge-percent']=m=>{const N=m.c.reduce((a,b)=>a+b,0);return m.c.slice(m.k).reduce((a,b)=>a+b,0)*100/N};
+ COUNT['xt-prob-sticks-triangle']=m=>{let y=0,n=0;const c=m.c.slice().sort((a,b)=>a-b);for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){n++;if(m.kind==='tri'?c[i]+c[j]>c[k]:c[i]*c[i]+c[j]*c[j]===c[k]*c[k])y++}return [y,n]};
  COUNT['xt-prob-dice-quadrant']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const x=a-m.p,z=b-m.q;if(m.kind==='q1'?x>0&&z>0:m.kind==='q2or4'?x*z<0:x===0||z===0)y++}return [y,n]};
  COUNT['xt-prob-dice-arith']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const t=[a,b,m.c].sort((x,z)=>x-z);if(m.kind==='arith'?t[1]-t[0]===t[2]-t[1]:a+b+m.c===3*m.c)y++}return [y,n]};
  COUNT['xt-prob-dice-board']=m=>{let y=0,n=0;const w=m.w||3;const P=k=>[Math.floor((k-1)/w),(k-1)%w];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;if(a===b)continue;const [r1,c1]=P(a),[r2,c2]=P(b),dr=Math.abs(r1-r2),dc=Math.abs(c1-c2);if(m.kind==='adj'?dr+dc===1:m.kind==='col'?dc===0:dr===1&&dc===1)y++}return [y,n]};
