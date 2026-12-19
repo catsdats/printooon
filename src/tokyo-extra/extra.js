@@ -1178,8 +1178,30 @@
    for(let t=0;t<300;t++){const mn=H.R(5,20),l=H.R(2,8),b1=H.R(2,8),b2=H.R(2,8),r=H.R(2,10);const q1=mn+l,md=q1+b1,q3=md+b2,mx=q3+r;const R=mx-mn,I=q3-q1;const kind=['right','q3'][H.R(0,1)];const m={mn,q1,R,I,md,kind};const x=SOLVE['xt-data-whisker'](m);
     const q='ある学級の生徒のハンドボール投げの記録を箱ひげ図に表すと、最小値は'+mn+'m、第1四分位数は'+q1+'m、中央値は'+md+'mで、範囲は'+R+'m、四分位範囲は'+I+'mであった。'+(kind==='right'?'この箱ひげ図で、第3四分位数から最大値までのひげの長さは何mか求めよ。':'このとき、記録の第3四分位数と最大値の差は何mか求めよ。');
     const ex='最大値は 最小値 + 範囲 = '+mn+' + '+R+' = '+mx+'（m）。第3四分位数は 第1四分位数 + 四分位範囲 = '+q1+' + '+I+' = '+q3+'（m）。よって、求める長さは '+mx+' − '+q3+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'m'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'m'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-two-sided-cards',label:'表と裏に数を書いたカードを投げる',method:'3枚のカードそれぞれについて、上になる面が2通りずつあるので、出方は 2 × 2 × 2 = 8 通り。8通りを書き出して、上の面の数の和を調べる。',year:2025,file:'math_mondai',gen(H){
+   const C=[[[1,4],[2,5],[3,6]],[[1,6],[2,5],[3,4]],[[1,2],[3,4],[5,6]],[[0,1],[2,3],[4,5]]][H.R(0,3)],kind=['even','ge','prime'][H.R(0,2)];const tot=C.reduce((a,c)=>a+c[0]+c[1],0)/2;const k=Math.round(tot)+H.R(0,1);const m={C,kind,k};const [y,n]=COUNT['xt-prob-two-sided-cards'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='even'?'上の面に書かれた3つの数の和が偶数になる':kind==='ge'?'上の面に書かれた3つの数の和が'+k+'以上になる':'上の面に書かれた3つの数の和が素数になる';
+   const list=[];for(const a of C[0])for(const b of C[1])for(const c of C[2])list.push('('+a+', '+b+', '+c+')の和 '+(a+b+c));
+   const ok=t=>{const s=t;if(kind==='even')return s%2===0;if(kind==='ge')return s>=k;if(s<2)return false;for(let d=2;d*d<=s;d++)if(s%d===0)return false;return true};
+   const hits=[];for(const a of C[0])for(const b of C[1])for(const c of C[2])if(ok(a+b+c))hits.push(a+b+c);
+   const ex='上の面の出方は 2 × 2 × 2 = 8（通り）で、上の面の数（A, B, C）とその和は、'+list.join('、')+'。このうち条件に合うのは'+y+'通り（和が '+hits.join('、')+'）。よって確率は '+y+'/8'+(v[1]===8?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'3枚のカードA、B、Cがあり、Aの表には'+C[0][0]+'、裏には'+C[0][1]+'、Bの表には'+C[1][0]+'、裏には'+C[1][1]+'、Cの表には'+C[2][0]+'、裏には'+C[2][1]+'が書かれている。この3枚のカードを同時に投げるとき、'+cond+'確率を求めよ。ただし、どのカードも表と裏が出ることは同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-cards-sum-of-two',label:'3枚のうち1枚の数が残り2枚の数の和になる',method:'取り出す3枚の組をすべて書き出し、いちばん大きい数が、ほかの2つの数の和になっている組を数える。',year:2024,file:'math_mondai',gen(H){
+   const nmax=H.R(5,7),kind=['sum','nosum'][H.R(0,1)];const m={nmax,kind};const [y,n]=COUNT['xt-prob-cards-sum-of-two'](m),v=fr(y,n);
+   const hits=[];for(let a=1;a<=nmax;a++)for(let b=a+1;b<=nmax;b++){const c=a+b;if(c<=nmax)hits.push('{'+a+', '+b+', '+c+'}')}
+   const nums=[];for(let i=1;i<=nmax;i++)nums.push(i);
+   const ex=nmax+'枚から3枚を取り出す組は、全部で'+n+'通り。1枚の数がほかの2枚の数の和になるとき、その数は3枚の中でいちばん大きい。そうなる組は '+hits.join('、')+' の'+hits.length+'通り。'+(kind==='sum'?'':'したがって、そうならない組は '+n+' − '+hits.length+' = '+y+'（通り）。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:nums.join('、')+' の数字を1つずつ書いた'+nmax+'枚のカードがある。このカードをよくきって、同時に3枚取り出すとき、取り出した3枚のうち1枚の数が、ほかの2枚の数の和'+(kind==='sum'?'になる':'にならない')+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-weekdays',label:'2人がそれぞれ曜日を1日選ぶ',method:'2人の選び方を（Aさんの曜日, Bさんの曜日）の組で表すと、全部で 5 × 5 = 25 通りあり、どれも同様に確からしい。',year:2024,file:'math_mondai',gen(H){
+   const kind=['same','adj','gap'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-weekdays'](m),v=fr(y,n);const D=['月','火','水','木','金'];
+   const cond=kind==='same'?'2人が同じ曜日を選ぶ':kind==='adj'?'2人が選んだ曜日がとなり合う（月と火のように1日ちがい）':'2人が選んだ曜日の間が2日以上あく（月と木のように3日以上ちがう）';
+   const ex='2人の選び方は 5 × 5 = 25（通り）。'+(kind==='same'?'同じ曜日になるのは、月月、火火、水水、木木、金金 の5通り。':kind==='adj'?'となり合うのは、（月, 火）（火, 水）（水, 木）（木, 金）の4組で、AさんとBさんを入れかえた場合もあるので 4 × 2 = 8（通り）。':'3日以上ちがうのは、（月, 木）（月, 金）（火, 金）の3組で、入れかえた場合もあるので 3 × 2 = 6（通り）。')+'よって確率は '+y+'/25'+(v[1]===25?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'AさんとBさんが、月曜日から金曜日までの5日間のうち、図書館に行く日をそれぞれ1日ずつくじで選ぶ。'+cond+'確率を求めよ。ただし、それぞれがどの曜日を選ぶことも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}}
  ];
+ COUNT['xt-prob-two-sided-cards']=m=>{let y=0,n=0;const isP=s=>{if(s<2)return false;for(let d=2;d*d<=s;d++)if(s%d===0)return false;return true};for(const a of m.C[0])for(const b of m.C[1])for(const c of m.C[2]){n++;const s=a+b+c;if(m.kind==='even'?s%2===0:m.kind==='ge'?s>=m.k:isP(s))y++}return [y,n]};
+ COUNT['xt-prob-cards-sum-of-two']=m=>{let y=0,n=0;for(let a=1;a<=m.nmax;a++)for(let b=a+1;b<=m.nmax;b++)for(let c=b+1;c<=m.nmax;c++){n++;const hit=a+b===c;if(m.kind==='sum'?hit:!hit)y++}return [y,n]};
+ COUNT['xt-prob-weekdays']=m=>{let y=0,n=0;for(let a=0;a<5;a++)for(let b=0;b<5;b++){n++;const d=Math.abs(a-b);if(m.kind==='same'?d===0:m.kind==='adj'?d===1:d>=3)y++}return [y,n]};
  COUNT['xt-prob-coin-odd-one']=m=>{let y=0,n=0;for(let b=0;b<8;b++){n++;const c=[b&1,b>>1&1,b>>2&1],h=c[0]+c[1]+c[2];const dec=h===1||h===2;const a=dec&&c[0]!==c[1]&&c[0]!==c[2];if(m.kind==='decide'?dec:m.kind==='awin'?a:m.kind==='none'?!dec:h===2)y++}return [y,n]};
  COUNT['xt-prob-ball-opposite']=m=>{const A=[];for(let i=0;i<m.r;i++)A.push('r');for(let i=0;i<m.w;i++)A.push('w');let y=0,n=0;for(const x of A){const B=A.slice();B.push(x==='r'?'w':'r');for(const z of B){n++;if(m.kind==='red'?z==='r':z===x)y++}}return [y,n]};
  SOLVE['xt-data-whisker']=m=>(m.mn+m.R)-(m.q1+m.I);
