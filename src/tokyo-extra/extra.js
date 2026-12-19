@@ -1217,8 +1217,37 @@
    const m={c,w,u,which};const ans=SOLVE['xt-data-quartile-class'](m);const acc=[];c.reduce((a,b,i)=>(acc[i]=a+b),0);const h=N/2,p1=which==='q1'?h/2:h+h/2;
    const rows=c.map((v,i)=>'<tr><td>'+(i*w)+'以上 '+((i+1)*w)+'未満</td><td>'+v+'</td></tr>').join('');const nm=which==='q1'?'第1四分位数':'第3四分位数';
    return {model:m,questionHtml:'次の表は、ある中学校の'+N+'人の生徒の'+what+'を調べ、度数分布表にまとめたものである。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>'+nm+'がふくまれる階級を答えよ。',
-    answer:{value:ans,text:ans},explanationHtml:N+'人を小さい順に並べると、中央値で前半'+h+'人と後半'+h+'人に分かれる。'+nm+'は'+(which==='q1'?'前半':'後半')+h+'人の中央値なので、小さい方から'+p1+'番目と'+(p1+1)+'番目の値の平均。累積度数は '+acc.join('、')+' なので、どちらも同じ階級に入る。答え '+ans}}}
+    answer:{value:ans,text:ans},explanationHtml:N+'人を小さい順に並べると、中央値で前半'+h+'人と後半'+h+'人に分かれる。'+nm+'は'+(which==='q1'?'前半':'後半')+h+'人の中央値なので、小さい方から'+p1+'番目と'+(p1+1)+'番目の値の平均。累積度数は '+acc.join('、')+' なので、どちらも同じ階級に入る。答え '+ans}}},
+  {id:'xt-prob-card-and-die',label:'カードとさいころで決まる2つの数',method:'カードの数とさいころの目の組を表に書き、条件に合う組をカードの数ごとに数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<200;t++){const N=[5,6,8,9][H.R(0,3)],kind=['sum','div','mul'][H.R(0,2)];let k=0;if(kind==='sum')k=H.R(4,N+4);if(kind==='mul')k=[3,4,6][H.R(0,2)];const m={N,kind,k};const [y,n]=COUNT['xt-prob-card-and-die'](m),v=fr(y,n);if(y<2||y===n)continue;
+    const cond=kind==='sum'?'a + b = '+k+' となる':kind==='div'?'a が b の倍数となる':'a × b が'+k+'の倍数となる';
+    const L=[];for(let a=1;a<=N;a++){const bs=[];for(let b=1;b<=6;b++)if(OKCD(m,a,b))bs.push(b);if(bs.length)L.push('a = '+a+' のとき b = '+bs.join('、')+' の'+bs.length+'通り')}
+    const q='1から'+N+'までの数が1つずつ書かれた'+N+'枚のカードが入った袋がある。この袋から1枚のカードを取り出し、そのカードに書かれた数を a とする。また、1つのさいころを1回投げ、出た目の数を b とする。このとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも、さいころのどの目が出ることも同様に確からしいものとする。';
+    const ex='カードの取り出し方は'+N+'通り、さいころの目の出方は6通りなので、a と b の組は全部で '+N+' × 6 = '+n+'（通り）。このうち、'+cond.replace('となる','となるのは')+'、'+L.join('、')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-grid-two-cells',label:'ます目から2つのますを選んで色をぬる',method:'選び方の全部を数えてから、横にとなり合う組、縦にとなり合う組、ななめに頂点だけで接する組のように分けて数える。',year:2023,file:'math_mondai',gen(H){
+   const sz=[[3,3],[2,3],[2,4],[3,4]][H.R(0,3)],r=sz[0],c=sz[1],kind=['side','line','touch','apart'][H.R(0,3)];const m={r,c,kind};const [y,n]=COUNT['xt-prob-grid-two-cells'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond={side:'選んだ2つのますが、1つの辺で接する',line:'選んだ2つのますが、同じ行または同じ列にある',touch:'選んだ2つのますが、辺または頂点で接する',apart:'選んだ2つのますが、辺でも頂点でも接しない'}[kind];
+   const sh=r*(c-1),sv=(r-1)*c,dg=2*(r-1)*(c-1),rw=r*c*(c-1)/2,cl=c*r*(r-1)/2;
+   const body={side:'横にとなり合う組が '+r+' × '+(c-1)+' = '+sh+'（組）、縦にとなり合う組が '+(r-1)+' × '+c+' = '+sv+'（組）で、合わせて'+y+'組',
+    line:'同じ行にある組は1つの行に'+(c*(c-1)/2)+'組ずつで '+rw+' 組、同じ列にある組は1つの列に'+(r*(r-1)/2)+'組ずつで '+cl+' 組なので、合わせて'+y+'組',
+    touch:'辺で接する組が、横に '+sh+' 組、縦に '+sv+' 組。頂点だけで接する組が、縦横2つずつのますの1つのまとまりに2組ずつで '+dg+' 組。合わせて'+y+'組',
+    apart:'辺で接する組が '+(sh+sv)+' 組、頂点だけで接する組が '+dg+' 組なので、接しない組は '+n+' − '+(sh+sv+dg)+' = '+y+'（組）'}[kind];
+   const q='縦に'+r+'行、横に'+c+'列の、合わせて'+(r*c)+'個の同じ大きさの正方形のますが並んでいる。この中から、くじを使って同時に2つのますを選び、色をぬる。このとき、'+cond+'確率を求めよ。ただし、どの2つのますが選ばれることも同様に確からしいものとする。';
+   const ex=(r*c)+'個のますから2つを選ぶ選び方は、全部で '+(r*c)+' × '+(r*c-1)+' ÷ 2 = '+n+'（通り）。このうち、'+body+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-cards-remainder',label:'2枚のカードの大きい数を小さい数でわった余り',method:'取り出す2枚の組を、小さい方の数ごとに書き出し、それぞれ大きい数を小さい数でわった余りを調べる。',year:2022,file:'math_mondai',gen(H){
+   for(let t=0;t<200;t++){const lo=H.R(1,3),cnt=[5,6][H.R(0,1)],hi=lo+cnt-1,r=H.R(0,2);const m={lo,hi,r};const [y,n]=COUNT['xt-prob-cards-remainder'](m),v=fr(y,n);if(y<2||y===n)continue;
+    const P=[];for(let a=lo;a<=hi;a++)for(let b=a+1;b<=hi;b++)if(b%a===r)P.push('{'+a+'、'+b+'}');
+    const cond=r===0?'大きい方の数を小さい方の数でわったとき、わり切れる':'大きい方の数を小さい方の数でわったときの余りが'+r+'になる';
+    const q=lo+'、'+Array.from({length:cnt-1},(_,i)=>lo+1+i).join('、')+' の数が1つずつ書かれた'+cnt+'枚のカードが入った袋がある。この袋から同時に2枚のカードを取り出すとき、取り出した2枚のカードに書かれた数のうち、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。';
+    const ex=cnt+'枚から2枚を取り出す取り出し方は、全部で '+cnt+' × '+(cnt-1)+' ÷ 2 = '+n+'（通り）。このうち、'+cond.replace(/(わり切れる|になる)$/,'$1のは')+'、'+P.join('、')+'の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}}
  ];
+ const OKCD=(m,a,b)=>m.kind==='sum'?a+b===m.k:m.kind==='div'?a%b===0:(a*b)%m.k===0;
+ COUNT['xt-prob-card-and-die']=m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=1;b<=6;b++){n++;if(OKCD(m,a,b))y++}return [y,n]};
+ COUNT['xt-prob-grid-two-cells']=m=>{const C=[];for(let i=0;i<m.r;i++)for(let j=0;j<m.c;j++)C.push([i,j]);let y=0,n=0;for(let p=0;p<C.length;p++)for(let q=p+1;q<C.length;q++){n++;const di=Math.abs(C[p][0]-C[q][0]),dj=Math.abs(C[p][1]-C[q][1]);const side=di+dj===1,touch=di<=1&&dj<=1,line=di===0||dj===0;if(m.kind==='side'?side:m.kind==='line'?line:m.kind==='touch'?touch:!touch)y++}return [y,n]};
+ COUNT['xt-prob-cards-remainder']=m=>{let y=0,n=0;for(let a=m.lo;a<=m.hi;a++)for(let b=a+1;b<=m.hi;b++){n++;if(b%a===m.r)y++}return [y,n]};
  COUNT['xt-prob-stairs-coin']=m=>{let y=0,N=0;for(let b=0;b<2**m.n;b++){N++;let s=0;for(let i=0;i<m.n;i++)s+=(b>>i&1)?m.u[0]:m.u[1];if(m.kind==='eq'?s===m.k:s>=m.k)y++}return [y,N]};
  SOLVE['xt-data-count-from-correction']=m=>Math.round((m.b-m.a)/m.dm);
  SOLVE['xt-data-quartile-class']=m=>{const N=m.c.reduce((a,b)=>a+b,0);if(N%4)return 'NG';const h=N/2,p=m.which==='q1'?h/2:h+h/2;const cls=k=>{let a=0;for(let i=0;i<m.c.length;i++){a+=m.c[i];if(k<=a)return i}return -1};const i1=cls(p),i2=cls(p+1);if(i1!==i2)return 'NG';return (i1*m.w)+m.u+'以上'+((i1+1)*m.w)+m.u+'未満'};
