@@ -1296,8 +1296,36 @@
     const q='次のデータは、ある'+N+'人の'+what+'を調べたものである。'+v.join('、')+'（'+u+'）　記録が平均値より大きい人は何人か求めよ。';
     const big=v.filter(z=>z>M);
     const ex='合計は '+v.join(' + ')+' = '+S+' なので、平均値は '+S+' ÷ '+N+' = '+M+'（'+u+'）。'+M+u+'より大きい値は '+big.join('、')+' で、平均値以下の人が'+(N-x)+'人いるので、平均値より大きい人は '+N+' − '+(N-x)+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-pairs',label:'くじで2人ずつの組をつくる',method:'Aさんと組になる人を先に決めると考える。Aさん以外の人がAさんの相手になることは同様に確からしい。',year:2024,file:'math_mondai',gen(H){
+   const N=[4,6][H.R(0,1)];const kinds=N===4?['AB','notAB']:['AB','notAB','ABCD'];const kind=kinds[H.R(0,kinds.length-1)];const m={N,kind};const [y,n]=COUNT['xt-prob-pairs'](m),v=fr(y,n);
+   const ppl='ABCDEF'.slice(0,N).split('');
+   const cond={AB:'AさんとBさんが同じ組になる',notAB:'AさんとBさんが別の組になる',ABCD:'AさんとBさんが同じ組になり、さらにCさんとDさんも同じ組になる'}[kind];
+   const body=N===4?{AB:'組の分け方は、Aさんの相手がBさん、Cさん、Dさんのどれかで決まるので全部で3通り。AさんとBさんが同じ組になるのは1通り',notAB:'組の分け方は、Aさんの相手がBさん、Cさん、Dさんのどれかで決まるので全部で3通り。AさんとBさんが別の組になるのは、Aさんの相手がCさんかDさんの2通り'}[kind]
+    :{AB:'Aさんの相手の決め方が5通り、残り4人の組の分け方がそれぞれ3通りなので、組の分け方は全部で 5 × 3 = 15（通り）。AさんとBさんが同じ組になるのは、残り4人の分け方の3通り',notAB:'組の分け方は全部で 5 × 3 = 15（通り）。AさんとBさんが同じ組になるのは3通りなので、別の組になるのは 15 − 3 = 12（通り）',ABCD:'組の分け方は全部で 5 × 3 = 15（通り）。AさんとBさん、CさんとDさんがそれぞれ同じ組になると、残りのEさんとFさんも同じ組に決まるので1通り'}[kind];
+   const q=ppl.map(x=>x+'さん').join('、')+'の'+N+'人が、くじを使って2人ずつの組を'+(N/2)+'つつくる。このとき、'+cond+'確率を求めよ。ただし、どの組の分け方になることも同様に確からしいものとする。';
+   const ex=body+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-draw-until-red',label:'赤玉が出るまで1個ずつ取り出す',method:'玉を1個ずつ取り出していく順番を、玉を区別して全部書き出し、何回目にはじめて赤玉が出るかを調べる。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const r=H.R(1,2),w=H.R(2,3),k=H.R(1,3);if(k>w+1)continue;const kind=['first','by'][H.R(0,1)];const m={r,w,k,kind};const [y,n]=COUNT['xt-prob-draw-until-red'](m),v=fr(y,n);if(y===0||y===n)continue;if(kind==='by'&&k===1)continue;
+    const cond=kind==='first'?k+'回目にはじめて赤玉が出る':k+'回目までに赤玉が出る';
+    const N=r+w;const fac=x=>x<=1?1:x*fac(x-1);
+    const q='袋の中に、赤玉が'+r+'個、白玉が'+w+'個入っている。この袋から玉を1個ずつ取り出し、取り出した玉は袋にもどさないものとする。赤玉が出たら取り出すのをやめる。このとき、'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。';
+    const ex='玉を区別して、'+N+'個の玉をすべて1個ずつ取り出すと考えると、取り出す順番は全部で'+n+'通り。'+(kind==='first'?(k-1>0?'1回目から'+(k-1)+'回目までがすべて白玉で、'+k+'回目が赤玉になる':'1回目が赤玉になる'):(k+'回目までにはじめて赤玉が出ないのは、1回目から'+k+'回目までがすべて白玉の場合なので、それ以外の場合の'))+'順番は'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-data-rank-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'高い方から何番目の人がふくまれる階級',method:'度数分布表の度数を、値の大きい階級から順にたしていき、何番目の人がどの階級に入るかを調べる。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,w,lo]=pick2(H,[['数学のテストの得点','点',10,50],['ハンドボール投げの記録','m',5,10],['反復横とびの回数','回',5,30],['上体起こしの回数','回',5,10]]);
+   for(let t=0;t<300;t++){const f=Array.from({length:5},()=>H.R(1,9));const N=f.reduce((a,b)=>a+b,0);if(N<20||N>36)continue;const k=H.R(2,N-1);const m={f,w,lo,k,u};const x=SOLVE['xt-data-rank-class'](m);
+    const top=f.map((_,i)=>i).reverse();let acc=0,ci=-1;const steps=[];for(const i of top){acc+=f[i];steps.push(acc);if(ci<0&&acc>=k)ci=i}
+    const rows=f.map((v,i)=>'<tr><td>'+(lo+w*i)+'以上 '+(lo+w*(i+1))+'未満</td><td>'+v+'</td></tr>').join('');
+    const q='次の表は、ある学年の'+N+'人の'+what+'を度数分布表にまとめたものである。'+what+'の値が大きい方から'+k+'番目の人は、どの階級に入っているか答えよ。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'<tr><td>計</td><td>'+N+'</td></tr></table>';
+    const ex='値の大きい階級から順に度数をたしていくと、'+top.map((i,j)=>(lo+w*i)+u+'以上の人は'+steps[j]+'人').join('、')+'になる。高い方から'+k+'番目の人は、はじめて'+k+'人以上になる階級に入っている。答え '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-pairs']=m=>{const ppl=Array.from({length:m.N},(_,i)=>i);const out=[];const rec=(rest,acc)=>{if(!rest.length){out.push(acc);return}const a=rest[0];for(let j=1;j<rest.length;j++){const b=rest[j];rec(rest.filter((_,k)=>k!==0&&k!==j),acc.concat([[a,b]]))}};rec(ppl,[]);
+  const tog=(P,a,b)=>P.some(([x,z])=>(x===a&&z===b)||(x===b&&z===a));let y=0;for(const P of out){const ok=m.kind==='AB'?tog(P,0,1):m.kind==='notAB'?!tog(P,0,1):tog(P,0,1)&&tog(P,2,3);if(ok)y++}return [y,out.length]};
+ COUNT['xt-prob-draw-until-red']=m=>{const B=[...Array(m.r).fill('R'),...Array(m.w).fill('W')];const idx=B.map((_,i)=>i);let y=0,n=0;const perm=(a,acc)=>{if(!a.length){n++;const first=acc.findIndex(i=>B[i]==='R')+1;if(m.kind==='first'?first===m.k:first<=m.k)y++;return}for(let i=0;i<a.length;i++)perm(a.filter((_,j)=>j!==i),acc.concat([a[i]]))};perm(idx,[]);return [y,n]};
+ SOLVE['xt-data-rank-class']=m=>{let acc=0;for(let i=m.f.length-1;i>=0;i--){acc+=m.f[i];if(acc>=m.k)return (m.lo+m.w*i)+m.u+'以上'+(m.lo+m.w*(i+1))+m.u+'未満'}return 'NG'};
  COUNT['xt-prob-bag-three']=m=>{const B=[...Array(m.r).fill('R'),...Array(m.w).fill('W')];let y=0,n=0;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)for(let k=j+1;k<B.length;k++){n++;const s=[B[i],B[j],B[k]];const R=s.filter(z=>z==='R').length;if(m.kind==='two-red'?R===2:m.kind==='at-least-white'?R<3:(R===3||R===0))y++}return [y,n]};
  COUNT['xt-prob-octagon-triangle']=m=>{let y=0,n=0;const P=k=>[Math.cos(k*Math.PI/4),Math.sin(k*Math.PI/4)];const d2=(a,b)=>{const p=P(a),q=P(b);return Math.round(((p[0]-q[0])**2+(p[1]-q[1])**2)*1e6)};
   for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)for(let c=b+1;c<8;c++){n++;const s=[d2(a,b),d2(b,c),d2(a,c)].sort((x,z)=>x-z);const right=Math.abs(s[0]+s[1]-s[2])<10,iso=s[0]===s[1]||s[1]===s[2];if(m.kind==='right'?right:m.kind==='iso'?iso:right&&iso)y++}return [y,n]};
