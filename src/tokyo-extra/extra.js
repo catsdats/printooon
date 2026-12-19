@@ -927,8 +927,34 @@
    const cand=[...new Set(sums)].sort((a,b)=>a-b);const k=cand[H.R(1,cand.length-1)];const kind=['ge','eq'][H.R(0,1)];const m={c,k,kind};const [y,n]=COUNT['xt-prob-coins-draw'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cnt={};c.forEach(x=>cnt[x]=(cnt[x]||0)+1);const desc=Object.keys(cnt).sort((a,b)=>b-a).map(x=>x+'円硬貨が'+cnt[x]+'枚').join('、');
    return {model:m,questionHtml:'袋の中に、'+desc+'の、合わせて'+c.length+'枚の硬貨が入っている。この袋から同時に2枚の硬貨を取り出すとき、取り出した2枚の金額の合計が '+k+'円'+(kind==='ge'?'以上':'')+'になる確率を求めよ。ただし、どの硬貨が取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'同じ金額の硬貨も区別して考えると、2枚の取り出し方は'+n+'通り。それぞれの合計金額は '+sums.join('、')+'（円）で、'+k+'円'+(kind==='ge'?'以上':'')+'になるのは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}}
+    answer:{value:v,text:ft(v)},explanationHtml:'同じ金額の硬貨も区別して考えると、2枚の取り出し方は'+n+'通り。それぞれの合計金額は '+sums.join('、')+'（円）で、'+k+'円'+(kind==='ge'?'以上':'')+'になるのは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-color-die',label:'面に色をぬったさいころを2回投げる',method:'6つの面を区別して36通りで考え、色ごとの面の数をかけ合わせて数える。',year:2024,file:'math_mondai',gen(H){
+   const a=H.R(1,4),b=H.R(1,5-a),c=6-a-b,kind=['same','red','diff'][H.R(0,2)];const m={a,b,c,kind};const [y,n]=COUNT['xt-prob-color-die'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond=kind==='same'?'1回目と2回目に出た面の色が同じになる':kind==='red'?'少なくとも1回は赤い面が出る':'1回目と2回目に出た面の色がちがう';
+   const same=a*a+b*b+c*c;
+   const ex=kind==='same'?'6つの面を区別すると、出方は全部で 6 × 6 = 36（通り）。2回とも赤は '+a+' × '+a+' = '+a*a+'（通り）、2回とも青は '+b+' × '+b+' = '+b*b+'（通り）、2回とも白は '+c+' × '+c+' = '+c*c+'（通り）で、合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'
+    :kind==='red'?'6つの面を区別すると、出方は全部で 6 × 6 = 36（通り）。2回とも赤以外の面が出るのは '+(6-a)+' × '+(6-a)+' = '+(6-a)*(6-a)+'（通り）なので、少なくとも1回は赤い面が出るのは 36 − '+(6-a)*(6-a)+' = '+y+'（通り）。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'
+    :'6つの面を区別すると、出方は全部で 6 × 6 = 36（通り）。色が同じになるのは '+a*a+' + '+b*b+' + '+c*c+' = '+same+'（通り）なので、色がちがうのは 36 − '+same+' = '+y+'（通り）。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'立方体のさいころの6つの面のうち、'+a+'つの面を赤、'+b+'つの面を青、残りの'+c+'つの面を白にぬった。このさいころを2回投げるとき、'+cond+'確率を求めよ。ただし、どの面が出ることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-signed-cards',label:'負の数をふくむカードを2枚取り出す',method:'2枚の組をすべて書き出し、符号に注意して積や和を調べる。',year:2025,file:'math_mondai',gen(H){
+   const sets=[[-3,-2,-1,1,2],[-2,-1,0,1,2],[-3,-1,0,2,4],[-4,-2,-1,1,3,5],[-2,-1,0,1,3],[-3,-2,1,2,3]];const c=sets[H.R(0,sets.length-1)];const kind=['neg','pos','sumpos','sum0'][H.R(0,3)];const m={c,kind};const [y,n]=COUNT['xt-prob-signed-cards'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const sg=x=>x<0?'−'+(-x):String(x);const ps=[];for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)ps.push([c[i],c[j]]);
+   const ok=ps.filter(p=>kind==='neg'?p[0]*p[1]<0:kind==='pos'?p[0]*p[1]>0:kind==='sumpos'?p[0]+p[1]>0:p[0]+p[1]===0);
+   const cond=kind==='neg'?'2枚のカードに書かれた数の積が負の数になる':kind==='pos'?'2枚のカードに書かれた数の積が正の数になる':kind==='sumpos'?'2枚のカードに書かれた数の和が正の数になる':'2枚のカードに書かれた数の和が 0 になる';
+   const pr=p=>sg(p[0])+' と '+sg(p[1]);
+   return {model:m,questionHtml:c.map(sg).join('、')+' の数を1つずつ書いた'+c.length+'枚のカードがある。このカードをよくきって、同時に2枚取り出すとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'2枚の取り出し方は全部で'+n+'通り。このうち条件にあてはまるのは '+ok.map(pr).join('、')+' の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-data-group-size',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組を合わせた平均値から、一方の組の人数を求める',method:'合計どうしの関係（平均値 × 人数）で方程式をつくる。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<500;t++){const n1=H.R(10,30),a=H.R(55,85),b=H.R(50,85),cc=H.R(50,85);if(!(Math.min(a,b)<cc&&cc<Math.max(a,b)))continue;const num0=n1*(a-cc),den=cc-b;if(num0%den)continue;const x=num0/den;if(x<5||x>40||x===n1)continue;
+    const m={n1,a,b,c:cc};if(SOLVE['xt-data-group-size'](m)!==x)continue;
+    const q='ある中学校のA組とB組で同じテストを行った。A組'+n1+'人の得点の平均値は'+a+'点、B組の得点の平均値は'+b+'点で、A組とB組を合わせた全員の得点の平均値は'+cc+'点だった。B組の人数は何人か。';
+    const ex='B組の人数を x 人とする。得点の合計について、'+a+' × '+n1+' + '+b+'x = '+cc+'('+n1+' + x)。'+(a*n1)+' + '+b+'x = '+(cc*n1)+' + '+cc+'x より、'+(b-cc>0?(b-cc)+'x = '+(cc*n1-a*n1):(cc-b)+'x = '+(a*n1-cc*n1))+'。よって x = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-color-die']=m=>{const f=[];for(let i=0;i<m.a;i++)f.push('r');for(let i=0;i<m.b;i++)f.push('b');for(let i=0;i<m.c;i++)f.push('w');let y=0,n=0;for(const p of f)for(const q of f){n++;if(m.kind==='same'?p===q:m.kind==='red'?(p==='r'||q==='r'):p!==q)y++}return [y,n]};
+ COUNT['xt-prob-signed-cards']=m=>{const c=m.c;let y=0,n=0;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){n++;const p=c[i]*c[j],s=c[i]+c[j];if(m.kind==='neg'?p<0:m.kind==='pos'?p>0:m.kind==='sumpos'?s>0:s===0)y++}return [y,n]};
+ SOLVE['xt-data-group-size']=m=>{for(let x=1;x<=200;x++)if(m.a*m.n1+m.b*x===m.c*(m.n1+x))return x;return null};
  COUNT['xt-prob-bracket']=m=>{const n=m.n;let y=0,N=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(a===b)continue;N++;const meet=Math.floor(a/2)===Math.floor(b/2);if(m.kind==='meet'?meet:!meet)y++}return [y,N]};
  COUNT['xt-prob-dice-line-pass']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;if(m.form==='ab'?m.px*a+b===m.py:m.px*b-a===m.py)y++}return [y,n]};
  COUNT['xt-prob-coins-draw']=m=>{let y=0,n=0;const c=m.c;for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){n++;const s=c[i]+c[j];if(m.kind==='ge'?s>=m.k:s===m.k)y++}return [y,n]};
