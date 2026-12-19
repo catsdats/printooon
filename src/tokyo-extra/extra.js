@@ -1163,8 +1163,26 @@
     const shown=v.map((a,i)=>i===ui?'x':f(a));const q=n+'人の審査員が、ある演技をそれぞれ10点満点で採点した。'+rule+'。次の得点のうち1つは x 点と表してあり、x 点は最高点でも最低点でもなかった。<br>'+shown.join('、')+'（点）<br>この演技の得点が'+fa(avg)+'点であったとき、x の値を求めよ。';
     const others=mid.slice();others.splice(others.indexOf(v[ui]),1);const os=others.reduce((a,b)=>a+b,0);
     const ex='x は最高点でも最低点でもないので、最高点は'+f(s[n-1])+'点、最低点は'+f(s[0])+'点。残りの'+k+'人の合計は '+fa(avg)+' × '+k+' = '+fa(sum)+'（点）で、x 以外の'+(k-1)+'人の合計は'+fa(os)+'点。よって x = '+fa(sum)+' − '+fa(os)+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-coin-odd-one',label:'3人が硬貨を投げて1人だけちがう面の人を決める',method:'3人の硬貨の表裏の出方は 2 × 2 × 2 = 8 通りで、どれも同様に確からしい。1人だけちがう面になる出方を数える。',year:2024,file:'math_mondai',gen(H){
+   const kind=['decide','awin','none','twoh'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-coin-odd-one'](m),v=fr(y,n);
+   const cond=kind==='decide'?'1回で1人が決まる':kind==='awin'?'1回でAさんに決まる':kind==='none'?'1回では決まらない':'表がちょうど2枚出て、1回で1人が決まる';
+   const ex='3人の表裏の出方は 2 × 2 × 2 = 8（通り）。（表, 表, 裏）のように1人だけちがう面になるのは、ちがう面の人がA、B、Cの3通りで、そのそれぞれについて、その人だけ表か、その人だけ裏かの2通りがあるので 3 × 2 = 6（通り）。'+(kind==='decide'?'よって6通り。':kind==='awin'?'このうちAさんだけがちがう面になるのは、（Aが表、ほかが裏）と（Aが裏、ほかが表）の2通り。':kind==='none'?'決まらないのは、3人とも同じ面になる（表, 表, 表）（裏, 裏, 裏）の2通り。':'表がちょうど2枚のときは、裏の1人に決まるので、裏の人の選び方で3通り。')+'よって確率は '+y+'/8'+(v[1]===8?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'Aさん、Bさん、Cさんの3人が、それぞれ1枚ずつ硬貨を同時に投げる。3人のうち1人だけがほかの2人とちがう面を出したとき、その人を係に決める。それ以外のときは決まらない。'+cond+'確率を求めよ。ただし、どの硬貨も表と裏が出ることは同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-ball-opposite',label:'取り出した玉とちがう色の玉を加えてもどす',method:'1回目に取り出した玉の色で、2回目に袋に入っている玉の数が変わる。玉をすべて区別して、1回目と2回目の取り出し方の組を数える。',year:2025,file:'math_mondai',gen(H){
+   const r=H.R(1,4),w=H.R(1,4);if(r+w>6)return null;const kind=['red','same'][H.R(0,1)];const m={r,w,kind};const [y,n]=COUNT['xt-prob-ball-opposite'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const A=r+w,B=A+1;const cond=kind==='red'?'2回目に取り出した玉が赤玉である':'1回目と2回目に取り出した玉が同じ色である';
+   const ex='玉をすべて区別すると、1回目の取り出し方は'+A+'通り。2回目は袋の玉が'+B+'個になるので、取り出し方は全部で '+A+' × '+B+' = '+n+'（通り）。'+(kind==='red'?'1回目に赤玉（'+r+'通り）のとき、白玉を1個加えるので袋の赤玉は'+r+'個で、'+r+' × '+r+' = '+(r*r)+'（通り）。1回目に白玉（'+w+'通り）のとき、赤玉を1個加えるので袋の赤玉は'+(r+1)+'個で、'+w+' × '+(r+1)+' = '+(w*(r+1))+'（通り）。合わせて'+y+'通り。':'1回目に赤玉（'+r+'通り）のとき、袋の赤玉は'+r+'個のままなので、2回目も赤玉は '+r+' × '+r+' = '+(r*r)+'（通り）。1回目に白玉（'+w+'通り）のとき、袋の白玉は'+w+'個のままなので、2回目も白玉は '+w+' × '+w+' = '+(w*w)+'（通り）。合わせて'+y+'通り。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'袋の中に赤玉が'+r+'個、白玉が'+w+'個入っている。この袋から玉を1個取り出し、取り出した玉を袋にもどすとともに、取り出した玉とはちがう色の玉を1個袋に加える。よくかき混ぜてから、もう一度袋から玉を1個取り出す。'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-whisker',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'範囲と四分位範囲から箱ひげ図のひげの長さを求める',method:'最大値 = 最小値 + 範囲、第3四分位数 = 第1四分位数 + 四分位範囲 を使って、箱ひげ図の5つの値をそろえる。',year:2025,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const mn=H.R(5,20),l=H.R(2,8),b1=H.R(2,8),b2=H.R(2,8),r=H.R(2,10);const q1=mn+l,md=q1+b1,q3=md+b2,mx=q3+r;const R=mx-mn,I=q3-q1;const kind=['right','q3'][H.R(0,1)];const m={mn,q1,R,I,md,kind};const x=SOLVE['xt-data-whisker'](m);
+    const q='ある学級の生徒のハンドボール投げの記録を箱ひげ図に表すと、最小値は'+mn+'m、第1四分位数は'+q1+'m、中央値は'+md+'mで、範囲は'+R+'m、四分位範囲は'+I+'mであった。'+(kind==='right'?'この箱ひげ図で、第3四分位数から最大値までのひげの長さは何mか求めよ。':'このとき、記録の第3四分位数と最大値の差は何mか求めよ。');
+    const ex='最大値は 最小値 + 範囲 = '+mn+' + '+R+' = '+mx+'（m）。第3四分位数は 第1四分位数 + 四分位範囲 = '+q1+' + '+I+' = '+q3+'（m）。よって、求める長さは '+mx+' − '+q3+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'m'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-coin-odd-one']=m=>{let y=0,n=0;for(let b=0;b<8;b++){n++;const c=[b&1,b>>1&1,b>>2&1],h=c[0]+c[1]+c[2];const dec=h===1||h===2;const a=dec&&c[0]!==c[1]&&c[0]!==c[2];if(m.kind==='decide'?dec:m.kind==='awin'?a:m.kind==='none'?!dec:h===2)y++}return [y,n]};
+ COUNT['xt-prob-ball-opposite']=m=>{const A=[];for(let i=0;i<m.r;i++)A.push('r');for(let i=0;i<m.w;i++)A.push('w');let y=0,n=0;for(const x of A){const B=A.slice();B.push(x==='r'?'w':'r');for(const z of B){n++;if(m.kind==='red'?z==='r':z===x)y++}}return [y,n]};
+ SOLVE['xt-data-whisker']=m=>(m.mn+m.R)-(m.q1+m.I);
  COUNT['xt-prob-grid-segment']=m=>{const P=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)P.push([i,j]);let y=0,n=0;for(let a=0;a<9;a++)for(let b=a+1;b<9;b++){n++;const dx=Math.abs(P[a][0]-P[b][0]),dy=Math.abs(P[a][1]-P[b][1]),d2=dx*dx+dy*dy;if(m.kind==='one'?d2===1:m.kind==='sqrt5'?d2===5:m.kind==='diag'?(dx===dy):d2>=4)y++}return [y,n]};
  COUNT['xt-prob-roads']=m=>{let y=0,n=0;for(let a=0;a<m.p;a++)for(let b=0;b<m.q;b++)for(let c=0;c<m.p;c++)for(let d=0;d<m.q;d++){n++;const same=a===c&&b===d,none=a!==c&&b!==d;if(m.kind==='same'?same:m.kind==='none'?none:!none)y++}return [y,n]};
  SOLVE['xt-data-trimmed-mean']=m=>{const s=m.v.slice().sort((a,b)=>a-b),k=s.length-2,mid=s.slice(1,-1),sum=mid.reduce((a,b)=>a+b,0);if(m.kind==='calc')return Math.round(sum/k*100)/100;return m.v[m.ui]};
