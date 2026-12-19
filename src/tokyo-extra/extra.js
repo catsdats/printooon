@@ -1141,8 +1141,33 @@
    const dg=[0,5,6,4][H.R(0,3)];const m={dg};const [y,n]=COUNT['xt-prob-dice-product-digit'](m),v=fr(y,n);
    const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if((a*b)%10===dg)hits.push('('+a+', '+b+')');
    const ex='a × b の一の位が'+dg+'になるのは、積が'+(dg===0?'10、20、30':dg===5?'5、15、25':dg===6?'6、16、36':'4、24')+'のいずれかになるとき。(a, b) の組は '+hits.join('、')+' の'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
-   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。積 a × b の一の位の数が'+dg+'になる確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}}
+   return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。積 a × b の一の位の数が'+dg+'になる確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-grid-segment',label:'9個の格子点から2点を選んでできる線分の長さ',method:'2点の選び方は36通り。線分の長さを、横と縦の目もりの差から三平方の定理で求め、長さごとに本数を数える。',year:2025,file:'math_mondai',gen(H){
+   const kind=['one','sqrt5','diag','ge2'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-grid-segment'](m),v=fr(y,n);
+   const cond=kind==='one'?'選んだ2点を結ぶ線分の長さが1cmになる':kind==='sqrt5'?'選んだ2点を結ぶ線分の長さが√5cmになる':kind==='diag'?'選んだ2点を結ぶ線分の長さが、√2cm か 2√2cm のどちらかになる':'選んだ2点を結ぶ線分の長さが2cm以上になる';
+   const ex='9個の点から2点を選ぶ選び方は、9 × 8 ÷ 2 = 36（通り）。線分の長さで分けると、1cm が12本、√2cm が8本、2cm が6本、√5cm が8本、2√2cm が2本（合わせて36本）。'+(kind==='one'?'長さ1cmは12本。':kind==='sqrt5'?'長さ√5cmは、横に2目もり・縦に1目もり（またはその逆）ずれた2点で8本。':kind==='diag'?'長さ√2cmの8本と2√2cmの2本で、8 + 2 = 10（本）。':'2cm以上は、2cm、√5cm、2√2cm の 6 + 8 + 2 = 16（本）。')+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'縦、横ともに1cm間隔で、縦3列、横3列に並んだ9個の点がある。この9個の点から、くじで2点を選ぶ。'+cond+'確率を求めよ。ただし、どの2点が選ばれることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-roads',label:'行きと帰りの道をくじで選ぶ',method:'行きの道順と帰りの道順をそれぞれ（AB間の道, BC間の道）の組で表し、行きと帰りの組み合わせをすべて数える。',year:2024,file:'math_mondai',gen(H){
+   const p=H.R(2,4),q=H.R(2,3),kind=['same','none','some'][H.R(0,2)];const m={p,q,kind};const [y,n]=COUNT['xt-prob-roads'](m),v=fr(y,n);const r=p*q;
+   const cond=kind==='same'?'行きと帰りでまったく同じ道順になる':kind==='none'?'行きに通った道を、帰りに1本も通らない':'行きに通った道のうち、少なくとも1本を帰りにも通る';
+   const ex='道順は、A町とB町の間の道の選び方'+p+'通りと、B町とC町の間の道の選び方'+q+'通りで、'+p+' × '+q+' = '+r+'（通り）。行きと帰りの道順の組み合わせは '+r+' × '+r+' = '+n+'（通り）。'+(kind==='same'?'帰りが行きとまったく同じになるのは、行きの道順1つにつき1通りなので'+r+'通り。':(kind==='none'?'':'行きに通った道を帰りに1本も通らない場合を先に数える。')+'帰りに、BC間は行きと別の'+(q-1)+'通り、AB間は行きと別の'+(p-1)+'通りを選ぶので、行きの道順1つにつき '+(q-1)+' × '+(p-1)+' = '+((p-1)*(q-1))+'（通り）。全部で '+r+' × '+((p-1)*(q-1))+' = '+(r*(p-1)*(q-1))+'（通り）。'+(kind==='some'?'少なくとも1本同じ道を通るのはその残りなので、'+n+' − '+(r*(p-1)*(q-1))+' = '+y+'（通り）。':''))+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'A町とB町の間には'+p+'本、B町とC町の間には'+q+'本の道があり、ほかに道はない。A町からB町を通ってC町まで行き、C町からB町を通ってA町までもどる。行きも帰りも、それぞれの区間で通る道をくじで1本ずつ選ぶとき、'+cond+'確率を求めよ。ただし、どの道が選ばれることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-trimmed-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'最高点と最低点を除いた平均で決める得点',method:'最高点と最低点を1つずつ除いた残りの値の合計を、残りの個数でわる。わからない値があるときは、合計の関係から求める。',year:2025,file:'math_mondai',gen(H){
+   for(let t=0;t<600;t++){const n=[5,6,7][H.R(0,2)],kind=['calc','unknown'][H.R(0,1)],v=[];for(let i=0;i<n;i++)v.push(H.R(12,19)/2);const s=v.slice().sort((a,b)=>a-b);if(s[0]===s[1]||s[n-1]===s[n-2])continue;const mid=s.slice(1,n-1),k=n-2,sum=mid.reduce((a,b)=>a+b,0),avg=sum/k;if(Math.round(avg*100)!==avg*100)continue;
+    const f=x=>x.toFixed(1);let ui=-1;if(kind==='unknown'){const c=[];v.forEach((x,i)=>{if(x>s[0]&&x<s[n-1])c.push(i)});if(!c.length)continue;ui=c[H.R(0,c.length-1)]}
+    const m={v,kind,ui};const x=SOLVE['xt-data-trimmed-mean'](m);const fa=a=>String(Math.round(a*100)/100);
+    const rule='最高点と最低点をそれぞれ1つずつ除いた'+k+'人の得点の平均値を、演技の得点とする';
+    if(kind==='calc'){const q=n+'人の審査員が、ある演技をそれぞれ10点満点で採点したところ、次のようになった。<br>'+v.map(f).join('、')+'（点）<br>'+rule+'。この演技の得点を求めよ。';
+     const ex='最高点の'+f(s[n-1])+'点と最低点の'+f(s[0])+'点を除くと、残りは '+mid.map(f).join('、')+'。合計は'+fa(sum)+'点なので、平均値は '+fa(sum)+' ÷ '+k+' = '+x;
+     return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}
+    const shown=v.map((a,i)=>i===ui?'x':f(a));const q=n+'人の審査員が、ある演技をそれぞれ10点満点で採点した。'+rule+'。次の得点のうち1つは x 点と表してあり、x 点は最高点でも最低点でもなかった。<br>'+shown.join('、')+'（点）<br>この演技の得点が'+fa(avg)+'点であったとき、x の値を求めよ。';
+    const others=mid.slice();others.splice(others.indexOf(v[ui]),1);const os=others.reduce((a,b)=>a+b,0);
+    const ex='x は最高点でも最低点でもないので、最高点は'+f(s[n-1])+'点、最低点は'+f(s[0])+'点。残りの'+k+'人の合計は '+fa(avg)+' × '+k+' = '+fa(sum)+'（点）で、x 以外の'+(k-1)+'人の合計は'+fa(os)+'点。よって x = '+fa(sum)+' − '+fa(os)+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-grid-segment']=m=>{const P=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)P.push([i,j]);let y=0,n=0;for(let a=0;a<9;a++)for(let b=a+1;b<9;b++){n++;const dx=Math.abs(P[a][0]-P[b][0]),dy=Math.abs(P[a][1]-P[b][1]),d2=dx*dx+dy*dy;if(m.kind==='one'?d2===1:m.kind==='sqrt5'?d2===5:m.kind==='diag'?(dx===dy):d2>=4)y++}return [y,n]};
+ COUNT['xt-prob-roads']=m=>{let y=0,n=0;for(let a=0;a<m.p;a++)for(let b=0;b<m.q;b++)for(let c=0;c<m.p;c++)for(let d=0;d<m.q;d++){n++;const same=a===c&&b===d,none=a!==c&&b!==d;if(m.kind==='same'?same:m.kind==='none'?none:!none)y++}return [y,n]};
+ SOLVE['xt-data-trimmed-mean']=m=>{const s=m.v.slice().sort((a,b)=>a-b),k=s.length-2,mid=s.slice(1,-1),sum=mid.reduce((a,b)=>a+b,0);if(m.kind==='calc')return Math.round(sum/k*100)/100;return m.v[m.ui]};
  COUNT['xt-prob-cards-split']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++)for(let c=b+1;c<=6;c++){n++;const s=a+b+c;if(m.kind==='both12'?(a===1&&b===2):m.kind==='noconsec'?(b-a>1&&c-b>1):m.kind==='sumge'?2*s-21>=3:s%2===0)y++}return [y,n]};
  COUNT['xt-prob-cube-walk']=m=>{const V={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]};const nb=v=>Object.keys(V).filter(w=>V[w].reduce((s,x,i)=>s+Math.abs(x-V[v][i]),0)===1);const k=m.kind==='back2'||m.kind==='face2'?2:3,goal=m.kind==='back2'?'A':m.kind==='opp3'?'G':m.kind==='near3'?'B':'C';let y=0,n=0;const go=(v,d)=>{if(d===k){n++;if(v===goal)y++;return}for(const w of nb(v))go(w,d+1)};go('A',0);return [y,n]};
  COUNT['xt-prob-dice-product-digit']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;if((a*b)%10===m.dg)y++}return [y,n]};
