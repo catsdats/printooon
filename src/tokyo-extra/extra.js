@@ -971,8 +971,35 @@
    const names=['赤','青','白'].slice(0,p);const all=[];names.forEach(c=>{all.push(c+'の左');all.push(c+'の右')});
    const cond=kind==='pair'?'取り出した2つが同じ色の左右1組になる':kind==='lr'?'左手用と右手用が1つずつになる':'2つとも左手用、または2つとも右手用になる';
    const ex='手ぶくろを '+all.join('、')+' と区別すると、2つの取り出し方は全部で'+n+'通り。'+(kind==='pair'?'同じ色の左右1組になるのは、'+names.map(c=>c+'の左と'+c+'の右').join('、')+' の'+y+'通り。':kind==='lr'?'左手用'+p+'つから1つ、右手用'+p+'つから1つ選ぶので、'+p+' × '+p+' = '+y+'（通り）。':'左手用どうし、右手用どうしの組は、それぞれ'+(y/2)+'通りずつで、合わせて'+y+'通り。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
-   return {model:m,questionHtml:names.join('、')+'の'+p+'色の手ぶくろが、それぞれ左手用と右手用1つずつ、合わせて'+(2*p)+'つ箱に入っている。この箱から同時に2つの手ぶくろを取り出すとき、'+cond+'確率を求めよ。ただし、どの手ぶくろが取り出されることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}}
+   return {model:m,questionHtml:names.join('、')+'の'+p+'色の手ぶくろが、それぞれ左手用と右手用1つずつ、合わせて'+(2*p)+'つ箱に入っている。この箱から同時に2つの手ぶくろを取り出すとき、'+cond+'確率を求めよ。ただし、どの手ぶくろが取り出されることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-ball-color-num',label:'色と数字のついた玉を2個取り出す',method:'玉を1個ずつ区別して2個の組をすべて書き出し、色と数字の両方を調べる。',year:2025,file:'math_mondai',gen(H){
+   const sets=[[['赤',1],['赤',2],['白',1],['白',2],['白',3]],[['赤',1],['赤',2],['赤',3],['白',1],['白',2]],[['赤',1],['赤',2],['白',1],['白',2]],[['赤',1],['赤',2],['白',1],['白',2],['青',1]],[['赤',1],['白',1],['白',2],['青',1],['青',2]]];
+   const b=sets[H.R(0,sets.length-1)],kind=['both','color','num'][H.R(0,2)];const m={b,kind};const [y,n]=COUNT['xt-prob-ball-color-num'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const nm=x=>x[0]+x[1];const ps=[];for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++)ps.push([b[i],b[j]]);
+   const ok=ps.filter(p=>m.kind==='both'?(p[0][0]!==p[1][0]&&p[0][1]!==p[1][1]):m.kind==='color'?p[0][0]===p[1][0]:p[0][1]===p[1][1]);
+   const cond=kind==='both'?'色も数字もちがう':kind==='color'?'同じ色である':'書かれた数字が同じである';
+   const cnt={};b.forEach(x=>{(cnt[x[0]]=cnt[x[0]]||[]).push(x[1])});const desc=Object.keys(cnt).map(c=>c+'玉が'+cnt[c].length+'個（'+cnt[c].join('、')+'の数字が1つずつ書いてある）').join('、');
+   return {model:m,questionHtml:'袋の中に、'+desc+'の、合わせて'+b.length+'個の玉が入っている。この袋から同時に2個の玉を取り出すとき、取り出した2個の玉が'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
+    answer:{value:v,text:ft(v)},explanationHtml:'玉を '+b.map(nm).join('、')+' と表すと、2個の取り出し方は全部で'+n+'通り。このうち'+cond+'のは '+ok.map(p=>nm(p[0])+'と'+nm(p[1])).join('、')+' の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+  {id:'xt-prob-dice-reroll',label:'偶数の目が出たらもう1回投げるさいころゲーム',method:'さいころを2回投げたと考えて36通りの表をつくり、1回目の目によって得点を決めて数える。',year:2024,file:'math_mondai',gen(H){
+   const rule=['even','small'][H.R(0,1)],k=H.R(7,9);const m={rule,k};const [y,n]=COUNT['xt-prob-dice-reroll'](m),v=fr(y,n);if(y===0||y===n)return null;
+   const cond1=rule==='even'?'1回目に偶数の目が出たとき':'1回目に3以下の目が出たとき';
+   const once=[1,2,3,4,5,6].filter(a=>rule==='even'?a%2===1:a>3);
+   const ex='さいころを必ず2回投げたと考え、2回目は「もう1回投げる」ときだけ使うとすると、目の出方は 6 × 6 = 36（通り）で、どれも同様に確からしい。1回目が '+once.join('、')+' のときは得点は1回目の目だけなので、'+k+'点以上にはならない（2回目の6通りはすべてあてはまらない）。1回目が '+[1,2,3,4,5,6].filter(a=>!once.includes(a)).join('、')+' のときは、2つの目の和が'+k+'以上になる組を数えると、合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:'次のきまりで、1つのさいころを使ってゲームをする。<br>・さいころを1回投げる。'+cond1+'は、もう1回だけさいころを投げる。<br>・投げたさいころの出た目の数の合計を得点とする。<br>このゲームで、得点が'+k+'点以上になる確率を求めよ。ただし、さいころは1から6までのどの目が出ることも同様に確からしいものとする。',answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-score-table',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'得点ごとの人数の表から中央値や平均値を求める',method:'人数を小さい方から数えて中央の順位の得点を調べる。平均値は（得点 × 人数）の合計を人数でわる。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<500;t++){const c=[0,1,2,3,4,5].map(()=>H.R(0,7));const N=c.reduce((a,b)=>a+b,0);if(N<15||N>30||c.filter(x=>x>0).length<5)continue;const kind=['median','mean'][H.R(0,1)];const S=c.reduce((a,x,i)=>a+x*i,0);if(kind==='mean'&&(S*10)%N)continue;
+    const m={c,kind};const x=SOLVE['xt-data-score-table'](m);const f=v=>Number.isInteger(v)?String(v):String(v);
+    const rows=c.map((x,i)=>i+'点：'+x+'人').join('<br>');
+    const q='あるクラスの生徒'+N+'人が、5点満点の小テストを受けた。次は、得点ごとの人数をまとめたものである。<br>'+rows+'<br>得点の'+(kind==='median'?'中央値':'平均値')+'を求めよ。';
+    let ex;if(kind==='mean'){ex='得点の合計は '+c.map((x,i)=>i+' × '+x).join(' + ')+' = '+S+'（点）。平均値は '+S+' ÷ '+N+' = '+f(x)}
+    else{const lo=Math.floor((N+1)/2),hi=Math.ceil((N+1)/2);const at=r=>{let acc=0;for(let i=0;i<6;i++){acc+=c[i];if(acc>=r)return i}};const cum=[];let acc=0;c.forEach((v,i)=>{acc+=v;cum.push(i+'点まで'+acc+'人')});
+     ex='得点の低い方から人数を数えると、'+cum.join('、')+'。'+(lo===hi?N+'人の中央値は低い方から'+lo+'番目の得点なので、中央値は '+at(lo)+'点。よって中央値 = '+f(x):N+'人の中央値は低い方から'+lo+'番目と'+hi+'番目の得点の平均で、'+lo+'番目は'+at(lo)+'点、'+hi+'番目は'+at(hi)+'点なので、('+at(lo)+' + '+at(hi)+') ÷ 2 = '+f(x))}
+    return {model:m,questionHtml:q,answer:{value:x,text:f(x)+'点'},explanationHtml:ex}}return null}}
  ];
+ COUNT['xt-prob-ball-color-num']=m=>{const b=m.b;let y=0,n=0;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){n++;const p=b[i],q=b[j];if(m.kind==='both'?(p[0]!==q[0]&&p[1]!==q[1]):m.kind==='color'?p[0]===q[0]:p[1]===q[1])y++}return [y,n]};
+ COUNT['xt-prob-dice-reroll']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const again=m.rule==='even'?a%2===0:a<=3;const s=again?a+b:a;if(s>=m.k)y++}return [y,n]};
+ SOLVE['xt-data-score-table']=m=>{const c=m.c,N=c.reduce((a,b)=>a+b,0);if(m.kind==='mean')return c.reduce((a,x,i)=>a+x*i,0)/N;const v=[];c.forEach((x,i)=>{for(let k=0;k<x;k++)v.push(i)});return N%2?v[(N-1)/2]:(v[N/2-1]+v[N/2])/2};
  COUNT['xt-prob-circle-chord']=m=>{const n=m.n;let y=0,N=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){N++;const g=Math.min(j-i,n-j+i),ang=360*g/n;if(m.kind==='dia'?ang===180:m.kind==='side'?ang===60:ang>=90)y++}return [y,N]};
  COUNT['xt-prob-coin-bag']=m=>{let y=0,n=0;for(const s of ['A','B']){const r=s==='A'?m.r1:m.r2;for(let b=0;b<m.k;b++){n++;const red=b<r;if(m.kind==='red'?red:!red)y++}}return [y,n]};
  COUNT['xt-prob-gloves']=m=>{const it=[];for(let c=0;c<m.p;c++){it.push([c,'L']);it.push([c,'R'])}let y=0,n=0;for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){n++;const a=it[i],b=it[j];if(m.kind==='pair'?(a[0]===b[0]&&a[1]!==b[1]):m.kind==='lr'?a[1]!==b[1]:a[1]===b[1])y++}return [y,n]};
