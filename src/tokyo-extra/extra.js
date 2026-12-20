@@ -63,6 +63,8 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-fn-parabola-bisect':m=>{const a=m.a[0]/m.a[1],P=[-m.p,a*m.p*m.p],Q=[m.q,a*m.q*m.q];const thr=(U,V)=>{if(Math.abs(U[0]-V[0])<1e-12)return 'NG';const k=(V[1]-U[1])/(V[0]-U[0]);return lineStr(k,U[1]-k*U[0])};
+   if(m.task===0)return thr(P,Q);if(m.task===1)return thr(Q,[P[0]/2,P[1]/2]);return thr([0,0],[(P[0]+Q[0])/2,(P[1]+Q[1])/2])},
   'xt-fn-two-lines-bisect':m=>{const a=m.a,b=m.b,c=m.c;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
    const xA=bis(x=>a*x+b-(c-x),-50,50),yA=c-xA,xB=bis(x=>a*x+b,-50,50),xC=c;
    if(m.task===0)return '('+toFr(xA)+', '+toFr(yA)+')';
@@ -1641,6 +1643,22 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
   {t:(X,Y)=>X+'の最小値は、'+Y+'の第1四分位数より大きい。',f:(a,b)=>a[0]>b[1],w:(a,b,X,Y)=>X+'の最小値は '+a[0]+'、'+Y+'の第1四分位数は '+b[1]}];
  const xtSurd=n=>{let k=1,m=n;for(let d=2;d*d<=m;d++)while(m%(d*d)===0){m/=d*d;k*=d}return m===1?String(k):(k===1?'':k)+'√'+m};
  const BIG=[
+  {id:'xt-fn-parabola-bisect',label:'関数y＝ax²・△AOBの頂点を通り面積を2等分する直線',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'三角形の頂点を通って面積を2等分する直線は、向かい合う辺の中点を通る。中点の座標は2点の座標の平均で求め、2点を通る直線の式を求める。',year:2023,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3],[3,4]][H.R(0,5)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q)continue;
+    if([p,q].some(x=>an*x*x%ad!==0||a*x*x>50))continue;
+    const m={task,a:[an,ad],p,q};const want=SOLVE['xt-fn-parabola-bisect'](m);if(want.includes('NG'))continue;
+    if([0,1,2].some(t=>{const w=SOLVE['xt-fn-parabola-bisect'](Object.assign({},m,{task:t}));return w.includes('NG')||/\/([5-9]|\d\d)/.test(w)}))continue;
+    const aT=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';const yA=a*p*p,yB=a*q*q;
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は −'+p+'、点Bのx座標は '+q+' である。点Oと点A、点Oと点B、点Aと点Bをそれぞれ結ぶ。';
+    const prompt=['2点A、Bを通る直線の式を求めよ。','点Bを通り、△AOBの面積を2等分する直線の式を求めよ。','点Oを通り、△AOBの面積を2等分する直線の式を求めよ。'][task];
+    const sA='A(−'+p+', '+toFr(yA)+')、B('+q+', '+toFr(yB)+')。';let ex,pts={O:[0,0],A:[-p,yA],B:[q,yB]},edges=[['O','A'],['O','B'],['A','B']];
+    if(task===0){const k=a*(q-p);ex=sA+'直線ABの傾きは ('+toFr(yB)+' − '+toFr(yA)+') ÷ {'+q+' − (−'+p+')} = '+toFr(k)+'。点Bを通るので、切片は '+toFr(yB)+' − '+(k<0?'(':'')+toFr(k)+(k<0?')':'')+' × '+q+' = '+toFr(yB-k*q)+'。答え '+want}
+    else if(task===1){const mx=-p/2,my=yA/2,k=(yB-my)/(q-mx);pts.M=[mx,my];edges.push(['B','M']);
+     ex=sA+'点Bを通って△AOBの面積を2等分する直線は、辺OAの中点Mを通る。M の座標は (−'+p+' ÷ 2, '+toFr(yA)+' ÷ 2) = ('+toFr(mx)+', '+toFr(my)+')。直線BMの傾きは ('+toFr(yB)+' − '+toFr(my)+') ÷ {'+q+' − ('+toFr(mx)+')} = '+toFr(k)+'。点Bを通るので、切片は '+toFr(yB)+' − '+(k<0?'(':'')+toFr(k)+(k<0?')':'')+' × '+q+' = '+toFr(yB-k*q)+'。答え '+want}
+    else{const mx=(q-p)/2,my=(yA+yB)/2,k=my/mx;pts.M=[mx,my];edges.push(['O','M']);
+     ex=sA+'点Oを通って△AOBの面積を2等分する直線は、辺ABの中点Mを通る。M の座標は ((−'+p+' + '+q+') ÷ 2, ('+toFr(yA)+' + '+toFr(yB)+') ÷ 2) = ('+toFr(mx)+', '+toFr(my)+')。原点を通るので、式は y = ax の形で、傾きは '+toFr(my)+' ÷ '+(mx<0?'(':'')+toFr(mx)+(mx<0?')':'')+' = '+toFr(k)+'。答え '+want}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}return null}},
   {id:'xt-fn-two-lines-bisect',label:'一次関数・2直線とx軸でできる三角形の面積と、頂点を通って面積を2等分する直線',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、三角形の面積はx軸上の底辺と高さから求める。頂点を通って面積を2等分する直線は、向かい合う辺の中点を通ることを使う。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const a=H.R(1,3),u=H.R(1,4),t=H.R(1,4);const b=a*u,c=b+(a+1)*t,yA=c-t;if(c>20)return null;
    if(2*t===c-u)return null;
