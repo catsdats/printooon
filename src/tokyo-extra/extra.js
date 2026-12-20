@@ -63,6 +63,11 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-fn-two-lines-bisect':m=>{const a=m.a,b=m.b,c=m.c;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
+   const xA=bis(x=>a*x+b-(c-x),-50,50),yA=c-xA,xB=bis(x=>a*x+b,-50,50),xC=c;
+   if(m.task===0)return '('+toFr(xA)+', '+toFr(yA)+')';
+   if(m.task===1)return toFr((xC-xB)*yA/2)+' cm²';
+   const xM=(xB+xC)/2;if(Math.abs(xM-xA)<1e-9)return 'NG';const k=yA/(xA-xM);return lineStr(k,yA-k*xA)},
   'xt-fn-two-lines':m=>{const toF=x=>{for(let d=1;d<=400;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9)return ft(fr(n,d))}return 'NG'};const a=m.a[0]/m.a[1],c=m.c;
    if(m.task===0){let lo=0,hi=c;for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(a*mid-(c-mid)<0)lo=mid;else hi=mid}const x=(lo+hi)/2;return '('+toF(x)+', '+toF(c-x)+')'}
    if(m.task===1){const y=c-m.s;return 'y = '+(Math.abs(y/m.s-1)<1e-12?'':toF(y/m.s))+'x'}
@@ -1636,6 +1641,22 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
   {t:(X,Y)=>X+'の最小値は、'+Y+'の第1四分位数より大きい。',f:(a,b)=>a[0]>b[1],w:(a,b,X,Y)=>X+'の最小値は '+a[0]+'、'+Y+'の第1四分位数は '+b[1]}];
  const xtSurd=n=>{let k=1,m=n;for(let d=2;d*d<=m;d++)while(m%(d*d)===0){m/=d*d;k*=d}return m===1?String(k):(k===1?'':k)+'√'+m};
  const BIG=[
+  {id:'xt-fn-two-lines-bisect',label:'一次関数・2直線とx軸でできる三角形の面積と、頂点を通って面積を2等分する直線',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、三角形の面積はx軸上の底辺と高さから求める。頂点を通って面積を2等分する直線は、向かい合う辺の中点を通ることを使う。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);const a=H.R(1,3),u=H.R(1,4),t=H.R(1,4);const b=a*u,c=b+(a+1)*t,yA=c-t;if(c>20)return null;
+   if(2*t===c-u)return null;
+   const m={task,a,b,c};const want=SOLVE['xt-fn-two-lines-bisect'](m);if(want.includes('NG'))return null;
+   const aT=a===1?'':String(a);
+   const base='右の図で、点Oは原点、直線ℓは一次関数 y = '+aT+'x + '+b+' のグラフ、直線mは一次関数 y = −x + '+c+' のグラフを表している。直線ℓと直線mの交点をA、直線ℓ、直線mとx軸との交点をそれぞれB、Cとする。座標軸の1目もりを1cmとする。';
+   const ext='点Aを通り、△ABCの面積を2等分する直線をnとする。';
+   const prompt=['点Aの座標を求めよ。','△ABCの面積は何cm²か。','直線nの式を求めよ。'][task];
+   const area2=(c+u)*yA;/* 2倍の面積 */
+   const mN=c-u,mD=2;/* 中点Mのx座標 = (c−u)/2 */
+   const ex=task===0?'y = '+aT+'x + '+b+' と y = −x + '+c+' を連立すると、'+aT+'x + '+b+' = −x + '+c+' より '+(a+1)+'x = '+(c-b)+'、x = '+t+'。y = −'+t+' + '+c+' = '+yA+'。答え '+want
+    :task===1?'点Bは y = 0 のとき '+aT+'x + '+b+' = 0 より x = −'+u+'、点Cは −x + '+c+' = 0 より x = '+c+'。底辺BC = '+c+' − (−'+u+') = '+(c+u)+'（cm）。点Aの y 座標は、2式を連立して '+yA+' だから、高さは '+yA+' cm。面積は '+(c+u)+' × '+yA+' ÷ 2 = '+toFr(area2/2)+'（cm²）。答え '+want
+    :'頂点Aを通って△ABCの面積を2等分する直線は、辺BCの中点Mを通る。B(−'+u+', 0)、C('+c+', 0) より、M の x 座標は (−'+u+' + '+c+') ÷ 2 = '+toFr(mN/mD)+'。A('+t+', '+yA+') は2式を連立して求められる。直線AMの傾きは '+yA+' ÷ ('+t+' − '+(mN/mD<0?'(':'')+toFr(mN/mD)+(mN/mD<0?')':'')+') = '+toFr(yA/(t-mN/mD))+'。点Aを通るので、切片は '+yA+' − '+(yA/(t-mN/mD)<0?'(':'')+toFr(yA/(t-mN/mD))+(yA/(t-mN/mD)<0?')':'')+' × '+t+' = '+toFr(yA-yA/(t-mN/mD)*t)+'。答え '+want;
+   const pts={O:[0,0],A:[t,yA],B:[-u,0],C:[c,0]};const lines=[[a,b,'ℓ'],[-1,c,'m']];let edges=[];
+   if(task===2){pts.M=[mN/mD,0];edges=[['A','M']];}
+   return {model:Object.assign(m,{baseContext:base,extensionContext:task===2?ext:'',points2d:pts}),answer:{text:want},answerKind:task===2?'expression':task===0?'coordinate':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}},
   {id:'xt-fn-two-lines',label:'一次関数・2直線の交点とy軸に平行な線分の比',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、y軸に平行な線分の長さはy座標の差で表して、比の条件から方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[2,3],[4,1]][H.R(0,7)];const an=A[0],ad=A[1];const unit=an+ad;const cs=[];for(let v=4;v<=16;v++)if(v*ad%unit===0)cs.push(v);if(!cs.length)return null;const c=cs[H.R(0,cs.length-1)];const xA=c*ad/unit;
    const aT=ad===1?String(an):an+'/'+ad,aX=ad===1?(an===1?'':String(an)):an+'/'+ad+' ';const yA=c-xA;
