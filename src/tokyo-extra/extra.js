@@ -1411,8 +1411,35 @@
     const ok=[];for(let a=lo;a<=hi;a++){const t2=k.concat([a]).sort((p,q)=>p-q);if(t2[4]===md)ok.push(a)}
     const q='次の表は、9人の生徒A〜Iの'+what+'を調べたものである。生徒'+nm[ia]+'の値 <i>a</i> はわからないが、9人の中央値は'+md+u+'であった。<i>a</i> は'+lo+'以上'+hi+'以下の整数であるとき、<i>a</i> のとりうる値は何通りあるか。'+tb;
     const ex='わかっている8人の値を小さい順に並べると '+s.join('、')+'。中央値は9人の小さい方から5番目の値で、<i>a</i> ≦ '+k4+' のときは '+k4+'、'+k4+' ≦ <i>a</i> ≦ '+k5+' のときは <i>a</i>、<i>a</i> ≧ '+k5+' のときは '+k5+' になる。中央値が'+md+u+'になるのは <i>a</i> = '+ok.join('、')+' のとき。その個数は '+ok[ok.length-1]+' − '+ok[0]+' + 1 = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'通り'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'通り'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-dice-grid-move',label:'さいころの目で座標平面上を動く点',method:'1回ごとに、右へ動く・上へ動く・動かないのどれになるかを目の数で分け、2回の目の組から点の位置を求めて数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const R1=[[1,2],[1],[1,2,3]][H.R(0,2)];const U=[[3,4],[2,3],[4,5]][H.R(0,2)];if(R1.some(v=>U.includes(v)))continue;const tx=H.R(0,2),ty=H.R(0,2-tx);const m={R1,U,tx,ty};const [y,n]=COUNT['xt-prob-dice-grid-move'](m),v=fr(y,n);if(y===0)continue;
+    const S=[1,2,3,4,5,6].filter(x=>!R1.includes(x)&&!U.includes(x));
+    const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const [x,yy]=GMV(m,a,b);if(x===tx&&yy===ty)hits.push('('+a+', '+b+')')}
+    const q='座標平面上の原点Oに点Pがある。1つのさいころを投げて、'+R1.join('、')+'の目が出たら点Pを x 軸の正の向きに1だけ、'+U.join('、')+'の目が出たら y 軸の正の向きに1だけ動かし、'+S.join('、')+'の目が出たら動かさない。さいころを2回投げたあと、点Pが点('+tx+', '+ty+')にある確率を求めよ。ただし、さいころの目の出方は同様に確からしいものとする。';
+    const ex='1回目の目を <i>a</i>、2回目の目を <i>b</i> として (<i>a</i>, <i>b</i>) で表すと、目の出方は全部で 6 × 6 = 36（通り）。点Pが('+tx+', '+ty+')にあるのは、'+(hits.length<=12?hits.join('、')+' の':'')+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-bag-exchange',label:'2つの袋から玉を1個ずつ取り出して入れかえる',method:'袋A・袋Bの玉にそれぞれ番号をつけて区別し、取り出す玉の組をすべて書き出して、入れかえたあとの玉の色の数を調べる。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const r1=H.R(1,3),w1=H.R(1,3),r2=H.R(1,3),w2=H.R(1,3);if(r1+w1>4||r2+w2>4)continue;const kind=['Aall','equal','Amore'][H.R(0,2)];const m={r1,w1,r2,w2,kind};const [y,n]=COUNT['xt-prob-bag-exchange'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const cond={Aall:'入れかえたあと、袋Aの玉がすべて同じ色になる',equal:'入れかえたあと、袋Aと袋Bの赤玉の個数が等しくなる',Amore:'入れかえたあと、袋Aの赤玉の個数が袋Bの赤玉の個数より多くなる'}[kind];
+    const cases=[['赤','赤',r1*r2,r1,r2],['赤','白',r1*w2,r1-1,r2+1],['白','赤',w1*r2,r1+1,r2-1],['白','白',w1*w2,r1,r2]];
+    const lines=cases.filter(c=>c[2]>0).map(c=>'Aから'+c[0]+'玉・Bから'+c[1]+'玉を取り出すとき '+c[2]+'通りで、入れかえたあとの赤玉は袋Aが'+c[3]+'個、袋Bが'+c[4]+'個');
+    const q='袋Aには赤玉'+r1+'個と白玉'+w1+'個、袋Bには赤玉'+r2+'個と白玉'+w2+'個が入っている。袋A、袋Bからそれぞれ玉を1個ずつ取り出し、袋Aから取り出した玉を袋Bに、袋Bから取り出した玉を袋Aに入れる。'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。';
+    const ex='取り出し方は全部で '+(r1+w1)+' × '+(r2+w2)+' = '+n+'（通り）。'+lines.join('。')+'。このうち'+cond.replace('入れかえたあと、','')+'のは合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-data-relfreq-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'相対度数の表から平均値を求める',method:'（階級値）×（相対度数）を階級ごとに求めてたす。度数の合計がわからなくても、相対度数を使えば平均値を求められる。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,st,w]=pick2(H,[['1日の家庭学習の時間','分',0,20],['通学時間','分',0,10],['ハンドボール投げの記録','m',10,5],['1か月に読んだ本の冊数','冊',0,4]]);
+   for(let t=0;t<800;t++){const rf=[];let rest=100;for(let i=0;i<4;i++){const v=5*H.R(1,8);rf.push(v);rest-=v}if(rest<5||rest>40)continue;rf.push(rest);
+    const cv=rf.map((_,i)=>st+w*i+w/2);const tot=rf.reduce((s,v,i)=>s+v*cv[i],0);if(tot%10)continue;const m={rf,st,w};const x=SOLVE['xt-data-relfreq-mean'](m);
+    const rows=rf.map((v,i)=>'<tr><td>'+(st+w*i)+'以上 '+(st+w*(i+1))+'未満</td><td>'+(v/100).toFixed(2)+'</td></tr>').join('');
+    const q='次の表は、ある中学校の生徒の'+what+'を調べ、相対度数をまとめたものである。この表から、'+what.replace(/^.*?の/,'')+'の平均値を求めよ。ただし、平均値は、各階級の階級値と相対度数を使って求めるものとする。<table><tr><th>階級（'+u+'）</th><th>相対度数</th></tr>'+rows+'<tr><td>合計</td><td>1.00</td></tr></table>';
+    const ex='（階級値）×（相対度数）の和を求める。'+rf.map((v,i)=>cv[i]+' × '+(v/100).toFixed(2)).join(' + ')+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}}
  ];
+ const GMV=(m,a,b)=>{let x=0,y=0;for(const d of [a,b]){if(m.R1.includes(d))x++;else if(m.U.includes(d))y++}return [x,y]};
+ COUNT['xt-prob-dice-grid-move']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const [p,q]=GMV(m,a,b);if(p===m.tx&&q===m.ty)y++}return [y,n]};
+ COUNT['xt-prob-bag-exchange']=m=>{let y=0,n=0;const A=[];for(let i=0;i<m.r1;i++)A.push(1);for(let i=0;i<m.w1;i++)A.push(0);const B=[];for(let i=0;i<m.r2;i++)B.push(1);for(let i=0;i<m.w2;i++)B.push(0);for(const a of A)for(const b of B){n++;const ra=m.r1-a+b,rb=m.r2-b+a;const na=m.r1+m.w1;const ok=m.kind==='Aall'?(ra===0||ra===na):m.kind==='equal'?ra===rb:ra>rb;if(ok)y++}return [y,n]};
+ SOLVE['xt-data-relfreq-mean']=m=>Math.round(m.rf.reduce((s,v,i)=>s+v*(m.st+m.w*i+m.w/2),0))/100;
  const ZCN=(a,b)=>a===0?b:10*a+b;const ISP=x=>{if(x<2)return false;for(let d=2;d*d<=x;d++)if(x%d===0)return false;return true};
  const OKZ=(m,x)=>m.kind==='mult3'?x%3===0:m.kind==='prime'?ISP(x):x%2===0;
  COUNT['xt-prob-zero-card-number']=m=>{let y=0,n=0;for(const a of m.C)for(const b of m.C){if(a===b)continue;n++;if(OKZ(m,ZCN(a,b)))y++}return [y,n]};
