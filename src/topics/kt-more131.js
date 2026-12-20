@@ -18,7 +18,7 @@ addVariants('t3_parab','range',
  d=>{if(d!==1)return null;
   for(let t=0;t<300;t++){const p=R(-4,4),q=R(-3,6),m=R(-6,6),n=R(-5,5);if(p>=q||p+q===0||!m)continue;const A=fr(m,p+q);
    return P(`関数 ${Y} = ${MI('a')}${X}${sup(2)} について、${X} の値が ${mn(p)} から ${mn(q)} まで増加するときの変化の割合は、一次関数 ${Y} = ${cf(m)}${X}${n?(n>0?' + '+n:' − '+(-n)):''} の変化の割合と等しくなります。${MI('a')} の値を求めなさい。`,`${MI('a')} = ${A}`,
-    eqLines(`一次関数の変化の割合は一定で、傾きの ${mn(m)} に等しい`,`${Y} = ${MI('a')}${X}${sup(2)} で ${X} が ${mn(p)} から ${mn(q)} まで増加するとき　${Y} の増加量は ${MI('a')} × ${pn(q)}${sup(2)} − ${MI('a')} × ${pn(p)}${sup(2)} = ${q*q-p*p}${MI('a')}、${X} の増加量は ${q-p}`,`変化の割合は　${q*q-p*p}${MI('a')} × ${fr(1,q-p)} = ${p+q===1?'':p+q===-1?'−':mn(p+q)}${MI('a')}`,`${p+q===1?'':p+q===-1?'−':mn(p+q)}${MI('a')} = ${mn(m)}　${MI('a')} = ${A}`),{model:{p,q,m}})}return null});
+    eqLines(`一次関数の変化の割合は一定で、傾きの ${mn(m)} に等しい`,`${Y} = ${MI('a')}${X}${sup(2)} で ${X} が ${mn(p)} から ${mn(q)} まで増加するとき　${Y} の増加量は ${MI('a')} × ${pn(q)}${sup(2)} − ${MI('a')} × ${pn(p)}${sup(2)} = ${q*q-p*p===1?'':q*q-p*p===-1?'−':mn(q*q-p*p)}${MI('a')}、${X} の増加量は ${q-p}`,`変化の割合は　${q*q-p*p===1?'':q*q-p*p===-1?'−':mn(q*q-p*p)}${MI('a')} × ${fr(1,q-p)} = ${p+q===1?'':p+q===-1?'−':mn(p+q)}${MI('a')}`,`${p+q===1?'':p+q===-1?'−':mn(p+q)}${MI('a')} = ${mn(m)}　${MI('a')} = ${A}`),{model:{p,q,m}})}return null});
 /* 円錐の展開図から高さと体積を求める（発展） */
 addVariants('t3_pyth','space',
  d=>{if(d!==2)return null;

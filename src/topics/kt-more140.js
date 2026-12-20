@@ -29,5 +29,5 @@ addVariants('t1_eqword','ratio',
  d=>{if(d!==1)return null;
   for(let t=0;t<300;t++){const p=R(1,6),q=R(2,9);if(p>=q||gcd(p,q)!==1)continue;const k=R(2,8),L=2*(p+q)*k;if(L>120)continue;
    return P(`長さ ${L}cm の針金を全部使って、縦と横の長さの比が ${p} : ${q} の長方形をつくります。<br>(1) 縦と横の長さをそれぞれ求めなさい。<br>(2) この長方形の面積を求めなさい。`,`(1) 縦 ${p*k}cm、横 ${q*k}cm　(2) ${p*q*k*k}cm${sup(2)}`,
-    eqLines(`(1) 縦と横の長さの和は　${L} × ${fr(1,2)} = ${(p+q)*k}（cm）`,`縦を ${p}${X} cm、横を ${q}${X} cm とすると　${p}${X} + ${q}${X} = ${(p+q)*k}　${p+q}${X} = ${(p+q)*k}　${X} = ${k}`,`縦 ${p} × ${k} = ${p*k}（cm）、横 ${q} × ${k} = ${q*k}（cm）`,`(2) ${p*k} × ${q*k} = ${p*q*k*k}（cm${sup(2)}）`),{model:{p,q,k},blanks:['(1)','(2)']})}return null});
+    eqLines(`(1) 縦と横の長さの和は　${L} × ${fr(1,2)} = ${(p+q)*k}（cm）`,`縦を ${p===1?'':p}${X} cm、横を ${q===1?'':q}${X} cm とすると　${p===1?'':p}${X} + ${q===1?'':q}${X} = ${(p+q)*k}　${p+q===1?'':p+q}${X} = ${(p+q)*k}　${X} = ${k}`,`縦 ${p} × ${k} = ${p*k}（cm）、横 ${q} × ${k} = ${q*k}（cm）`,`(2) ${p*k} × ${q*k} = ${p*q*k*k}（cm${sup(2)}）`),{model:{p,q,k},blanks:['(1)','(2)']})}return null});
 })();

@@ -26,7 +26,7 @@ addVariants('t1_eqword','speed',
  d=>{if(d!==1)return null;
   for(let t=0;t<300;t++){const w=pick([60,65,70,75,80]),r=pick([140,150,160,180,200]),tw=R(4,15),tr=R(3,10);const D=w*tw+r*tr,T=tw+tr;if(D%10)continue;
    return P(`家から ${D}m はなれた公園まで行きました。はじめは分速 ${w}m で歩き、途中から分速 ${r}m で走ったところ、家を出てから ${T} 分で公園に着きました。歩いた道のりは何mですか。`,`${w*tw}m`,
-    eqLines(`歩いた時間を ${X} 分とすると、走った時間は (${T} − ${X}) 分`,`${w}${X} + ${r}(${T} − ${X}) = ${D}`,`${w}${X} + ${r*T} − ${r}${X} = ${D}　−${r-w}${X} = ${D-r*T}　${X} = ${tw}`,`歩いた道のりは　${w} × ${tw} = ${w*tw}（m）`),{model:{w,r,tw,tr}})}return null});
+    eqLines(`歩いた時間を ${X} 分とすると、走った時間は (${T} − ${X}) 分`,`${w}${X} + ${r}(${T} − ${X}) = ${D}`,`${w}${X} + ${r*T} − ${r}${X} = ${D}　−${r-w}${X} = ${mn(D-r*T)}　${X} = ${tw}`,`歩いた道のりは　${w} × ${tw} = ${w*tw}（m）`),{model:{w,r,tw,tr}})}return null});
 /* 2つの放物線の間の、y軸に平行な線分（標準） */
 addVariants('t3_parab','graph',
  d=>{if(d!==1)return null;

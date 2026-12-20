@@ -1457,8 +1457,27 @@
     const tb='<table><tr><th>得点（点）</th>'+pts.map(p=>'<th>'+p+'</th>').join('')+'</tr><tr><td>人数（人）</td>'+c.map(v=>'<td>'+v+'</td>').join('')+'</tr></table>';
     const q='次の表は、ある学年の生徒'+N+'人が受けた10点満点の小テストの得点と人数をまとめたものである。得点の高い方から数えて'+k+'番目の生徒の得点は何点か。'+tb;
     const ex='得点の高い方から人数をたしていくと、'+steps.join('、')+'。はじめて'+k+'人以上になるのは'+x+'点なので、高い方から'+k+'番目の生徒の得点 = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-row-of-cards',label:'4枚のカードを横一列に並べるときの並び方',method:'並べ方を樹形図で書き出し、条件に合う並べ方を数える。左から順に決めていくと数えやすい。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const C=[[1,2,3,4],[2,3,4,5],[1,2,4,5],[1,3,4,6]][H.R(0,3)];const kind=['alt','notadj','ends'][H.R(0,2)];const k=kind==='ends'?H.R(5,9):0;const m={C,kind,k};const [y,n]=COUNT['xt-prob-row-of-cards'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const cond=kind==='alt'?'となり合う2枚のカードの数の和が、すべて奇数になる':kind==='notadj'?C[0]+'と'+C[1]+'のカードがとなり合わない':'両端のカードの数の和が'+k+'になる';
+    const hits=PERM4(C).filter(r=>ROWOK(m,r)).map(r=>r.join(''));
+    const q=C.join('、')+' の数が1つずつ書かれた4枚のカードがある。この4枚をよくきって、横一列に並べる。'+cond+'確率を求めよ。ただし、どの並べ方も同様に確からしいものとする。';
+    const ex='並べ方は全部で 4 × 3 × 2 × 1 = 24（通り）。左から順にカードの数を書いて表すと、'+cond+'のは、'+(hits.length<=12?hits.join('、')+' の':'')+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-lottery-prize-total',label:'賞金のちがうくじを2本ひいたときの合計金額',method:'くじに番号をつけて区別し、2本の組をすべて書き出して、賞金の合計が条件に合う組を数える。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const a=H.R(1,1),b=H.R(1,2),z=H.R(2,3);const [p1,p2]=[[500,100],[300,100],[1000,200]][H.R(0,2)];const K=[p1,p2,p1+p2,2*p2][H.R(0,3)];const m={a,b,z,p1,p2,K};const [y,n]=COUNT['xt-prob-lottery-prize-total'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const N=a+b+z;
+    const q='1等が'+a+'本、2等が'+b+'本、はずれが'+z+'本の、合わせて'+N+'本のくじがある。1等の賞金は'+p1+'円、2等の賞金は'+p2+'円で、はずれは0円である。このくじを同時に2本ひくとき、2本の賞金の合計が'+K+'円以上になる確率を求めよ。ただし、どのくじをひくことも同様に確からしいものとする。';
+    const ex='くじの組は全部で '+N+' × '+(N-1)+' ÷ 2 = '+n+'（通り）。賞金の合計が'+K+'円以上になるのは、'+LPDESC(m)+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}}
  ];
+ const PERM4=C=>{const out=[];const rec=(r,rest)=>{if(!rest.length){out.push(r);return}rest.forEach((x,i)=>rec(r.concat([x]),rest.filter((_,j)=>j!==i)))};rec([],C);return out};
+ const ROWOK=(m,r)=>m.kind==='alt'?r.every((x,i)=>i===0||(x+r[i-1])%2===1):m.kind==='notadj'?r.every((x,i)=>i===0||!((x===m.C[0]&&r[i-1]===m.C[1])||(x===m.C[1]&&r[i-1]===m.C[0]))):r[0]+r[3]===m.k;
+ COUNT['xt-prob-row-of-cards']=m=>{const P=PERM4(m.C);return [P.filter(r=>ROWOK(m,r)).length,P.length]};
+ const LPT=m=>{const L=[];for(let i=0;i<m.a;i++)L.push(m.p1);for(let i=0;i<m.b;i++)L.push(m.p2);for(let i=0;i<m.z;i++)L.push(0);return L};
+ COUNT['xt-prob-lottery-prize-total']=m=>{const L=LPT(m);let y=0,n=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){n++;if(L[i]+L[j]>=m.K)y++}return [y,n]};
+ const LPDESC=m=>{const nm=x=>x===m.p1?'1等':x===m.p2?'2等':'はずれ';const L=LPT(m);const c={};for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(L[i]+L[j]<m.K)continue;const key=nm(L[i])+'と'+nm(L[j]);c[key]=(c[key]||0)+1}return Object.keys(c).map(k=>k+'の'+c[k]+'通り').join('、')};
  const TVW=(m,a,b,x)=>m.kind==='Amax'?Math.max(a,b)>x:a+b>2*x;
  COUNT['xt-prob-two-vs-one']=m=>{let y=0,n=0;for(let a=1;a<=m.n;a++)for(let b=a+1;b<=m.n;b++)for(let x=1;x<=m.n;x++){if(x===a||x===b)continue;n++;if(TVW(m,a,b,x))y++}return [y,n]};
  const MED=a=>{const s=a.slice().sort((p,q)=>p-q),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};

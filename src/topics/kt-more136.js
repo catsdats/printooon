@@ -24,7 +24,7 @@ addVariants('t3_quadword','land',
  d=>{if(d!==0)return null;
   let h,k,S;do{h=R(3,14);k=R(1,8);S=h*(h+k)/2}while(!Number.isInteger(S));
   return P(`底辺の長さが、高さより ${k}cm 長い三角形があります。この三角形の面積が ${S}cm${sup(2)} のとき、高さを求めなさい。`,`${h}cm`,
-   eqLines(`高さを ${X} cm とすると、底辺は (${X} + ${k}) cm`,`${fr(1,2)} × (${X} + ${k}) × ${X} = ${S}`,`${X}${sup(2)} + ${k}${X} − ${2*S} = 0`,`(${X} − ${h})(${X} + ${h+k}) = 0　${X} = ${h}、${X} = −${h+k}`,`${X} ＞ 0 なので　${X} = ${h}`),{model:{h,k}})});
+   eqLines(`高さを ${X} cm とすると、底辺は (${X} + ${k}) cm`,`${fr(1,2)} × (${X} + ${k}) × ${X} = ${S}`,`${X}${sup(2)} + ${k===1?'':k}${X} − ${2*S} = 0`,`(${X} − ${h})(${X} + ${h+k}) = 0　${X} = ${h}、${X} = −${h+k}`,`${X} ＞ 0 なので　${X} = ${h}`),{model:{h,k}})});
 /* 円周角から、弧の長さとおうぎ形の面積（標準） */
 addVariants('t3_circ','arc',
  d=>{if(d!==1)return null;

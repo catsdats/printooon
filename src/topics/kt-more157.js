@@ -34,7 +34,7 @@ addVariants('t3_parab','graph',
    const aS=fr(an,ad);
    return P(`関数 ${Y} = a${X}${sup(2)} のグラフ上に、${X} 座標がそれぞれ ${mn(p)}、${q} である2点A、Bがあります。直線ABの傾きが ${mn(m)} のとき、a の値を求めなさい。また、直線ABの式を求めなさい。`,
     `a = ${aS}、${Y} = ${m===1?'':m===-1?'−':mn(m)}${X} + ${c}`,
-    eqLines(`A(${mn(p)}, ${p*p}a)、B(${q}, ${q*q}a) なので、直線ABの傾きは　(${q*q}a − ${p*p}a) ÷ {${q} − (${mn(p)})} = ${q+p===1?'':mn(q+p)}a`,`${q+p===1?'':mn(q+p)}a = ${mn(m)}　より　a = ${aS}`,`直線ABの式を ${Y} = ${m===1?'':m===-1?'−':mn(m)}${X} + b とすると、Bの座標は (${q}, ${fr(an*q*q,ad)}) なので`,`${fr(an*q*q,ad)} = ${mn(m*q)} + b　　b = ${c}`),
+    eqLines(`A(${mn(p)}, ${p*p===1?'':p*p}a)、B(${q}, ${q*q===1?'':q*q}a) なので、直線ABの傾きは　(${q*q===1?'':q*q}a − ${p*p===1?'':p*p}a) ÷ {${q} − (${mn(p)})} = ${q+p===1?'':q+p===-1?'−':mn(q+p)}a`,`${q+p===1?'':q+p===-1?'−':mn(q+p)}a = ${mn(m)}　より　a = ${aS}`,`直線ABの式を ${Y} = ${m===1?'':m===-1?'−':mn(m)}${X} + b とすると、Bの座標は (${q}, ${fr(an*q*q,ad)}) なので`,`${fr(an*q*q,ad)} = ${mn(m*q)} + b　　b = ${c}`),
     {model:{an,ad,p,q,m,c},blanks:['a','直線AB']})}return null});
 /* 累積相対度数から度数を求める（発展） */
 addVariants('t1_data','relfreq',

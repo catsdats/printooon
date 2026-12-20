@@ -20,7 +20,7 @@ addVariants('t1_eqword','ratio',
   for(let t=0;t<2000;t++){const [a,b]=pick([[5,3],[3,2],[4,3],[5,4],[7,4],[2,1],[3,1],[7,5]]),k=R(2,12)*100,m=R(1,9)*100,n=R(1,9)*100;const A2=a*k-m,B2=b*k+n;if(A2<=0)continue;const g=gcd(A2,B2),c=A2/g,e=B2/g;if(c>9||e>9||(c===a&&e===b))continue;
    const co=e*a-c*b;if(co===0)continue;
    return P(`AさんとBさんの持っているお金の比は ${a} : ${b} でした。Aさんが ${yen(m)} 円使い、Bさんがお小づかいを ${yen(n)} 円もらったので、2人の持っているお金の比は ${c} : ${e} になりました。はじめにAさんとBさんが持っていたお金は、それぞれ何円ですか。`,`Aさん ${yen(a*k)}円、Bさん ${yen(b*k)}円`,
-    eqLines(`はじめのお金を、Aさん ${a}${X} 円、Bさん ${b}${X} 円とする`,`(${a}${X} − ${m}) : (${b}${X} + ${n}) = ${c} : ${e}`,`${e}(${a}${X} − ${m}) = ${c}(${b}${X} + ${n})`,`${e*a}${X} − ${e*m} = ${c*b}${X} + ${c*n}`,`${co}${X} = ${e*m+c*n}　${X} = ${e*m+c*n} × ${fr(1,co)} = ${k}`,`Aさん ${a} × ${k} = ${a*k}（円）、Bさん ${b} × ${k} = ${b*k}（円）`),{model:{a,b,c,e,m,n,k}})}return null});
+    eqLines(`はじめのお金を、Aさん ${a===1?'':a}${X} 円、Bさん ${b===1?'':b}${X} 円とする`,`(${a===1?'':a}${X} − ${m}) : (${b===1?'':b}${X} + ${n}) = ${c} : ${e}`,`${e}(${a===1?'':a}${X} − ${m}) = ${c}(${b===1?'':b}${X} + ${n})`,`${e*a===1?'':e*a}${X} − ${e*m} = ${c*b===1?'':c*b}${X} + ${c*n}`,`${co===1?'':co}${X} = ${e*m+c*n}　${X} = ${e*m+c*n} × ${fr(1,co)} = ${k}`,`Aさん ${a} × ${k} = ${a*k}（円）、Bさん ${b} × ${k} = ${b*k}（円）`),{model:{a,b,c,e,m,n,k}})}return null});
 /* 平面が1つに決まる条件（基礎・語句） */
 addVariants('t1_solid','position',
  d=>{if(d!==0)return null;
