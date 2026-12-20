@@ -1470,8 +1470,33 @@
     const N=a+b+z;
     const q='1等が'+a+'本、2等が'+b+'本、はずれが'+z+'本の、合わせて'+N+'本のくじがある。1等の賞金は'+p1+'円、2等の賞金は'+p2+'円で、はずれは0円である。このくじを同時に2本ひくとき、2本の賞金の合計が'+K+'円以上になる確率を求めよ。ただし、どのくじをひくことも同様に確からしいものとする。';
     const ex='くじの組は全部で '+N+' × '+(N-1)+' ÷ 2 = '+n+'（通り）。賞金の合計が'+K+'円以上になるのは、'+LPDESC(m)+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
-    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-hexagon-quad',label:'正六角形の頂点から4点を選んでできる四角形',method:'選ばない2点を決めると選ぶ4点が決まることを使って組をすべて書き出し、できる四角形の形を1つずつ調べる。',year:2024,file:'math_mondai',gen(H){
+   const kind=['rect','trap'][H.R(0,1)];const m={kind};const [y,n]=COUNT['xt-prob-hexagon-quad'](m),v=fr(y,n);
+   const L='ABCDEF';const hits=HQS().filter(q=>HQK(q)===kind).map(q=>q.map(i=>L[i]).join(''));
+   const cond=kind==='rect'?'長方形':'台形（平行な辺が1組だけの四角形）';
+   const q='正六角形ABCDEFの6つの頂点から、くじで4つの頂点を選び、それらを頂点とする四角形をつくる。できる四角形が'+cond+'になる確率を求めよ。ただし、どの4つの頂点が選ばれることも同様に確からしいものとする。';
+   const ex='選ばない2つの頂点を決めれば選ぶ4つの頂点が決まるので、選び方は全部で 6 × 5 ÷ 2 = '+n+'（通り）。'+(kind==='rect'?'長方形になるのは、正六角形の対角線のうち中心を通る2本を対角線とする四角形で、':'台形になるのは、')+'四角形'+hits.join('、')+' の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-coins-symmetric',label:'1列に並べた硬貨の表と裏の並びが左右対称になる',method:'左半分の硬貨の表裏を決めると、左右対称になるときの右半分は1通りに決まることを使って数える。',year:2023,file:'math_mondai',gen(H){
+   const k=H.R(4,5),kind=['sym','alt'][H.R(0,1)];const m={k,kind};const [y,n]=COUNT['xt-prob-coins-symmetric'](m),v=fr(y,n);
+   const cond=kind==='sym'?'表と裏の並びが左右対称になる（左から読んでも右から読んでも同じ並びになる）':'表と裏が交互に並ぶ';
+   const how=kind==='sym'?'左から'+Math.ceil(k/2)+'枚の表裏を決めると、残りの硬貨の表裏は1通りに決まるので、2<sup>'+Math.ceil(k/2)+'</sup> = '+y+'（通り）':'左はしが表のときと裏のときの2通り';
+   const q=k+'枚の硬貨を横1列に並べて、同時に投げる。'+cond+'確率を求めよ。ただし、それぞれの硬貨の表と裏の出方は同様に確からしいものとする。';
+   const ex='表裏の出方は全部で 2<sup>'+k+'</sup> = '+n+'（通り）。'+cond.replace(/（.*）/,'')+'のは、'+how+'。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-rest-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'一部の人の平均値から残りの人の平均値を求める',method:'（平均値）×（人数）で全体の合計と一部の合計を求め、その差を残りの人数でわる。',year:2025,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['数学のテストの得点','点',45,85],['1か月に読んだ本の冊数','冊',2,12],['ハンドボール投げの記録','m',15,32],['1週間の家庭学習の時間','時間',5,20]]);
+   for(let t=0;t<800;t++){const N=H.R(20,40),k=H.R(5,N-5);const a=H.R(lo,hi),b=H.R(lo,hi);if(a===b)continue;const T=a*k+b*(N-k);if(T%N)continue;const M=T/N;const m={N,k,M,a};const x=SOLVE['xt-data-rest-mean'](m);if(x!==b)continue;
+    const q='ある学年の生徒'+N+'人の'+what+'の平均値は'+M+u+'であった。このうち'+k+'人の平均値は'+a+u+'であった。残りの'+(N-k)+'人の平均値を求めよ。';
+    const ex=N+'人の合計は '+M+' × '+N+' = '+T+'、'+k+'人の合計は '+a+' × '+k+' = '+a*k+'。残りの'+(N-k)+'人の合計は '+T+' − '+a*k+' = '+(T-a*k)+' なので、平均値は '+(T-a*k)+' ÷ '+(N-k)+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}}
  ];
+ const HQS=()=>{const out=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++)for(let d=c+1;d<6;d++)out.push([a,b,c,d]);return out};
+ const HQK=q=>{const sides=[[q[0],q[1]],[q[1],q[2]],[q[2],q[3]],[q[3],q[0]]];const dir=e=>(e[0]+e[1])%6;const p1=dir(sides[0])===dir(sides[2]),p2=dir(sides[1])===dir(sides[3]);return p1&&p2?'rect':(p1||p2)?'trap':'other'};
+ COUNT['xt-prob-hexagon-quad']=m=>{const Q=HQS();return [Q.filter(q=>HQK(q)===m.kind).length,Q.length]};
+ COUNT['xt-prob-coins-symmetric']=m=>{let y=0,n=0;for(let b=0;b<2**m.k;b++){n++;const r=[];for(let i=0;i<m.k;i++)r.push(b>>i&1);const ok=m.kind==='sym'?r.every((x,i)=>x===r[m.k-1-i]):r.every((x,i)=>i===0||x!==r[i-1]);if(ok)y++}return [y,n]};
+ SOLVE['xt-data-rest-mean']=m=>(m.M*m.N-m.a*m.k)/(m.N-m.k);
  const PERM4=C=>{const out=[];const rec=(r,rest)=>{if(!rest.length){out.push(r);return}rest.forEach((x,i)=>rec(r.concat([x]),rest.filter((_,j)=>j!==i)))};rec([],C);return out};
  const ROWOK=(m,r)=>m.kind==='alt'?r.every((x,i)=>i===0||(x+r[i-1])%2===1):m.kind==='notadj'?r.every((x,i)=>i===0||!((x===m.C[0]&&r[i-1]===m.C[1])||(x===m.C[1]&&r[i-1]===m.C[0]))):r[0]+r[3]===m.k;
  COUNT['xt-prob-row-of-cards']=m=>{const P=PERM4(m.C);return [P.filter(r=>ROWOK(m,r)).length,P.length]};

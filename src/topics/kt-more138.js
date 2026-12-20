@@ -13,7 +13,7 @@ addVariants('t1_eqword','ratio',
  d=>{if(d!==1)return null;
   for(let t=0;t<500;t++){const a=R(2,9),b=R(1,8);if(gcd(a,b)!==1||a===b)continue;const u=pick([50,100,200]),k=R(2,9),A=a*k*u,B=b*k*u,c=pick([100,200,300,400,500,600]);if(c>=A)continue;const A2=A-c,B2=B+c,g=gcd(A2,B2),p=A2/g,q=B2/g;if(p>12||q>12||p*b===q*a)continue;
    return P(`AさんとBさんの持っているお金の比は ${a} : ${b} でした。AさんがBさんに ${c} 円わたしたので、AさんとBさんの持っているお金の比は ${p} : ${q} になりました。はじめにAさんが持っていたお金は何円ですか。`,`${A} 円`,
-    eqLines(`2人の持っているお金の合計は、わたす前とあとで変わらない`,`合計を ${X} 円とすると、はじめのAさんは ${X} × ${fr(a,a+b)}、わたしたあとのAさんは ${X} × ${fr(p,p+q)}`,`${X} × ${fr(a,a+b)} − ${c} = ${X} × ${fr(p,p+q)}`,`両辺に ${(a+b)*(p+q)/gcd(a+b,p+q)} をかけると　${(a+b)*(p+q)/gcd(a+b,p+q)*a/(a+b)}${X} − ${(a+b)*(p+q)/gcd(a+b,p+q)*c} = ${(a+b)*(p+q)/gcd(a+b,p+q)*p/(p+q)}${X}`,`${(a+b)*(p+q)/gcd(a+b,p+q)*a/(a+b)-(a+b)*(p+q)/gcd(a+b,p+q)*p/(p+q)}${X} = ${(a+b)*(p+q)/gcd(a+b,p+q)*c}　${X} = ${A+B}`,`はじめのAさんは　${A+B} × ${fr(a,a+b)} = ${A}（円）`),{model:{a,b,c,p,q,A}})}return null});
+    eqLines(`2人の持っているお金の合計は、わたす前とあとで変わらない`,`合計を ${X} 円とすると、はじめのAさんは ${X} × ${fr(a,a+b)}、わたしたあとのAさんは ${X} × ${fr(p,p+q)}`,`${X} × ${fr(a,a+b)} − ${c} = ${X} × ${fr(p,p+q)}`,`両辺に ${(a+b)*(p+q)/gcd(a+b,p+q)} をかけると　${cf((a+b)*(p+q)/gcd(a+b,p+q)*a/(a+b))}${X} − ${(a+b)*(p+q)/gcd(a+b,p+q)*c} = ${cf((a+b)*(p+q)/gcd(a+b,p+q)*p/(p+q))}${X}`,`${cf((a+b)*(p+q)/gcd(a+b,p+q)*a/(a+b)-(a+b)*(p+q)/gcd(a+b,p+q)*p/(p+q))}${X} = ${(a+b)*(p+q)/gcd(a+b,p+q)*c}　${X} = ${A+B}`,`はじめのAさんは　${A+B} × ${fr(a,a+b)} = ${A}（円）`),{model:{a,b,c,p,q,A}})}return null});
 /* 時計の針の先がえがく弧の長さ（標準） */
 addVariants('t1_plane','sector',
  d=>{if(d!==1)return null;

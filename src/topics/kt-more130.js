@@ -8,7 +8,7 @@ addVariants('t2_linf','area',
   for(let t=0;t<500;t++){const a=R(-4,4),c=R(-4,4),b=R(-8,8),e=R(-8,8);if(!a||!c||a===c||b===e)continue;const xr=(e-b)/(a-c);if(!Number.isInteger(xr)||xr===0)continue;const yr=a*xr+b;if(Math.abs(yr)>20)continue;
    const base=Math.abs(b-e),S2=base*Math.abs(xr);if(S2<8)continue;const St=S2%2?fr(S2,2):String(S2/2);
    return P(`2直線 ℓ：${lnT(a,b)}、m：${lnT(c,e)} があります。ℓ と m の交点をP、ℓ、m と ${Y} 軸との交点をそれぞれA、Bとします。座標の1目もりを1cmとします。<br>(1) 点Pの座標を求めなさい。<br>(2) △PABの面積を求めなさい。`,`(1) P${pt(xr,yr)}　(2) ${St}cm${sup(2)}`,
-    eqLines(`(1) ${cf(a)}${X}${b?(b>0?' + '+b:' − '+(-b)):''} = ${cf(c)}${X}${e?(e>0?' + '+e:' − '+(-e)):''} を解くと　${mn(a-c)}${X} = ${mn(e-b)}　${X} = ${mn(xr)}`,`${Y} = ${mn(a)} × ${pn(xr)}${b?(b>0?' + '+b:' − '+(-b)):''} = ${mn(yr)}　より　P${pt(xr,yr)}`,`(2) A(0, ${mn(b)})、B(0, ${mn(e)}) なので、底辺 AB = ${base}cm`,`高さは点Pと ${Y} 軸との距離で ${Math.abs(xr)}cm`,`△PAB = ${fr(1,2)} × ${base} × ${Math.abs(xr)} = ${St}（cm${sup(2)}）`),{model:{a,b,c,e,xr,yr},blanks:['(1)','(2)']})}return null});
+    eqLines(`(1) ${cf(a)}${X}${b?(b>0?' + '+b:' − '+(-b)):''} = ${cf(c)}${X}${e?(e>0?' + '+e:' − '+(-e)):''} を解くと　${cf(a-c)}${X} = ${mn(e-b)}${a-c===1?'':'　'+X+' = '+mn(xr)}`,`${Y} = ${mn(a)} × ${pn(xr)}${b?(b>0?' + '+b:' − '+(-b)):''} = ${mn(yr)}　より　P${pt(xr,yr)}`,`(2) A(0, ${mn(b)})、B(0, ${mn(e)}) なので、底辺 AB = ${base}cm`,`高さは点Pと ${Y} 軸との距離で ${Math.abs(xr)}cm`,`△PAB = ${fr(1,2)} × ${base} × ${Math.abs(xr)} = ${St}（cm${sup(2)}）`),{model:{a,b,c,e,xr,yr},blanks:['(1)','(2)']})}return null});
 /* ひし形の対角線と1辺の長さ・面積（標準） */
 addVariants('t3_pyth','plane',
  d=>{if(d!==1)return null;

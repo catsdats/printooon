@@ -26,7 +26,7 @@ addVariants('t2_linf','readgraph',
   for(let t=0;t<500;t++){const p=R(-4,4),q=R(-6,6),m1=R(-3,3),m2=R(-3,3);if(!p||!m1||!m2||m1===m2)continue;const b1=q-m1*p,b2=q-m2*p;const c=R(1,4)*(R(0,1)?1:-1);if(q-c*p===q&&!p)continue;const k=q-c*p;if(!b1||!b2||k===0)continue;
    const L=(m,b)=>`${Y} = ${cf(m)}${X}${b?(b>0?' + '+b:' − '+(-b)):''}`;
    return P(`3つの直線 ${L(m1,b1)}、${L(m2,b2)}、${Y} = ${cf(c)}${X} + ${MI('k')} が1点で交わるとき、${MI('k')} の値を求めなさい。`,`${MI('k')} = ${mn(k)}`,
-    eqLines(`まず、2直線 ${L(m1,b1)} と ${L(m2,b2)} の交点を求める`,`${cf(m1)}${X}${b1>0?' + '+b1:' − '+(-b1)} = ${cf(m2)}${X}${b2>0?' + '+b2:' − '+(-b2)}　${mn(m1-m2)}${X} = ${mn(b2-b1)}　${X} = ${mn(p)}、${Y} = ${mn(q)}　→　交点 ${pt(p,q)}`,`この点を3つ目の直線も通るので　${mn(q)} = ${mn(c)} × ${pn(p)} + ${MI('k')}　${MI('k')} = ${mn(q)} − ${pn(c*p)} = ${mn(k)}`),{model:{p,q,m1,m2,b1,b2,c,k}})}return null});
+    eqLines(`まず、2直線 ${L(m1,b1)} と ${L(m2,b2)} の交点を求める`,`${cf(m1)}${X}${b1>0?' + '+b1:' − '+(-b1)} = ${cf(m2)}${X}${b2>0?' + '+b2:' − '+(-b2)}　${cf(m1-m2)}${X} = ${mn(b2-b1)}${Math.abs(m1-m2)===1&&m1-m2===1?'':'　'+X+' = '+mn(p)}、${Y} = ${mn(q)}　→　交点 ${pt(p,q)}`,`この点を3つ目の直線も通るので　${mn(q)} = ${mn(c)} × ${pn(p)} + ${MI('k')}　${MI('k')} = ${mn(q)} − ${pn(c*p)} = ${mn(k)}`),{model:{p,q,m1,m2,b1,b2,c,k}})}return null});
 /* 年齢の比（1次方程式）（発展） */
 addVariants('t1_eqword','ratio',
  d=>{if(d!==2)return null;
