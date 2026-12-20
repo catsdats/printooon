@@ -1388,8 +1388,36 @@
     const K=known.reduce((p,q)=>p+q,0),S=T-K;
     const q='次の表は、7人の生徒A〜Gの'+what+'を調べたものである。この7人の'+what.replace(/^.*?の/,'')+'の最頻値はただ1つで'+mo+u+'、平均値は'+M+u+'であった。<i>x</i> ＜ <i>y</i> のとき、<i>x</i>、<i>y</i> の値をそれぞれ求めよ。ただし、<i>x</i>、<i>y</i> は'+lo+'以上'+hi+'以下の整数とする。'+tb;
     const ex='7人の合計は '+M+' × 7 = '+T+'。<i>x</i>、<i>y</i> 以外の5人の合計は '+K+' なので、<i>x</i> + <i>y</i> = '+T+' − '+K+' = '+S+'。5人の値はすべてちがうので、最頻値が'+mo+'だけに決まるには、<i>x</i>、<i>y</i> のどちらかが'+mo+'でなければならない。もう一方は '+S+' − '+mo+' = '+r+'。<i>x</i> ＜ <i>y</i> より、答え '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x},explanationHtml:ex}}return null}},
+  {id:'xt-prob-zero-card-number',label:'0のカードをふくむカードで整数をつくる',method:'1枚目・2枚目の取り出し方をすべて書き出し、1枚目が0のときは1けたの整数になることに注意して、条件に合う整数を数える。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const C=[[0,1,2,3],[0,1,2,3,4],[0,2,3,5],[0,1,3,4,5],[0,1,2,5]][H.R(0,4)];const kind=['mult3','prime','even'][H.R(0,2)];const m={C,kind};const [y,n]=COUNT['xt-prob-zero-card-number'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const cond={mult3:'3の倍数',prime:'素数',even:'偶数'}[kind];const hits=[];for(const a of C)for(const b of C){if(a===b)continue;const x=ZCN(a,b);if(OKZ(m,x))hits.push(x)}
+    const q=C.join('、')+' の数が1つずつ書かれた'+C.length+'枚のカードが袋に入っている。この袋から1枚ずつ続けて2枚のカードを取り出し、1枚目のカードの数を十の位、2枚目のカードの数を一の位として整数をつくる。ただし、1枚目のカードが0のときは、2枚目のカードの数をそのままつくる整数とする。つくった整数が'+cond+'になる確率を求めよ。ただし、取り出したカードはもとにもどさないものとし、どのカードが取り出されることも同様に確からしいものとする。';
+    const ex='取り出し方は全部で '+C.length+' × '+(C.length-1)+' = '+n+'（通り）。つくった整数が'+cond+'になるのは、'+hits.join('、')+' の'+y+'通り（1枚目が0のときは1けたの整数）。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-rps-two-rounds',label:'2人で2回じゃんけんをする',method:'1回のじゃんけんで、Aさんが勝つ・負ける・あいこになる出し方がそれぞれ3通りずつあることを使い、2回分の組を数える。',year:2022,file:'math_mondai',gen(H){
+   const kind=['win2','win1+','draw1','winlose'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-rps-two-rounds'](m),v=fr(y,n);
+   const cond={win2:'Aさんが2回とも勝つ','win1+':'Aさんが少なくとも1回は勝つ',draw1:'2回のうち、あいこがちょうど1回になる',winlose:'2回のうち、Aさんが1回勝ち、1回負ける'}[kind];
+   const how={win2:'1回目・2回目ともAさんが勝つ出し方が3通りずつなので 3 × 3 = '+y,'win1+':'Aさんが1回も勝たない出し方は、1回ごとに（負け・あいこ）の6通りずつなので 6 × 6 = 36（通り）。よって少なくとも1回勝つのは '+n+' − 36 = '+y,draw1:'あいこになる回が1回目か2回目かの2通りで、そのそれぞれについて、あいこの出し方が3通り、あいこにならない出し方が6通りなので 2 × 3 × 6 = '+y,winlose:'1回目に勝ち2回目に負ける、1回目に負け2回目に勝つの2通りで、それぞれ 3 × 3 = 9（通り）なので 2 × 9 = '+y}[kind];
+   const q='AさんとBさんの2人で、じゃんけんを2回続けてする。'+cond+'確率を求めよ。ただし、2人とも、グー・チョキ・パーのどれを出すことも同様に確からしいものとする。';
+   const ex='1回のじゃんけんの2人の出し方は 3 × 3 = 9（通り）で、そのうちAさんが勝つ・負ける・あいこになるのがそれぞれ3通り。2回の出し方は全部で 9 × 9 = '+n+'（通り）。'+cond.replace(/(る|つ)$/,'$1のは')+'、'+how+'（通り）。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-data-median-unknown-count',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1人分の値がわからないとき、中央値が決まった値になる場合の数',method:'わかっている8人の値を小さい順に並べ、わからない値が4番目・5番目の値とくらべてどこに入るかで場合を分け、中央値（小さい方から5番目）を調べる。',year:2025,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['10点満点の小テストの得点','点',0,10],['1か月に読んだ本の冊数','冊',0,10],['1週間に運動した日数','日',0,7],['懸垂の回数','回',0,15]]);
+   for(let t=0;t<800;t++){const k=[];for(let i=0;i<8;i++)k.push(H.R(lo,hi));const s=k.slice().sort((a,b)=>a-b);const k4=s[3],k5=s[4];if(k5-k4<1)continue;const kind=H.R(0,2);const md=kind===0?k4:kind===1?k5:(k5-k4>=2?k4+H.R(1,k5-k4-1):k4);
+    const m={k,md,lo,hi};const x=SOLVE['xt-data-median-unknown-count'](m);if(!(x>=2&&x<=hi-lo))continue;{const o2=[];for(let a=lo;a<=hi;a++){const t3=k.concat([a]).sort((p,q)=>p-q);if(t3[4]===md)o2.push(a)}if(o2[o2.length-1]-o2[0]+1!==x)continue;}
+    const nm=['A','B','C','D','E','F','G','H','I'];const ia=H.R(0,8);const vals=[];let j=0;for(let i=0;i<9;i++)vals.push(i===ia?'<i>a</i>':String(k[j++]));
+    const tb='<table><tr><th>生徒</th>'+nm.map(z=>'<th>'+z+'</th>').join('')+'</tr><tr><td>'+what.replace(/^.*?の/,'')+'（'+u+'）</td>'+vals.map(z=>'<td>'+z+'</td>').join('')+'</tr></table>';
+    const ok=[];for(let a=lo;a<=hi;a++){const t2=k.concat([a]).sort((p,q)=>p-q);if(t2[4]===md)ok.push(a)}
+    const q='次の表は、9人の生徒A〜Iの'+what+'を調べたものである。生徒'+nm[ia]+'の値 <i>a</i> はわからないが、9人の中央値は'+md+u+'であった。<i>a</i> は'+lo+'以上'+hi+'以下の整数であるとき、<i>a</i> のとりうる値は何通りあるか。'+tb;
+    const ex='わかっている8人の値を小さい順に並べると '+s.join('、')+'。中央値は9人の小さい方から5番目の値で、<i>a</i> ≦ '+k4+' のときは '+k4+'、'+k4+' ≦ <i>a</i> ≦ '+k5+' のときは <i>a</i>、<i>a</i> ≧ '+k5+' のときは '+k5+' になる。中央値が'+md+u+'になるのは <i>a</i> = '+ok.join('、')+' のとき。その個数は '+ok[ok.length-1]+' − '+ok[0]+' + 1 = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'通り'},explanationHtml:ex}}return null}}
  ];
+ const ZCN=(a,b)=>a===0?b:10*a+b;const ISP=x=>{if(x<2)return false;for(let d=2;d*d<=x;d++)if(x%d===0)return false;return true};
+ const OKZ=(m,x)=>m.kind==='mult3'?x%3===0:m.kind==='prime'?ISP(x):x%2===0;
+ COUNT['xt-prob-zero-card-number']=m=>{let y=0,n=0;for(const a of m.C)for(const b of m.C){if(a===b)continue;n++;if(OKZ(m,ZCN(a,b)))y++}return [y,n]};
+ COUNT['xt-prob-rps-two-rounds']=m=>{let y=0,n=0;const r=(a,b)=>a===b?0:(a-b+3)%3===2?1:-1;for(let a1=0;a1<3;a1++)for(let b1=0;b1<3;b1++)for(let a2=0;a2<3;a2++)for(let b2=0;b2<3;b2++){n++;const x=r(a1,b1),z=r(a2,b2);const ok=m.kind==='win2'?x===1&&z===1:m.kind==='win1+'?x===1||z===1:m.kind==='draw1'?(x===0)!==(z===0):(x===1&&z===-1)||(x===-1&&z===1);if(ok)y++}return [y,n]};
+ SOLVE['xt-data-median-unknown-count']=m=>{let c=0;for(let a=m.lo;a<=m.hi;a++){const t=m.k.concat([a]).sort((p,q)=>p-q);if(t[4]===m.md)c++}return c};
  const OKTR=(m,d)=>m.kind==='same'?d===0:m.kind==='adj'?d===1:m.kind==='apart'?d>=2:d<=1;
  COUNT['xt-prob-train-cars']=m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=1;b<=m.N;b++){n++;if(OKTR(m,Math.abs(a-b)))y++}return [y,n]};
  COUNT['xt-prob-sign-cards']=m=>{let y=0,n=0;const F=[(a,b)=>a+b,(a,b)=>a-b,(a,b)=>a*b];for(const f of F)for(const a of m.S)for(const b of m.S){if(a===b)continue;n++;const r=f(a,b);if(m.kind==='neg'?r<0:r>0)y++}return [y,n]};
