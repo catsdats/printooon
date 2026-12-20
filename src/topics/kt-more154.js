@@ -5,15 +5,19 @@ const lerp=(P,Q,t)=>V(P.x+(Q.x-P.x)*t,P.y+(Q.y-P.y)*t);
 const foot=(P,A,u)=>{const t=(P.x-A.x)*u.x+(P.y-A.y)*u.y;return V(A.x+u.x*t,A.y+u.y*t)};
 const PF4=[
  {lv:1,setup:'△ABCの辺BCの中点をMとし、頂点B、Cから直線AMにそれぞれ垂線BD、CEをひきます。',goal:'BD = CE',
-  fig(){const f=new Fig();const A=V(-6,-22),B=V(-22,12),C=V(20,12),M=vmid(B,C);const L=Math.hypot(M.x-A.x,M.y-A.y),u=V((M.x-A.x)/L,(M.y-A.y)/L);const D=foot(B,A,u),E=foot(C,A,u);
+  fig(){const f=new Fig();const A=V(-18,-20),B=V(-22,12),C=V(22,12),M=vmid(B,C);const L=Math.hypot(M.x-A.x,M.y-A.y),u=V((M.x-A.x)/L,(M.y-A.y)/L);const D=foot(B,A,u),E=foot(C,A,u);
    const far=[D,E].reduce((p,q)=>((q.x-A.x)*u.x+(q.y-A.y)*u.y)>((p.x-A.x)*u.x+(p.y-A.y)*u.y)?q:p);
    f.poly([A,B,C]).seg(A,far).seg(B,D).seg(C,E);f.right(D,B,A,2);f.right(E,C,A,2);f.tick(B,M,1).tick(M,C,1);
-   f.lab(A,'A',M);f.lab(B,'B',A);f.lab(C,'C',A);f.text(vadd(M,V(-3.6,3.8)),'M',{size:3.3});f.text(vadd(D,V(-3.4,0)),'D',{size:3.3});f.text(vadd(E,V(3.4,0)),'E',{size:3.3});return f.svg()},
+   f.lab(A,'A',M);f.lab(B,'B',A);f.lab(C,'C',A);f.text(vadd(M,V(-3.6,3.8)),'M',{size:3.3});f.text(vadd(D,V(-3.2,-2.4)),'D',{size:3.3});f.text(vadd(E,V(3.4,0.6)),'E',{size:3.3});return f.svg()},
   lines:['△BDM と △CEM において',['Mは辺BCの中点だから　BM = ',{b:'CM'},'　…①'],['仮定より　∠BDM = ∠CEM = ',{b:'90°'},'　…②'],[{b:'対頂角'},' は等しいから　∠BMD = ∠CME　…③'],['①、②、③より、直角三角形の ',{b:'斜辺と1つの鋭角'},' がそれぞれ等しいので'],'△BDM ≡ △CEM','合同な図形の対応する辺は等しいので　BD = CE']},
  {lv:1,setup:'正三角形ABCの辺AB、BC、CA上に、AD = BE = CF となるように点D、E、Fをとります。',goal:'DF = ED',
   fig(){const f=new Fig();const A=V(0,-24),B=V(-20,12),C=V(20,12);const D=lerp(A,B,0.34),E=lerp(B,C,0.34),F=lerp(C,A,0.34);f.poly([A,B,C]).poly([D,E,F]);
    f.lab(A,'A',V(0,0));f.lab(B,'B',A);f.lab(C,'C',A);f.text(vadd(D,V(-3.6,-0.6)),'D',{size:3.3});f.text(vadd(E,V(0,4)),'E',{size:3.3});f.text(vadd(F,V(3.6,-0.6)),'F',{size:3.3});f.tick(A,D,1).tick(B,E,1).tick(C,F,1);return f.svg()},
   lines:['△ADF と △BED において','仮定より　AD = BE　…①',['AB = CA、AD = CF なので　AF = CA − CF = AB − AD = ',{b:'BD'},'　…②'],['正三角形の内角だから　∠FAD = ∠DBE = ',{b:'60°'},'　…③'],['①、②、③より、',{b:'2組の辺とその間の角'},' がそれぞれ等しいので'],'△ADF ≡ △BED',['合同な図形の ',{b:'対応する辺'},' は等しいので　DF = ED']]},
+ {lv:1,setup:'正方形ABCDの対角線BD上に、点Pをとります。',goal:'AP = CP',
+  fig(){const f=new Fig();const A=V(-18,-18),B=V(-18,18),C=V(18,18),D=V(18,-18);const P=lerp(B,D,0.62);f.poly([A,B,C,D]).seg(B,D).seg(A,P).seg(C,P);
+   f.lab(A,'A',C);f.lab(B,'B',D);f.lab(C,'C',A);f.lab(D,'D',B);f.text(vadd(P,V(3.6,1.2)),'P',{size:3.3});return f.svg()},
+  lines:['△ABP と △CBP において',['正方形の辺だから　AB = ',{b:'CB'},'　…①'],[{b:'共通'},' な辺だから　BP = BP　…②'],['正方形の対角線は内角を2等分するから　∠ABP = ∠CBP = ',{b:'45°'},'　…③'],['①、②、③より、',{b:'2組の辺とその間の角'},' がそれぞれ等しいので'],'△ABP ≡ △CBP','合同な図形の対応する辺は等しいので　AP = CP']},
  {lv:2,setup:'正方形ABCDと正方形CEFGが、頂点Cを共有しています。',goal:'BE = DG',
   fig(){const f=new Fig();const C=V(0,6),B=V(-22,6),D=V(0,-16),A=V(-22,-16);const E=rot(V(C.x+14,C.y),C,-55),G=rot(E,C,90);const F=V(E.x+G.x-C.x,E.y+G.y-C.y);
    f.poly([A,B,C,D]).poly([C,E,F,G]).seg(B,E).seg(D,G);f.lab(A,'A',C);f.lab(B,'B',D);f.text(vadd(C,V(-1,4.2)),'C',{size:3.3});f.lab(D,'D',B);f.lab(E,'E',G);f.lab(F,'F',C);f.lab(G,'G',E);return f.svg()},

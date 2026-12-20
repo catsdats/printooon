@@ -1340,8 +1340,34 @@
     const s=v.slice().sort((a,b)=>a-b);const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const h=Math.floor(N/2);const q1=md(s.slice(0,h)),q3=md(s.slice(N-h));if(!Number.isInteger(q1*2)||!Number.isInteger(q3*2))continue;
     const q='次のデータは、ある'+N+'人の'+what+'を調べたものである。'+v.join('、')+'（'+u+'）　記録が第1四分位数以上、第3四分位数以下である人は何人か求めよ。';
     const ex='小さい順に並べると '+s.join('、')+'。前半'+h+'個の中央値が第1四分位数で '+num(q1)+u+'、後半'+h+'個の中央値が第3四分位数で '+num(q3)+u+'。'+num(q1)+u+'以上'+num(q3)+u+'以下の値は '+s.filter(z=>z>=q1&&z<=q3).join('、')+' で、それ以外の人が'+(N-x)+'人いるので、人数は '+N+' − '+(N-x)+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}},
+  {id:'xt-prob-calendar-day',label:'カレンダーからくじで1日を選ぶ',method:'1日の曜日から、それぞれの日付の曜日を順に決め、条件に合う日付を数える。',year:2024,file:'math_mondai',gen(H){
+   const W=['日','月','火','水','木','金','土'];for(let t=0;t<100;t++){const N=[30,31][H.R(0,1)],s=H.R(0,6),kind=['wd','weekend','mult-wd'][H.R(0,2)],wd=H.R(0,6),k=[2,3][H.R(0,1)];const m={N,s,kind,wd,k};const [y,n]=COUNT['xt-prob-calendar-day'](m),v=fr(y,n);if(y===0)continue;
+    const days=[];for(let d=1;d<=N;d++){const w=(s+d-1)%7;if(OKCAL(m,d,w))days.push(d)}
+    const cond=kind==='wd'?W[wd]+'曜日である':kind==='weekend'?'土曜日または日曜日である':'日付が'+k+'の倍数で、しかも'+W[wd]+'曜日である';
+    const q='ある月は'+N+'日まであり、この月の1日は'+W[s]+'曜日である。この月の1日から'+N+'日までの中から、くじで1日を選ぶとき、選んだ日が'+cond+'確率を求めよ。ただし、どの日が選ばれることも同様に確からしいものとする。';
+    const ex='1日が'+W[s]+'曜日なので、同じ曜日は7日ごとにくり返す。条件に合う日は '+days.join('日、')+'日 の'+y+'日。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-own-cards-duel',label:'2人がそれぞれのカードから1枚ずつ出し合う',method:'Aさんの出すカードとBさんの出すカードの組を表に書き、Aさんの数が大きくなる組を数える。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const a0=H.R(1,3),b0=H.R(1,4),na=H.R(3,4),nb=H.R(3,4);const A=Array.from({length:na},(_,i)=>a0+i),B=Array.from({length:nb},(_,i)=>b0+i);if(A.join()===B.join())continue;const kind=['A','B','tie'][H.R(0,2)];const m={A,B,kind};const [y,n]=COUNT['xt-prob-own-cards-duel'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const cond={A:'Aさんの出したカードの数の方が大きくなる',B:'Bさんの出したカードの数の方が大きくなる',tie:'2人の出したカードの数が等しくなる'}[kind];
+    const lines=A.map(a=>{const bs=B.filter(b=>kind==='A'?a>b:kind==='B'?b>a:a===b);return 'Aさんが'+a+'のとき'+(bs.length?'Bさんが '+bs.join('、')+' の'+bs.length+'通り':'0通り')});
+    const q='Aさんは '+A.join('、')+' の数が1つずつ書かれた'+na+'枚のカードを、Bさんは '+B.join('、')+' の数が1つずつ書かれた'+nb+'枚のカードを持っている。2人がそれぞれ自分のカードをよくきって1枚ずつ出すとき、'+cond+'確率を求めよ。ただし、それぞれどのカードを出すことも同様に確からしいものとする。';
+    const ex='カードの出し方は全部で '+na+' × '+nb+' = '+n+'（通り）。このうち'+cond.replace('なる','なるのは')+'、'+lines.join('、')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-data-paired-change',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'1回目と2回目の記録の変化の平均値',method:'1人ずつ（2回目 − 1回目）を求めてから、その平均値を求める。2回目の平均値 − 1回目の平均値 と等しくなる。',year:2024,file:'math_mondai',gen(H){
+   const [what,u]=pick2(H,[['小テストの得点','点'],['上体起こしの回数','回'],['反復横とびの回数','回']]);
+   for(let t=0;t<500;t++){const N=[5,6][H.R(0,1)];const a=Array.from({length:N},()=>H.R(10,30)),b=a.map(x=>x+H.R(-3,8));const dsum=b.reduce((s,x,i)=>s+x-a[i],0);if(dsum%N)continue;const m={a,b};const x=SOLVE['xt-data-paired-change'](m);if(x<=0)continue;
+    const names='ABCDEF'.slice(0,N).split('');
+    const rows=names.map((nm,i)=>'<tr><td>'+nm+'</td><td>'+a[i]+'</td><td>'+b[i]+'</td></tr>').join('');
+    const q='次の表は、'+N+'人の生徒A〜'+names[N-1]+'の'+what+'を、1回目と2回目について調べたものである。（2回目の記録）−（1回目の記録）を1人ずつ求めたとき、その平均値を求めよ。<table><tr><th>生徒</th><th>1回目（'+u+'）</th><th>2回目（'+u+'）</th></tr>'+rows+'</table>';
+    const ex='1人ずつ差を求めると '+names.map((nm,i)=>nm+'は'+(b[i]-a[i]>=0?'':'−')+Math.abs(b[i]-a[i])).join('、')+'。合計は '+dsum+' なので、平均値は '+dsum+' ÷ '+N+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}}
  ];
+ const OKCAL=(m,d,w)=>m.kind==='wd'?w===m.wd:m.kind==='weekend'?(w===0||w===6):(d%m.k===0&&w===m.wd);
+ COUNT['xt-prob-calendar-day']=m=>{let y=0,n=0;for(let d=1;d<=m.N;d++){n++;if(OKCAL(m,d,(m.s+d-1)%7))y++}return [y,n]};
+ COUNT['xt-prob-own-cards-duel']=m=>{let y=0,n=0;for(const a of m.A)for(const b of m.B){n++;if(m.kind==='A'?a>b:m.kind==='B'?b>a:a===b)y++}return [y,n]};
+ SOLVE['xt-data-paired-change']=m=>m.b.reduce((s,x,i)=>s+x-m.a[i],0)/m.a.length;
  COUNT['xt-prob-coin-operations']=m=>{let y=0,n=0;for(let b=0;b<2**m.times;b++){n++;let v=m.s0;for(let i=0;i<m.times;i++)v=(b>>(m.times-1-i)&1)?v*m.mul:v+m.add;if(v>=m.k)y++}return [y,n]};
  COUNT['xt-prob-cards-sum-third']=m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=a+1;b<=m.N;b++)for(let c=b+1;c<=m.N;c++){n++;const e=a+b===c;if(m.kind==='eq'?e:!e)y++}return [y,n]};
  SOLVE['xt-data-between-quartiles']=m=>{const s=m.v.slice().sort((a,b)=>a-b),N=s.length,h=Math.floor(N/2);const md=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};const q1=md(s.slice(0,h)),q3=md(s.slice(N-h));return s.filter(z=>z>=q1&&z<=q3).length};
