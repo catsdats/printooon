@@ -1362,8 +1362,38 @@
     const rows=names.map((nm,i)=>'<tr><td>'+nm+'</td><td>'+a[i]+'</td><td>'+b[i]+'</td></tr>').join('');
     const q='次の表は、'+N+'人の生徒A〜'+names[N-1]+'の'+what+'を、1回目と2回目について調べたものである。（2回目の記録）−（1回目の記録）を1人ずつ求めたとき、その平均値を求めよ。<table><tr><th>生徒</th><th>1回目（'+u+'）</th><th>2回目（'+u+'）</th></tr>'+rows+'</table>';
     const ex='1人ずつ差を求めると '+names.map((nm,i)=>nm+'は'+(b[i]-a[i]>=0?'':'−')+Math.abs(b[i]-a[i])).join('、')+'。合計は '+dsum+' なので、平均値は '+dsum+' ÷ '+N+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}},
+  {id:'xt-prob-train-cars',label:'2人がくじで乗る車両を決める',method:'2人の車両の決め方を表に書き、同じ車両・となり合う車両・はなれた車両になる組を数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const N=H.R(4,6),kind=['same','adj','apart','near'][H.R(0,3)];const m={N,kind};const [y,n]=COUNT['xt-prob-train-cars'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const cond={same:'2人が同じ車両に乗る',adj:'2人がとなり合う車両に乗る',apart:'2人の乗る車両の間に、1両以上の車両がある',near:'2人が同じ車両か、となり合う車両に乗る'}[kind];
+    const pairs=[];for(let a=1;a<=N;a++)for(let b=1;b<=N;b++){const d=Math.abs(a-b);if(OKTR(m,d))pairs.push('('+a+', '+b+')')}
+    const q='1号車から'+N+'号車までの'+N+'両の車両がつながった電車がある。AさんとBさんがそれぞれくじをひいて、乗る車両を1両ずつ決める。'+cond+'確率を求めよ。ただし、それぞれどの車両に決まることも同様に確からしいものとする。';
+    const ex='Aさんの車両を<i>a</i>号車、Bさんの車両を<i>b</i>号車として (<i>a</i>, <i>b</i>) で表すと、決め方は全部で '+N+' × '+N+' = '+n+'（通り）。'+cond.replace(/る$/,'るのは')+' '+(pairs.length<=12?pairs.join('、')+' の':'')+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-prob-sign-cards',label:'記号のカードと数のカードで式をつくる',method:'記号ごとに分けて、2枚の数のカードの取り出し方を数え、式の値が条件に合う組を数える。',year:2023,file:'math_mondai',gen(H){
+   for(let t=0;t<200;t++){const S=pick2(H,[[-3,-1,2,4],[-2,1,3,5],[-4,-2,1,3],[-3,2,4,5],[-1,2,3,6],[-5,-1,2,3]]);const kind=['neg','pos'][H.R(0,1)];const m={S,kind};const [y,n]=COUNT['xt-prob-sign-cards'](m),v=fr(y,n);if(y===0||y===n)continue;
+    const sh=x=>x<0?'(−'+(-x)+')':String(x),shn=x=>x<0?'−'+(-x):String(x);
+    const OPS=[['＋',(a,b)=>a+b],['−',(a,b)=>a-b],['×',(a,b)=>a*b]];
+    const parts=OPS.map(([o,f])=>{const ok=[];for(const a of S)for(const b of S){if(a===b)continue;const r=f(a,b);if(m.kind==='neg'?r<0:r>0)ok.push(sh(a)+' '+o+' '+sh(b))}return '記号が'+o+'のとき '+ok.length+'通り'+(ok.length&&ok.length<=6?'（'+ok.join('、')+'）':'')});
+    const cond=kind==='neg'?'負の数':'正の数';
+    const q='袋Aには ＋、−、× の記号が1つずつ書かれた3枚のカードが、袋Bには '+S.map(shn).join('、')+' の数が1つずつ書かれた4枚のカードが入っている。袋Aから1枚、袋Bから1枚ずつ2枚のカードを続けて取り出し、袋Bから1枚目に取り出したカードの数を <i>a</i>、2枚目に取り出したカードの数を <i>b</i>、袋Aから取り出した記号を ○ として、式 <i>a</i> ○ <i>b</i> をつくる。この式の値が'+cond+'になる確率を求めよ。ただし、取り出したカードはもとにもどさないものとし、どのカードが取り出されることも同様に確からしいものとする。';
+    const ex='記号の取り出し方は3通り、<i>a</i>、<i>b</i> の取り出し方は 4 × 3 = 12（通り）なので、全部で 3 × 12 = '+n+'（通り）。式の値が'+cond+'になるのは、'+parts.join('、')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-data-mode-mean-unknown',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'最頻値と平均値から2つのわからない値を求める',method:'（平均値）×（人数）でわからない2つの値の和を求める。最頻値がただ1つに決まるためには、その値が2人以上いなければならないことから、一方の値を決める。',year:2024,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['10点満点の小テストの得点','点',1,10],['1か月に読んだ本の冊数','冊',0,9],['1週間に運動した日数','日',0,7],['懸垂の回数','回',1,12]]);
+   for(let t=0;t<800;t++){const known=[];while(known.length<5){const x=H.R(lo,hi);if(!known.includes(x))known.push(x)}const mo=known[H.R(0,4)];const r=H.R(lo,hi);if(r===mo||known.includes(r))continue;const T=known.reduce((p,q)=>p+q,0)+mo+r;if(T%7)continue;const M=T/7;
+    const m={known,mo,M,lo,hi};const x=SOLVE['xt-data-mode-mean-unknown'](m);if(x==='NG')continue;const sx=Math.min(mo,r),sy=Math.max(mo,r);if(x!=='x = '+sx+'、y = '+sy)continue;
+    const nm=['A','B','C','D','E','F','G'];let ix=H.R(0,6),iy=H.R(0,5);if(iy>=ix)iy++;const vals=[];let k=0;for(let i=0;i<7;i++)vals.push(i===ix?'<i>x</i>':i===iy?'<i>y</i>':String(known[k++]));
+    const tb='<table><tr><th>生徒</th>'+nm.map(z=>'<th>'+z+'</th>').join('')+'</tr><tr><td>'+what.replace(/^.*?の/,'')+'（'+u+'）</td>'+vals.map(z=>'<td>'+z+'</td>').join('')+'</tr></table>';
+    const K=known.reduce((p,q)=>p+q,0),S=T-K;
+    const q='次の表は、7人の生徒A〜Gの'+what+'を調べたものである。この7人の'+what.replace(/^.*?の/,'')+'の最頻値はただ1つで'+mo+u+'、平均値は'+M+u+'であった。<i>x</i> ＜ <i>y</i> のとき、<i>x</i>、<i>y</i> の値をそれぞれ求めよ。ただし、<i>x</i>、<i>y</i> は'+lo+'以上'+hi+'以下の整数とする。'+tb;
+    const ex='7人の合計は '+M+' × 7 = '+T+'。<i>x</i>、<i>y</i> 以外の5人の合計は '+K+' なので、<i>x</i> + <i>y</i> = '+T+' − '+K+' = '+S+'。5人の値はすべてちがうので、最頻値が'+mo+'だけに決まるには、<i>x</i>、<i>y</i> のどちらかが'+mo+'でなければならない。もう一方は '+S+' − '+mo+' = '+r+'。<i>x</i> ＜ <i>y</i> より、答え '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x},explanationHtml:ex}}return null}}
  ];
+ const OKTR=(m,d)=>m.kind==='same'?d===0:m.kind==='adj'?d===1:m.kind==='apart'?d>=2:d<=1;
+ COUNT['xt-prob-train-cars']=m=>{let y=0,n=0;for(let a=1;a<=m.N;a++)for(let b=1;b<=m.N;b++){n++;if(OKTR(m,Math.abs(a-b)))y++}return [y,n]};
+ COUNT['xt-prob-sign-cards']=m=>{let y=0,n=0;const F=[(a,b)=>a+b,(a,b)=>a-b,(a,b)=>a*b];for(const f of F)for(const a of m.S)for(const b of m.S){if(a===b)continue;n++;const r=f(a,b);if(m.kind==='neg'?r<0:r>0)y++}return [y,n]};
+ SOLVE['xt-data-mode-mean-unknown']=m=>{const S=m.M*7-m.known.reduce((p,q)=>p+q,0);const sol=[];for(let x=m.lo;x<=m.hi;x++)for(let y=x+1;y<=m.hi;y++){if(x+y!==S)continue;const all=m.known.concat([x,y]);const c={};for(const v of all)c[v]=(c[v]||0)+1;const mx=Math.max(...Object.values(c));const modes=Object.keys(c).filter(k=>c[k]===mx);if(modes.length===1&&+modes[0]===m.mo)sol.push([x,y])}return sol.length===1?'x = '+sol[0][0]+'、y = '+sol[0][1]:'NG'};
  const OKCAL=(m,d,w)=>m.kind==='wd'?w===m.wd:m.kind==='weekend'?(w===0||w===6):(d%m.k===0&&w===m.wd);
  COUNT['xt-prob-calendar-day']=m=>{let y=0,n=0;for(let d=1;d<=m.N;d++){n++;if(OKCAL(m,d,(m.s+d-1)%7))y++}return [y,n]};
  COUNT['xt-prob-own-cards-duel']=m=>{let y=0,n=0;for(const a of m.A)for(const b of m.B){n++;if(m.kind==='A'?a>b:m.kind==='B'?b>a:a===b)y++}return [y,n]};
