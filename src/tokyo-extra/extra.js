@@ -1434,8 +1434,38 @@
     const rows=rf.map((v,i)=>'<tr><td>'+(st+w*i)+'以上 '+(st+w*(i+1))+'未満</td><td>'+(v/100).toFixed(2)+'</td></tr>').join('');
     const q='次の表は、ある中学校の生徒の'+what+'を調べ、相対度数をまとめたものである。この表から、'+what.replace(/^.*?の/,'')+'の平均値を求めよ。ただし、平均値は、各階級の階級値と相対度数を使って求めるものとする。<table><tr><th>階級（'+u+'）</th><th>相対度数</th></tr>'+rows+'<tr><td>合計</td><td>1.00</td></tr></table>';
     const ex='（階級値）×（相対度数）の和を求める。'+rf.map((v,i)=>cv[i]+' × '+(v/100).toFixed(2)).join(' + ')+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}},
+  {id:'xt-prob-two-vs-one',label:'2枚ひく人と1枚ひく人のカードの勝負',method:'Aさんの2枚の組を書き出し、そのそれぞれについて、残りのカードからBさんがひく1枚を調べて、Aさんが勝つ場合を数える。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<100;t++){const n=H.R(4,6),kind=['Amax','Asum'][H.R(0,1)];const m={n,kind};const [y,nn]=COUNT['xt-prob-two-vs-one'](m),v=fr(y,nn);if(y===0||y===nn)continue;
+    const rule=kind==='Amax'?'Aさんの2枚のうち大きい方の数が、Bさんのカードの数より大きければ':'Aさんの2枚の数の和が、Bさんのカードの数の2倍より大きければ';
+    const pairs=[];for(let a=1;a<=n;a++)for(let b=a+1;b<=n;b++){let c=0;for(let x=1;x<=n;x++){if(x===a||x===b)continue;if(TVW(m,a,b,x))c++}pairs.push('{'+a+', '+b+'}のとき'+c+'通り')}
+    const q='1から'+n+'までの数が1つずつ書かれた'+n+'枚のカードがある。この中から、Aさんが同時に2枚をひき、続けてBさんが残りのカードから1枚をひく。'+rule+'Aさんの勝ちとする。Aさんが勝つ確率を求めよ。ただし、どのカードをひくことも同様に確からしいものとする。';
+    const ex='Aさんの2枚のひき方は'+(n*(n-1)/2)+'通りで、そのそれぞれについてBさんのひき方が'+(n-2)+'通りあるので、全部で '+(n*(n-1)/2)+' × '+(n-2)+' = '+nn+'（通り）。Aさんが勝つのは、'+pairs.join('、')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+nn+(v[1]===nn?'':' = '+ft(v))+'。';
+    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
+  {id:'xt-data-iqr-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'2つの組のデータの四分位範囲をくらべる',method:'それぞれの組のデータを小さい順に並べ、前半・後半に分けて第1四分位数と第3四分位数を求め、四分位範囲の差を計算する。',year:2025,file:'math_mondai',gen(H){
+   const [what,u,lo,hi]=pick2(H,[['1か月に読んだ本の冊数','冊',0,12],['10点満点の小テストの得点','点',0,10],['1週間の家庭学習の時間','時間',2,15],['懸垂の回数','回',0,15]]);
+   for(let t=0;t<800;t++){const A=Array.from({length:8},()=>H.R(lo,hi)),B=Array.from({length:8},()=>H.R(lo,hi));const m={A,B};const x=SOLVE['xt-data-iqr-compare'](m);if(!(x>0)||!Number.isInteger(x*2))continue;
+    const qa=IQR8(A),qb=IQR8(B);if(qa[2]===qb[2])continue;
+    const big=qa[2]>qb[2]?'A組':'B組';
+    const q='次のデータは、A組とB組の生徒それぞれ8人の'+what+'を調べたものである。<br>A組：'+A.join('、')+'（'+u+'）<br>B組：'+B.join('、')+'（'+u+'）<br>四分位範囲が大きいのはどちらの組か。また、2つの組の四分位範囲の差を求めよ。';
+    const sa=A.slice().sort((p,q)=>p-q),sb=B.slice().sort((p,q)=>p-q);
+    const ex='小さい順に並べると、A組は '+sa.join('、')+'、B組は '+sb.join('、')+'。A組の第1四分位数は '+dec2(qa[0])+'、第3四分位数は '+dec2(qa[1])+' なので四分位範囲は '+dec2(qa[2])+'。B組の第1四分位数は '+dec2(qb[0])+'、第3四分位数は '+dec2(qb[1])+' なので四分位範囲は '+dec2(qb[2])+'。四分位範囲が大きいのは'+big+'で、差は '+dec2(Math.max(qa[2],qb[2]))+' − '+dec2(Math.min(qa[2],qb[2]))+' = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:big+'、'+x+u},explanationHtml:ex}}return null}},
+  {id:'xt-data-top-k-score',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'得点ごとの人数の表から、上位何人に入るのに必要な得点',method:'得点の高い方から人数をたしていき、たした人数がはじめて決められた人数以上になる得点を見つける。',year:2024,file:'math_mondai',gen(H){
+   for(let t=0;t<800;t++){const pts=[3,4,5,6,7,8,9,10];const c=pts.map(()=>H.R(0,7));const N=c.reduce((p,q)=>p+q,0);if(N<25||N>40)continue;const k=H.R(5,Math.floor(N/2));const m={pts,c,k};const x=SOLVE['xt-data-top-k-score'](m);if(!Number.isFinite(x))continue;
+    let acc=0;const steps=[];for(let i=pts.length-1;i>=0;i--){acc+=c[i];steps.push(pts[i]+'点以上は'+acc+'人');if(pts[i]===x)break}if(steps.length<3)continue;
+    const tb='<table><tr><th>得点（点）</th>'+pts.map(p=>'<th>'+p+'</th>').join('')+'</tr><tr><td>人数（人）</td>'+c.map(v=>'<td>'+v+'</td>').join('')+'</tr></table>';
+    const q='次の表は、ある学年の生徒'+N+'人が受けた10点満点の小テストの得点と人数をまとめたものである。得点の高い方から数えて'+k+'番目の生徒の得点は何点か。'+tb;
+    const ex='得点の高い方から人数をたしていくと、'+steps.join('、')+'。はじめて'+k+'人以上になるのは'+x+'点なので、高い方から'+k+'番目の生徒の得点 = '+x;
+    return {model:m,questionHtml:q,answer:{value:x,text:x+'点'},explanationHtml:ex}}return null}}
  ];
+ const TVW=(m,a,b,x)=>m.kind==='Amax'?Math.max(a,b)>x:a+b>2*x;
+ COUNT['xt-prob-two-vs-one']=m=>{let y=0,n=0;for(let a=1;a<=m.n;a++)for(let b=a+1;b<=m.n;b++)for(let x=1;x<=m.n;x++){if(x===a||x===b)continue;n++;if(TVW(m,a,b,x))y++}return [y,n]};
+ const MED=a=>{const s=a.slice().sort((p,q)=>p-q),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+ const IQR8=a=>{const s=a.slice().sort((p,q)=>p-q);const q1=MED(s.slice(0,4)),q3=MED(s.slice(4));return [q1,q3,q3-q1]};
+ const dec2=x=>Number.isInteger(x)?String(x):String(x);
+ SOLVE['xt-data-iqr-compare']=m=>Math.abs(IQR8(m.A)[2]-IQR8(m.B)[2]);
+ SOLVE['xt-data-top-k-score']=m=>{let acc=0;for(let i=m.pts.length-1;i>=0;i--){acc+=m.c[i];if(acc>=m.k)return m.c[i]>0?m.pts[i]:NaN}return NaN};
  const GMV=(m,a,b)=>{let x=0,y=0;for(const d of [a,b]){if(m.R1.includes(d))x++;else if(m.U.includes(d))y++}return [x,y]};
  COUNT['xt-prob-dice-grid-move']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){n++;const [p,q]=GMV(m,a,b);if(p===m.tx&&q===m.ty)y++}return [y,n]};
  COUNT['xt-prob-bag-exchange']=m=>{let y=0,n=0;const A=[];for(let i=0;i<m.r1;i++)A.push(1);for(let i=0;i<m.w1;i++)A.push(0);const B=[];for(let i=0;i<m.r2;i++)B.push(1);for(let i=0;i<m.w2;i++)B.push(0);for(const a of A)for(const b of B){n++;const ra=m.r1-a+b,rb=m.r2-b+a;const na=m.r1+m.w1;const ok=m.kind==='Aall'?(ra===0||ra===na):m.kind==='equal'?ra===rb:ra>rb;if(ok)y++}return [y,n]};
