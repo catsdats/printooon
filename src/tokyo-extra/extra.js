@@ -1490,8 +1490,22 @@
    for(let t=0;t<800;t++){const N=H.R(20,40),k=H.R(5,N-5);const a=H.R(lo,hi),b=H.R(lo,hi);if(a===b)continue;const T=a*k+b*(N-k);if(T%N)continue;const M=T/N;const m={N,k,M,a};const x=SOLVE['xt-data-rest-mean'](m);if(x!==b)continue;
     const q='ある学年の生徒'+N+'人の'+what+'の平均値は'+M+u+'であった。このうち'+k+'人の平均値は'+a+u+'であった。残りの'+(N-k)+'人の平均値を求めよ。';
     const ex=N+'人の合計は '+M+' × '+N+' = '+T+'、'+k+'人の合計は '+a+' × '+k+' = '+a*k+'。残りの'+(N-k)+'人の合計は '+T+' − '+a*k+' = '+(T-a*k)+' なので、平均値は '+(T-a*k)+' ÷ '+(N-k)+' = '+x;
-    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}}
+    return {model:m,questionHtml:q,answer:{value:x,text:x+u},explanationHtml:ex}}return null}},
+  {id:'xt-prob-cards-prime-twodigit',label:'カードを2枚並べてつくる2けたの整数が素数になる',method:'十の位と一の位の順に樹形図をかき、できる2けたの整数をすべて書き出して素数を数える。',year:2024,file:'math_mondai',gen(H){
+   let d;do{const all=[1,2,3,4,5,6,7,8,9];d=[];while(d.length<5){const x=all.splice(H.R(0,all.length-1),1)[0];d.push(x)}d.sort((a,b)=>a-b)}while(COUNT['xt-prob-cards-prime-twodigit']({d})[0]<2);
+   const m={d};const [y,n]=COUNT['xt-prob-cards-prime-twodigit'](m),v=fr(y,n),pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},list=[];for(const a of d)for(const b of d)if(a!==b&&pr(10*a+b))list.push(10*a+b);
+   const q=d.join('、')+'の数字を1つずつ書いた5枚のカードがある。この5枚のカードをよくきって1枚ずつ続けて2枚取り出し、1枚目のカードの数字を十の位、2枚目のカードの数字を一の位として2けたの整数をつくる。この2けたの整数が素数になる確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。';
+   const ex='2けたの整数は全部で 5 × 4 = 20（通り）。このうち素数は '+list.join('、')+' の '+y+' 通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
+  {id:'xt-prob-dice-three-median',label:'さいころを3回投げたときの3つの目の中央値',method:'中央値が決まった数になるのは、3つの目のうち少なくとも1つがその数で、残りがその数の両側に分かれるとき、と分けて数える。',year:2025,file:'math_mondai',gen(H){
+   const k=H.R(2,5),kind=['eq','ge'][H.R(0,1)],m={k,kind};const [y,n]=COUNT['xt-prob-dice-three-median'](m),v=fr(y,n);
+   const cond=kind==='eq'?'3つの目の中央値が '+k+' になる':'3つの目の中央値が '+k+' 以上になる';
+   const q='1つのさいころを3回続けて投げ、出た3つの目の数を小さい順に並べる。'+cond+'確率を求めよ。ただし、さいころはどの目が出ることも同様に確からしいものとする。';
+   const ex='目の出方は全部で 6 × 6 × 6 = 216（通り）。'+(kind==='eq'?'中央値が '+k+' になるのは、（ア）'+k+' の目が1回だけで、残りの2回が '+k+' より小さい目と大きい目に分かれるとき 6 × '+(k-1)+' × '+(6-k)+' = '+6*(k-1)*(6-k)+'（通り）、（イ）'+k+' の目が2回のとき 3 × 5 = 15（通り）、（ウ）3回とも '+k+' のとき 1通り。合わせて '+y+' 通り。':'中央値が '+k+' 以上になるのは、3つの目のうち '+k+' 以上の目（'+(7-k)+'種類）が2回以上出るときである。ちょうど2回のとき 3 × '+(7-k)+'² × '+(k-1)+' = '+3*(7-k)*(7-k)*(k-1)+'（通り）、3回とも出るとき '+(7-k)+'³ = '+(7-k)**3+'（通り）で、合わせて '+y+' 通り。')+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}}
  ];
+COUNT['xt-prob-cards-prime-twodigit']=m=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};let y=0,n=0;for(const a of m.d)for(const b of m.d){if(a===b)continue;n++;if(pr(10*a+b))y++}return [y,n]};
+COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){n++;const md=[a,b,c].sort((x,z)=>x-z)[1];if(m.kind==='eq'?md===m.k:md>=m.k)y++}return [y,n]};
  const HQS=()=>{const out=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++)for(let d=c+1;d<6;d++)out.push([a,b,c,d]);return out};
  const HQK=q=>{const sides=[[q[0],q[1]],[q[1],q[2]],[q[2],q[3]],[q[3],q[0]]];const dir=e=>(e[0]+e[1])%6;const p1=dir(sides[0])===dir(sides[2]),p2=dir(sides[1])===dir(sides[3]);return p1&&p2?'rect':(p1||p2)?'trap':'other'};
  COUNT['xt-prob-hexagon-quad']=m=>{const Q=HQS();return [Q.filter(q=>HQK(q)===m.kind).length,Q.length]};
