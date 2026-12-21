@@ -63,6 +63,9 @@
  };
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  const SOLVE={
+  'xt-sp-cube-inner-tetra':m=>{const a=m.a,P={A:[0,0,a],C:[a,a,a],F:[a,0,0],H:[0,a,0]},sub=(u,v)=>u.map((x,i)=>x-v[i]),cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   if(m.task===0){const c=cr(sub(P.C,P.A),sub(P.F,P.A)),ar=Math.hypot(...c)/2,k=ar/Math.sqrt(3);if(Math.abs(k-Math.round(k))>1e-9)return 'NG';return Math.round(k)+'√3 cm²'}
+   const u=sub(P.C,P.A),v=sub(P.F,P.A),w=sub(P.H,P.A),c=cr(u,v),vol=Math.abs(c[0]*w[0]+c[1]*w[1]+c[2]*w[2])/6;return toFr(vol)+' cm³'},
   'xt-fn-parabola-bisect':m=>{const a=m.a[0]/m.a[1],P=[-m.p,a*m.p*m.p],Q=[m.q,a*m.q*m.q];const thr=(U,V)=>{if(Math.abs(U[0]-V[0])<1e-12)return 'NG';const k=(V[1]-U[1])/(V[0]-U[0]);return lineStr(k,U[1]-k*U[0])};
    if(m.task===0)return thr(P,Q);if(m.task===1)return thr(Q,[P[0]/2,P[1]/2]);return thr([0,0],[(P[0]+Q[0])/2,(P[1]+Q[1])/2])},
   'xt-fn-two-lines-bisect':m=>{const a=m.a,b=m.b,c=m.c;const bis=(f,lo,hi)=>{for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2};
@@ -1643,6 +1646,14 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
   {t:(X,Y)=>X+'の最小値は、'+Y+'の第1四分位数より大きい。',f:(a,b)=>a[0]>b[1],w:(a,b,X,Y)=>X+'の最小値は '+a[0]+'、'+Y+'の第1四分位数は '+b[1]}];
  const xtSurd=n=>{let k=1,m=n;for(let d=2;d*d<=m;d++)while(m%(d*d)===0){m/=d*d;k*=d}return m===1?String(k):(k===1?'':k)+'√'+m};
  const BIG=[
+  {id:'xt-sp-cube-inner-tetra',label:'立方体・4つの頂点を結んでできる正四面体の面の面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四面体の辺はどれも立方体の面の対角線で長さが等しい。体積は、立方体から頂点に集まる4つの合同な三角すいを取り除いて求める。',year:2022,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-cube-inner-tetra'](m);if(want.includes('NG'))return null;
+   const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。頂点A、C、F、Hをそれぞれ結び、立体ACFHをつくる。';
+   const prompt=task===0?'立体ACFHの面のうち、△ACFの面積は何cm²か。':'立体ACFHの体積は何cm³か。';
+   const ex=task===0?'AC、CF、FAは、どれも1辺 '+a+' cm の正方形の対角線なので、長さは '+a+'√2 cm で等しく、△ACFは正三角形。点Aから辺CFに垂線AMをひくと、CM = '+(a/2===1?'':a/2)+'√2 cm、AM² = ('+a+'√2)² − ('+(a/2===1?'':a/2)+'√2)² = '+(2*a*a)+' − '+(a*a/2)+' = '+(3*a*a/2)+'、AM = '+(a/2===1?'':a/2)+'√6 cm。面積は 1/2 × '+a+'√2 × '+(a/2===1?'':a/2)+'√6 = '+(a*a/4===1?'':a*a/4)+'√12 = '+(a*a/2)+'√3 (cm²)。答え '+want
+    :'立体ACFHは、立方体から三角すいB－ACF、D－ACH、E－AFH、G－CFHの4つを取り除いた立体。どれも直角をはさむ2辺が '+a+' cm の直角二等辺三角形を底面、高さ '+a+' cm の三角すいで、体積は 1/3 × (1/2 × '+a+' × '+a+') × '+a+' = '+toFr(a*a*a/6)+' (cm³)。よって '+(a*a*a)+' − '+toFr(a*a*a/6)+' × 4 = '+toFr(a*a*a/3)+' (cm³)。答え '+want;
+   return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cubeTetraFig(H,a),explanationHtml:ex};}},
   {id:'xt-fn-parabola-bisect',label:'関数y＝ax²・△AOBの頂点を通り面積を2等分する直線',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'三角形の頂点を通って面積を2等分する直線は、向かい合う辺の中点を通る。中点の座標は2点の座標の平均で求め、2点を通る直線の式を求める。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3],[3,4]][H.R(0,5)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q)continue;
@@ -2167,6 +2178,14 @@ function eqPrismFig(H,a,h,t,task){const k=.5,sq=a*Math.sqrt(3)/2,sx=Math.min(250
   const off={A:[-14,-4],B:[-14,2],C:[6,-6],D:[-14,14],E:[-4,16],F:[6,14],P:[8,6]};
   for(const [n,P] of Object.entries(V)){const q=at(P),o=off[n];body+=(n==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#111"/>':'')+H.text(q[0]+o[0],q[1]+o[1],n)}
   return H.svg(body,'本文と同じ寸法の比で描いた三角柱の見取図。').replace('0 0 360 210','0 0 360 300');}
+ function cubeTetraFig(H,a){const k=.5,sx=Math.min(250/(a+k*a*.8),230/(a+k*a*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
+  const V={A:[0,0,a],B:[a,0,a],C:[a,a,a],D:[0,a,a],E:[0,0,0],F:[a,0,0],G:[a,a,0],H:[0,a,0]};let body='';
+  const seg=(u,v,dash)=>body+=H.line(at(V[u]),at(V[v]),dash);
+  [['A','B'],['B','C'],['C','D'],['D','A'],['A','E'],['B','F'],['C','G'],['E','F'],['F','G']].forEach(e=>seg(e[0],e[1]));[['E','H'],['H','G'],['D','H']].forEach(e=>seg(e[0],e[1],true));
+  seg('A','C');seg('A','F');seg('C','F');seg('A','H',true);seg('C','H',true);seg('F','H',true);
+  const off={A:[-14,-4],B:[-2,-8],C:[6,-6],D:[-6,-8],E:[-14,14],F:[0,16],G:[8,14],H:[-16,4]};
+  for(const [n,P] of Object.entries(V)){const pt=at(P),o=off[n];body+=H.text(pt[0]+o[0],pt[1]+o[1],n)}
+  return H.svg(body,'本文と同じ寸法の比で描いた立方体の見取図。').replace('0 0 360 210','0 0 360 300');}
  function cubeCutFig(H,a,p,q,r){const k=.5,sx=Math.min(250/(a+k*a*.8),230/(a+k*a*.6)),at=([x,y,z])=>[55+(x+k*.8*y)*sx,270-(z+k*.6*y)*sx];
   const V={A:[0,0,a],B:[a,0,a],C:[a,a,a],D:[0,a,a],E:[0,0,0],F:[a,0,0],G:[a,a,0],H:[0,a,0],P:[p,0,a],Q:[0,q,a],R:[0,0,a-r]};let body='';
   const seg=(u,v,dash)=>body+=H.line(at(V[u]),at(V[v]),dash);
