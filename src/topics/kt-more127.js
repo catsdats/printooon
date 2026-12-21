@@ -47,7 +47,7 @@ addVariants('t3_parab','cross',
  d=>{if(d!==1)return null;
   for(let t=0;t<200;t++){const [n,dn]=pick([[1,2],[1,1],[2,1],[1,3],[1,4],[3,1],[3,2]]),s=R(1,6);const cn=n*s*s;if(cn%dn)continue;const c=cn/dn;if(c<2||c>40)continue;
    return P(`関数 ${Y} = ${MI('a')}${X}${sup(2)}（${MI('a')} ＞ 0）のグラフと直線 ${Y} = ${c} の交点を A、B とします。座標の1目もりを1cmとすると、線分ABの長さは ${2*s}cm でした。${MI('a')} の値を求めなさい。`,`${MI('a')} = ${fr(n,dn)}`,
-    eqLines(`${Y} = ${MI('a')}${X}${sup(2)} のグラフは ${Y} 軸について対称なので、A、B の ${X} 座標は ${mn(-s)} と ${s}`,`点B（${s}, ${c}）はグラフ上にあるので　${c} = ${MI('a')} × ${s}${sup(2)}`,`${s*s}${MI('a')} = ${c}　${MI('a')} = ${c} × ${fr(1,s*s)} = ${fr(n,dn)}`),{model:{n,dn,s,c}})}return null});
+    eqLines(`${Y} = ${MI('a')}${X}${sup(2)} のグラフは ${Y} 軸について対称なので、A、B の ${X} 座標は ${mn(-s)} と ${s}`,`点B（${s}, ${c}）はグラフ上にあるので　${c} = ${MI('a')} × ${s}${sup(2)}`,(s*s===1?`${MI('a')} = ${c}`:`${s*s}${MI('a')} = ${c}　${MI('a')} = ${c} × ${fr(1,s*s)} = ${fr(n,dn)}`)),{model:{n,dn,s,c}})}return null});
 /* 弧の長さの比から三角形の角を求める（標準） */
 addVariants('t3_circ','arc',
  d=>{if(d!==1)return null;

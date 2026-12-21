@@ -619,7 +619,7 @@
     const m={c:c.map((v,i)=>i===k?null:v),k,w,s0,M:Math.round(M*10)/10};const x=SOLVE['xt-data-class-mean'](m);if(x!==c[k])continue;
     const rows=c.map((v,i)=>'<tr><td>'+(s0+i*w)+'以上 '+(s0+(i+1)*w)+'未満</td><td>'+(i===k?'<i>x</i>':v)+'</td></tr>').join('');
     let A2=0,S2=0;const terms=[];c.forEach((v,i)=>{if(i!==k){const cv=s0+i*w+w/2;A2+=cv*v;S2+=v;terms.push(num(cv)+' × '+v)}});
-    const ex='表の各階級の階級値は、'+c.map((v,i)=>num(s0+i*w+w/2)).join('、')+'。（階級値）×（度数）の合計は '+terms.join(' + ')+' + '+num(vk)+'x = '+num(A2)+' + '+num(vk)+'x、度数の合計は '+S2+' + x。平均値が '+num(m.M)+u+' なので (' +num(A2)+' + '+num(vk)+'x) ÷ ('+S2+' + x) = '+num(m.M)+'。両辺に ('+S2+' + x) をかけて '+num(A2)+' + '+num(vk)+'x = '+num(m.M)+'('+S2+' + x)、'+(vk>m.M?num(Math.round((vk-m.M)*10)/10)+'x = '+num(Math.round((m.M*S2-A2)*10)/10):num(Math.round((m.M-vk)*10)/10)+'x = '+num(Math.round((A2-m.M*S2)*10)/10))+'。これを解くと x = '+x;
+    const ex='表の各階級の階級値は、'+c.map((v,i)=>num(s0+i*w+w/2)).join('、')+'。（階級値）×（度数）の合計は '+terms.join(' + ')+' + '+(vk===1?'':num(vk))+'x = '+num(A2)+' + '+(vk===1?'':num(vk))+'x、度数の合計は '+S2+' + x。平均値が '+num(m.M)+u+' なので (' +num(A2)+' + '+(vk===1?'':num(vk))+'x) ÷ ('+S2+' + x) = '+num(m.M)+'。両辺に ('+S2+' + x) をかけて '+num(A2)+' + '+(vk===1?'':num(vk))+'x = '+num(m.M)+'('+S2+' + x)、'+(vk>m.M?(Math.round((vk-m.M)*10)/10===1?'':num(Math.round((vk-m.M)*10)/10))+'x = '+num(Math.round((m.M*S2-A2)*10)/10):(Math.round((m.M-vk)*10)/10===1?'':num(Math.round((m.M-vk)*10)/10))+'x = '+num(Math.round((A2-m.M*S2)*10)/10))+'。これを解くと x = '+x;
     return {model:m,questionHtml:'次の表は、ある中学校の生徒の'+what+'を調べ、度数分布表にまとめたものである。この度数分布表から平均値を求めると '+num(m.M)+u+' であった。表の <i>x</i> にあてはまる数を求めよ。<table><tr><th>階級（'+u+'）</th><th>度数（人）</th></tr>'+rows+'</table>',
      answer:{value:x,text:String(x)},explanationHtml:ex};}
    return null}},
@@ -695,9 +695,9 @@
    for(let t=0;t<600;t++){const v=[];for(let i=0;i<6;i++)v.push(H.R(lo,hi));const m={v,lo,hi};const x=SOLVE['xt-data-mean-eq-median'](m);if(!Number.isInteger(x))continue;
     const a=[...v].sort((p,q)=>p-q),S=a.reduce((p,q)=>p+q,0);if(new Set(a).size<5)continue;
     const cs=[];const ok=new Set();
-    const c1=7*a[2]-S;const f1=c1>=lo&&c1<=a[2];if(f1)ok.add(c1);cs.push('（ア）x ≦ '+a[2]+' のとき、中央値は '+a[2]+' なので ('+S+' + x) ÷ 7 = '+a[2]+'、x = '+c1+'。'+(f1?'これは条件に合う。':(c1<lo?lo+' より小さいので合わない。':'x ≦ '+a[2]+' に合わない。')));
+    const c1=7*a[2]-S;const f1=c1>=lo&&c1<=a[2];if(f1)ok.add(c1);cs.push('（ア）x ≦ '+a[2]+' のとき、中央値は '+a[2]+' なので ('+S+' + x) ÷ 7 = '+a[2]+'、x = '+String(c1).replace('-','−')+'。'+(f1?'これは条件に合う。':(c1<lo?lo+' より小さいので合わない。':'x ≦ '+a[2]+' に合わない。')));
     const f2=S%6===0&&S/6>=a[2]&&S/6<=a[3];if(f2)ok.add(S/6);cs.push('（イ）'+a[2]+' ≦ x ≦ '+a[3]+' のとき、中央値は x なので ('+S+' + x) ÷ 7 = x、6x = '+S+'、x = '+(S%6===0?S/6:(S/gcd(S,6))+'/'+(6/gcd(S,6)))+'。'+(f2?'これは条件に合う。':(S%6!==0?'整数にならないので合わない。':a[2]+' ≦ x ≦ '+a[3]+' に合わない。')));
-    const c3=7*a[3]-S;const f3=c3>=a[3]&&c3<=hi;if(f3)ok.add(c3);cs.push('（ウ）x ≧ '+a[3]+' のとき、中央値は '+a[3]+' なので ('+S+' + x) ÷ 7 = '+a[3]+'、x = '+c3+'。'+(f3?'これは条件に合う。':(c3>hi?hi+' より大きいので合わない。':'x ≧ '+a[3]+' に合わない。')));
+    const c3=7*a[3]-S;const f3=c3>=a[3]&&c3<=hi;if(f3)ok.add(c3);cs.push('（ウ）x ≧ '+a[3]+' のとき、中央値は '+a[3]+' なので ('+S+' + x) ÷ 7 = '+a[3]+'、x = '+String(c3).replace('-','−')+'。'+(f3?'これは条件に合う。':(c3>hi?hi+' より大きいので合わない。':'x ≧ '+a[3]+' に合わない。')));
     if(ok.size!==1||!ok.has(x))continue;
     const sh=[...v];for(let i=sh.length-1;i>0;i--){const j=H.R(0,i);[sh[i],sh[j]]=[sh[j],sh[i]]}
     const ex='7個のデータの中央値は小さい方から4番目の値。x 以外を小さい順に並べると '+a.join('、')+' で、その和は '+S+'。x がどこに入るかで中央値が変わるので場合に分ける。'+cs.join('')+'よって x = '+x;
@@ -2995,7 +2995,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は負の数、点Bのx座標は正の数である。2点A、Bを通る直線をℓとし、直線ℓとy軸との交点をCとする。';
     const prompt=['点Aのx座標が −'+p+'、点Bのx座標が '+q+' のとき、直線ℓの式を求めよ。','点Aのx座標が −'+p+'、点Bのx座標が '+q+' のとき、AC : CB を最も簡単な整数の比で表せ。','点Bのx座標が '+q+' で、AC : CB = '+r+' : '+s2+' のとき、点Cの座標を求めよ。'][task];
     const sl=a*(q-p),b=a*p*q;
-    const stepL='A(−'+p+', '+toFr(yA)+')、B('+q+', '+toFr(yB)+')。直線ℓの傾きは ('+toFr(yB)+' − '+toFr(yA)+') ÷ {'+q+' − (−'+p+')} = '+(sl<0?'−'+toFr(-sl):toFr(sl))+'。y = '+(sl<0?'−'+toFr(-sl):toFr(sl))+'x + b に点Bの座標を代入して、'+toFr(yB)+' = '+(sl<0?'−'+toFr(-sl):toFr(sl))+' × '+q+' + b、b = '+toFr(b)+'。';
+    const stepL='A(−'+p+', '+toFr(yA)+')、B('+q+', '+toFr(yB)+')。直線ℓの傾きは ('+toFr(yB)+' − '+toFr(yA)+') ÷ {'+q+' − (−'+p+')} = '+(sl<0?'−'+toFr(-sl):toFr(sl))+'。y = '+(sl===1?'':sl===-1?'−':sl<0?'−'+toFr(-sl):toFr(sl))+'x + b に点Bの座標を代入して、'+toFr(yB)+' = '+(sl<0?'−'+toFr(-sl):toFr(sl))+' × '+q+' + b、b = '+toFr(b)+'。';
     const stepR='点A、Bからy軸にそれぞれ垂線AH、BKをひくと、AH ∥ BK なので △ACH ∽ △BCK となり、AC : CB = AH : BK。AHは点Aのx座標の絶対値、BKは点Bのx座標なので、';
     let ex;
     if(task===0)ex=stepL+'答え '+want;

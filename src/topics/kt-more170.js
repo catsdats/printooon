@@ -149,7 +149,7 @@ addVariants('t1_propg','use',
    const p=ad*pick([1,2,3,-1,-2]),q=an*p/ad;const s=ad*R(-4,1),tt=ad*R(1,4);if(s>=tt||s===0&&tt===0)continue;const ys=an*s/ad,yt=an*tt/ad;const lo=Math.min(ys,yt),hi=Math.max(ys,yt);if(Math.abs(lo)>30||Math.abs(hi)>30)continue;
    return P(`${Y} は ${X} に比例し、${X} = ${mn(p)} のとき ${Y} = ${mn(q)} です。${X} の変域が ${mn(s)} ≦ ${X} ≦ ${mn(tt)} のとき、${Y} の変域を求めなさい。`,
     `${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`,
-    eqLines(`${Y} = <i>a</i>${X} に ${X} = ${mn(p)}、${Y} = ${mn(q)} を代入して　${mn(q)} = ${pn(p)}<i>a</i>　　<i>a</i> = ${fr(an,ad)}`,`式は　${Y} = ${lin([an,ad],0)}`,`${X} = ${mn(s)} のとき ${Y} = ${mn(ys)}、${X} = ${mn(tt)} のとき ${Y} = ${mn(yt)}`,an<0?`<i>a</i> ＜ 0 なので、${X} の値が増加すると ${Y} の値は減少する。よって　${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`:`<i>a</i> ＞ 0 なので、${X} の値が増加すると ${Y} の値も増加する。よって　${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`),
+    eqLines(`${Y} = <i>a</i>${X} に ${X} = ${mn(p)}、${Y} = ${mn(q)} を代入して　${mn(q)} = ${p===1?'':p===-1?'−':pn(p)}<i>a</i>　　<i>a</i> = ${fr(an,ad)}`,`式は　${Y} = ${lin([an,ad],0)}`,`${X} = ${mn(s)} のとき ${Y} = ${mn(ys)}、${X} = ${mn(tt)} のとき ${Y} = ${mn(yt)}`,an<0?`<i>a</i> ＜ 0 なので、${X} の値が増加すると ${Y} の値は減少する。よって　${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`:`<i>a</i> ＞ 0 なので、${X} の値が増加すると ${Y} の値も増加する。よって　${mn(lo)} ≦ ${Y} ≦ ${mn(hi)}`),
     {model:{an,ad,p,s,tt},blanks:['答え']})}return null});
 
 /* 長方形の辺上を動く点と三角形の面積（発展） */
