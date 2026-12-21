@@ -96,6 +96,16 @@
  const xqGap=(P,n,nb)=>{const ds=nb.map(k=>Math.atan2(P[k][1]-P[n][1],P[k][0]-P[n][0]));let best=0,bv=-1;for(let i=0;i<16;i++){const a=i*Math.PI/8,v=Math.min(...ds.map(d=>{const x=Math.abs(((a-d)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);return x}));if(v>bv){bv=v;best=a}}return [Math.cos(best),Math.sin(best)]};
  /* コンパスの跡（中心C、半径r、点Tの付近に短い弧） */
  const xqTr=(C,T,w)=>{const r=XQ.dd(C,T),t=Math.atan2(T[1]-C[1],T[0]-C[0])*180/Math.PI;return [C,r,t-(w||12),t+(w||12)]};
+ /* 外角（左回りに曲がる角）の向きの列から、閉じた折れ線の頂点を決める（最後の2辺の長さで閉じる）。閉じられなければ null */
+ const xqWalk=(H,dirs,lo,hi)=>{const u=dirs.map(d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)]),n=dirs.length,L=[];let S=[0,0];
+  for(let i=0;i<n-2;i++){const l=H.R(lo*10,hi*10)/10;L.push(l);S=[S[0]+l*u[i][0],S[1]+l*u[i][1]]}
+  const a=u[n-2],b=u[n-1],det=a[0]*b[1]-a[1]*b[0];if(Math.abs(det)<1e-6)return null;
+  const la=(-S[0]*b[1]+S[1]*b[0])/det,lb=(-a[0]*S[1]+a[1]*S[0])/det;if(!(la>=lo&&la<=hi*1.6&&lb>=lo&&lb<=hi*1.6))return null;L.push(la,lb);
+  const pts=[[0,0]];for(let i=0;i<n-1;i++)pts.push([pts[i][0]+L[i]*u[i][0],pts[i][1]+L[i]*u[i][1]]);return pts};
+ /* 和が tot になる n 個の整数（それぞれ lo 以上 hi 以下） */
+ const xqSplit=(H,n,tot,lo,hi)=>{for(let t=0;t<300;t++){const v=[];let s=0;for(let i=0;i<n-1;i++){const x=H.R(lo,hi);v.push(x);s+=x}const l=tot-s;if(l>=lo&&l<=hi){v.push(l);return v}}return null};
+ /* 点Pが線分AB上（両はしをのぞく）にあるか */
+ const xqOnSeg=(P,A,B)=>XQ.dl(P,A,B)<1e-9&&(P[0]-A[0])*(B[0]-A[0])+(P[1]-A[1])*(B[1]-A[1])>1e-9&&(P[0]-B[0])*(A[0]-B[0])+(P[1]-B[1])*(A[1]-B[1])>1e-9;
  const SOLVE={
   'xt-q7-quad-rate':m=>{const a=m.a[0]/m.a[1];return toFr((a*m.q*m.q-a*m.p*m.p)/(m.q-m.p))},
   'xt-q7-quad-rate-a':m=>m.p+m.q===0?'NG':toFr(m.r*(m.q-m.p)/(m.q*m.q-m.p*m.p)),
@@ -121,6 +131,20 @@
    return Math.abs(r1-r2)<1e-9&&Math.abs(perp)<1e-9&&XQ.side(p,P.O,P.A)===XQ.side(P.B,P.O,P.A)&&XQ.side(p,P.O,P.B)===XQ.side(P.A,P.O,P.B)?XQ.ok:'NG'},
   'xt-cons-circle-equidistant':m=>{const P=m.pts,p=m.ans;return Math.abs(XQ.dd(p,P.A)-XQ.dd(p,P.B))<1e-9&&Math.abs(XQ.dd(p,P.O)-m.r)<1e-9&&XQ.side(p,P.A,P.B)===-XQ.side(P.O,P.A,P.B)&&XQ.side(P.O,P.A,P.B)!==0?XQ.ok:'NG'},
   'xt-cons-right-isosceles':m=>{const P=m.pts,p=m.ans;return Math.abs(XQ.dd(p,P.A)-XQ.dd(p,P.B))<1e-9&&Math.abs(XQ.ang(p,P.A,P.B)-90)<1e-9&&XQ.side(p,P.A,P.B)===-XQ.side(P.C,P.A,P.B)?XQ.ok:'NG'},
+  'xt-q7-inverse-range':m=>{const g=[];for(let i=0;i<=60;i++)g.push(m.p+(m.q-m.p)*i/60);
+   if(!m.task){const y=g.map(x=>m.k/x);return toFr(Math.min(...y))+' ≦ y ≦ '+toFr(Math.max(...y))}
+   const hit=[];for(let a=-400;a<=400;a++){if(!a)continue;const y=g.map(x=>a/x),lo=Math.min(...y),hi=Math.max(...y);if(Math.abs((m.sd==='lo'?lo:hi)-m.M)<1e-9)hit.push('a = '+XQ.sg(a)+'、b = '+toFr(m.sd==='lo'?hi:lo))}return hit.length===1?hit[0]:'NG'},
+  'xt-q7-prop-inverse':m=>{if(m.task===0)return toFr(m.k/(m.t*m.t));if(m.task===1)return toFr(m.a*m.t*m.t);
+   const x=-Math.sign(m.t)*Math.sqrt(m.k/m.a),y=m.a*x;if(Math.abs(x-Math.round(x))>1e-9||Math.abs(y-Math.round(y))>1e-9)return 'NG';return '('+XQ.sg(Math.round(x))+', '+XQ.sg(Math.round(y))+')'},
+  'xt-ang-star':m=>{const P=m.pts;if(m.task){const F=XQ.meet(P.A,P.D,P.B,P.E);return XQ.dg(XQ.ang(F,P.A,P.B))}const nb={A:['C','D'],B:['D','E'],C:['E','A'],D:['A','B'],E:['B','C']}[m.u];return XQ.dg(XQ.ang(P[m.u],P[nb[0]],P[nb[1]]))},
+  'xt-ang-polygon':m=>{const P=m.pts,N=m.nm,n=N.length,i=N.indexOf(m.u),pv=P[N[(i+n-1)%n]],nx=P[N[(i+1)%n]];return XQ.dg(m.task?XQ.ang(P[m.u],P.P,nx):XQ.ang(P[m.u],pv,nx))},
+  'xt-ang-boomerang':m=>{const P=m.pts;if(XQ.side(P.D,P.A,P.B)!==XQ.side(P.C,P.A,P.B)||XQ.side(P.D,P.A,P.C)!==XQ.side(P.B,P.A,P.C)||XQ.side(P.D,P.B,P.C)!==XQ.side(P.A,P.B,P.C))return 'NG';return XQ.dg(m.task?XQ.ang(P.C,P.A,P.D):XQ.ang(P.D,P.B,P.C))},
+  'xt-ang-parallel-triangle':m=>{const P=m.pts;if(Math.abs(XQ.dd(P.C,P.A)-XQ.dd(P.C,P.B))>1e-9||Math.abs(XQ.ang(P.A,P.D,P.C)-m.p)>1e-6||Math.abs(P.A[1]-P.D[1])>1e-9||Math.abs(P.B[1]-P.E[1])>1e-9)return 'NG';return XQ.dg(m.task?XQ.ang(P.B,P.A,P.E):XQ.ang(P.B,P.C,P.E))},
+  'xt-cons-parallel':m=>{const P=m.pts,p=m.ans,cr=(p[0]-P.D[0])*(P.C[1]-P.A[1])-(p[1]-P.D[1])*(P.C[0]-P.A[0]);return Math.abs(cr)<1e-9&&XQ.dl(p,P.B,P.C)<1e-9&&(p[0]-P.C[0])*(P.C[0]-P.B[0])+(p[1]-P.C[1])*(P.C[1]-P.B[1])>1e-9?XQ.ok:'NG'},
+  'xt-cons-reflect':m=>{const A=m.pts[m.v],p=m.ans,[L0,L1]=m.l;return XQ.dd(A,p)>1e-6&&Math.abs(XQ.dd(p,L0)-XQ.dd(A,L0))<1e-9&&Math.abs(XQ.dd(p,L1)-XQ.dd(A,L1))<1e-9?XQ.ok:'NG'},
+  'xt-cons-point-sym':m=>{const P=m.pts,V=P[m.v],p=m.ans;return Math.abs(XQ.dd(p,P.O)-XQ.dd(V,P.O))<1e-9&&xqOnSeg(P.O,V,p)?XQ.ok:'NG'},
+  'xt-cons-equilateral':m=>{const P=m.pts,p=m.ans,s=XQ.dd(P.A,P.B);return Math.abs(XQ.dd(p,P.A)-s)<1e-9&&Math.abs(XQ.dd(p,P.B)-s)<1e-9&&XQ.side(p,P.A,P.B)===-XQ.side(P.C,P.A,P.B)?XQ.ok:'NG'},
+  'xt-cons-angle75':m=>{const P=m.pts,p=m.ans;return Math.abs(XQ.ang(P.A,P.B,p)-m.T)<1e-9&&xqOnSeg(p,P.B,P.C)?XQ.ok:'NG'},
   'xt-sp-cube-inner-tetra':m=>{const a=m.a,P={A:[0,0,a],C:[a,a,a],F:[a,0,0],H:[0,a,0]},sub=(u,v)=>u.map((x,i)=>x-v[i]),cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
    if(m.task===0){const c=cr(sub(P.C,P.A),sub(P.F,P.A)),ar=Math.hypot(...c)/2,k=ar/Math.sqrt(3);if(Math.abs(k-Math.round(k))>1e-9)return 'NG';return Math.round(k)+'√3 cm²'}
    const u=sub(P.C,P.A),v=sub(P.F,P.A),w=sub(P.H,P.A),c=cr(u,v),vol=Math.abs(c[0]*w[0]+c[1]*w[1]+c[2]*w[2])/6;return toFr(vol)+' cm³'},
@@ -1724,7 +1748,136 @@
    const af=xqFig(H,Object.assign({},P,{M,P:ans}),[['A','B'],['B','C'],['C','A'],[[w/2,h+.6],[w/2,-w/2-.8],true],['A','P',true],['B','P',true]],{circles:[[M,w/2,true]],arcs:[xqTr(P.A,I1),xqTr(P.A,I2),xqTr(P.B,I1),xqTr(P.B,I2)],off:{M:[.5,1],P:[.6,-.8]}});
    const q0='右の図で、△ABCがある。辺ABを斜辺とする直角二等辺三角形ABPの頂点Pのうち、直線ABについて点Cと反対側にある点P'+XQ.cons;
    const ex='① 2点A、Bをそれぞれ中心として同じ半径の円をかき、その2つの交点を通る直線（線分ABの垂直二等分線）をひく。線分ABとの交点をMとする。② 点Mを中心として半径MAの円をかき、①の直線との交点のうち、直線ABについて点Cと反対側にある点をPとする。PはABの垂直二等分線上にあるので PA = PB。MA = MB = MP なので、点Pは線分ABを直径とする円の周上にあり、∠APB = 90°。答え '+XQ.ok;
-   return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,[['A','B'],['B','C'],['C','A']]),answerFigureHtml:af,explanationHtml:ex,height:65}}}
+   return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,[['A','B'],['B','C'],['C','A']]),answerFigureHtml:af,explanationHtml:ex,height:65}}},
+  {id:'xt-q7-inverse-range',slot:'short',lane:'function-short',item:XQ.item7,label:'反比例の変域',method:'xの変域に0がふくまれないとき、反比例のグラフはその範囲で増加か減少のどちらかなので、yの最大値・最小値はxの変域の両はしでとる。',year:2017,file:'math_mondai',gen(H){
+   const K=[6,8,12,16,18,20,24,30,36,48];
+   for(let t=0;t<300;t++){const task=H.R(0,1),k=K[H.R(0,K.length-1)]*(H.R(0,1)?1:-1),ak=Math.abs(k),dv=[];for(let d=1;d<=ak;d++)if(ak%d===0)dv.push(d);
+    let p=dv[H.R(0,dv.length-1)],q=dv[H.R(0,dv.length-1)];if(p===q||Math.max(p,q)>12)continue;if(p>q)[p,q]=[q,p];if(H.R(0,1))[p,q]=[-q,-p];
+    const yp=k/p,yq=k/q,lo=Math.min(yp,yq),hi=Math.max(yp,yq),rg=XQ.sg(lo)+' ≦ y ≦ '+XQ.sg(hi),fn='y = '+(k<0?'−':'')+XQ.fx(ak,'x'),xr=XQ.sg(p)+' ≦ x ≦ '+XQ.sg(q);
+    if(!task){const m={task,k,p,q},ans=rg;
+     const q0='関数 '+fn+' について、x の変域が '+xr+' のときの y の変域を求めよ。';
+     const ex='x の変域に 0 がふくまれず、比例定数が'+(k>0?'正なので、この範囲では x の値が増加すると y の値は減少する。':'負なので、この範囲では x の値が増加すると y の値も増加する。')+'x = '+XQ.sg(p)+' のとき y = '+XQ.sg(k)+' × '+XQ.pa(1/p)+' = '+XQ.sg(yp)+'、x = '+XQ.sg(q)+' のとき y = '+XQ.sg(k)+' × '+XQ.pa(1/q)+' = '+XQ.sg(yq)+'。よって y の変域は '+ans+'。答え '+ans;
+     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}
+    const sd=H.R(0,1)?'lo':'hi',M=sd==='lo'?lo:hi,b=sd==='lo'?hi:lo,dec=k>0,xM=(sd==='hi')===dec?p:q,xo=xM===p?q:p,m={task,k,p,q,sd,M},ans='a = '+XQ.sg(k)+'、b = '+XQ.sg(b);
+    const q0='関数 y = '+XQ.fx('a','x')+' について、x の変域が '+xr+' のとき、y の変域は '+(sd==='lo'?XQ.sg(M)+' ≦ y ≦ b':'b ≦ y ≦ '+XQ.sg(M))+' である。a、b の値を求めよ。';
+    const ex='y の値が'+(M>0?'正':'負')+'で、x の値が'+(p>0?'正':'負')+'なので、a '+(dec?'>':'<')+' 0 である。'+(dec?'a > 0 なので、この範囲では x の値が増加すると y の値は減少する。':'a < 0 なので、この範囲では x の値が増加すると y の値も増加する。')+'よって y が'+(sd==='hi'?'最大値':'最小値')+' '+XQ.sg(M)+' をとるのは x = '+XQ.sg(xM)+' のときである。y = '+XQ.fx('a','x')+' より a = xy なので、a = '+XQ.sg(xM)+' × '+XQ.pa(M)+' = '+XQ.sg(k)+'。x = '+XQ.sg(xo)+' のとき y = '+XQ.sg(k)+' × '+XQ.pa(1/xo)+' = '+XQ.sg(b)+' なので、b = '+XQ.sg(b)+'。答え '+ans;
+    return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}return null}},
+  {id:'xt-q7-prop-inverse',slot:'short',lane:'function-short',item:XQ.item7,label:'比例と反比例のグラフの交点',method:'交点は両方のグラフ上にあるので、その座標はどちらの式も成り立たせる。わかっている式から交点の座標を求め、もう一方の式に代入する。',year:2012,file:'math_mondai',gen(H){
+   const K=[6,8,12,18,20,24,30,36],AL=[[1,2],[1,3],[2,3],[1,1],[2,1],[3,1],[3,2],[3,4],[4,3]];
+   for(let t=0;t<300;t++){const task=H.R(0,2);
+    if(task===1){const af=AL[H.R(0,AL.length-1)],a=af[0]/af[1]*(H.R(0,1)?1:-1),tt=H.R(1,6)*(H.R(0,1)?1:-1),y=a*tt;if(Math.abs(y-Math.round(y))>1e-9||Math.abs(tt)<2)continue;const k=tt*y,m={task,a,t:tt},ans=toFr(k);
+     const q0='比例 '+lineStr(a,0)+' のグラフと反比例 y = '+XQ.fx('a','x')+' のグラフが点Aで交わっている。点Aの x 座標が '+XQ.sg(tt)+' のとき、a の値を求めよ。';
+     const ex='点Aは '+lineStr(a,0)+' のグラフ上にあるので、x = '+XQ.sg(tt)+' を代入して y = '+toFr(a)+' × '+XQ.pa(tt)+' = '+XQ.sg(y)+'。点A('+XQ.sg(tt)+', '+XQ.sg(y)+') は y = '+XQ.fx('a','x')+' のグラフ上にもあり、a = xy なので、a = '+XQ.sg(tt)+' × '+XQ.pa(y)+' = '+ans+'。答え '+ans;
+     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}
+    const k=K[H.R(0,K.length-1)]*(H.R(0,1)?1:-1),ak=Math.abs(k),dv=[];for(let d=2;d<=ak;d++)if(ak%d===0&&d<=12)dv.push(d);const tt=dv[H.R(0,dv.length-1)]*(H.R(0,1)?1:-1),y=k/tt,a=y/tt,fn='y = '+(k<0?'−':'')+XQ.fx(ak,'x');
+    const st='点Aは '+fn+' のグラフ上にあるので、x = '+XQ.sg(tt)+' を代入して y = '+XQ.sg(k)+' × '+XQ.pa(1/tt)+' = '+XQ.sg(y)+'。';
+    if(task===0){const m={task,k,t:tt},ans=toFr(a);
+     const q0='比例 y = ax のグラフと反比例 '+fn+' のグラフが点Aで交わっている。点Aの x 座標が '+XQ.sg(tt)+' のとき、a の値を求めよ。';
+     const ex=st+'点A('+XQ.sg(tt)+', '+XQ.sg(y)+') は y = ax のグラフ上にもあるので、'+XQ.sg(y)+' = '+XQ.ca(tt)+'、a = '+XQ.sg(y)+' × '+XQ.pa(1/tt)+' = '+ans+'。答え '+ans;
+     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}
+    const m={task,k,a,t:tt},ans='('+XQ.sg(-tt)+', '+XQ.sg(-y)+')';
+    const q0='比例 y = ax のグラフと反比例 '+fn+' のグラフが2点A、Bで交わっている。点Aの x 座標が '+XQ.sg(tt)+' のとき、点Bの座標を求めよ。';
+    const ex=st+'よって A('+XQ.sg(tt)+', '+XQ.sg(y)+')。比例のグラフも反比例のグラフも、原点を対称の中心とする点対称な図形なので、2つの交点A、Bは原点について対称な位置にある。よって点Bの座標は '+ans+'。答え '+ans;
+    return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}return null}},
+  {id:'xt-ang-star',slot:'angle',lane:'angle',item:XQ.item8,label:'星形五角形の先の角',method:'三角形の外角はそのとなりにない2つの内角の和に等しいことを2回使い、星形の先の角を1つの三角形に集める。',year:2018,file:'math_mondai',gen(H){
+   const nm={A:'∠CAD',B:'∠DBE',C:'∠ACE',D:'∠ADB',E:'∠BEC'},ord=['A','C','E','B','D'],hull=['A','B','C','D','E'];
+   for(let t=0;t<400;t++){const task=H.R(0,1),tp=xqSplit(H,5,180,24,48);if(!tp)continue;const tip={A:tp[0],B:tp[1],C:tp[2],D:tp[3],E:tp[4]};let d=H.R(0,359);const dirs=[d];
+    for(let i=1;i<5;i++){d+=180-tip[ord[i]];dirs.push(d)}
+    const w=xqWalk(H,dirs,5,9);if(!w)continue;const P={};ord.forEach((n,i)=>{P[n]=w[i]});
+    const cr=hull.map((n,i)=>{const a=P[n],b=P[hull[(i+1)%5]],c=P[hull[(i+2)%5]];return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])});if(!(cr.every(x=>x>0)||cr.every(x=>x<0)))continue;
+    const F=XQ.meet(P.A,P.D,P.B,P.E),G=XQ.meet(P.A,P.C,P.B,P.E),I=[F,G,XQ.meet(P.C,P.E,P.B,P.D),XQ.meet(P.C,P.E,P.D,P.A),XQ.meet(P.A,P.C,P.B,P.D)];
+    if(!xqOnSeg(G,P.B,F)||!xqOnSeg(F,G,P.E)||!xqOnSeg(F,P.A,P.D)||!xqOnSeg(G,P.A,P.C))continue;
+    let near=Infinity;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)near=Math.min(near,XQ.dd(I[i],I[j]));if(near<1.1)continue;
+    const xs=hull.map(n=>P[n][0]),ys=hull.map(n=>P[n][1]),ar=(Math.max(...xs)-Math.min(...xs))/(Math.max(...ys)-Math.min(...ys));if(ar<.75||ar>1.7)continue;
+    const segs=[['A','C'],['C','E'],['E','B'],['B','D'],['D','A']],off=xqOut(P,hull,hull);
+    if(!task){const u=hull[H.R(0,4)],gv=hull.filter(n=>n!==u),m={task,u,pts:P},ans=tip[u]+'°';
+     const q0='右の図のように、5つの点A、B、C、D、Eを線分AC、CE、EB、BD、DAで結んで星形の図形をつくった。'+gv.map(n=>nm[n]+' = '+tip[n]+'°').join('、')+' のとき、'+nm[u]+' の大きさを求めよ。';
+     const ex='線分ADとBEの交点をF、線分ACとBEの交点をGとする。∠AFG は △BDF の外角なので、∠AFG = ∠DBE + ∠ADB。∠AGF は △CEG の外角なので、∠AGF = ∠ACE + ∠BEC。△AFGの内角の和より ∠CAD + ∠AFG + ∠AGF = 180° なので、∠CAD + ∠DBE + ∠ACE + ∠ADB + ∠BEC = 180° となる（星形の5つの先の角の和は180°）。よって '+nm[u]+' = 180° − '+gv.map(n=>tip[n]+'°').join(' − ')+' = '+ans+'。答え '+ans;
+     return {model:m,questionHtml:q0,answer:{text:ans},figureHtml:xqFig(H,P,segs,{off}),explanationHtml:ex}}
+    const P2=Object.assign({},P,{F}),s=tip.C+tip.E,v=180-tip.A-s,m={task,pts:P},ans=v+'°';
+    const q0='右の図のように、5つの点A、B、C、D、Eを線分AC、CE、EB、BD、DAで結んで星形の図形をつくり、線分ADとBEの交点をFとした。∠CAD = '+tip.A+'°、∠ACE = '+tip.C+'°、∠BEC = '+tip.E+'° のとき、∠AFB の大きさを求めよ。';
+    const ex='線分ACとBEの交点をGとする。∠AGF は △CEG の外角なので、∠AGF = ∠ACE + ∠BEC = '+tip.C+'° + '+tip.E+'° = '+s+'°。△AFGの内角の和より、∠AFG = 180° − '+tip.A+'° − '+s+'° = '+v+'°。点Gは線分FB上にあるので、∠AFB = ∠AFG = '+v+'°。答え '+ans;
+    return {model:m,questionHtml:q0,answer:{text:ans},figureHtml:xqFig(H,P2,segs,{off:Object.assign(off,{F:xqGap(P2,'F',['A','D','B','E'])})}),explanationHtml:ex}}return null}},
+  {id:'xt-ang-polygon',slot:'angle',lane:'angle',item:XQ.item8,label:'多角形の内角の和・外角の和',method:'n角形の内角の和は 180° × (n − 2)、外角の和は360°。1つの頂点で、内角と外角の和は180°。',year:2018,file:'math_mondai',gen(H){
+   for(let t=0;t<400;t++){const task=H.R(0,1),n=H.R(5,6),ex=xqSplit(H,n,360,n===5?40:34,n===5?100:88);if(!ex)continue;const N='ABCDEF'.slice(0,n).split('');
+    const dirs=[];let d=H.R(0,359);for(let i=0;i<n;i++){dirs.push(d);d+=ex[(i+1)%n]}
+    const w=xqWalk(H,dirs,4,7);if(!w)continue;const P={};N.forEach((k,i)=>{P[k]=w[i]});
+    let near=Infinity;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)near=Math.min(near,XQ.dd(w[i],w[j]));if(near<2.5)continue;
+    const xs=w.map(p=>p[0]),ys=w.map(p=>p[1]),ar=(Math.max(...xs)-Math.min(...xs))/(Math.max(...ys)-Math.min(...ys));if(ar<.7||ar>1.9)continue;
+    const iu=H.R(0,n-1);let iv=task?iu:H.R(0,n-1);if(iv===iu&&!task)continue;
+    const at=i=>N[(i+n)%n],inn=i=>'∠'+at(i-1)+at(i)+at(i+1),ext='∠P'+at(iv)+at(iv+1),dv=[dirs[(iv+n-1)%n]*Math.PI/180];
+    P.P=[P[at(iv)][0]+3*Math.cos(dv[0]),P[at(iv)][1]+3*Math.sin(dv[0])];
+    const S=180*(n-2),ng=n===5?'五':'六',u=at(iu),m={task,u,nm:N,pts:P};
+    const gv=[];for(let i=0;i<n;i++){if(i===iu)continue;if(!task&&i===iv)gv.push([ext,ex[i]]);else gv.push([inn(i),180-ex[i]])}
+    const q0='右の図の'+ng+'角形'+N.join('')+'で、辺'+at(iv-1)+at(iv)+'を'+at(iv)+'の方に延ばした直線上に点Pをとる。'+gv.map(g=>g[0]+' = '+g[1]+'°').join('、')+' のとき、'+(task?ext:inn(iu))+' の大きさを求めよ。';
+    let exp,ans;
+    if(!task){ans=(180-ex[iu])+'°';const iv0=180-ex[iv],rest=gv.map(g=>g[0]===ext?iv0:g[1]);
+     exp=ng+'角形の内角の和は 180° × ('+n+' − 2) = '+S+'°。'+ext+' は頂点'+at(iv)+'の外角なので、'+inn(iv)+' = 180° − '+ex[iv]+'° = '+iv0+'°。よって '+inn(iu)+' = '+S+'° − '+rest.map(x=>x+'°').join(' − ')+' = '+ans+'。答え '+ans}
+    else{ans=ex[iu]+'°';const ee=gv.map(g=>180-g[1]);
+     exp='多角形の外角の和は360°である。1つの頂点で内角と外角の和は180°なので、頂点'+N.filter((k,i)=>i!==iu).join('、')+'の外角はそれぞれ '+ee.map(x=>x+'°').join('、')+'。'+ext+' は頂点'+u+'の外角なので、'+ext+' = 360° − '+ee.map(x=>x+'°').join(' − ')+' = '+ans+'。答え '+ans}
+    return {model:m,questionHtml:q0,answer:{text:ans},figureHtml:xqFig(H,P,N.map((k,i)=>[k,at(i+1)]).concat([[at(iv),'P']]),{off:Object.assign(xqOut(P,N,N),{P:xqGap(P,'P',[at(iv),at(iv+1)])})}),explanationHtml:exp}}return null}},
+  {id:'xt-ang-boomerang',slot:'angle',lane:'angle',item:XQ.item8,label:'へこんだ四角形（ブーメラン形）の角',method:'BDを延ばして辺ACとの交点をとり、三角形の外角はそのとなりにない2つの内角の和に等しいことを2回使う。',year:2018,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const task=H.R(0,1),be=H.R(50,80),ga=H.R(50,80),a=180-be-ga;if(a<25)continue;const b=H.R(12,be-18),c=H.R(12,ga-18),w=8,dir=x=>[Math.cos(x*Math.PI/180),Math.sin(x*Math.PI/180)],B=[0,0],C=[w,0];
+    const A=XQ.meet(B,dir(be),C,[C[0]+dir(180-ga)[0],dir(180-ga)[1]]),D=XQ.meet(B,dir(be-b),C,[C[0]+dir(180-ga+c)[0],dir(180-ga+c)[1]]);if(D[1]<1.2||XQ.dd(A,D)<2.5||XQ.dd(B,D)<2.5||XQ.dd(C,D)<2.5)continue;
+    const P={A,B,C,D},s=a+b+c,m={task,pts:P},ans=(task?c:s)+'°',ab=a+b;
+    const q0='右の図のように、4つの点A、B、C、Dを線分AB、BD、DC、CAで結んだ。点Dは、3点A、B、Cを頂点とする三角形の内部にある。'+(task?'∠BAC = '+a+'°、∠ABD = '+b+'°、∠BDC = '+s+'° のとき、∠ACD':'∠BAC = '+a+'°、∠ABD = '+b+'°、∠ACD = '+c+'° のとき、∠BDC')+' の大きさを求めよ。ただし、∠BDC は180°より小さい方の角とする。';
+    const ex='線分BDをDの方に延ばし、辺ACとの交点をEとする。∠BEC は △ABE の外角なので、∠BEC = ∠BAE + ∠ABE = '+a+'° + '+b+'° = '+ab+'°。∠BDC は △DEC の外角なので、∠BDC = ∠DEC + ∠DCE = '+ab+'° + ∠ACD。'+(task?'よって ∠ACD = '+s+'° − '+ab+'° = '+c+'°。':'よって ∠BDC = '+ab+'° + '+c+'° = '+s+'°。')+'答え '+ans;
+    return {model:m,questionHtml:q0,answer:{text:ans},figureHtml:xqFig(H,P,[['A','B'],['B','D'],['D','C'],['C','A']],{off:{A:[0,1],B:[-.7,-.7],C:[.7,-.7],D:[0,-1]}}),explanationHtml:ex}}return null}},
+  {id:'xt-ang-parallel-triangle',slot:'angle',lane:'angle',item:XQ.item8,label:'2本の平行線の間に頂点がある三角形の角',method:'頂点Cを通り平行線に平行な直線をひき、錯角で∠ACBを2つに分ける。三角形の性質で∠ACBや底角を求める。',year:2018,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const task=H.R(0,1),kind=H.R(0,2),k=kind===2?H.R(50,70):0,c=kind===0?60:kind===1?90:180-2*k,p=H.R(15,c-15),q=c-p;if(Math.abs(p-q)<4)continue;
+    const s=6,A=XQ.pt(s,180-p),B=XQ.pt(s,180+q),xl=Math.min(A[0],B[0])-2.5,xr=3.5,P={A,B,C:[0,0],D:[2.5,A[1]],E:[2.5,B[1]]},base=(180-c)/2,m={task,p,pts:P},ans=(task?base+q:q)+'°';
+    const L1=[[xl,A[1]],[xr,A[1]]],L2=[[xl,B[1]],[xr,B[1]]];
+    const desc=kind===0?'正三角形':kind===1?'∠ACB = 90° の直角二等辺三角形':'CA = CB の二等辺三角形で、∠CAB = '+k+'°';
+    const q0='右の図で、2直線ℓ、mは平行である。点A、Dは直線ℓ上に、点B、Eは直線m上にあり、△ABCは'+desc+'である。∠DAC = '+p+'° のとき、'+(task?'∠ABE':'∠CBE')+' の大きさを求めよ。';
+    const c0=kind===0?'△ABCは正三角形なので ∠ACB = 60°。':kind===1?'∠ACB = 90° である。':'△ABCは CA = CB の二等辺三角形なので ∠CBA = ∠CAB = '+k+'°、∠ACB = 180° − '+k+'° × 2 = '+c+'°。';
+    const ex=c0+'点Cを通り直線ℓに平行な直線をひき、その直線上で点Cより右側に点Fをとる。平行線の錯角は等しいので ∠ACF = ∠DAC = '+p+'°。ℓ ∥ m より CF ∥ m なので、同じように ∠BCF = ∠CBE。よって ∠CBE = ∠ACB − ∠ACF = '+c+'° − '+p+'° = '+q+'°。'
+     +(task?(kind===0?'正三角形なので ∠ABC = 60°。':kind===1?'直角二等辺三角形なので ∠ABC = 45°。':'∠ABC = '+k+'°。')+'∠ABE = ∠ABC + ∠CBE = '+base+'° + '+q+'° = '+(base+q)+'°。':'')+'答え '+ans;
+    return {model:m,questionHtml:q0,answer:{text:ans},figureHtml:xqFig(H,P,[L1,L2,['A','B'],['B','C'],['C','A']],{labels:[['ℓ',L1[1]],['m',L2[1]]],off:{A:[-.3,1],D:[0,1],B:[-.3,-1],E:[0,-1],C:[1,0]}}),explanationHtml:ex}}return null}},
+  {id:'xt-cons-parallel',slot:'construction',lane:'construction',item:XQ.item9,label:'点を通り直線に平行な直線（辺の延長との交点）',method:'2組の向かい合う辺がそれぞれ等しい四角形は平行四辺形であることを使い、点Dを通り対角線ACに平行な直線をひく。',year:2022,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const P={A:[H.R(-4,4)/2,H.R(8,14)/2],B:[0,0],C:[H.R(10,14)/2,0],D:[H.R(12,18)/2,H.R(8,12)/2]},nm=['A','B','C','D'];
+    const cr=nm.map((n,i)=>{const a=P[n],b=P[nm[(i+1)%4]],c=P[nm[(i+2)%4]];return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])});if(!cr.every(x=>x>.5))continue;
+    const E=[P.D[0]+P.C[0]-P.A[0],P.D[1]+P.C[1]-P.A[1]],ans=XQ.meet(P.D,E,P.B,P.C);if(!(ans[0]>P.C[0]+1.2&&ans[0]<P.C[0]+8)||XQ.dd(E,ans)<1.5)continue;
+    const m={pts:P,ans},fq=XQ.dd(P.D,E)>XQ.dd(P.D,ans)?E:ans,dx=[fq[0]-P.D[0],fq[1]-P.D[1]],ext=[fq[0]+dx[0]*.12,fq[1]+dx[1]*.12],segs=[['A','B'],['B','C'],['C','D'],['D','A'],['A','C']];
+    const af=xqFig(H,Object.assign({},P,{E,P:ans}),segs.concat([['C',[ans[0]+.8,0],true],['D',ext,true]]),{arcs:[xqTr(P.D,E),xqTr(P.C,E)],off:Object.assign(xqOut(P,nm,nm),{E:[1,.3],P:[.3,-1]})});
+    const q0='右の図で、四角形ABCDに対角線ACをひいた。点Dを通り対角線ACに平行な直線と、辺BCをCの方に延ばした直線との交点P'+XQ.cons;
+    const ex='① 点Cを中心として半径ADの円を、点Dを中心として半径ACの円をかき、その交点のうち直線CDについて点Aと反対側にある点をEとする。② 直線DEと、辺BCをCの方に延ばした直線をひき、その交点をPとする。四角形ACEDは CE = AD、DE = AC で、2組の向かい合う辺がそれぞれ等しいので平行四辺形であり、DE ∥ AC となる。答え '+XQ.ok;
+    return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,segs,{off:xqOut(P,nm,nm)}),answerFigureHtml:af,explanationHtml:ex,height:65}}return null}},
+  {id:'xt-cons-reflect',slot:'construction',lane:'construction',item:XQ.item9,label:'直線を対称の軸とする対称移動（線対称な点）',method:'対称の軸は、対応する2点を結ぶ線分の垂直二等分線である。軸上の2点から点Aまでの距離を写しとる。',year:2018,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const ph=H.R(-50,50),u=XQ.pt(1,ph),nv=[-u[1],u[0]],at=(s,d)=>[s*u[0]+d*nv[0],s*u[1]+d*nv[1]];
+    const sp={A:[H.R(-20,20)/10,-H.R(15,30)/10],B:[H.R(-40,-15)/10,-H.R(30,50)/10],C:[H.R(15,40)/10,-H.R(30,50)/10]},P={};for(const k in sp)P[k]=at(...sp[k]);
+    const ar=Math.abs((P.B[0]-P.A[0])*(P.C[1]-P.A[1])-(P.B[1]-P.A[1])*(P.C[0]-P.A[0]))/2;if(ar<4)continue;
+    const v=['A','B','C'][H.R(0,2)],[sv,dv]=sp[v],ans=at(sv,-dv),L0=at(-6,0),L1=at(6,0),r=Math.abs(dv)*1.6,h=Math.sqrt(r*r-dv*dv),X=at(sv-h,0),Y=at(sv+h,0),m={pts:P,v,ans,l:[L0,L1]};
+    const tri=[['A','B'],['B','C'],['C','A']],ctr=at(0,-2),ln=[L0,L1];
+    const af=xqFig(H,Object.assign({},P,{P:ans}),tri.concat([ln,[at(sv,dv*1.15),at(sv,-dv*1.3),true]]),{labels:[['ℓ',L1]],center:ctr,arcs:[xqTr(P[v],X),xqTr(P[v],Y),xqTr(X,ans),xqTr(Y,ans)],off:{P:u}});
+    const q0='右の図で、△ABCを、直線ℓを対称の軸として対称移動させる。このとき、頂点'+v+'が移る点P'+XQ.cons;
+    const ex='① 点'+v+'を中心とする円をかき、直線ℓとの2つの交点をとる。② その2つの交点をそれぞれ中心として、点'+v+'を通る円をかく。その2つの円の交点のうち、点'+v+'でない方をPとする。直線ℓ上の2点はそれぞれ点'+v+'と点Pから等しい距離にあるので、直線ℓは線分'+v+'Pの垂直二等分線になり、点Pは直線ℓについて点'+v+'と対称な点である。答え '+XQ.ok;
+    return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,tri.concat([ln]),{labels:[['ℓ',L1]],center:ctr}),answerFigureHtml:af,explanationHtml:ex,height:65}}return null}},
+  {id:'xt-cons-point-sym',slot:'construction',lane:'construction',item:XQ.item9,label:'点を中心とする点対称移動（180°の回転移動）',method:'点対称移動では、対応する2点を結ぶ線分の中点が対称の中心になる。直線VOをひき、OV = OP となる点をとる。',year:2026,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const P={A:[H.R(-60,-30)/10,H.R(10,40)/10],B:[H.R(-80,-50)/10,H.R(-30,0)/10],C:[H.R(-40,-15)/10,H.R(-35,-10)/10],O:[H.R(-5,10)/10,H.R(-10,10)/10]};
+    const ar=Math.abs((P.B[0]-P.A[0])*(P.C[1]-P.A[1])-(P.B[1]-P.A[1])*(P.C[0]-P.A[0]))/2;if(ar<4||['A','B','C'].some(k=>XQ.dd(P[k],P.O)<2.5)||XQ.dl(P.O,P.A,P.C)<.8||XQ.dl(P.O,P.B,P.C)<.8)continue;
+    const v=['A','B','C'][H.R(0,2)],V=P[v];if(['A','B','C'].some(k=>k!==v&&XQ.dl(P[k],V,P.O)<.9))continue;const ans=[2*P.O[0]-V[0],2*P.O[1]-V[1]],m={pts:P,v,ans},tri=[['A','B'],['B','C'],['C','A']],e=[ans[0]+(ans[0]-V[0])*.08,ans[1]+(ans[1]-V[1])*.08],dr=[(ans[0]-V[0])/XQ.dd(ans,V),(ans[1]-V[1])/XQ.dd(ans,V)],af=xqFig(H,Object.assign({},P,{P:ans}),tri.concat([[V,e,true]]),{arcs:[xqTr(P.O,ans,9)],off:Object.assign(xqOut(P,['A','B','C'],['A','B','C']),{O:xqGap(Object.assign({},P,{P:ans}),'O',[v,'P']),P:[(dr[0]-dr[1])/Math.SQRT2,(dr[1]+dr[0])/Math.SQRT2]})});
+    const q0='右の図で、点Oを回転の中心として、△ABCを点対称移動（180°の回転移動）させる。このとき、頂点'+v+'が移る点P'+XQ.cons;
+    const ex='① 2点'+v+'、Oを通る直線をひく。② 点Oを中心として半径O'+v+'の円をかき、①の直線との交点のうち、点'+v+'でない方をPとする。点対称移動では、対応する2点を結ぶ線分の中点が対称の中心になるので、点Pは直線'+v+'O上にあって O'+v+' = OP となる点である。答え '+XQ.ok;
+    return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,tri,{off:Object.assign(xqOut(P,['A','B','C'],['A','B','C']),{O:[.7,-.7]})}),answerFigureHtml:af,explanationHtml:ex,height:65}}return null}},
+  {id:'xt-cons-equilateral',slot:'construction',lane:'construction',item:XQ.item9,label:'1辺が与えられた正三角形の頂点',method:'正三角形の3辺は等しいので、点A、Bをそれぞれ中心として半径ABの円をかき、その交点をとる。',year:2016,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const w=H.R(10,14)/2,P={A:[0,0],B:[w,0],C:[H.R(0,Math.round(w*2))/2,H.R(6,12)/2]};if(XQ.ang(P.A,P.B,P.C)<35||XQ.ang(P.B,P.A,P.C)<35)continue;
+    const ans=[w/2,-w*Math.sqrt(3)/2],m={pts:P,ans},tri=[['A','B'],['B','C'],['C','A']];
+    const af=xqFig(H,Object.assign({},P,{P:ans}),tri.concat([['A','P',true],['B','P',true]]),{arcs:[xqTr(P.A,ans,15),xqTr(P.B,ans,15)],off:{A:[-.7,.5],B:[.7,.5],C:[0,1],P:[0,-1]}});
+    const q0='右の図で、△ABCの辺ABを1辺とする正三角形ABPを、直線ABについて点Cと反対側にかく。このときの頂点P'+XQ.cons;
+    const ex='① 点Aを中心として半径ABの円をかく。② 点Bを中心として半径ABの円をかく。③ 2つの円の交点のうち、直線ABについて点Cと反対側にある点をPとする。AP = AB、BP = AB なので、AB = BP = PA となり、△ABPは正三角形である。答え '+XQ.ok;
+    return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,tri,{off:{A:[-.7,-.5],B:[.7,-.5],C:[0,1]}}),answerFigureHtml:af,explanationHtml:ex,height:65}}return null}},
+  {id:'xt-cons-angle75',slot:'construction',lane:'construction',item:XQ.item9,label:'75°・15°の角の作図',method:'正三角形で60°、垂線で90°をつくり、角の二等分線を組み合わせて 75° = (60° + 90°) × 1/2、15° = 60° × 1/2 × 1/2 をつくる。',year:2016,file:'math_mondai',gen(H){
+   for(let t=0;t<300;t++){const task=H.R(0,1),T=task?15:75,al=task?H.R(42,80):H.R(95,130),w=H.R(14,18)/2,cl=task?H.R(10,14)/2:H.R(14,18)/2,P={A:[0,0],B:[w,0],C:XQ.pt(cl,al)};
+    const ans=XQ.meet(P.A,XQ.pt(1,T),P.B,P.C);if(!xqOnSeg(ans,P.B,P.C)||XQ.dd(ans,P.B)<1.2||XQ.dd(ans,P.C)<1.2)continue;
+    const r=task?2.4:Math.max(1.4,Math.min(2.4,XQ.dd(P.A,ans)*.5)),U=[r,0],V=XQ.pt(r,60),m={task,T,pts:P,ans},tri=[['A','B'],['B','C'],['C','A']],ray=XQ.pt(Math.max(XQ.dd(P.A,ans),2*r*Math.cos(15*Math.PI/180))*1.12,T);let af,ex;
+    if(!task){const U2=[-r,0],K=[0,r*1.3],N=[0,r],W=[V[0]+N[0],V[1]+N[1]];
+     af=xqFig(H,Object.assign({},P,{P:ans}),tri.concat([['A',[-r-.8,0],true],['A',[0,r*1.3+.7],true],['A',ray,true]]),{arcs:[[P.A,r,-12,192],xqTr(U,K),xqTr(U2,K),xqTr(U,V),xqTr(V,W),xqTr(N,W)],off:{A:[.5,-1],B:[.7,-.7],C:[-.3,1],P:[1,.2]}});
+     ex='① 辺BAをAの方に延ばす。点Aを中心とする円をかき、直線ABとの2つの交点をそれぞれ中心として同じ半径の円をかき、その交点と点Aを通る直線（点Aを通る直線ABの垂線）をひく。これで90°の角ができる。② ①で点Aを中心にかいた円と辺ABの交点を中心として、同じ半径の円をかき、点Aを中心とする円との交点を点Aと結ぶと、正三角形ができるので60°の角ができる。③ 60°の線と90°の線の間の角の二等分線をひくと、辺ABとの角は (60° + 90°) × 1/2 = 75° になる。この直線と辺BCの交点をPとする。答え '+XQ.ok}
+    else{const Z=[U[0]+V[0],U[1]+V[1]],Z1=XQ.pt(r,30),W=[U[0]+Z1[0],U[1]+Z1[1]];
+     af=xqFig(H,Object.assign({},P,{P:ans}),tri.concat([['A',XQ.pt(XQ.dd(P.A,Z)+.6,30),true],['A',ray,true]]),{arcs:[[P.A,r,-10,75],xqTr(U,V),xqTr(U,Z),xqTr(V,Z),xqTr(U,W),xqTr(Z1,W)],off:{A:[-.7,-.7],B:[.7,-.7],C:[-.3,1],P:[.6,.8]}});
+     ex='① 点Aを中心とする円をかき、辺ABとの交点を中心として同じ半径の円をかき、点Aを中心とする円との交点を点Aと結ぶと、正三角形ができるので60°の角ができる。② その60°の角の二等分線をひくと、60° × 1/2 = 30° の角ができる。③ さらにその30°の角の二等分線をひくと、30° × 1/2 = 15° の角ができる。この直線と辺BCの交点をPとする。答え '+XQ.ok}
+    const q0='右の図で、△ABCの辺BC上にあり、∠BAP = '+T+'° となる点P'+XQ.cons;
+    return {model:m,questionHtml:q0,answer:{text:XQ.ok},answerKind:'construction',figureHtml:xqFig(H,P,tri,{off:{A:[-.7,-.7],B:[.7,-.7],C:[-.3,1]}}),answerFigureHtml:af,explanationHtml:ex,height:65}}return null}}
  ];
 COUNT['xt-prob-cards-prime-twodigit']=m=>{const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};let y=0,n=0;for(const a of m.d)for(const b of m.d){if(a===b)continue;n++;if(pr(10*a+b))y++}return [y,n]};
 COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){n++;const md=[a,b,c].sort((x,z)=>x-z)[1];if(m.kind==='eq'?md===m.k:md>=m.k)y++}return [y,n]};
@@ -1922,7 +2075,102 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
   if(m.task===0){const [q,r]=QR(m.s);return toFr(r-q)+' cm'}
   if(m.task===1){const t=z3Bis(t=>{const [q,r]=QR(t);return r-q-m.L},0,H);return toFr(t)+'秒後'}
   const K=m.K[0]/m.K[1];const t=z3Bis(t=>{const [q,r]=QR(t);return z3Area(A,[q,t],[r,t])-K*z3Area([q,t],[-m.u,0],[m.v,0],[r,t])},1e-9,H-1e-9);return toFr(t)+'秒後'};
+ /* 大問3・大問5 追加分（2回目）の共通部品：g6で始まる名前にそろえる */
+ const g6Co=v=>v===1?'':String(v);
+ /* 多項式の表示：[[係数,'x²'],[係数,'x'],[係数,'']] の順。0の項は書かない */
+ const g6Poly=T=>{let s='';for(const [c,v] of T){if(Math.abs(c)<1e-12)continue;const body=v?z3C(Math.abs(c),v).trim():toFr(Math.abs(c));if(!s)s=(c<0?'−':'')+body;else s+=(c<0?' − ':' + ')+body}return s||'0'};
+ const g6Fac=(v,r)=>'('+v+(r<0?' + '+toFr(-r):' − '+toFr(r))+')';
+ /* 円柱と、底面に垂直な平面の切り口（長方形ABCD）の見取図 */
+ function g6CylFig(H,r,h){const sx=Math.min(120/r,190/(h+.7*r)),rx=r*sx,ry=rx*.32,Ox=180,Oy=40+h*sx+ry+20,Ty=Oy-h*sx;
+  const pt=(deg,y)=>[Ox+rx*Math.cos(deg*Math.PI/180),y+ry*Math.sin(deg*Math.PI/180)];const A=pt(135,Oy),B=pt(45,Oy),D=pt(135,Ty),C=pt(45,Ty),O=[Ox,Oy];
+  let body='<ellipse cx="'+Ox+'" cy="'+Ty+'" rx="'+rx+'" ry="'+ry+'"/>'+'<path d="M'+(Ox-rx)+' '+Oy+' A'+rx+' '+ry+' 0 0 0 '+(Ox+rx)+' '+Oy+'"/>'+'<path d="M'+(Ox-rx)+' '+Oy+' A'+rx+' '+ry+' 0 0 1 '+(Ox+rx)+' '+Oy+'" stroke-dasharray="5 4"/>';
+  body+=H.line([Ox-rx,Oy],[Ox-rx,Ty])+H.line([Ox+rx,Oy],[Ox+rx,Ty]);
+  body+=H.line(A,D)+H.line(B,C)+H.line(D,C)+H.line(A,B,true)+H.line(O,A,true)+H.line(O,B,true);
+  const lab=(p,t,dx,dy)=>body+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.5" fill="#111"/>'+H.text(p[0]+dx,p[1]+dy,t);
+  lab(O,'O',-4,-5);lab(A,'A',-14,15);lab(B,'B',5,15);lab(D,'D',2,-5);lab(C,'C',-11,-5);
+  return H.svg(body,'本文と同じ寸法の比で描いた円柱と、底面に垂直な平面の切り口の見取図。').replace('0 0 360 210','0 0 360 '+Math.ceil(Oy+ry+30));}
+ /* 独立検算：大問3は本文の数値から数値計算（二分法・数え上げ）、大問5は図形の式で答えを出しなおす */
+ Object.assign(SOLVE,{
+  'xt-fn-parabola-equidistant':m=>{const a=m.a[0]/m.a[1],f=x=>a*x*x,A=[-m.p,f(-m.p)],B=[m.q,f(m.q)];
+   if(m.task===0){const k=(B[1]-A[1])/(B[0]-A[0]);return lineStr(k,A[1]-k*A[0])}
+   const d2=(P,Q)=>(P[0]-Q[0])**2+(P[1]-Q[1])**2;const t=z3Bis(t=>d2([0,t],A)-d2([0,t],B),-1000,1000);
+   return m.task===1?z3Pt(0,t):toFr(z3Area([0,t],A,B))+' cm²'},
+  'xt-fn-parabola-hseg-line':m=>{const a=m.a[0]/m.a[1],f=x=>a*x*x,A=[-m.p,f(-m.p)],B=[m.q,f(m.q)],k=(B[1]-A[1])/(B[0]-A[0]),c=A[1]-k*A[0];
+   if(m.task===0)return lineStr(k,c);const xq=t=>(f(t)-c)/k;if(m.task===1)return z3Pt(xq(m.s),f(m.s));
+   const sol=[];const g=t=>t-xq(t)-m.L;for(let i=0;i<2000;i++){const u=m.q*i/2000,v=m.q*(i+1)/2000;if(i>0&&g(u)===0)sol.push(u);else if(g(u)*g(v)<0)sol.push(z3Bis(g,u,v))}
+   return sol.length===1?toFr(sol[0]):'NG'},
+  'xt-fn-line-min-path':m=>{const k=m.k[0]/m.k[1],L=x=>-k*x+m.b,xB=m.b/k,A=[m.s,L(m.s)],B=[xB,0];
+   if(m.task===0){const v=[L(m.u1),L(m.u2)];return toFr(Math.min(...v))+' ≦ y ≦ '+toFr(Math.max(...v))}
+   const dg=t=>(t-A[1])/Math.hypot(A[0],t-A[1])+t/Math.hypot(B[0],t);const t=z3Bis(dg,-1000,1000);
+   return m.task===1?z3Pt(0,t):toFr(z3Area(A,B,[0,t]))+' cm²'},
+  'xt-fn-parabola-updown':m=>{const a=m.a[0]/m.a[1],b=m.b[0]/m.b[1],f=x=>a*x*x,g=x=>-b*x*x,A=[-m.p,f(-m.p)],B=[m.q,g(m.q)];
+   if(m.task===0){let lo=Infinity,hi=-Infinity;for(let i=0;i<=24000;i++){const v=g(m.s+(m.u-m.s)*i/24000);lo=Math.min(lo,v);hi=Math.max(hi,v)}const sn=v=>toFr(Math.round(v*400)/400);return sn(lo)+' ≦ y ≦ '+sn(hi)}
+   const k=(B[1]-A[1])/(B[0]-A[0]),c=A[1]-k*A[0];if(m.task===1)return lineStr(k,c);
+   const e=x=>g(x)-(k*x+c),R=[];for(let i=0;i<40000;i++){const u=-200+i*.01,v=u+.01;if(e(u)*e(v)<0)R.push(z3Bis(e,u,v))}const o=R.filter(x=>Math.abs(x-m.q)>1e-6);
+   return o.length===1?z3Pt(o[0],g(o[0])):'NG'},
+  'xt-fn-parabola-quad-to-tri':m=>{const a=m.a[0]/m.a[1],f=x=>a*x*x,A=[-m.p,f(-m.p)],B=[m.q,f(m.q)],Hh=[m.q,0],O=[0,0];
+   if(m.task===0){let lo=Infinity,hi=-Infinity;for(let i=0;i<=24000;i++){const v=f(-m.p+(m.q+m.p)*i/24000);lo=Math.min(lo,v);hi=Math.max(hi,v)}const sn=v=>toFr(Math.round(v*400)/400);return sn(lo)+' ≦ y ≦ '+sn(hi)}
+   const S=z3Area(A,O,Hh,B);if(m.task===1)return toFr(S)+' cm²';const x=z3Bis(x=>z3Area([x,0],Hh,B)-S,-1000,0);return z3Pt(x,0)},
+  'xt-sp-cube-hexagon-cut':m=>{const {a}=m;if(a%2)return 'NG';const S=xsR(27*a**4,16);return m.task===0?S+' cm²':'('+(3*a*a)+' + '+S+') cm²'},
+  'xt-sp-prism-mid-trapezoid':m=>{const {a,h}=m;if(a%4||h<=0)return 'NG';const N=16*h*h+3*a*a;return m.task===0?xsR(9*a*a*N,256)+' cm²':xsR(147*a**4*h*h,2304)+' cm³'},
+  'xt-sp-pyramid-surface':m=>{const {a,l}=m,s2=l*l-a*a/4;if(a%2||l*l-a*a/2<=0)return 'NG';if(m.task===0){const r=Math.sqrt(s2);return Number.isInteger(r)?(a*a+2*a*r)+' cm²':'('+(a*a)+' + '+xsR(4*a*a*s2)+') cm²'}return xsR(l*l+4*a*a,4)+' cm'},
+  'xt-sp-box-pyramid':m=>{const {a,c,l}=m,h=Math.sqrt(l*l-a*a/2);if(a%2||!Number.isInteger(h)||h<=0)return 'NG';return m.task===0?toFr(a*a*c+a*a*h/3)+' cm³':xsR(a*a+2*(c+h)**2,2)+' cm'},
+  'xt-sp-cylinder-chord-cut':m=>{const {r,h,kind}=m;if(r%2)return 'NG';if(m.task===0)return kind===0?xsR(2*r*r*h*h)+' cm²':xsR(2*r*r+h*h)+' cm';const k=r*r*h/4;return '('+xsPi(k)+' − '+(2*k)+') cm³'}});
  const BIG=[
+  {id:'xt-sp-cube-hexagon-cut',label:'立方体・6つの辺の中点を通る平面で切った正六角形の切り口の面積と、切ってできる立体の表面積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'切り口の6つの辺は、合同な直角二等辺三角形の斜辺なので長さが等しい。向かい合う頂点を結ぶ3本の対角線は立方体の中心で交わり、長さが辺の2倍なので、六角形は6つの合同な正三角形に分けられる。切ってできる立体の表面は、立方体の面を切り分けた部分と切り口でできている。',year:2023,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-cube-hexagon-cut'](m);if(want.includes('NG'))return null;
+   const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺AE、EF、FG、GC、CD、DAの中点をそれぞれP、Q、R、S、T、Uとすると、6点P、Q、R、S、T、Uは1つの平面上にある。この平面で立方体を切る。';
+   const prompt=['切り口の六角形PQRSTUの面積は何cm²か。','立方体を切ってできる2つの立体のうち、頂点Bをふくむ方の立体の表面積は何cm²か。'][task];
+   const h=a/2,S6=xsR(27*a**4,16),sd=g6Co(h)+'√2';
+   const hex='△PEQは PE = EQ = '+h+' cm の直角二等辺三角形なので、PQ = '+sd+' cm。同じように、六角形PQRSTUの6つの辺はどれも '+sd+' cm である。また、PS、QT、RUは、それぞれ長方形AEGC、EFCD、AFGDの向かい合う辺の中点を結ぶ線分なので、長さはどれも面の対角線と等しく '+a+'√2 cm で、3本とも立方体の中心Oを通り、Oで2等分される。よって OP = OQ = OR = OS = OT = OU = '+sd+' cm となり、六角形PQRSTUは、1辺が '+sd+' cm の6つの正三角形に分けられる。1辺が '+sd+' cm の正三角形の高さは '+sd+' × √3/2 = '+xsR(6*h*h,4)+' cm なので、面積は 1/2 × '+sd+' × '+xsR(6*h*h,4)+' = '+xsR(3*h**4,4)+' (cm²)。六角形PQRSTUの面積は '+xsR(3*h**4,4)+' × 6 = '+S6+' (cm²)';
+   const ex=task===0?hex+'。答え '+want
+    :hex+'。頂点Bをふくむ方の立体の表面のうち、立方体の面の部分を調べる。面ABCD、ABFE、BCGFの部分は、1辺 '+a+' cm の正方形から、直角をはさむ2辺が '+h+' cm の直角二等辺三角形（△TDU、△PEQ、△RGS）を除いた形で、面積はそれぞれ '+a+'² − 1/2 × '+h+' × '+h+' = '+toFr(7*a*a/8)+' (cm²)。面CDHG、AEHD、EFGHの部分は、△SCT、△UAP、△QFRで、面積はそれぞれ 1/2 × '+h+' × '+h+' = '+toFr(h*h/2)+' (cm²)。立方体の面の部分の合計は '+toFr(7*a*a/8)+' × 3 + '+toFr(h*h/2)+' × 3 = '+(3*a*a)+' (cm²)。これに切り口の六角形を加えて、表面積は '+(3*a*a)+' + '+S6+' (cm²)。答え '+want;
+   const md=(u,v)=>V[u].map((x,i)=>(x+V[v][i])/2),V=xsBox(a,a,a);Object.assign(V,{P:md('A','E'),Q:md('E','F'),R:md('F','G'),S:md('G','C'),T:md('C','D'),U:md('D','A')});
+   return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],[['P','Q'],['Q','R'],['R','S'],['S','T'],['T','U'],['U','P']],{dots:['P','Q','R','S','T','U'],cap:'本文と同じ寸法の比で描いた立方体の見取図。'}),explanationHtml:ex};}},
+  {id:'xt-sp-prism-mid-trapezoid',label:'正三角柱・上の底面の2辺の中点と下の底面の2つの頂点を通る平面で切った台形の切り口と、立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'中点連結定理で切り口の上の辺の長さを求め、平行な2つの面を1つの平面で切ると切り口の線が平行になることから台形とわかる。台形の高さは三平方の定理を2回使って求める。体積は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いて求める。',year:2024,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<200;tries++){const a=[4,8,12][H.R(0,2)],h=H.R(1,12),N=16*h*h+3*a*a;if(3*h<a||xsSq(N)>23)continue;const m={task,a,h};const want=SOLVE['xt-sp-prism-mid-trapezoid'](m);if(want.includes('NG'))continue;
+    const base='右の図に示した立体ABC－DEFは、底面が1辺 '+a+' cm の正三角形で、高さが '+h+' cm の正三角柱である。辺AB、ACの中点をそれぞれM、Nとし、4点M、E、F、Nを通る平面で正三角柱を切る。';
+    const prompt=['切り口の四角形MEFNの面積は何cm²か。','正三角柱を切ってできる2つの立体のうち、頂点Dをふくむ方の立体の体積は何cm³か。'][task];
+    const v=want.replace(/ cm.$/,''),ME2=h*h+a*a/4;let ex;
+    if(task===0)ex='点M、Nは辺AB、ACの中点なので、中点連結定理より MN ∥ BC、MN = '+(a/2)+' cm。BC ∥ EF より MN ∥ EF なので、四角形MEFNは台形である。点Mから面DEFに垂線MIをひくと、点Iは辺DEの中点で、MI = '+h+' cm、IE = '+(a/2)+' cm。ME² = MI² + IE² = '+h+'² + '+(a/2)+'² = '+ME2+'。同じように NF² = '+ME2+' なので、台形MEFNは ME = NF の台形である。点Mから辺EFに垂線MKをひくと、EK = ('+a+' − '+(a/2)+') × 1/2 = '+(a/4)+' (cm)。MK² = ME² − EK² = '+ME2+' − '+(a/4)+'² = '+toFr(N/16)+'、MK ＞ 0 より MK = '+xsR(N,16)+' cm。面積は 1/2 × ('+(a/2)+' + '+a+') × '+xsR(N,16)+' = '+v+' (cm²)。答え '+want;
+    else ex='直線EM、FN、DAを延長すると1点で交わる。この点をOとする。面ABC ∥ 面DEF なので AM ∥ DE で、AM : DE = 1 : 2。△OAM ∽ △ODE より OA : OD = 1 : 2 なので、OA = AD = '+h+' cm、OD = '+(2*h)+' cm。1辺 '+a+' cm の正三角形の高さは '+xsR(3*a*a,4)+' cm なので、△DEF = 1/2 × '+a+' × '+xsR(3*a*a,4)+' = '+xsR(3*a**4,16)+' (cm²)。△AMNは1辺 '+(a/2)+' cm の正三角形で、△DEFと相似で相似比が 1 : 2 なので、面積は △DEFの 1/4 の '+xsR(3*a**4,256)+' cm²。頂点Dをふくむ方の立体は、三角すいO－DEFから三角すいO－AMNを取り除いた立体なので、体積は 1/3 × '+xsR(3*a**4,16)+' × '+(2*h)+' − 1/3 × '+xsR(3*a**4,256)+' × '+h+' = '+xsR(3*a**4*h*h,36)+' − '+xsR(3*a**4*h*h,2304)+' = '+v+' (cm³)。答え '+want;
+    const sq=a*Math.sqrt(3)/2,V={A:[a/2,-sq,h],B:[0,0,h],C:[a,0,h],D:[a/2,-sq,0],E:[0,0,0],F:[a,0,0]};V.M=V.A.map((x,i)=>(x+V.B[i])/2);V.N=V.A.map((x,i)=>(x+V.C[i])/2);
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[[['A','B','C'],['D','E','F'],['A','B','E','D'],['B','C','F','E'],['C','A','D','F']]],[['M','N'],['M','E'],['N','F']],{dots:['M','N'],cap:'本文と同じ寸法の比で描いた正三角柱の見取図。'}),explanationHtml:ex};}
+   return null}},
+  {id:'xt-sp-pyramid-surface',label:'正四角すい・表面積と、側辺の中点と底面の頂点を結ぶ線分の長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'側面の二等辺三角形は、頂点と底辺の中点を結んで高さを三平方の定理で求める。空間の線分の長さは、端の点から底面に垂線をひき、中点連結定理で垂線の長さを、底面の対角線上の長さとあわせて三平方の定理で求める。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<300;tries++){const a=[2,4,6,8,10,12][H.R(0,5)],l=H.R(2,15),s2=l*l-a*a/4,h2=l*l-a*a/2;if(h2<a*a/8||xsSq(s2)>7)continue;const m={task,a,l};const want=SOLVE['xt-sp-pyramid-surface'](m);if(want.includes('NG'))continue;
+    const base='右の図に示した立体O－ABCDは、底面ABCDが1辺 '+a+' cm の正方形で、OA = OB = OC = OD = '+l+' cm の正四角すいである。辺OAの中点をMとし、点Mと頂点Cを結ぶ。';
+    const prompt=['正四角すいO－ABCDの表面積は何cm²か。','線分MCの長さは何cmか。'][task];
+    let ex;
+    if(task===0){const ON=xsR(s2),one=xsR(a*a*s2,4),all=xsR(4*a*a*s2);ex='側面の△OABは OA = OB の二等辺三角形なので、辺ABの中点をNとすると ON ⊥ AB、AN = '+(a/2)+' cm。ON² = OA² − AN² = '+l+'² − '+(a/2)+'² = '+s2+'、ON ＞ 0 より ON = '+ON+' cm。側面1つの面積は 1/2 × '+a+' × '+ON+' = '+one+' (cm²) で、4つの側面は合同なので、側面積は '+one+' × 4 = '+all+' (cm²)。底面積は '+a+'² = '+(a*a)+' (cm²) なので、表面積は '+(a*a)+' + '+all+(/√/.test(all)?'':' = '+(a*a+2*a*Math.sqrt(s2)))+' (cm²)。答え '+want}
+    else ex='底面の対角線ACとBDの交点をHとすると、OHは底面に垂直で、AC = '+a+'√2 cm、AH = '+xsR(2*a*a,4)+' cm。OH² = OA² − AH² = '+l+'² − '+toFr(a*a/2)+' = '+h2+'。点Mから底面に垂線MKをひくと、点Mは辺OAの中点なので、点Kは線分AHの中点で、中点連結定理より MK = 1/2 OH、MK² = '+h2+' × 1/4 = '+toFr(h2/4)+'。また AK = 1/2 AH なので、KC = AC − AK = '+a+'√2 − '+xsR(2*a*a,16)+' = '+xsR(18*a*a,16)+' (cm)、KC² = '+toFr(9*a*a/8)+'。△MKCは ∠MKC = 90° の直角三角形なので、MC² = MK² + KC² = '+toFr(h2/4)+' + '+toFr(9*a*a/8)+' = '+toFr(l*l/4+a*a)+'、MC ＞ 0 より MC = '+want.replace(/ cm$/,'')+' cm。答え '+want;
+    const hh=Math.sqrt(h2),V={A:[0,0,0],B:[a,0,0],C:[a,a,0],D:[0,a,0],O:[a/2,a/2,hh]};V.M=V.O.map((x,i)=>(x+V.A[i])/2);
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsPyrF],[['M','C']],{dots:['M'],cap:'本文と同じ寸法の比で描いた正四角すいの見取図。'}),explanationHtml:ex};}
+   return null}},
+  {id:'xt-sp-box-pyramid',label:'正四角柱（直方体）の上に正四角すいを重ねた立体の体積と、正四角すいの頂点と下の面の頂点を結ぶ線分の長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四角すいの高さは、頂点・底面の対角線の交点・底面の頂点でできる直角三角形で三平方の定理を使う。正四角すいの頂点から下の面にひいた垂線は、下の面の対角線の交点を通るので、線分の長さはその垂線と下の面の対角線の半分を2辺とする直角三角形で求める。',year:2023,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   for(let tries=0;tries<300;tries++){const a=[2,4,6,8,10,12][H.R(0,5)],l=H.R(2,20),c=H.R(1,12),h2=l*l-a*a/2,hh=Math.round(Math.sqrt(Math.max(h2,0)));if(h2<=0||hh*hh!==h2)continue;const m={task,a,c,l};const want=SOLVE['xt-sp-box-pyramid'](m);if(want.includes('NG')||!z3Nice(want))continue;
+    const base='右の図に示した立体は、底面が1辺 '+a+' cm の正方形で、高さが '+c+' cm の直方体ABCD－EFGHの面ABCDに、正四角すいO－ABCDの底面を重ねてできた立体で、OA = OB = OC = OD = '+l+' cm である。';
+    const prompt=['この立体の体積は何cm³か。','頂点Oと頂点Gを結んだ線分OGの長さは何cmか。'][task];
+    const sI='正方形ABCDの対角線の交点をIとすると、OIは面ABCDに垂直で、AI = '+xsR(2*a*a,4)+' cm。OI² = OA² − AI² = '+l+'² − '+toFr(a*a/2)+' = '+h2+'、OI ＞ 0 より OI = '+hh+' cm。';
+    const ex=task===0?sI+'正四角すいO－ABCDの体積は 1/3 × '+a+'² × '+hh+' = '+toFr(a*a*hh/3)+' (cm³)、直方体の体積は '+a+' × '+a+' × '+c+' = '+(a*a*c)+' (cm³)。この立体の体積は '+toFr(a*a*hh/3)+' + '+(a*a*c)+' = '+toFr(a*a*hh/3+a*a*c)+' (cm³)。答え '+want
+     :sI+'正方形EFGHの対角線の交点をJとすると、IJは面EFGHに垂直で IJ = '+c+' cm なので、3点O、I、Jは1つの直線上にあり、OJ = '+hh+' + '+c+' = '+(hh+c)+' (cm)。JG = '+xsR(2*a*a,4)+' cm。△OJGは ∠OJG = 90° の直角三角形なので、OG² = OJ² + JG² = '+(hh+c)+'² + '+toFr(a*a/2)+' = '+toFr((hh+c)**2+a*a/2)+'、OG ＞ 0 より OG = '+want.replace(/ cm$/,'')+' cm。答え '+want;
+    const V=Object.assign(xsBox(a,a,c),{O:[a/2,a/2,c+hh]});
+    const F=[['E','F','G','H'],['A','B','F','E'],['B','C','G','F'],['C','D','H','G'],['D','A','E','H'],['O','A','B'],['O','B','C'],['O','C','D'],['O','D','A']];
+    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[F],task===1?[['O','G']]:[],{cap:'本文と同じ寸法の比で描いた立体の見取図。'}),explanationHtml:ex};}
+   return null}},
+  {id:'xt-sp-cylinder-chord-cut',label:'円柱・底面に垂直な平面で切った長方形の切り口と、切ってできる小さい方の立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'中心角が90°の2つの半径と弦でできる三角形は直角二等辺三角形なので、弦の長さは半径の√2倍。底面に垂直な平面で切ると切り口は長方形になる。小さい方の立体は、おうぎ形から三角形を除いた図形を底面とする柱体なので、（底面積）×（高さ）で体積を求める。',year:2025,file:'math_mondai',gen(H){
+   let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
+   const r=[2,4,6,8][H.R(0,3)],h=H.R(2,Math.min(12,Math.floor(2.5*r))),kind=H.R(0,1),m={task,r,h,kind};const want=SOLVE['xt-sp-cylinder-chord-cut'](m);if(want.includes('NG'))return null;
+   const base='右の図に示した立体は、底面の半径が '+r+' cm、高さが '+h+' cm の円柱で、点Oは下の底面の円の中心である。下の底面の円周上に ∠AOB = 90° となる2点A、Bをとる。点A、Bを通り底面に垂直な直線と上の底面の円周との交点をそれぞれD、Cとし、4点A、B、C、Dを通る平面で円柱を切る。円周率はπとする。';
+   const prompt=[kind===0?'切り口の四角形ABCDの面積は何cm²か。':'線分ACの長さは何cmか。','円柱を切ってできる2つの立体のうち、体積が小さい方の立体の体積は何cm³か。'][task];
+   const AB=r+'√2',v=want.replace(/ cm.$/,'');let ex;
+   if(task===0)ex='△OABは OA = OB = '+r+' cm、∠AOB = 90° の直角二等辺三角形なので、AB = '+AB+' cm。AD、BCは底面に垂直なので、四角形ABCDは AB = '+AB+' cm、BC = '+h+' cm の長方形である。'+(kind===0?'面積は '+AB+' × '+h+' = '+v+' (cm²)。':'△ABCは ∠ABC = 90° の直角三角形なので、AC² = AB² + BC² = '+(2*r*r)+' + '+h+'² = '+(2*r*r+h*h)+'、AC ＞ 0 より AC = '+v+' cm。')+'答え '+want;
+   else{const k=r*r*h/4;ex='体積が小さい方の立体は、弧ABと弦ABで囲まれた図形を底面とし、高さが '+h+' cm の柱体である。底面積は、おうぎ形OABの面積から△OABの面積をひいて、π × '+r+'² × 90/360 − 1/2 × '+r+' × '+r+' = '+xsPi(r*r/4)+' − '+(r*r/2)+' (cm²)。体積は ('+xsPi(r*r/4)+' − '+(r*r/2)+') × '+h+' = '+xsPi(k)+' − '+(2*k)+' (cm³)。答え '+want}
+   return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:g6CylFig(H,r,h),explanationHtml:ex};}},
   {id:'xt-sp-cube-trapezoid-cut',label:'立方体・辺上の点と2つの頂点を通る平面で切った台形の切り口と、頂点Aをふくむ立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'平行な2つの面を1つの平面で切ると、切り口の線は平行になる。台形の高さは、等しい辺の端から垂線をひいて三平方の定理で求める。頂点Aをふくむ立体は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いた立体とみる。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<200;tries++){const a=[4,6,8,10,12][H.R(0,4)],p=2*H.R(Math.ceil(a/6),a/2-1),q=a-p;const m={task,a,p};const want=SOLVE['xt-sp-cube-trapezoid-cut'](m);if(want.includes('NG'))continue;
@@ -2239,6 +2487,93 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     else ex='2式を連立すると、'+z3L(k1,b1,'x')+' = '+z3L(-k2,d,'x')+' より x = '+toFr(xA)+'、y = '+Hh+' なので A('+toFr(xA)+', '+Hh+')。QR ∥ BC なので △AQR ∽ △ABC。△AQR : 台形QBCR = '+KK[0]+' : '+KK[1]+' より、△AQR : △ABC = '+KK[0]+' : '+(KK[0]+KK[1])+' = '+RR[0]+'² : '+RR[1]+'² なので、相似比は '+RR[0]+' : '+RR[1]+'。点Pが t 秒後に (0, t) にあるとすると、点Aと直線QRの距離は '+Hh+' − t、点Aと直線BC（x軸）の距離は '+Hh+' なので、('+Hh+' − t) : '+Hh+' = '+RR[0]+' : '+RR[1]+'、'+Hh+' − t = '+Hh+' × '+RR[0]+'/'+RR[1]+' = '+toFr(Hh*RR[0]/RR[1])+'、t = '+toFr(t2)+'。答え '+want;
     const tt=task===0?s:task===1?t1:t2,q=(tt-b1)/k1,r=(d-tt)/k2;const pts={O:[0,0],A:[xA,Hh],B:[-u,0],C:[v,0],P:[0,tt],Q:[q,tt],R:[r,tt]};const edges=[['Q','R']];if(task===2)edges.push(['B','C']);
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k1,b1,'ℓ'],[-k2,d,'m']],edges,[],{off:{B:[-6,16],C:[-2,16],Q:[-16,-4],R:[6,-4],P:[4,-5],A:[-4,-10]}}),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-equidistant',label:'関数y＝ax²・曲線上の2点から等しい距離にあるy軸上の点と、その点を頂点とする三角形の面積',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点間の距離は、x座標の差とy座標の差を2辺とする直角三角形で三平方の定理を使って表す。PA = PB のときは PA² = PB² として、点Pのy座標を t とおいた方程式をつくる。t² の項は両辺で消えるので一次方程式になる。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
+    const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yA>36||yB>36)continue;
+    const m={task,a:[an,ad],p,q};if([0,1,2].some(tt=>!z3Nice(SOLVE['xt-fn-parabola-equidistant'](Object.assign({},m,{task:tt})))))continue;
+    const k=a*(q-p),c=a*p*q,LA=yA*yA+p*p,LB=yB*yB+q*q;let K=2*(yB-yA),D=LB-LA;if(K<0){K=-K;D=-D}const t=D/K;if(Math.abs(t-c)<1e-9||Math.abs(t)>60||!z3Nice(toFr(t)))continue;
+    const want=SOLVE['xt-fn-parabola-equidistant'](m),aT=z3A(an,ad);
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は −'+p+'、点Bのx座標は '+q+' である。';
+    const prompt=['2点A、Bを通る直線の式を求めよ。','y軸上にあり、PA = PB となる点をPとする。点Pの座標を求めよ。','y軸上にあり、PA = PB となる点をPとし、点Pと点A、点Pと点B、点Aと点Bをそれぞれ結ぶ。座標軸の1目もりを1cmとするとき、△PABの面積は何cm²か。'][task];
+    const sA='y = '+aT+'x² に x = −'+p+'、x = '+q+' をそれぞれ代入すると、A(−'+p+', '+yA+')、B('+q+', '+yB+')。';
+    const sL='直線ABの傾きは ('+yB+' − '+yA+')/{'+q+' − (−'+p+')} = '+toFr(yB-yA)+'/'+(p+q)+' = '+toFr(k)+'。式を y = '+z3C(k,'x')+' + b とおいて点Bの座標を代入すると、'+yB+' = '+toFr(k)+' × '+q+' + b、b = '+toFr(c)+'。';
+    const sP='点Pの座標を (0, t) とする。PA² = {0 − (−'+p+')}² + (t − '+yA+')² = '+p+'² + (t − '+yA+')²、PB² = (0 − '+q+')² + (t − '+yB+')² = '+q+'² + (t − '+yB+')²。PA = PB より PA² = PB² なので、'+p+'² + (t − '+yA+')² = '+q+'² + (t − '+yB+')²。展開すると t² − '+(2*yA)+'t + '+LA+' = t² − '+(2*yB)+'t + '+LB+'。t² の項を消して整理すると '+K+'t = '+toFr(D)+'、t = '+toFr(D)+' × 1/'+K+' = '+toFr(t)+'。';
+    let ex;
+    if(task===0)ex=sA+sL+'答え '+want;
+    else if(task===1)ex=sA+sP+'答え '+want;
+    else{const hi=Math.max(t,c),lo=Math.min(t,c);ex=sA+sP+'P(0, '+toFr(t)+')。'+sL+'直線ABとy軸との交点をCとすると C(0, '+toFr(c)+') で、PC = '+toFr(hi)+' − '+z3P(lo)+' = '+toFr(hi-lo)+' (cm)。△PAB = △PAC + △PBC = 1/2 × '+toFr(hi-lo)+' × '+p+' + 1/2 × '+toFr(hi-lo)+' × '+q+' = '+toFr((hi-lo)*(p+q)/2)+' (cm²)。答え '+want}
+    const pts={O:[0,0],A:[-p,yA],B:[q,yB]};const edges=[];if(task>0){pts.P=[0,t];edges.push(['P','A'],['P','B'])}if(task===2){edges.push(['A','B']);pts.C=[0,c]}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-hseg-line',label:'関数y＝ax²・曲線上の点を通りx軸に平行な直線と、曲線上の2点を通る直線との交点（線分の長さから点の座標）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x軸に平行な直線上の点はy座標が等しい。点Pのx座標を t とおくと、点Qのy座標も at² になるので、直線の式に代入して点Qのx座標を t の式で表す。線分PQの長さはx座標の差で表し、二次方程式をつくって、範囲に合う解を選ぶ。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,5),q=H.R(p+1,8),s=H.R(1,q-1),t0=H.R(Math.max(1,q-p+1),q);
+    if(t0>=q||t0===p||s===p)continue;const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yB>40)continue;
+    const L=(q-t0)*(t0+p)/(q-p);const m={task,a:[an,ad],p,q,s,L};if(!z3Nice(toFr(L))||!z3Nice(toFr(a*s*s)))continue;
+    if([0,1,2].some(tt=>!z3Nice(SOLVE['xt-fn-parabola-hseg-line'](Object.assign({},m,{task:tt})))))continue;
+    const want=SOLVE['xt-fn-parabola-hseg-line'](m),aT=z3A(an,ad),k=a*(q-p),c=a*p*q,B1=q-p,t1=B1-t0,C0=L*B1-p*q;
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は −'+p+'、点Bのx座標は '+q+' である。直線ℓは2点A、Bを通る直線である。点Pは曲線f上にあり、x座標は0より大きく '+q+' より小さい。点Pを通りx軸に平行な直線と直線ℓとの交点をQとする。';
+    const prompt=['直線ℓの式を求めよ。','点Pのx座標が '+s+' のとき、点Qの座標を求めよ。','座標軸の1目もりを1cmとする。線分PQの長さが '+toFr(L)+' cm のとき、点Pのx座標を求めよ。'][task];
+    const sL='A(−'+p+', '+yA+')、B('+q+', '+yB+') なので、直線ℓの傾きは ('+yB+' − '+yA+')/{'+q+' − (−'+p+')} = '+toFr(k)+'。式を y = '+z3C(k,'x')+' + b とおいて点Bの座標を代入すると、'+yB+' = '+toFr(k)+' × '+q+' + b、b = '+toFr(c)+'。';
+    const lT=lineStr(k,c);let ex;
+    if(task===0)ex=sL+'答え '+want;
+    else if(task===1){const Y=a*s*s,xq=(Y-c)/k;ex='直線ℓの式は '+lT+'。x = '+s+' のとき、点Pのy座標は '+(aT?aT+'× ':'')+s+'² = '+toFr(Y)+'。点Qは点Pと y座標が等しいので、直線ℓの式に y = '+toFr(Y)+' を代入すると、'+toFr(Y)+' = '+z3L(k,c,'x')+'、'+z3C(k,'x').trim()+' = '+toFr(Y-c)+(Math.abs(k-1)<1e-12?'':'、x = '+toFr(Y-c)+' × '+toFr(1/k)+' = '+toFr(xq))+'。答え '+want}
+    else{const fq=B1===1?'t² − '+(p*q):'(t² − '+(p*q)+')/'+B1;
+     ex='直線ℓの式は '+lT+'。点Pのx座標を t とすると P(t, '+z3C(a,'t²')+')。点Qのy座標も '+z3C(a,'t²')+' なので、'+z3C(a,'t²')+' = '+z3L(k,c,'x')+'、'+z3C(k,'x').trim()+' = '+z3C(a,'t²')+' − '+toFr(c)+(Math.abs(k-1)<1e-12?'':'、x = ('+z3C(a,'t²')+' − '+toFr(c)+') × '+toFr(1/k)+' = '+fq)+'。点Pは直線ℓより下にあるので、点Qは点Pの左にあり、PQ = t − '+(B1===1?'(t² − '+(p*q)+')':fq)+'。PQ = '+toFr(L)+' より、'+(B1===1?'':'両辺に '+B1+' をかけて ')+z3C(B1,'t').trim()+' − (t² − '+(p*q)+') = '+toFr(L*B1)+'、t² − '+z3C(B1,'t').trim()+' − '+toFr(-C0)+' = 0、'+g6Fac('t',t0)+g6Fac('t',t1)+' = 0、t = '+t0+'、'+toFr(t1)+'。0 ＜ t ＜ '+q+' より t = '+t0+'。答え '+want}
+    const T=task===1?s:task===2?t0:null;const pts={O:[0,0],A:[-p,yA],B:[q,yB]};const edges=[];if(T!=null){pts.P=[T,a*T*T];pts.Q=[(a*T*T-c)/k,a*T*T];edges.push(['P','Q'])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k,c,'ℓ']],edges,[[a,'f']]),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-line-min-path',label:'一次関数・y軸上の点Pを通る折れ線AP＋PBの長さが最も短くなるときの点Pと三角形の面積',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y軸について点Bと対称な点Cをとると PB = PC なので、AP + PB = AP + PC。これが最も短くなるのは、点Pが線分AC上にあるとき。直線ACの式を求め、y軸との交点を考える。三角形の面積は、x軸上に底辺がある2つの三角形の差で求める。',year:2025,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const K=[[1,2],[1,1],[2,1],[3,2],[1,3],[2,3],[3,4],[3,1],[4,3]][H.R(0,8)];const kn=K[0],kd=K[1],k=kn/kd,b=H.R(2,12),xB=b/k;if(!Number.isInteger(xB)||xB>16||xB<2)continue;
+    const s=H.R(1,xB-1),yA=b-k*s;if(!Number.isInteger(yA)||yA<=0)continue;const u1=H.R(-4,xB),u2=H.R(u1+1,xB+3);
+    const m={task,k:[kn,kd],b,s,u1,u2};if(!z3Nice(toFr(b-k*u1))||!z3Nice(toFr(b-k*u2)))continue;if([0,1,2].some(tt=>!z3Nice(SOLVE['xt-fn-line-min-path'](Object.assign({},m,{task:tt})))))continue;
+    const yP=yA*xB/(s+xB),kc=yA/(s+xB);if(!z3Nice(toFr(yP))||!z3Nice(toFr(kc)))continue;
+    const want=SOLVE['xt-fn-line-min-path'](m),lT=lineStr(-k,b);
+    const base='右の図で、点Oは原点、直線ℓは一次関数 '+lT+' のグラフを表している。直線ℓとx軸との交点をBとする。点Aは直線ℓ上にあり、x座標は '+s+' である。点Pはy軸上の点で、点Aと点P、点Pと点Bをそれぞれ結ぶ。';
+    const prompt=['一次関数 '+lT+' について、xの変域が '+toFr(u1)+' ≦ x ≦ '+toFr(u2)+' のとき、yの変域を求めよ。','AP + PB の長さが最も短くなるとき、点Pの座標を求めよ。','座標軸の1目もりを1cmとする。AP + PB の長さが最も短くなるとき、△ABPの面積は何cm²か。'][task];
+    const sP='直線ℓの式で y = 0 とすると x = '+xB+' なので B('+xB+', 0)。x = '+s+' のとき y = '+toFr(yA)+' なので A('+s+', '+toFr(yA)+')。y軸について点Bと対称な点をCとすると C(−'+xB+', 0) で、PB = PC。AP + PB = AP + PC なので、これが最も短くなるのは、点Pが線分AC上にあるときである。直線ACの傾きは ('+toFr(yA)+' − 0)/{'+s+' − (−'+xB+')} = '+toFr(kc)+'。式を y = '+z3C(kc,'x')+' + e とおいて点Cの座標を代入すると、0 = '+toFr(kc)+' × (−'+xB+') + e、e = '+toFr(yP)+'。点Pは直線ACとy軸との交点なので、P(0, '+toFr(yP)+')。';
+    let ex;
+    if(task===0){const y1=b-k*u1,y2=b-k*u2;ex='傾きが負の数なので、xの値が増加するとyの値は減少する。x = '+toFr(u1)+' のとき y = '+toFr(y1)+'、x = '+toFr(u2)+' のとき y = '+toFr(y2)+'。答え '+want}
+    else if(task===1)ex=sP+'答え '+want;
+    else ex=sP+'△ABC = 1/2 × '+(2*xB)+' × '+toFr(yA)+' = '+toFr(xB*yA)+'、△PBC = 1/2 × '+(2*xB)+' × '+toFr(yP)+' = '+toFr(xB*yP)+'。点Pは線分AC上にあるので、△ABP = △ABC − △PBC = '+toFr(xB*yA)+' − '+toFr(xB*yP)+' = '+toFr(xB*(yA-yP))+' (cm²)。答え '+want;
+    const pts={O:[0,0],A:[s,yA],B:[xB,0]};const edges=[],dashed=[];if(task>0){pts.P=[0,yP];pts.C=[-xB,0];edges.push(['A','P'],['P','B']);dashed.push(['P','C'])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[-k,b,'ℓ']],edges,[],{dashed,off:{B:[2,16],C:[-6,16]}}),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-updown',label:'関数y＝ax²・上に開く放物線と下に開く放物線（yの変域、2点を通る直線、直線ともう1つの交点）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y＝ax²（a＜0）のグラフは下に開くので、xの変域に0をふくむとき y の最大値は 0。直線と曲線の交点のx座標は、2つの式を連立した二次方程式の解で、1つの解がわかっていれば因数分解で残りの解が求められる。',year:2024,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1]][H.R(0,3)],B=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],bn=B[0],bd=B[1],a=an/ad,b=bn/bd;
+    const p=H.R(1,6),q=H.R(1,6),s=H.R(-6,-1),u=H.R(1,6);if(-s===u)continue;const yA=a*p*p,yB=-b*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yA>36||yB<-36)continue;
+    const k=(yB-yA)/(p+q),c=yA+k*p;if(Math.abs(c)<1e-9)continue;const xC=c/(b*q);if(Math.abs(xC-q)<1e-9||Math.abs(xC)>12||Math.abs(b*xC*xC)>60)continue;
+    const m={task,a:[an,ad],b:[bn,bd],p,q,s,u};if(!z3Nice(toFr(b*s*s))||!z3Nice(toFr(b*u*u))||!z3Nice(toFr(k/b))||!z3Nice(toFr(c/b)))continue;if([0,1,2].some(tt=>!z3Nice(SOLVE['xt-fn-parabola-updown'](Object.assign({},m,{task:tt})))))continue;
+    const want=SOLVE['xt-fn-parabola-updown'](m),aT=z3A(an,ad),bT=z3A(-bn,bd);
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフ、曲線gは関数 y = '+bT+'x² のグラフを表している。点Aは曲線f上にあり、x座標は −'+p+' である。点Bは曲線g上にあり、x座標は '+q+' である。';
+    const prompt=['関数 y = '+bT+'x² について、xの変域が '+toFr(s)+' ≦ x ≦ '+u+' のとき、yの変域を求めよ。','2点A、Bを通る直線の式を求めよ。','直線ABと曲線gとの交点のうち、点Bと異なる点をCとする。点Cの座標を求めよ。'][task];
+    const sL='y = '+aT+'x² に x = −'+p+' を代入して A(−'+p+', '+yA+')、y = '+bT+'x² に x = '+q+' を代入して B('+q+', '+toFr(yB)+')。直線ABの傾きは ('+toFr(yB)+' − '+yA+')/{'+q+' − (−'+p+')} = '+toFr(yB-yA)+'/'+(p+q)+' = '+toFr(k)+'。式を y = '+z3C(k,'x')+' + e とおいて点Aの座標を代入すると、'+yA+' = '+toFr(k)+' × (−'+p+') + e、e = '+toFr(c)+'。';
+    let ex;
+    if(task===0){const far=-s>u?s:u,fs=-b*s*s,fu=-b*u*u;ex='y = '+bT+'x² のグラフは下に開いている。xの変域に0がふくまれるので、x = 0 のとき y は最大値 0 をとる。x = '+toFr(s)+' のとき y = '+toFr(fs)+'、x = '+u+' のとき y = '+toFr(fu)+' で、絶対値が大きい x = '+toFr(far)+' のとき y は最小値 '+toFr(-b*far*far)+' をとる。答え '+want}
+    else if(task===1)ex=sL+'答え '+want;
+    else ex=sL+'直線ABの式は '+lineStr(k,c)+'。曲線gとの交点のx座標は、'+bT+'x² = '+z3L(k,c,'x')+' の解である。移項して両辺に '+z3P(-1/b)+' をかけると、'+g6Poly([[1,'x²'],[k/b,'x'],[c/b,'']])+' = 0。x = '+q+' は点Bのx座標なので、左辺は x − '+q+' を因数にもち、'+g6Fac('x',q)+g6Fac('x',xC)+' = 0。点Cのx座標は '+toFr(xC)+'、y座標は '+z3P(-b)+' × '+z3P(xC)+'² = '+toFr(-b*xC*xC)+'。答え '+want;
+    const pts={O:[0,0],A:[-p,yA],B:[q,yB]};const edges=[];if(task===1)edges.push(['A','B']);if(task===2){pts.C=[xC,-b*xC*xC];const o=['A','B','C'].sort((u,v)=>pts[u][0]-pts[v][0]);edges.push([o[0],o[2]])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'expression':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f'],[-b,'g']],{extra:task===0?[[s,-b*s*s],[u,-b*u*u]]:[]}),explanationHtml:ex};}
+   return null}},
+  {id:'xt-fn-parabola-quad-to-tri',label:'関数y＝ax²・四角形の面積と、それと面積が等しい三角形をつくるx軸上の点（等積変形）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'四角形は対角線で2つの三角形に分けて面積を求める。四角形と面積が等しい三角形は、1つの頂点を対角線に平行な直線上で動かしてつくる（等積変形）。平行な直線は傾きが等しいことを使って式を求め、x軸との交点を考える。',year:2022,file:'math_mondai',gen(H){
+   const task=H.task!=null?H.task:H.R(0,2);
+   for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
+    const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yA>36||yB>40)continue;
+    const m={task,a:[an,ad],p,q};if([0,1,2].some(tt=>!z3Nice(SOLVE['xt-fn-parabola-quad-to-tri'](Object.assign({},m,{task:tt})))))continue;
+    const k=a*(q-p),c=a*p*q,S1=c*(p+q)/2,S2=q*yB/2,mo=a*q,d=yA+mo*p,xP=-d/mo;if(!z3Nice(toFr(xP))||!z3Nice(toFr(S1))||!z3Nice(toFr(S2)))continue;
+    const want=SOLVE['xt-fn-parabola-quad-to-tri'](m),aT=z3A(an,ad);
+    const base='右の図で、点Oは原点、曲線fは関数 y = '+aT+'x² のグラフを表している。2点A、Bはともに曲線f上にあり、点Aのx座標は −'+p+'、点Bのx座標は '+q+' である。点Bからx軸にひいた垂線とx軸との交点をHとし、点Aと点O、点Oと点H、点Hと点B、点Bと点Aをそれぞれ結ぶ。';
+    const prompt=['関数 y = '+aT+'x² について、xの変域が −'+p+' ≦ x ≦ '+q+' のとき、yの変域を求めよ。','座標軸の1目もりを1cmとする。四角形AOHBの面積は何cm²か。','x軸上にあり、x座標が負の数である点をPとし、点Pと点Bを結ぶ。△PHBの面積が四角形AOHBの面積と等しくなるとき、点Pの座標を求めよ。'][task];
+    const sA='A(−'+p+', '+yA+')、B('+q+', '+yB+')、H('+q+', 0)。';let ex;
+    if(task===0){const far=Math.max(p,q);ex='xの変域に0がふくまれるので、x = 0 のとき y は最小値 0 をとる。x = −'+p+' のとき y = '+yA+'、x = '+q+' のとき y = '+yB+' で、絶対値が大きい x = '+(p>q?'−'+p:q)+' のとき y は最大値 '+toFr(a*far*far)+' をとる。答え '+want}
+    else if(task===1)ex=sA+'直線ABの傾きは ('+yB+' − '+yA+')/{'+q+' − (−'+p+')} = '+toFr(k)+' で、式は '+lineStr(k,c)+'。直線ABとy軸との交点をCとすると C(0, '+toFr(c)+')。四角形AOHBを対角線OBで2つの三角形に分ける。△AOB = △AOC + △BOC = 1/2 × '+toFr(c)+' × '+p+' + 1/2 × '+toFr(c)+' × '+q+' = '+toFr(S1)+'、△OHB = 1/2 × '+q+' × '+yB+' = '+toFr(S2)+'。四角形AOHBの面積は '+toFr(S1)+' + '+toFr(S2)+' = '+toFr(S1+S2)+' (cm²)。答え '+want;
+    else ex=sA+'四角形AOHBは、対角線OBで△AOBと△OHBに分けられる。点Aを通り直線OBに平行な直線とx軸との交点をPとすると、AP ∥ OB なので、△AOBと△POBは底辺OBが共通で高さが等しく、面積が等しい。よって △PHB = △POB + △OHB = △AOB + △OHB = 四角形AOHB となる。直線OBの傾きは '+yB+' × 1/'+q+' = '+toFr(mo)+'。点Aを通り直線OBに平行な直線の式を y = '+z3C(mo,'x')+' + d とおいて点Aの座標を代入すると、'+yA+' = '+toFr(mo)+' × (−'+p+') + d、d = '+toFr(d)+'。y = 0 とすると、0 = '+z3L(mo,d,'x')+(Math.abs(mo-1)<1e-12?'、x = '+toFr(xP):'、'+z3C(mo,'x').trim()+' = −'+toFr(d)+'、x = −'+toFr(d)+' × '+toFr(1/mo)+' = '+toFr(xP))+'。答え '+want;
+    const pts={O:[0,0],A:[-p,yA],B:[q,yB],H:[q,0]};const edges=[['A','O'],['O','H'],['H','B'],['B','A']],dashed=[];if(task===2){pts.P=[xP,0];edges.push(['P','B']);dashed.push(['A','P'],['O','B'])}
+    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'number':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f']],{dashed,off:{H:[2,16],P:[-6,16]}}),explanationHtml:ex};}
    return null}},
   {id:'xt-fn-two-lines',label:'一次関数・2直線の交点とy軸に平行な線分の比',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、y軸に平行な線分の長さはy座標の差で表して、比の条件から方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const A=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[2,3],[4,1]][H.R(0,7)];const an=A[0],ad=A[1];const unit=an+ad;const cs=[];for(let v=4;v<=16;v++)if(v*ad%unit===0)cs.push(v);if(!cs.length)return null;const c=cs[H.R(0,cs.length-1)];const xA=c*ad/unit;
