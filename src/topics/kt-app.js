@@ -43,19 +43,20 @@ function ktSlots(p){
  if(!labs)return '<div class="kt-ans"><span class="kt-slot"><span class="kt-lab">答</span><span class="kt-box kt-box-w"></span></span></div>';
  return '<div class="kt-ans">'+labs.map(l=>'<span class="kt-slot"><span class="kt-lab">'+l+'</span><span class="kt-box"></span></span>').join('')+'</div>';
 }
+function ktSup(h){return String(h==null?'':h).replace(/(cm|mm|km|m)<sup>2<\/sup>/g,'$1²').replace(/(cm|mm|km|m)<sup>3<\/sup>/g,'$1³')}
 function ktTight(h){return String(h).split(/(<[^>]+>)/g).map((t,i)=>i%2?t:t.replace(/([ぁ-んァ-ヶ一-龥々、。]) ([0-9][0-9,.]*%?) ?(?=[ぁ-んァ-ヶ一-龥々、。%°]|g\b|kg|mL|L\b|cm|mm|km|m\b|m[²³]|ha\b)/g,'$1$2').replace(/([0-9]) (?=[円人点個本枚冊倍])/g,'$1').replace(/([0-9](?:%|°|cm[²³]?|mm|km|kg|mL|m[²³]?|g|L|点|円|人|個|本|枚|冊|分|秒|時間|日|回|倍|番目|通り)) (?=[ぁ-んァ-ヶ一-龥々、。])/g,'$1')).join('')}
 function ktQItem(p,n){
  let fig=p.fig||'',wide=!!p.wide;
  const scale=p.draw?1.35:KT_FIG;fig=ktFigHtml(fig,scale);const [fw]=ktFigSize(fig);
  if(fw>78||/kt-table/.test(fig)&&fw>70)wide=true;
- let q=ktTight(p.q).replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
+ let q=ktTight(ktSup(p.q)).replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
  const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
  const left='<div class="kt-left"><div class="kt-q">'+q+'</div>'+(wide&&fig?'<div class="kt-fig kt-fig-wide">'+fig+'</div>':'')+(work?'<div class="kt-work" style="min-height:'+work+'mm"></div>':'')+ktSlots(p)+'</div>';
  return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
 }
 function ktAItem(p,n){
  const afig=p.afig?ktFigHtml(p.afig,1):'';
- return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+p.a+'</div><div class="kt-row"><div class="kt-left kt-ex">'+p.ex+'</div>'+(afig?'<div class="kt-fig">'+afig+'</div>':'')+'</div></div></div>';
+ return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+ktSup(p.a)+'</div><div class="kt-row"><div class="kt-left kt-ex">'+ktSup(p.ex)+'</div>'+(afig?'<div class="kt-fig">'+afig+'</div>':'')+'</div></div></div>';
 }
 /* 測れない環境（テストなど）での高さの見積もり（mm） */
 function ktEstimate(html,answer){
