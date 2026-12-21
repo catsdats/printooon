@@ -38,15 +38,17 @@ function ktWork(p){if(p.space==='proof')return 0;if(p.draw)return 6;const base=K
 function ktSlots(p){
  if(p.space==='proof'||p.draw)return '';
  let labs=p.blanks&&p.blanks.length?p.blanks.slice():null;
+ if(labs&&labs.length===1&&/^答え?$/.test(labs[0]))labs=null;
  if(!labs){const m=strip(p.q).match(/\((\d)\)/g);if(m&&m.length>1){const n=Math.max(...m.map(x=>+x[1]));labs=range(1,n).map(i=>'('+i+')')}}
  if(!labs)return '<div class="kt-ans"><span class="kt-slot"><span class="kt-lab">答</span><span class="kt-box kt-box-w"></span></span></div>';
  return '<div class="kt-ans">'+labs.map(l=>'<span class="kt-slot"><span class="kt-lab">'+l+'</span><span class="kt-box"></span></span>').join('')+'</div>';
 }
+function ktTight(h){return String(h).split(/(<[^>]+>)/g).map((t,i)=>i%2?t:t.replace(/([ぁ-んァ-ヶ一-龥々、。]) ([0-9][0-9,.]*%?) ?(?=[ぁ-んァ-ヶ一-龥々、。%°]|g\b|kg|mL|L\b|cm|mm|km|m\b|m[²³]|ha\b)/g,'$1$2').replace(/([0-9]) (?=[円人点個本枚冊倍])/g,'$1').replace(/([0-9](?:%|°|cm[²³]?|mm|km|kg|mL|m[²³]?|g|L|点|円|人|個|本|枚|冊|分|秒|時間|日|回|倍|番目|通り)) (?=[ぁ-んァ-ヶ一-龥々、。])/g,'$1')).join('')}
 function ktQItem(p,n){
  let fig=p.fig||'',wide=!!p.wide;
  const scale=p.draw?1.35:KT_FIG;fig=ktFigHtml(fig,scale);const [fw]=ktFigSize(fig);
  if(fw>78||/kt-table/.test(fig)&&fw>70)wide=true;
- let q=p.q.replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
+ let q=ktTight(p.q).replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
  const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
  const left='<div class="kt-left"><div class="kt-q">'+q+'</div>'+(wide&&fig?'<div class="kt-fig kt-fig-wide">'+fig+'</div>':'')+(work?'<div class="kt-work" style="min-height:'+work+'mm"></div>':'')+ktSlots(p)+'</div>';
  return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
