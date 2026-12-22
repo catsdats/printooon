@@ -75,7 +75,9 @@ topic('t2_angle','中2','平行線と角・多角形の角','角',[
  ['parallel','平行線と角','同位角・錯角は等しい',d=>{
   const f=new Fig();const h=12,W=34;
   if(d===0){const a=R(40,80)*1;const tilt=R(0,1)?a:180-a;/* 直線の傾き */const dir=V(Math.cos(tilt*Math.PI/180),-Math.sin(tilt*Math.PI/180));
-   const L1=[V(-W/2,-h),V(W/2,-h)],L2=[V(-W/2,h),V(W/2,h)];f.seg(...L1,{w:0.45}).seg(...L2,{w:0.45});f.text(vadd(L1[1],V(2.6,0)),'ℓ',{size:3.6,italic:1});f.text(vadd(L2[1],V(2.6,0)),'m',{size:3.6,italic:1});
+   /* 交点が直線の端に近いと角の大きさとℓ・mの文字が重なるので、平行線を交点より十分長くする */
+   const W0=Math.max(W,2*Math.abs(h/Math.tan(tilt*Math.PI/180))+22);
+   const L1=[V(-W0/2,-h),V(W0/2,-h)],L2=[V(-W0/2,h),V(W0/2,h)];f.seg(...L1,{w:0.45}).seg(...L2,{w:0.45});f.text(vadd(L1[1],V(2.6,0)),'ℓ',{size:3.6,italic:1});f.text(vadd(L2[1],V(2.6,0)),'m',{size:3.6,italic:1});
    const P1=V(h/Math.tan(tilt*Math.PI/180),-h),P2=V(-h/Math.tan(tilt*Math.PI/180),h);const e1=vadd(P1,vmul(dir,10)),e2=vsub(P2,vmul(dir,10));f.seg(e1,e2,{w:0.45});
    /* 角の位置：P1で右上(0)、右下(1)、左上(2)、左下(3) */
    const R1=V(1,0),Up=dir,Dn=vmul(dir,-1),Lf=V(-1,0);const pos=[[R1,Up],[R1,Dn],[Lf,Up],[Lf,Dn]];
