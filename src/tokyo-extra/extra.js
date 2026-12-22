@@ -3314,10 +3314,10 @@ function eqPrismFig(H,a,h,t,task){const k=.5,sq=a*Math.sqrt(3)/2,sx=Math.min(250
  function register(api){
   for(const d of BIG)api.registerType({id:d.id,label:d.label,slot:d.slot,lane:d.lane,reviewStatus:'reviewed-original',references:[{...ref1(d.year,d.file)[0],section:3,item:d.item}],method:d.method,
    constraints:['図と本文は同じ数値モデルから作る','答えを別の方法（数値で解く）で独立に検算'],originalityChanges:['過去問の関数の大問の解き方を参考にした独自の構成','題材が出題されることを主張しない'],
-   verificationFamily:'extra_big',presentationKind:'graph-two-figures',generate:H=>{let p=bigSame(d,H);if(!p)for(let i=0;i<40&&!p;i++)p=d.gen(H);if(!p)throw Error(d.id+' generation failed');p.model.extraId=d.id;return p},answerText:p=>p.answer.text});
+   verificationFamily:'extra_big',presentationKind:'graph-two-figures',generate:H=>{let p=bigSame(d,H);if(!p)for(let i=0;i<40&&!p;i++)p=d.gen(H);if(!p)throw Error(d.id+' generation failed');p.model.extraId=d.id;if(p.explanationHtml)p.explanationHtml=String(p.explanationHtml).replace(/ × 1\/1(?![\d/])/g,' × 1');return p},answerText:p=>p.answer.text});
   for(const d of DEFS)api.registerType({id:d.id,label:d.label,slot:d.slot||'short',lane:d.lane||'probability',reviewStatus:'reviewed-original',references:d.item?[{...ref1(d.year,d.file)[0],item:d.item}]:ref1(d.year,d.file),method:d.method,
    constraints:['有限個の全事象を数え上げて独立検算','中学範囲で解け、条件を本文に明示'],originalityChanges:['過去問の確率の領域から、場面と問う条件を変えた新作','題材が出題されることを主張しない'],
-   verificationFamily:'extra_short',presentationKind:'short',generate:H=>{let p=null;for(let i=0;i<20&&!p;i++)p=d.gen(H);if(!p)p=d.gen(H);p.model.extraId=d.id;return p},answerText:p=>p.answer.text||ft(p.answer.value)});
+   verificationFamily:'extra_short',presentationKind:'short',generate:H=>{let p=null;for(let i=0;i<20&&!p;i++)p=d.gen(H);if(!p)p=d.gen(H);p.model.extraId=d.id;if(p.explanationHtml)p.explanationHtml=String(p.explanationHtml).replace(/ × 1\/1(?![\d/])/g,' × 1');return p},answerText:p=>p.answer.text||ft(p.answer.value)});
  }
  const verifier={check(p){
   const id=p.typeId||p.family||(p.model&&p.model.extraId),m=p.model||{};
