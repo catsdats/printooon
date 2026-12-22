@@ -106,9 +106,13 @@ topic('t2_angle','中2','平行線と角・多角形の角','角',[
    const ib=vadd(Bv,V(Math.cos(B2/2*Math.PI/180),-Math.sin(B2/2*Math.PI/180))),ic=vadd(Cv,V(-Math.cos(C2/2*Math.PI/180),-Math.sin(C2/2*Math.PI/180)));const Pp=vint(Bv,ib,Cv,ic);
    f.poly([A,Bv,Cv]).seg(Bv,Pp).seg(Cv,Pp);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.lab(Pp,'P',V(Pp.x,0),3.2);f.ang(A,Bv,Cv,angText(a),{r:4});f.ang(Bv,Cv,Pp,'',{r:5});f.ang(Bv,Pp,A,'',{r:5.6});f.ang(Cv,Bv,Pp,'',{r:5,n:2});f.ang(Cv,Pp,A,'',{r:5.6,n:2});f.ang(Pp,Bv,Cv,'x',{r:3.4});
    return P(`右の図の△ABCで、点Pは∠Bの二等分線と∠Cの二等分線の交点です。∠A = ${a}° のとき、∠x の大きさを求めなさい。`,angText(90+a/2),eqLines(`∠B + ∠C = 180° − ${a}° = ${180-a}°`,`∠PBC + ∠PCB = ${180-a}° ÷ 2 = ${(180-a)/2}°`,`∠x = 180° − ${(180-a)/2}° = ${90+a/2}°`),{fig:f.svg()})}
-  let b,g2,bb,cc;do{b=R(50,72);g2=R(50,72);bb=R(12,28);cc=R(12,28)}while(b+g2>140||b-bb<22||g2-cc<22);const a=180-b-g2;
-  const Bv=V(0,0),Cv=V(38,0);const A=vint(Bv,vadd(Bv,V(Math.cos(b*Math.PI/180),-Math.sin(b*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(g2*Math.PI/180),-Math.sin(g2*Math.PI/180))));
-  const Dv=vint(Bv,vadd(Bv,V(Math.cos((b-bb)*Math.PI/180),-Math.sin((b-bb)*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos((g2-cc)*Math.PI/180),-Math.sin((g2-cc)*Math.PI/180))));
+  let b,g2,bb,cc,A,Dv;const Bv=V(0,0),Cv=V(38,0);
+  /* 点Dが点Aに近いと、Dの名前と∠Aの大きさが重なるので、ADが短い形は選び直す */
+  for(let t=0;t<100;t++){do{b=R(50,72);g2=R(50,72);bb=R(12,28);cc=R(12,28)}while(b+g2>140||b-bb<22||g2-cc<22);
+   A=vint(Bv,vadd(Bv,V(Math.cos(b*Math.PI/180),-Math.sin(b*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos(g2*Math.PI/180),-Math.sin(g2*Math.PI/180))));
+   Dv=vint(Bv,vadd(Bv,V(Math.cos((b-bb)*Math.PI/180),-Math.sin((b-bb)*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos((g2-cc)*Math.PI/180),-Math.sin((g2-cc)*Math.PI/180))));
+   if(Math.hypot(A.x-Dv.x,A.y-Dv.y)>=13)break}
+  const a=180-b-g2;
   f.poly([A,Bv,Dv,Cv]);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.text(vadd(Dv,V(0,-3.6)),'D',{size:3.3});
   f.ang(A,Bv,Cv,angText(a),{r:4});f.ang(Bv,A,Dv,angText(bb),{r:7,td:4.5});f.ang(Cv,Dv,A,angText(cc),{r:7,td:4.5});f.ang(Dv,Bv,Cv,'x',{r:3.4});
   return P('右の図で、∠x の大きさを求めなさい。',angText(a+bb+cc),`ADを延長して考えると、外角の性質を2回使って ∠x = ${a}° + ${bb}° + ${cc}° = ${a+bb+cc}°`,{fig:f.svg()})}],
