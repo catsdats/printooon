@@ -108,7 +108,9 @@ topic('t1_plane','中1','平面図形（おうぎ形・移動・作図）','形'
    const bb=a=>[Math.min(...a.map(p=>p[0])),Math.max(...a.map(p=>p[0])),Math.min(...a.map(p=>p[1])),Math.max(...a.map(p=>p[1]))];const [a0,a1,b0,b1]=bb(tri),[c0,c1,d0,d1]=bb(res);const apart=a1<c0||c1<a0||b1<d0||d1<b0;
    /* 回転の中心Oが頂点に重なる・近すぎると、Oと頂点の名前が重なるので選び直す */
    const farO=!(mk&&mk.o)||[...tri,...res].every(([x,y])=>Math.hypot(x-mk.o[0],y-mk.o[1])>=1.5);
-   if(apart&&farO&&res.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H)&&tri.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H))break}
+   /* もとの頂点と移した頂点が近すぎると、名前（CとA'など）が重なるので選び直す */
+   const gap=Math.min(...tri.flatMap(([x,y])=>res.map(([u,v])=>Math.hypot(x-u,y-v))))>=2;
+   if(apart&&farO&&gap&&res.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H)&&tri.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H))break}
   const mkfig=(withRes)=>{const f=new Fig();const T=([x,y])=>V(x*u,(H-y)*u);for(let x=0;x<=W;x++)f.seg(T([x,0]),T([x,H]),{w:0.15,col:'#999'});for(let y=0;y<=H;y++)f.seg(T([0,y]),T([W,y]),{w:0.15,col:'#999'});
    f.poly(tri.map(T),{w:0.5});['A','B','C'].forEach((n,i)=>f.lab(T(tri[i]),n,tri.map(T),3,{size:3.2}));
    if(mk.dx!==undefined){const p=[0.5+0,H-0.5],q=[p[0]+mk.dx,p[1]+mk.dy];const pp=[p[0],Math.min(H,Math.max(0,p[1]))];f.arrow(T(pp),T([pp[0]+mk.dx,pp[1]+mk.dy]),{w:0.45});f.text(vadd(T(pp),V(-2,-2)),'P',{size:3});f.text(vadd(T([pp[0]+mk.dx,pp[1]+mk.dy]),V(2,-2)),'Q',{size:3})}
