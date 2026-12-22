@@ -76,7 +76,7 @@ topic('t1_propg','中1','比例・反比例のグラフと利用','比',[
   return P(`家から${yen(L)}m離れた駅まで、分速${X} mで進むと${Y}分かかります。${Y}を${X}の式で表しなさい。また、${L/v}分で着くには分速何mで進めばよいですか。`,`${Y} = <span class="frac"><span class="top">${L}</span><span class="bottom"><i>x</i></span></span>、分速${v}m`,eqLines(`時間 ＝ 道のり ÷ 速さ より ${Y} = ${L}/${X}`,`${Y} = ${L/v} のとき ${L/v} = ${L}/${X}、${X} = ${v}`),{blanks:['式','速さ']})}],
  ['coord','座標と点','x 座標、y 座標の順に書く',d=>{
   if(d===0){const f=plane([-5,5],[-5,5],4.4);const names=['A','B','C','D'];const used=new Set();const pts=names.map(n=>{let x,y;do{x=R(-5,5);y=R(-5,5)}while(!x||!y||used.has(x+','+y));used.add(x+','+y);return [n,x,y]});
-   pts.forEach(([n,x,y])=>{f.dot(f.T(V(x,y)));f.text(vadd(f.T(V(x,y)),V(2.2,-2.2)),n,{size:3.3})});
+   pts.forEach(([n,x,y])=>{f.dot(f.T(V(x,y)));f.text(vadd(f.T(V(x,y)),V(2.2*Math.sign(x),-2.2*Math.sign(y))),n,{size:3.3})});/* 名前は原点から遠ざかる向きに置き、Oや軸の数と重ならないようにする */
    return P('右の図の点A、B、C、Dの座標を答えなさい。',pts.map(([n,x,y])=>`${n}(${mn(x)}, ${mn(y)})`).join('　'),'点から x 軸、y 軸に垂直に下ろした目もりを読む。',{fig:f.svg(),blanks:['A','B','C','D']})}
   if(d===1){let x,y;do{x=R(-6,6);y=R(-6,6)}while(!x||!y);const kinds=[['x軸',x,-y],['y軸',-x,y],['原点',-x,-y]];
    return P(`点A(${mn(x)}, ${mn(y)}) について、次の点の座標を答えなさい。<br>(1) x軸について対称な点　(2) y軸について対称な点　(3) 原点について対称な点`,kinds.map((k,i)=>`(${i+1}) (${mn(k[1])}, ${mn(k[2])})`).join('　'),'x軸について対称 → y座標の符号が変わる。y軸について対称 → x座標の符号が変わる。原点について対称 → 両方の符号が変わる。',{blanks:['(1)','(2)','(3)']})}
