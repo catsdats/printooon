@@ -2258,7 +2258,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const r=[];const N=4000;for(let i=0;i<N;i++){const lo=(a+b)*i/N,hi=(a+b)*(i+1)/N;if((S(lo)-m.K)*(S(hi)-m.K)<=0&&Math.abs(S(hi)-m.K)>1e-12){const x=z3Bis(t=>S(t)-m.K,lo,hi);if(!r.some(y=>Math.abs(y-x)<1e-6))r.push(x)}}
    return r.length===2?r.map(x=>toFr(x)+'秒後').join('、'):'NG'}});
  const BIG=[
-  {id:'xt-sp-cube-hexagon-cut',label:'立方体・6つの辺の中点を通る平面で切った正六角形の切り口の面積と、切ってできる立体の表面積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'切り口の6つの辺は、合同な直角二等辺三角形の斜辺なので長さが等しい。向かい合う頂点を結ぶ3本の対角線は立方体の中心で交わり、長さが辺の2倍なので、六角形は6つの合同な正三角形に分けられる。切ってできる立体の表面は、立方体の面を切り分けた部分と切り口でできている。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-sp-cube-hexagon-cut',label:'立方体・正六角形の切り口と表面積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'切り口の6つの辺は、合同な直角二等辺三角形の斜辺なので長さが等しい。向かい合う頂点を結ぶ3本の対角線は立方体の中心で交わり、長さが辺の2倍なので、六角形は6つの合同な正三角形に分けられる。切ってできる立体の表面は、立方体の面を切り分けた部分と切り口でできている。',year:2023,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-cube-hexagon-cut'](m);if(want.includes('NG'))return null;
    const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺AE、EF、FG、GC、CD、DAの中点をそれぞれP、Q、R、S、T、Uとすると、6点P、Q、R、S、T、Uは1つの平面上にある。この平面で立方体を切る。';
@@ -2269,7 +2269,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     :hex+'。頂点Bをふくむ方の立体の表面のうち、立方体の面の部分を調べる。面ABCD、ABFE、BCGFの部分は、1辺 '+a+' cm の正方形から、直角をはさむ2辺が '+h+' cm の直角二等辺三角形（△TDU、△PEQ、△RGS）を除いた形で、面積はそれぞれ '+a+'² − 1/2 × '+h+' × '+h+' = '+toFr(7*a*a/8)+' (cm²)。面CDHG、AEHD、EFGHの部分は、△SCT、△UAP、△QFRで、面積はそれぞれ 1/2 × '+h+' × '+h+' = '+toFr(h*h/2)+' (cm²)。立方体の面の部分の合計は '+toFr(7*a*a/8)+' × 3 + '+toFr(h*h/2)+' × 3 = '+(3*a*a)+' (cm²)。これに切り口の六角形を加えて、表面積は '+(3*a*a)+' + '+S6+' (cm²)。答え '+want;
    const md=(u,v)=>V[u].map((x,i)=>(x+V[v][i])/2),V=xsBox(a,a,a);Object.assign(V,{P:md('A','E'),Q:md('E','F'),R:md('F','G'),S:md('G','C'),T:md('C','D'),U:md('D','A')});
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],[['P','Q'],['Q','R'],['R','S'],['S','T'],['T','U'],['U','P']],{dots:['P','Q','R','S','T','U'],cap:'本文と同じ寸法の比で描いた立方体の見取図。'}),explanationHtml:ex};}},
-  {id:'xt-sp-prism-mid-trapezoid',label:'正三角柱・上の底面の2辺の中点と下の底面の2つの頂点を通る平面で切った台形の切り口と、立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'中点連結定理で切り口の上の辺の長さを求め、平行な2つの面を1つの平面で切ると切り口の線が平行になることから台形とわかる。台形の高さは三平方の定理を2回使って求める。体積は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いて求める。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-sp-prism-mid-trapezoid',label:'正三角柱・台形の切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'中点連結定理で切り口の上の辺の長さを求め、平行な2つの面を1つの平面で切ると切り口の線が平行になることから台形とわかる。台形の高さは三平方の定理を2回使って求める。体積は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いて求める。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<200;tries++){const a=[4,8,12][H.R(0,2)],h=H.R(1,12),N=16*h*h+3*a*a;if(3*h<a||xsSq(N)>23)continue;const m={task,a,h};const want=SOLVE['xt-sp-prism-mid-trapezoid'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABC－DEFは、底面が1辺 '+a+' cm の正三角形で、高さが '+h+' cm の正三角柱である。辺AB、ACの中点をそれぞれM、Nとし、4点M、E、F、Nを通る平面で正三角柱を切る。';
@@ -2280,7 +2280,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const sq=a*Math.sqrt(3)/2,V={A:[a/2,-sq,h],B:[0,0,h],C:[a,0,h],D:[a/2,-sq,0],E:[0,0,0],F:[a,0,0]};V.M=V.A.map((x,i)=>(x+V.B[i])/2);V.N=V.A.map((x,i)=>(x+V.C[i])/2);
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[[['A','B','C'],['D','E','F'],['A','B','E','D'],['B','C','F','E'],['C','A','D','F']]],[['M','N'],['M','E'],['N','F']],{dots:['M','N'],cap:'本文と同じ寸法の比で描いた正三角柱の見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-pyramid-surface',label:'正四角すい・表面積と、側辺の中点と底面の頂点を結ぶ線分の長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'側面の二等辺三角形は、頂点と底辺の中点を結んで高さを三平方の定理で求める。空間の線分の長さは、端の点から底面に垂線をひき、中点連結定理で垂線の長さを、底面の対角線上の長さとあわせて三平方の定理で求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-pyramid-surface',label:'正四角すい・表面積と線分の長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'側面の二等辺三角形は、頂点と底辺の中点を結んで高さを三平方の定理で求める。空間の線分の長さは、端の点から底面に垂線をひき、中点連結定理で垂線の長さを、底面の対角線上の長さとあわせて三平方の定理で求める。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const a=[2,4,6,8,10,12][H.R(0,5)],l=H.R(2,15),s2=l*l-a*a/4,h2=l*l-a*a/2;if(h2<a*a/8||xsSq(s2)>7)continue;const m={task,a,l};const want=SOLVE['xt-sp-pyramid-surface'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体O－ABCDは、底面ABCDが1辺 '+a+' cm の正方形で、OA = OB = OC = OD = '+l+' cm の正四角すいである。辺OAの中点をMとし、点Mと頂点Cを結ぶ。';
@@ -2291,7 +2291,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const hh=Math.sqrt(h2),V={A:[0,0,0],B:[a,0,0],C:[a,a,0],D:[0,a,0],O:[a/2,a/2,hh]};V.M=V.O.map((x,i)=>(x+V.A[i])/2);
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsPyrF],[['M','C']],{dots:['M'],cap:'本文と同じ寸法の比で描いた正四角すいの見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-box-pyramid',label:'正四角柱（直方体）の上に正四角すいを重ねた立体の体積と、正四角すいの頂点と下の面の頂点を結ぶ線分の長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四角すいの高さは、頂点・底面の対角線の交点・底面の頂点でできる直角三角形で三平方の定理を使う。正四角すいの頂点から下の面にひいた垂線は、下の面の対角線の交点を通るので、線分の長さはその垂線と下の面の対角線の半分を2辺とする直角三角形で求める。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-pyramid',label:'直方体と正四角すいを重ねた立体',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四角すいの高さは、頂点・底面の対角線の交点・底面の頂点でできる直角三角形で三平方の定理を使う。正四角すいの頂点から下の面にひいた垂線は、下の面の対角線の交点を通るので、線分の長さはその垂線と下の面の対角線の半分を2辺とする直角三角形で求める。',year:2023,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const a=[2,4,6,8,10,12][H.R(0,5)],l=H.R(2,20),c=H.R(1,12),h2=l*l-a*a/2,hh=Math.round(Math.sqrt(Math.max(h2,0)));if(h2<=0||hh*hh!==h2)continue;const m={task,a,c,l};const want=SOLVE['xt-sp-box-pyramid'](m);if(want.includes('NG')||!z3Nice(want))continue;
     const base='右の図に示した立体は、底面が1辺 '+a+' cm の正方形で、高さが '+c+' cm の直方体ABCD－EFGHの面ABCDに、正四角すいO－ABCDの底面を重ねてできた立体で、OA = OB = OC = OD = '+l+' cm である。';
@@ -2303,7 +2303,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const F=[['E','F','G','H'],['A','B','F','E'],['B','C','G','F'],['C','D','H','G'],['D','A','E','H'],['O','A','B'],['O','B','C'],['O','C','D'],['O','D','A']];
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[F],task===1?[['O','G']]:[],{cap:'本文と同じ寸法の比で描いた立体の見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cylinder-chord-cut',label:'円柱・底面に垂直な平面で切った長方形の切り口と、切ってできる小さい方の立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'中心角が90°の2つの半径と弦でできる三角形は直角二等辺三角形なので、弦の長さは半径の√2倍。底面に垂直な平面で切ると切り口は長方形になる。小さい方の立体は、おうぎ形から三角形を除いた図形を底面とする柱体なので、（底面積）×（高さ）で体積を求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-cylinder-chord-cut',label:'円柱・長方形の切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'中心角が90°の2つの半径と弦でできる三角形は直角二等辺三角形なので、弦の長さは半径の√2倍。底面に垂直な平面で切ると切り口は長方形になる。小さい方の立体は、おうぎ形から三角形を除いた図形を底面とする柱体なので、（底面積）×（高さ）で体積を求める。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const r=[2,4,6,8][H.R(0,3)],h=H.R(2,Math.min(12,Math.floor(2.5*r))),kind=H.R(0,1),m={task,r,h,kind};const want=SOLVE['xt-sp-cylinder-chord-cut'](m);if(want.includes('NG'))return null;
    const base='右の図に示した立体は、底面の半径が '+r+' cm、高さが '+h+' cm の円柱で、点Oは下の底面の円の中心である。下の底面の円周上に ∠AOB = 90° となる2点A、Bをとる。点A、Bを通り底面に垂直な直線と上の底面の円周との交点をそれぞれD、Cとし、4点A、B、C、Dを通る平面で円柱を切る。円周率はπとする。';
@@ -2312,7 +2312,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    if(task===0)ex='△OABは OA = OB = '+r+' cm、∠AOB = 90° の直角二等辺三角形なので、AB = '+AB+' cm。AD、BCは底面に垂直なので、四角形ABCDは AB = '+AB+' cm、BC = '+h+' cm の長方形である。'+(kind===0?'面積は '+AB+' × '+h+' = '+v+' (cm²)。':'△ABCは ∠ABC = 90° の直角三角形なので、AC² = AB² + BC² = '+(2*r*r)+' + '+h+'² = '+(2*r*r+h*h)+'、AC ＞ 0 より AC = '+v+' cm。')+'答え '+want;
    else{const k=r*r*h/4;ex='体積が小さい方の立体は、弧ABと弦ABで囲まれた図形を底面とし、高さが '+h+' cm の柱体である。底面積は、おうぎ形OABの面積から△OABの面積をひいて、π × '+r+'² × 90/360 − 1/2 × '+r+' × '+r+' = '+xsPi(r*r/4)+' − '+(r*r/2)+' (cm²)。体積は ('+xsPi(r*r/4)+' − '+(r*r/2)+') × '+h+' = '+xsPi(k)+' − '+(2*k)+' (cm³)。答え '+want}
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:g6CylFig(H,r,h),explanationHtml:ex};}},
-  {id:'xt-sp-cube-trapezoid-cut',label:'立方体・辺上の点と2つの頂点を通る平面で切った台形の切り口と、頂点Aをふくむ立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'平行な2つの面を1つの平面で切ると、切り口の線は平行になる。台形の高さは、等しい辺の端から垂線をひいて三平方の定理で求める。頂点Aをふくむ立体は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いた立体とみる。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-sp-cube-trapezoid-cut',label:'立方体・台形の切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'平行な2つの面を1つの平面で切ると、切り口の線は平行になる。台形の高さは、等しい辺の端から垂線をひいて三平方の定理で求める。頂点Aをふくむ立体は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いた立体とみる。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<200;tries++){const a=[4,6,8,10,12][H.R(0,4)],p=2*H.R(Math.ceil(a/6),a/2-1),q=a-p;const m={task,a,p};const want=SOLVE['xt-sp-cube-trapezoid-cut'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺AB上に AP = '+p+' cm となる点Pをとり、3点P、F、Hを通る平面で立方体を切る。この平面と辺ADとの交点をQとする。';
@@ -2324,7 +2324,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const V=Object.assign(xsBox(a,a,a),{P:[p,0,a],Q:[0,p,a]});
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],[['P','Q'],['P','F'],['Q','H'],['F','H']],{dots:['P','Q'],cap:'本文と同じ寸法の比で描いた立方体の見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-tetra-regular-mid',label:'正四面体・1つの辺と、向かい合う辺の中点を通る平面で切った切り口の面積と三角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正三角形の頂点と向かい合う辺の中点を結ぶ線分は、その辺に垂直になる。辺CDが2本の線分AM、BMに垂直なことから、辺CDは平面ABMに垂直とわかり、三角すいの高さになる。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-sp-tetra-regular-mid',label:'正四面体・中点を通る切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正三角形の頂点と向かい合う辺の中点を結ぶ線分は、その辺に垂直になる。辺CDが2本の線分AM、BMに垂直なことから、辺CDは平面ABMに垂直とわかり、三角すいの高さになる。',year:2023,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-tetra-regular-mid'](m);if(want.includes('NG'))return null;
    const base='右の図に示した立体ABCDは、1辺の長さが '+a+' cm の正四面体である。辺CDの中点をMとし、頂点Aと点M、頂点Bと点Mをそれぞれ結ぶ。';
@@ -2334,7 +2334,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const ex=task===0?am+'。答え '+want:am+'。CM ⊥ AM、CM ⊥ BM なので、辺CDは平面ABMに垂直である。頂点Cをふくむ方の立体は三角すいC－ABMで、△ABMを底面とすると高さは CM = '+toFr(a/2)+' cm。体積は 1/3 × '+S+' × '+toFr(a/2)+' = '+v+' (cm³)。答え '+want;
    const R=a/Math.sqrt(3),pt=d=>[R*Math.cos(d*Math.PI/180),R*Math.sin(d*Math.PI/180),0],C=pt(245),D=pt(5),V={A:[0,0,R*Math.sqrt(2)],B:pt(125),C,D,M:C.map((x,i)=>(x+D[i])/2)};
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[[['A','C','D'],['A','D','B'],['A','B','C'],['B','C','D']]],[['A','M'],['B','M']],{dots:['M'],h:210,cap:'本文と同じ寸法の比で描いた正四面体の見取図。'}),explanationHtml:ex};}},
-  {id:'xt-sp-pyramid-diag-mid-cut',label:'正四角すい・底面の対角線の両端と側辺の中点を通る平面で切った切り口の面積と立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面の対角線の交点をHとすると、対角線ACは平面OBDに垂直なので、切り口の三角形の高さは線分MHになる。MHは中点連結定理と三平方の定理で求める。切り取られる三角すいの高さは、正四角すいの高さの半分になる。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-pyramid-diag-mid-cut',label:'正四角すい・対角線を通る切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面の対角線の交点をHとすると、対角線ACは平面OBDに垂直なので、切り口の三角形の高さは線分MHになる。MHは中点連結定理と三平方の定理で求める。切り取られる三角すいの高さは、正四角すいの高さの半分になる。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const a=[2,4,6,8][H.R(0,3)],l=H.R(2,12),h2=l*l-a*a/2;if(h2<a*a/4||xsSq(h2)>7)continue;const m={task,a,l};const want=SOLVE['xt-sp-pyramid-diag-mid-cut'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体O－ABCDは、底面ABCDが1辺 '+a+' cm の正方形で、OA = OB = OC = OD = '+l+' cm の正四角すいである。辺OBの中点をMとし、頂点Aと点M、頂点Cと点M、頂点Aと頂点Cをそれぞれ結ぶ。';
@@ -2346,7 +2346,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const h=Math.sqrt(h2),V={A:[0,0,0],B:[a,0,0],C:[a,a,0],D:[0,a,0],O:[a/2,a/2,h],M:[3*a/4,a/4,h/2]};
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsPyrF],[['A','M'],['C','M'],['A','C']],{dots:['M'],cap:'本文と同じ寸法の比で描いた正四角すいの見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-box-plane-distance',label:'直方体・3つの頂点を結ぶ三角形の面積と、頂点からその三角形にひいた垂線の長さ（体積を2通りに表す）',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'二等辺三角形は底辺の中点と結んで高さを求める。頂点から平面にひいた垂線の長さは、同じ三角すいの体積を、底面と高さの組を変えて2通りに表して求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-plane-distance',label:'直方体・三角形の面積と平面までの距離',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'二等辺三角形は底辺の中点と結んで高さを求める。頂点から平面にひいた垂線の長さは、同じ三角すいの体積を、底面と高さの組を変えて2通りに表して求める。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const a=H.R(2,8),c=H.R(2,9),N=a*a+2*c*c;if(xsSq(N)>30||(a%2&&c%2&&H.R(0,1)))continue;if(c<a/2||c>2*a)continue;const m={task,a,c};const want=SOLVE['xt-sp-box-plane-distance'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、'+(a===c?'1辺の長さが '+a+' cm の立方体である。':'AB = AD = '+a+' cm、AE = '+c+' cm の直方体である。')+'頂点Bと頂点D、頂点Dと頂点E、頂点Eと頂点Bをそれぞれ結ぶ。';
@@ -2358,7 +2358,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task===1){/* 平面BDE： c x + c y − a z = 0 への垂線の足 */const dd=(a*c-0)/(2*c*c+a*a);V.I=[c*dd,c*dd,c-a*dd];segs.push(['A','I']);o.dots=['I']}
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],segs,o),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-box-wrap-path',label:'直方体・側面を1周するひもの長さの最小と、ひもが通る辺上の点を頂点とする四角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'側面の4つの長方形を1つの辺で切り開いて並べると、1つの長方形になる。ひもの長さが最も短くなるのは、展開図で2点を結ぶ線分になるときである。ひもが辺と交わる点の位置は、展開図の相似な直角三角形から求める。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-wrap-path',label:'直方体・側面を1周するひもと四角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'側面の4つの長方形を1つの辺で切り開いて並べると、1つの長方形になる。ひもの長さが最も短くなるのは、展開図で2点を結ぶ線分になるときである。ひもが辺と交わる点の位置は、展開図の相似な直角三角形から求める。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const a=H.R(2,6),b=H.R(2,6),c=H.R(3,10),W=2*(a+b);if(xsSq(W*W+c*c)>40||c>W)continue;const m={task,a,b,c};const want=SOLVE['xt-sp-box-wrap-path'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、AB = '+a+' cm、AD = '+b+' cm、AE = '+c+' cm の直方体である。頂点Aから、辺BF、辺CG、辺DH上をこの順に通り頂点Eまで、側面にそってひもをかける。ひもが辺BF、CG、DHと交わる点をそれぞれP、Q、Rとし、ひもの長さが最も短くなる場合を考える。';
@@ -2370,7 +2370,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const V=Object.assign(xsBox(a,b,c),{P:[a,0,c-BP],Q:[a,b,c/2],R:[0,b,c-c*(2*a+b)/W]});const segs=[['A','P'],['P','Q'],['Q','R'],['R','E']];
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],segs,{dots:['P','Q','R'],cap:'本文と同じ寸法の比で描いた直方体の見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cone-frustum',label:'円すい・底面に平行な平面で切ってできる立体（円すい台）の側面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に平行な平面で切り取られる上の部分は、はじめの円すいと相似になる。相似比が m : n のとき、側面積の比は m² : n²、体積の比は m³ : n³ になる。円すいの側面積は、展開図のおうぎ形の面積として求める。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-sp-cone-frustum',label:'円すい台・側面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に平行な平面で切り取られる上の部分は、はじめの円すいと相似になる。相似比が m : n のとき、側面積の比は m² : n²、体積の比は m³ : n³ になる。円すいの側面積は、展開図のおうぎ形の面積として求める。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const TR=[[3,5],[4,5],[6,10],[8,10],[5,13],[12,13],[9,15],[12,15],[8,17]],MN=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2],[1,4],[3,4]];
    for(let tries=0;tries<300;tries++){const [r,l]=TR[H.R(0,TR.length-1)],[mm,nn]=MN[H.R(0,MN.length-1)];const m0={r,l,mm,nn};if([0,1].some(t=>SOLVE['xt-sp-cone-frustum'](Object.assign({task:t},m0)).includes('NG')))continue;
@@ -2382,7 +2382,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :'△OAHは ∠OHA = 90° の直角三角形なので、OH² = OA² − AH² = '+l+'² − '+r+'² = '+(h*h)+'、OH = '+h+' cm。はじめの円すいの体積は 1/3 × π × '+r+'² × '+h+' = '+xsPi(r*r*h/3)+' (cm³)。'+sim+' なので、体積の比は '+(mm**3)+' : '+(t**3)+'。底面をふくむ方の立体の体積は、はじめの円すいの体積の '+toFr(1-k**3)+' なので、'+xsPi(r*r*h/3)+' × '+toFr(1-k**3)+' = '+v+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsConeFig(H,r,l,k),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-box-moving-point',label:'直方体・辺の上を一定の速さで動く点と、動く点を頂点とする三角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'点がどの辺の上にあるかで場合を分け、出発してからの時間を使って長さを表す。三角すいの底面を動かない面にとると、高さだけが点の位置で変わる。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-moving-point',label:'直方体・辺上を動く点と三角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'点がどの辺の上にあるかで場合を分け、出発してからの時間を使って長さを表す。三角すいの底面を動かない面にとると、高さだけが点の位置で変わる。',year:2023,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<400;tries++){const a=H.R(3,8),b=H.R(2,8),c=H.R(3,8),s=H.R(1,a-1),u=H.R(2,c-1);if(a*b*u%6||xsSq((a-s)**2+b*b+c*c)>40)continue;const m={task,a,b,c,s,u};const want=SOLVE['xt-sp-box-moving-point'](m);if(want.includes('NG'))continue;
     const Vv=a*b*u/6;
@@ -2394,7 +2394,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const V=Object.assign(xsBox(a,b,c),{P:task===0?[s,0,c]:[a,0,u]});const segs=task===0?[['P','G']]:[['P','E'],['P','G'],['E','G']];
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],segs,{dots:['P'],cap:'本文と同じ寸法の比で描いた直方体の見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cube-rhombus-cut',label:'立方体・向かい合う2つの頂点と2辺の中点を通る平面で切った切り口（ひし形）と、切り口を底面とする四角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'切り口の4辺は合同な直角三角形の斜辺なのでひし形になり、面積は（対角線）×（対角線）× 1/2 で求める。切り口は立方体の中心を通るので、2つの立体は合同で体積は半分ずつ。求める四角すいは、その半分の立体から2つの三角すいを取り除いて求める。',year:2022,file:'math_mondai',gen(H){
+  {id:'xt-sp-cube-rhombus-cut',label:'立方体・ひし形の切り口と四角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'切り口の4辺は合同な直角三角形の斜辺なのでひし形になり、面積は（対角線）×（対角線）× 1/2 で求める。切り口は立方体の中心を通るので、2つの立体は合同で体積は半分ずつ。求める四角すいは、その半分の立体から2つの三角すいを取り除いて求める。',year:2022,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-cube-rhombus-cut'](m);if(want.includes('NG'))return null;
    const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺BCの中点をM、辺EHの中点をNとし、4点A、M、G、Nを通る平面で立方体を切る。';
@@ -2404,7 +2404,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     :'線分AGの中点をOとすると、点Oは立方体の対角線が交わる点で、線分MNの中点でもある。立方体を平面AMGNで切ってできる2つの立体は、点Oを中心に180°回転させるとぴったり重なるので合同である。よって、頂点Fをふくむ方の立体の体積は '+a+'³ × 1/2 = '+toFr(a**3/2)+' (cm³)。この立体は、四角すいF－AMGN、三角すいF－ABM、三角すいF－AENの3つに分けられる。△ABM = 1/2 × '+a+' × '+h+' = '+toFr(a*a/4)+' (cm²) で、辺BFは面ABCDに垂直なので、三角すいF－ABMの高さは BF = '+a+' cm、体積は 1/3 × '+toFr(a*a/4)+' × '+a+' = '+toFr(a**3/12)+' (cm³)。辺EFは面AEHDに垂直なので、三角すいF－AENの体積も同じように '+toFr(a**3/12)+' cm³。四角すいF－AMGNの体積は '+toFr(a**3/2)+' − '+toFr(a**3/12)+' × 2 = '+v+' (cm³)。答え '+want;
    const V=Object.assign(xsBox(a,a,a),{M:[a,a/2,a],N:[0,a/2,0]});const segs=[['A','M'],['M','G'],['G','N'],['N','A']];if(task===1)segs.push(['F','A'],['F','M'],['F','N']);
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],segs,{dots:['M','N'],cap:'本文と同じ寸法の比で描いた立方体の見取図。'}),explanationHtml:ex};}},
-  {id:'xt-sp-cube-octahedron',label:'立方体・6つの面の対角線の交点を頂点とする正八面体の面の面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正八面体の辺は、となり合う2つの面の中心を結ぶ線分で、直角二等辺三角形の斜辺として求める。体積は、真ん中の正方形で2つの合同な正四角すいに分けて求める。',year:2022,file:'math_mondai',gen(H){
+  {id:'xt-sp-cube-octahedron',label:'立方体の中の正八面体・面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正八面体の辺は、となり合う2つの面の中心を結ぶ線分で、直角二等辺三角形の斜辺として求める。体積は、真ん中の正方形で2つの合同な正四角すいに分けて求める。',year:2022,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-cube-octahedron'](m);if(want.includes('NG'))return null;
    const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。面ABCD、面EFGH、面ABFE、面BCGF、面CDHG、面DAEHの対角線の交点をそれぞれI、J、K、L、M、Nとし、この6点を頂点とする正八面体をつくる。';
@@ -2415,7 +2415,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const c=a/2,V=Object.assign(xsBox(a,a,a),{I:[c,c,a],J:[c,c,0],K:[c,0,c],L:[a,c,c],M:[c,a,c],N:[0,c,c]});
    const OF=[['I','K','L'],['I','L','M'],['I','M','N'],['I','N','K'],['J','K','L'],['J','L','M'],['J','M','N'],['J','N','K']];
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF,OF],[],{dots:['I','J','K','L','M','N'],cap:'本文と同じ寸法の比で描いた立方体と正八面体の見取図。'}),explanationHtml:ex};}},
-  {id:'xt-sp-box-vertical-section',label:'直方体・1つの辺をふくむ平面で切った切り口の長方形の面積と、2つの立体の体積の比',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'平行な2つの面を1つの平面で切ると切り口の線は平行になり、底面に垂直な辺をふくむので切り口は長方形になる。切り取られる立体は三角柱なので、（底面積）×（高さ）で体積を求めて比をつくる。',year:2020,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-vertical-section',label:'直方体・長方形の切り口と体積の比',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'平行な2つの面を1つの平面で切ると切り口の線は平行になり、底面に垂直な辺をふくむので切り口は長方形になる。切り取られる立体は三角柱なので、（底面積）×（高さ）で体積を求めて比をつくる。',year:2020,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const a=H.R(2,8),b=H.R(3,9),c=H.R(2,8),t=H.R(Math.max(2,Math.ceil(b/4)),b-1);if(xsSq(a*a+t*t)>30)continue;const m={task,a,b,c,t};const want=SOLVE['xt-sp-box-vertical-section'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、AB = '+a+' cm、AD = '+b+' cm、AE = '+c+' cm の直方体である。辺BC上に BP = '+t+' cm となる点Pをとり、3点A、P、Eを通る平面で直方体を切る。この平面と辺FGとの交点をQとする。';
@@ -2436,7 +2436,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :arc+'側面積は、半径 '+l+' cm の円の面積 π × '+l+'² = '+xsPi(l*l)+' (cm²) の '+f+' で、'+xsPi(l*l)+' × '+f+' = '+xsPi(r*l)+' (cm²)。底面積は π × '+r+'² = '+xsPi(r*r)+' (cm²)。表面積は '+xsPi(r*l)+' + '+xsPi(r*r)+' = '+want.replace(' cm²','')+' (cm²)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsConeFig(H,r,l,null),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-box-surface-shortest',label:'直方体・表面にそって2つの頂点を結ぶひもの長さの最小（通る辺によって展開図をくらべる）',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'表面を通る長さの最小は、ひもが通る2つの面を1つの平面に並べた展開図で、2点を結ぶ線分として求める。どの辺を通るかで展開図が変わるので、考えられる展開図をすべて調べて長さの2乗をくらべる。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-surface-shortest',label:'直方体・表面を通る最短のひも',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'表面を通る長さの最小は、ひもが通る2つの面を1つの平面に並べた展開図で、2点を結ぶ線分として求める。どの辺を通るかで展開図が変わるので、考えられる展開図をすべて調べて長さの2乗をくらべる。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<400;tries++){const a=H.R(2,9),b=H.R(2,9),c=H.R(2,9);if(a===b||b===c||a===c||c>Math.max(a,b))continue;const X=[(a+b)**2+c*c,(a+c)**2+b*b,(b+c)**2+a*a];if(Math.max(...X)>250)continue;const m={task,a,b,c};const want=SOLVE['xt-sp-box-surface-shortest'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、AB = '+a+' cm、AD = '+b+' cm、AE = '+c+' cm の直方体である。';
@@ -2447,7 +2447,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const V=xsBox(a,b,c);let segs=[];if(task===0){V.P=[a,0,c-c*a/(a+b)];segs=[['A','P'],['P','G']]}
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:xsFig(H,V,[xsBoxF],segs,{dots:task===0?['P']:[],cap:'本文と同じ寸法の比で描いた直方体の見取図。'}),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cube-inner-tetra',label:'立方体・4つの頂点を結んでできる正四面体の面の面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四面体の辺はどれも立方体の面の対角線で長さが等しい。体積は、立方体から頂点に集まる4つの合同な三角すいを取り除いて求める。',year:2022,file:'math_mondai',gen(H){
+  {id:'xt-sp-cube-inner-tetra',label:'立方体の中の正四面体・面積と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四面体の辺はどれも立方体の面の対角線で長さが等しい。体積は、立方体から頂点に集まる4つの合同な三角すいを取り除いて求める。',year:2022,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const a=[2,4,6,8,10,12][H.R(0,5)],m={task,a};const want=SOLVE['xt-sp-cube-inner-tetra'](m);if(want.includes('NG'))return null;
    const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。頂点A、C、F、Hをそれぞれ結び、立体ACFHをつくる。';
@@ -2455,7 +2455,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const ex=task===0?'AC、CF、FAは、どれも1辺 '+a+' cm の正方形の対角線なので、長さは '+a+'√2 cm で等しく、△ACFは正三角形。点Aから辺CFに垂線AMをひくと、CM = '+(a/2===1?'':a/2)+'√2 cm、AM² = ('+a+'√2)² − ('+(a/2===1?'':a/2)+'√2)² = '+(2*a*a)+' − '+(a*a/2)+' = '+(3*a*a/2)+'、AM = '+(a/2===1?'':a/2)+'√6 cm。面積は 1/2 × '+a+'√2 × '+(a/2===1?'':a/2)+'√6 = '+(a*a/4===1?'':a*a/4)+'√12 = '+(a*a/2)+'√3 (cm²)。答え '+want
     :'立体ACFHは、立方体から三角すいB－ACF、D－ACH、E－AFH、G－CFHの4つを取り除いた立体。どれも直角をはさむ2辺が '+a+' cm の直角二等辺三角形を底面、高さ '+a+' cm の三角すいで、体積は 1/3 × (1/2 × '+a+' × '+a+') × '+a+' = '+toFr(a*a*a/6)+' (cm³)。よって '+(a*a*a)+' − '+toFr(a*a*a/6)+' × 4 = '+toFr(a*a*a/3)+' (cm³)。答え '+want;
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cubeTetraFig(H,a),explanationHtml:ex};}},
-  {id:'xt-fn-parabola-bisect',label:'関数y＝ax²・△AOBの頂点を通り面積を2等分する直線',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'三角形の頂点を通って面積を2等分する直線は、向かい合う辺の中点を通る。中点の座標は2点の座標の平均で求め、2点を通る直線の式を求める。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-bisect',label:'y＝ax²・△AOBを2等分する直線',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'三角形の頂点を通って面積を2等分する直線は、向かい合う辺の中点を通る。中点の座標は2点の座標の平均で求め、2点を通る直線の式を求める。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3],[3,4]][H.R(0,5)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q)continue;
     if([p,q].some(x=>an*x*x%ad!==0||a*x*x>50))continue;
@@ -2471,7 +2471,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     else{const mx=(q-p)/2,my=(yA+yB)/2,k=my/mx;pts.M=[mx,my];edges.push(['O','M']);
      ex=sA+'点Oを通って△AOBの面積を2等分する直線は、辺ABの中点Mを通る。M の座標は ((−'+p+' + '+q+') ÷ 2, ('+toFr(yA)+' + '+toFr(yB)+') ÷ 2) = ('+toFr(mx)+', '+toFr(my)+')。原点を通るので、式は y = ax の形で、傾きは '+toFr(my)+' ÷ '+(mx<0?'(':'')+toFr(mx)+(mx<0?')':'')+' = '+toFr(k)+'。答え '+want}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}return null}},
-  {id:'xt-fn-two-lines-bisect',label:'一次関数・2直線とx軸でできる三角形の面積と、頂点を通って面積を2等分する直線',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、三角形の面積はx軸上の底辺と高さから求める。頂点を通って面積を2等分する直線は、向かい合う辺の中点を通ることを使う。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-two-lines-bisect',label:'一次関数・三角形を2等分する直線',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'交点は2式を連立して求め、三角形の面積はx軸上の底辺と高さから求める。頂点を通って面積を2等分する直線は、向かい合う辺の中点を通ることを使う。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const a=H.R(1,3),u=H.R(1,4),t=H.R(1,4);const b=a*u,c=b+(a+1)*t,yA=c-t;if(c>20)return null;
    if(2*t===c-u)return null;
    const m={task,a,b,c};const want=SOLVE['xt-fn-two-lines-bisect'](m);if(want.includes('NG'))return null;
@@ -2487,7 +2487,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const pts={O:[0,0],A:[t,yA],B:[-u,0],C:[c,0]};const lines=[[a,b,'ℓ'],[-1,c,'m']];let edges=[];
    if(task===2){pts.M=[mN/mD,0];edges=[['A','M']];}
    return {model:Object.assign(m,{baseContext:base,extensionContext:task===2?ext:'',points2d:pts}),answer:{text:want},answerKind:task===2?'expression':task===0?'coordinate':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}},
-  {id:'xt-fn-parabola-parallelogram',label:'関数y＝ax²・原点と曲線上の2点でつくる平行四辺形（4つ目の頂点・長方形になるとき）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'平行四辺形の向かい合う辺は平行で長さが等しいので、点Oから点Bへの移動と点Aから点Cへの移動は同じになる。∠AOB＝90°のときは、2点からx軸にひいた垂線でできる2つの直角三角形が相似になることを使う。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-parallelogram',label:'y＝ax²・原点をふくむ平行四辺形',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'平行四辺形の向かい合う辺は平行で長さが等しいので、点Oから点Bへの移動と点Aから点Cへの移動は同じになる。∠AOB＝90°のときは、2点からx軸にひいた垂線でできる2つの直角三角形が相似になることを使う。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[1,3],[2,1],[1,8]][H.R(0,5)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q)continue;
     const t=ad*ad/(an*an*p);if(Math.abs(t-p)<1e-9||t>10||[p,q,t].some(x=>a*x*x>50))continue;
@@ -2502,7 +2502,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[-p,yA],B:[bx,yB],C:[bx-p,yA+yB]};const edges=[['O','A'],['O','B'],['A','C'],['B','C']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f']],{off:{A:[-14,-6],C:[-4,-10]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-rotation-cone',label:'一次関数・直線と座標軸でできる三角形を、x軸・y軸を軸として1回転させてできる立体の体積',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'直角三角形を直角をはさむ辺を軸に1回転させると円すいになる。円柱から円すいを取り除いたり、2つの円すいを合わせたりして体積を求める。体積の比から高さ（点のy座標）の比を求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-rotation-cone',label:'一次関数・三角形を回転させた立体',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'直角三角形を直角をはさむ辺を軸に1回転させると円すいになる。円柱から円すいを取り除いたり、2つの円すいを合わせたりして体積を求める。体積の比から高さ（点のy座標）の比を求める。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const a=H.R(2,12),b=H.R(2,12);if(a===b||(a%3&&b%3)||a*b*b/3>300||a*a*b*2/3>400)continue;const R=[[1,2],[1,3],[2,3]][H.R(0,2)];if((b*R[0])%R[1]||(a*(R[1]-R[0]))%R[1])continue;
     const m={task,a,b,r:R};if([0,1,2].some(tt=>!z3Nice(SOLVE['xt-fn-rotation-cone'](Object.assign({},m,{task:tt})))))continue;const want=SOLVE['xt-fn-rotation-cone'](m);
@@ -2517,7 +2517,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task===1){pts.C=[a,b];dashed.push(['A','C'],['B','C'])}if(task===2){pts.P=[xp,h];pts.H=[xp,0];edges=[['O','P']];dashed.push(['P','H'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===2?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k,b,'ℓ']],edges,[],{dashed,off:{A:[2,16],H:[2,16]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-rate',label:'関数y＝ax²・通る点から比例定数を求め、変化の割合（変域）と2点を通る直線の傾きを使う',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'通る点の座標を y＝ax² に代入して a を求める。変化の割合は（yの増加量）/（xの増加量）。曲線上の2点を通る直線の傾きも同じように求め、x座標を t とおいて方程式をつくる。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-rate',label:'y＝ax²・比例定数・変化の割合・傾き',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'通る点の座標を y＝ax² に代入して a を求める。変化の割合は（yの増加量）/（xの増加量）。曲線上の2点を通る直線の傾きも同じように求め、x座標を t とおいて方程式をつくる。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,2],[1,4],[1,3],[2,1],[1,1],[3,1],[2,3],[3,4],[-1,2],[-1,4],[-1,1],[-2,1],[-1,3],[-3,4]][H.R(0,13)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(2,6);const yA=a*p*p;if(!Number.isInteger(yA)||Math.abs(yA)>40)continue;
     const kind=H.R(0,1)?'rate':'range';let s=H.R(-6,5),u=H.R(s+1,6);if(kind==='rate'&&s+u===0)continue;if(kind==='range'&&(s>=0||u<=0||-s===u))continue;
@@ -2535,7 +2535,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const ext=task===1?[[s,a*s*s],[u,a*u*u]]:[[Math.max(p,3),a*p*p]];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===2?'coordinate':task===1&&kind==='range'?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f']],{extra:ext}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-segment-slope-range',label:'一次関数・y軸上の定点を通る直線が線分と交わるときの傾きの範囲と、線分を分ける点を通る直線',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'直線はいつもy軸上の定点を通るので、傾きを変えると定点を中心に回る。線分の両端を通るときの傾きを求め、その間の値が交わる範囲になる。線分を m : n に分ける点の座標は、端の座標の差を m : n に分けて求める。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-fn-segment-slope-range',label:'一次関数・線分と交わる直線の傾き',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'直線はいつもy軸上の定点を通るので、傾きを変えると定点を中心に回る。線分の両端を通るときの傾きを求め、その間の値が交わる範囲になる。線分を m : n に分ける点の座標は、端の座標の差を m : n に分けて求める。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const x1=H.R(1,7),x2=H.R(x1+1,8),y1=H.R(1,9),y2=H.R(1,9),c=[-4,-3,-2,-1,1,2][H.R(0,5)];if(y1===y2||y1<=c||y2<=c)continue;if(Math.abs(c)<.15*(Math.max(y1,y2,0)-Math.min(c,0)))continue;
     const s1=(y1-c)/x1,s2=(y2-c)/x2;if(Math.abs(s1-s2)<1e-9)continue;const MN=[[1,1],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2]][H.R(0,6)],mm=MN[0],nn=MN[1],T=mm+nn;if(((x2-x1)*mm)%T||((y2-y1)*mm)%T)continue;
@@ -2552,7 +2552,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task===0)lines=[[s1,c,'ℓ']];else if(task===1){dashed.push(['C','A'],['C','B']);lines=[[(s1+s2)/2,c,'ℓ']]}else{pts.P=[xP,yP];lines=[[sP,c,'ℓ']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,lines,edges,[],{dashed,off:{C:[-16,4]},offO:c<0?[5,15]:null}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-square-two-lines',label:'一次関数・2直線とx軸の間にある長方形の面積と、正方形になるとき',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'点Pのx座標を t とおき、縦の長さ（点Sのy座標）と横の長さ（点Rと点Sのx座標の差）を t の式で表す。正方形の条件「縦＝横」から t の方程式をつくる。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-square-two-lines',label:'一次関数・2直線の間の長方形と正方形',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'点Pのx座標を t とおき、縦の長さ（点Sのy座標）と横の長さ（点Rと点Sのx座標の差）を t の式で表す。正方形の条件「縦＝横」から t の方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const KS=[[1,1],[2,1],[3,1],[1,2]];
    for(let tries=0;tries<400;tries++){const K1=KS[H.R(0,3)],K2=KS[H.R(0,3)],k1=K1[0]/K1[1],k2=K2[0]/K2[1];const u=H.R(1,8),v=H.R(2,14);const b1=k1*u,d=k2*v;if(!Number.isInteger(b1)||!Number.isInteger(d)||b1===d)continue;
     const xA=(d-b1)/(k1+k2),yA=k1*(xA+u);if(yA<2||yA>20)continue;const s=H.R(-u+1,Math.ceil(xA)-1);if(s<=-u||s>=xA)continue;
@@ -2568,7 +2568,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const sp=task===2?tq:s,h=k1*sp+b1,xr=(d-h)/k2;const pts={O:[0,0],A:[xA,yA],B:[-u,0],C:[v,0],P:[sp,0],Q:[xr,0],R:[xr,h],S:[sp,h]};const edges=[['P','S'],['S','R'],['R','Q']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k1,b1,'ℓ'],[-k2,d,'m']],edges,[],{off:{A:[-4,-10],B:[-6,16],C:[-2,16],P:[-4,16],Q:[-4,16],S:[-14,-6],R:[6,-6]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-lattice',label:'関数y＝ax²・放物線と直線で囲まれた部分にある、座標が整数の点の個数',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x座標を1つ決めるごとに、曲線の式と直線の式から y の範囲を求め、その中の整数の個数を数えて合計する。周上の点をふくむかどうかで、不等号に等号が入るかが変わる。',year:2022,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-lattice',label:'y＝ax²・囲まれた部分の格子点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x座標を1つ決めるごとに、曲線の式と直線の式から y の範囲を求め、その中の整数の個数を数えて合計する。周上の点をふくむかどうかで、不等号に等号が入るかが変わる。',year:2022,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,2],[1,3],[1,4],[1,4],[2,1]][H.R(0,6)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q||p+q>10)continue;
     const k=a*(q-p),b=a*p*q;if(!Number.isInteger(k)||!Number.isInteger(b)||k===0)continue;
@@ -2584,7 +2584,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[-p,f(-p)],B:[q,f(q)]};
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k,b,'ℓ']],[],[[a,'f']],{off:{A:[-14,-6]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-line-translate',label:'一次関数・平行な2直線と座標軸でできる四角形の面積と、相似を使って平行な直線を決める',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'平行な直線は傾きが等しい。2直線と座標軸でできる四角形は、大きい直角三角形から小さい直角三角形を取り除いて面積を求める。2つの直角三角形は相似なので、面積の比から相似比を求める。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-fn-line-translate',label:'一次関数・平行な2直線と四角形',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'平行な直線は傾きが等しい。2直線と座標軸でできる四角形は、大きい直角三角形から小さい直角三角形を取り除いて面積を求める。2つの直角三角形は相似なので、面積の比から相似比を求める。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const KS=[[1,1],[2,1],[3,1],[1,2],[3,2],[2,3]];
    for(let tries=0;tries<400;tries++){const KK=KS[H.R(0,5)],k=KK[0]/KK[1];const c=H.R(2,8);const K=[3,8][H.R(0,1)];const e=H.R(c+1,3*c),e0=H.R(c+1,c+8),s=H.R(1,6),ys=e0-k*s;if(!Number.isInteger(ys)||ys===0||e===2*c||e===3*c)continue;
     const m={task,k:KK,c,s,ys,e,K};const W=[0,1,2].map(tt=>SOLVE['xt-fn-line-translate'](Object.assign({},m,{task:tt})));if(W.some(w=>!z3Nice(w))||!z3Nice(toFr(c/k))||!z3Nice(toFr(e/k)))continue;
@@ -2597,7 +2597,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const ee=task===0?e0:task===1?e:e2;const pts={O:[0,0],A:[c/k,0],B:[0,c],C:[ee/k,0],D:[0,ee]};
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'number':'expression',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[-k,c,'ℓ'],[-k,ee,'m']],[],[],{off:{A:[-4,16],C:[-4,16],B:[-16,4],D:[-16,4]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-line-equal-area',label:'一次関数・原点を通る直線ともう1つの直線でできる三角形と、面積が等しい三角形をつくる点',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'底辺を決めて高さで面積を表す。y軸上の点なら、y軸上の辺を底辺とみると高さは点Aのx座標。同じ直線上の辺を底辺とみると高さが共通なので、面積が等しいのは底辺が等しいとき。',year:2021,file:'math_mondai',gen(H){
+  {id:'xt-fn-line-equal-area',label:'一次関数・面積が等しい三角形をつくる点',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'底辺を決めて高さで面積を表す。y軸上の点なら、y軸上の辺を底辺とみると高さは点Aのx座標。同じ直線上の辺を底辺とみると高さが共通なので、面積が等しいのは底辺が等しいとき。',year:2021,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const KS=[[1,1],[2,1],[3,1],[1,2],[1,3],[3,2]],HS=[[1,1],[2,1],[1,2],[3,1]];
    for(let tries=0;tries<400;tries++){const KK=KS[H.R(0,5)],HH=HS[H.R(0,3)],k=KK[0]/KK[1],h=HH[0]/HH[1];const d=H.R(2,12);const xB=d/h,xA=d/(k+h),yA=k*xA;if(k===h||xB>14||yA>14||yA<1.5)continue;
     const m={task,k:KK,h:HH,d};const W=[0,1,2].map(tt=>SOLVE['xt-fn-line-equal-area'](Object.assign({},m,{task:tt})));if(W.some(w=>!z3Nice(w))||!z3Nice(toFr(xA))||!z3Nice(toFr(yA))||!z3Nice(toFr(xB)))continue;
@@ -2613,7 +2613,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const lines=[[k,0,'ℓ'],[-h,d,'m']];if(task===0)lines.push([k,-k*xB,'']);
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,lines,edges,[],{off:{B:[2,16],P:[-16,-4],A:[6,-6]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-moving-time',label:'一次関数・y軸上を動く点を通るx軸に平行な線分の長さと、相似な三角形の面積の比（何秒後か）',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'t秒後の点Pのy座標は t。x軸に平行な直線と2直線の交点のx座標を t の式で表し、線分の長さはx座標の差で求める。QR ∥ BC なので△AQR ∽ △ABCとなり、面積の比から相似比、相似比から高さの比を求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-moving-time',label:'一次関数・y軸上を動く点と面積の比',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'t秒後の点Pのy座標は t。x軸に平行な直線と2直線の交点のx座標を t の式で表し、線分の長さはx座標の差で求める。QR ∥ BC なので△AQR ∽ △ABCとなり、面積の比から相似比、相似比から高さの比を求める。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);const KS=[[1,1],[2,1],[1,2],[3,1]];
    for(let tries=0;tries<400;tries++){const K1=KS[H.R(0,3)],K2=KS[H.R(0,3)],k1=K1[0]/K1[1],k2=K2[0]/K2[1];const u=H.R(1,6),v=H.R(1,10);const b1=k1*u,d=k2*v;if(!Number.isInteger(b1)||!Number.isInteger(d))continue;
     const xA=(d-b1)/(k1+k2),Hh=k1*(xA+u);if(!Number.isInteger(Hh)||Hh<3||Hh>12)continue;const s=H.R(1,Hh-1),t1=H.R(1,Hh-1);if(s===t1||s===b1||t1===b1)continue;const L=(u+v)*(Hh-t1)/Hh;
@@ -2629,7 +2629,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const tt=task===0?s:task===1?t1:t2,q=(tt-b1)/k1,r=(d-tt)/k2;const pts={O:[0,0],A:[xA,Hh],B:[-u,0],C:[v,0],P:[0,tt],Q:[q,tt],R:[r,tt]};const edges=[['Q','R']];if(task===2)edges.push(['B','C']);
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k1,b1,'ℓ'],[-k2,d,'m']],edges,[],{off:{B:[-6,16],C:[-2,16],Q:[-16,-4],R:[6,-4],P:[4,-5],A:[-4,-10]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-equidistant',label:'関数y＝ax²・曲線上の2点から等しい距離にあるy軸上の点と、その点を頂点とする三角形の面積',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点間の距離は、x座標の差とy座標の差を2辺とする直角三角形で三平方の定理を使って表す。PA = PB のときは PA² = PB² として、点Pのy座標を t とおいた方程式をつくる。t² の項は両辺で消えるので一次方程式になる。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-equidistant',label:'y＝ax²・2点から等しい距離のy軸上の点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点間の距離は、x座標の差とy座標の差を2辺とする直角三角形で三平方の定理を使って表す。PA = PB のときは PA² = PB² として、点Pのy座標を t とおいた方程式をつくる。t² の項は両辺で消えるので一次方程式になる。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
     const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yA>36||yB>36)continue;
@@ -2648,7 +2648,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[-p,yA],B:[q,yB]};const edges=[];if(task>0){pts.P=[0,t];edges.push(['P','A'],['P','B'])}if(task===2){edges.push(['A','B']);pts.C=[0,c]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-hseg-line',label:'関数y＝ax²・曲線上の点を通りx軸に平行な直線と、曲線上の2点を通る直線との交点（線分の長さから点の座標）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x軸に平行な直線上の点はy座標が等しい。点Pのx座標を t とおくと、点Qのy座標も at² になるので、直線の式に代入して点Qのx座標を t の式で表す。線分PQの長さはx座標の差で表し、二次方程式をつくって、範囲に合う解を選ぶ。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-hseg-line',label:'y＝ax²・x軸に平行な直線と2点を通る直線',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x軸に平行な直線上の点はy座標が等しい。点Pのx座標を t とおくと、点Qのy座標も at² になるので、直線の式に代入して点Qのx座標を t の式で表す。線分PQの長さはx座標の差で表し、二次方程式をつくって、範囲に合う解を選ぶ。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,5),q=H.R(p+1,8),s=H.R(1,q-1),t0=H.R(Math.max(1,q-p+1),q);
     if(t0>=q||t0===p||s===p)continue;const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yB>40)continue;
@@ -2666,7 +2666,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const T=task===1?s:task===2?t0:null;const pts={O:[0,0],A:[-p,yA],B:[q,yB]};const edges=[];if(T!=null){pts.P=[T,a*T*T];pts.Q=[(a*T*T-c)/k,a*T*T];edges.push(['P','Q'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k,c,'ℓ']],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-line-min-path',label:'一次関数・y軸上の点Pを通る折れ線AP＋PBの長さが最も短くなるときの点Pと三角形の面積',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y軸について点Bと対称な点Cをとると PB = PC なので、AP + PB = AP + PC。これが最も短くなるのは、点Pが線分AC上にあるとき。直線ACの式を求め、y軸との交点を考える。三角形の面積は、x軸上に底辺がある2つの三角形の差で求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-line-min-path',label:'一次関数・AP＋PBが最短になる点',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y軸について点Bと対称な点Cをとると PB = PC なので、AP + PB = AP + PC。これが最も短くなるのは、点Pが線分AC上にあるとき。直線ACの式を求め、y軸との交点を考える。三角形の面積は、x軸上に底辺がある2つの三角形の差で求める。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const K=[[1,2],[1,1],[2,1],[3,2],[1,3],[2,3],[3,4],[3,1],[4,3]][H.R(0,8)];const kn=K[0],kd=K[1],k=kn/kd,b=H.R(2,12),xB=b/k;if(!Number.isInteger(xB)||xB>16||xB<2)continue;
     const s=H.R(1,xB-1),yA=b-k*s;if(!Number.isInteger(yA)||yA<=0)continue;const u1=H.R(-4,xB),u2=H.R(u1+1,xB+3);
@@ -2683,7 +2683,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[s,yA],B:[xB,0]};const edges=[],dashed=[];if(task>0){pts.P=[0,yP];pts.C=[-xB,0];edges.push(['A','P'],['P','B']);dashed.push(['P','C'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'coordinate':'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[-k,b,'ℓ']],edges,[],{dashed,off:{B:[2,16],C:[-6,16]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-updown',label:'関数y＝ax²・上に開く放物線と下に開く放物線（yの変域、2点を通る直線、直線ともう1つの交点）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y＝ax²（a＜0）のグラフは下に開くので、xの変域に0をふくむとき y の最大値は 0。直線と曲線の交点のx座標は、2つの式を連立した二次方程式の解で、1つの解がわかっていれば因数分解で残りの解が求められる。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-updown',label:'y＝ax²・上に開く放物線と下に開く放物線',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'y＝ax²（a＜0）のグラフは下に開くので、xの変域に0をふくむとき y の最大値は 0。直線と曲線の交点のx座標は、2つの式を連立した二次方程式の解で、1つの解がわかっていれば因数分解で残りの解が求められる。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1]][H.R(0,3)],B=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],bn=B[0],bd=B[1],a=an/ad,b=bn/bd;
     const p=H.R(1,6),q=H.R(1,6),s=H.R(-6,-1),u=H.R(1,6);if(-s===u)continue;const yA=a*p*p,yB=-b*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yA>36||yB<-36)continue;
@@ -2700,7 +2700,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[-p,yA],B:[q,yB]};const edges=[];if(task===1)edges.push(['A','B']);if(task===2){pts.C=[xC,-b*xC*xC];const o=['A','B','C'].sort((u,v)=>pts[u][0]-pts[v][0]);edges.push([o[0],o[2]])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'expression':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f'],[-b,'g']],{extra:task===0?[[s,-b*s*s],[u,-b*u*u]]:[]}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-quad-to-tri',label:'関数y＝ax²・四角形の面積と、それと面積が等しい三角形をつくるx軸上の点（等積変形）',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'四角形は対角線で2つの三角形に分けて面積を求める。四角形と面積が等しい三角形は、1つの頂点を対角線に平行な直線上で動かしてつくる（等積変形）。平行な直線は傾きが等しいことを使って式を求め、x軸との交点を考える。',year:2022,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-quad-to-tri',label:'y＝ax²・四角形と面積の等しい三角形',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'四角形は対角線で2つの三角形に分けて面積を求める。四角形と面積が等しい三角形は、1つの頂点を対角線に平行な直線上で動かしてつくる（等積変形）。平行な直線は傾きが等しいことを使って式を求め、x軸との交点を考える。',year:2022,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
     const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||yA>36||yB>40)continue;
@@ -2716,7 +2716,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[-p,yA],B:[q,yB],H:[q,0]};const edges=[['A','O'],['O','H'],['H','B'],['B','A']],dashed=[];if(task===2){pts.P=[xP,0];edges.push(['P','B']);dashed.push(['A','P'],['O','B'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':task===1?'number':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[],edges,[[a,'f']],{dashed,off:{H:[2,16],P:[-6,16]}}),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-rect-moving-area',label:'一次関数・長方形の辺上を動く点と三角形の面積（動く辺によって式が変わる）',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'点Pがどの辺の上にあるかで場合を分け、それぞれ点Pの座標を t で表す。△POBの面積は、点Pが辺OA上のときはOPを底辺、辺AB上のときはPBを底辺と見ると、どちらも t の一次式になる。面積が決まった値になる t は、それぞれの場合の式から求め、その場合の t の範囲に入るかを確かめる。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-rect-moving-area',label:'一次関数・長方形の辺上を動く点と面積',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'点Pがどの辺の上にあるかで場合を分け、それぞれ点Pの座標を t で表す。△POBの面積は、点Pが辺OA上のときはOPを底辺、辺AB上のときはPBを底辺と見ると、どちらも t の一次式になる。面積が決まった値になる t は、それぞれの場合の式から求め、その場合の t の範囲に入るかを確かめる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const a=H.R(4,10),b=H.R(4,10);if(a===b)continue;const half=a*b/2,K=H.R(2,Math.ceil(half)-1),s=H.R(0,1)?H.R(1,a-1):H.R(a+1,a+b-1);if(K>=half)continue;
     const t1=2*K/b,t2=a+b-2*K/a;if(!(t1>0&&t1<a&&t2>a&&t2<a+b))continue;
@@ -2763,7 +2763,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     :'点Pのx座標を t とすると、PQ = 2t cm、PS = '+aT+'t² cm。周の長さは 2(2t + '+aT+'t²) = '+L+' なので、'+aT+'t² + 2t − '+(L/2)+' = 0。'+mulT+'これを解くと t = '+s+'、'+toFr(-(L/2)/(a*s))+'。t > 0 なので t = '+s+'。答え '+want;
    const T=task===1?t1:s,Y=a*T*T;const pts={O:[0,0],P:[T,Y],Q:[-T,Y],R:[-T,0],S:[T,0]};const edges=task===0?[['O','P']]:[['P','Q'],['Q','R'],['R','S'],['S','P']];if(task===0){delete pts.Q;delete pts.R;delete pts.S}
    return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}},
-  {id:'xt-fn-parabola-vseg',label:'関数y＝ax²・放物線と直線の交点とy軸に平行な線分の長さ',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2つのグラフの交点は、式を連立して解く。y軸に平行な線分の長さは、上にある点のy座標から下にある点のy座標をひいて、x座標の式で表す。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-vseg',label:'y＝ax²・y軸に平行な線分の長さ',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2つのグラフの交点は、式を連立して解く。y軸に平行な線分の長さは、上にある点のy座標から下にある点のy座標をひいて、x座標の式で表す。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<300;tries++){const A=[[1,1],[1,2],[1,4],[2,1],[1,3]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q||a*q*q>40||a*p*p>40)continue;
     const k=a*(q-p),b=a*p*q;if(!Number.isInteger(2*k)||!Number.isInteger(2*b)||b===0)continue;
@@ -2821,7 +2821,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :'切り取られる立体は三角すいA－PQRで、辺AB、AD、AEは互いに垂直なので、△APQを底面とすると高さはARになる。体積は 1/3 × (1/2 × '+p+' × '+q+') × '+r+' = '+toFr(p*q*r/6)+' (cm³)。立方体の体積は '+a+'³ = '+(a*a*a)+' (cm³) なので、頂点Gをふくむ方の立体の体積は '+(a*a*a)+' − '+toFr(p*q*r/6)+' = '+toFr(a*a*a-p*q*r/6)+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cubeCutFig(H,a,p,q,r),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parallel-rhombus',label:'一次関数・平行な2直線とy軸に平行な線分でつくる平行四辺形',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'平行な直線は傾きが等しい。y軸に平行な2辺をもつ平行四辺形は、y軸上の辺を底辺、点のx座標を高さとみる。ひし形の条件は、となり合う辺の長さが等しいことを三平方の定理で表す。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-parallel-rhombus',label:'一次関数・平行な2直線と平行四辺形',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'平行な直線は傾きが等しい。y軸に平行な2辺をもつ平行四辺形は、y軸上の辺を底辺、点のx座標を高さとみる。ひし形の条件は、となり合う辺の長さが等しいことを三平方の定理で表す。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<300;tries++){const K=[[3,4],[-3,4],[4,3],[-4,3]][H.R(0,3)];const k=K[0]/K[1],den=K[1],c5=Math.abs(K[0])===3?4:3;
     const b1=H.R(2,9);let b2=0,s=0,ys=0,S=0,t=0;
@@ -2841,7 +2841,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     else{const T=task===1?S/h:t;pts={O:[0,0],A:[0,b1],B:[0,b2],P:[T,k*T+b1],Q:[T,k*T+b2]};lines=[[k,b1,'ℓ'],[k,b2,'m']];edges=[['A','B'],['P','Q']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===2?'number':task===0?'expression':'coordinate',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-pyramid-parallel-cut',label:'正四角すい・底面に平行な平面で切った切り口と立体の体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に平行な平面で切ると、切り取られる上の部分ははじめの正四角すいと相似になる。相似比が k のとき、切り口の正方形の1辺は k 倍、体積は k³ 倍になる。高さは、頂点から底面の対角線の交点までの長さを三平方の定理で求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-pyramid-parallel-cut',label:'正四角すい・平行な切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に平行な平面で切ると、切り取られる上の部分ははじめの正四角すいと相似になる。相似比が k のとき、切り口の正方形の1辺は k 倍、体積は k³ 倍になる。高さは、頂点から底面の対角線の交点までの長さを三平方の定理で求める。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    const T=[[8,9,7],[12,11,7],[16,18,14]];
    for(let tries=0;tries<200;tries++){const [a,e]=T[H.R(0,T.length-1)];const R2=a%3?[[1,1],[1,3],[3,1]]:[[1,1],[1,2],[2,1],[1,3],[3,1]];const [mm,nn]=R2[H.R(0,R2.length-1)];
@@ -2853,7 +2853,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :'底面の対角線の交点をHとすると、OHが正四角すいの高さになる。AC = '+a+'√2 cm より AH = '+(a/2)+'√2 cm、△OAHで OH² = OA² − AH² = '+(e*e)+' − '+(a*a/2)+' = '+(h*h)+' より OH = '+h+' (cm)。正四角すいO－ABCDの体積は 1/3 × '+a+' × '+a+' × '+h+' = '+toFr(a*a*h/3)+' (cm³)。正四角すいO－PQRSは正四角すいO－ABCDと相似で、相似比は '+mm+' : '+(mm+nn)+' なので、体積の比は '+(mm**3)+' : '+((mm+nn)**3)+'。頂点Aをふくむ方の立体の体積は '+toFr(a*a*h/3)+' × '+((mm+nn)**3-mm**3)+'/'+((mm+nn)**3)+' = '+toFr(a*a*h/3*(1-k**3))+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyrCutFig(H,a,h,k),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cylinder-points',label:'円柱・2つの底面の円周上の点を結ぶ線分と三角すいの体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に垂直な線分をふくむ直角三角形をみつけ、三平方の定理を使う。底面の円の2つの半径と弦でできる三角形は、中心角が60°なら正三角形、90°なら直角二等辺三角形、120°なら頂角120°の二等辺三角形として長さや面積を求める。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-cylinder-points',label:'円柱・底面の円周上の点と三角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'底面に垂直な線分をふくむ直角三角形をみつけ、三平方の定理を使う。底面の円の2つの半径と弦でできる三角形は、中心角が60°なら正三角形、90°なら直角二等辺三角形、120°なら頂角120°の二等辺三角形として長さや面積を求める。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<200;tries++){const r=[2,4,6][H.R(0,2)],h=H.R(3,10);const th=task===0?[60,90,120,180][H.R(0,3)]:[60,90,120][H.R(0,2)];
     const m={task,r,h,th};const want=SOLVE['xt-sp-cylinder-points'](m);if(want.includes('NG'))continue;
@@ -2866,7 +2866,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :'三角すいの底面を△OQRとすると、PRは底面に垂直なので高さは PR = '+h+' cm。'+area+'。体積は 1/3 × △OQR × '+h+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cylFig(H,r,h,th,task),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-hk-mid',label:'関数y＝ax²・曲線上の点からひいた垂線と、対角線の中点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'曲線上の点のx座標を t とおくと、y座標は at² と表せる。長方形の辺の長さや対角線の中点の座標を t の式で表し、条件から t の方程式をつくって解く。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-hk-mid',label:'y＝ax²・垂線と対角線の中点',slot:'function',lane:'quadratic',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'曲線上の点のx座標を t とおくと、y座標は at² と表せる。長方形の辺の長さや対角線の中点の座標を t の式で表し、条件から t の方程式をつくって解く。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<300;tries++){const d=[1,2,3,4][H.R(0,3)];const aT=d===1?'':'1/'+d+' ';const s0=H.R(1,10);
     let L=0,c=0;if(task===0&&(s0*s0/d>16||s0*s0%d||s0===d))continue;
@@ -2880,7 +2880,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],P:[s0,y0],H:[s0,0],K:[0,y0]};const edges=[['P','H'],['P','K']];let lines=[];if(task===1){pts.M=[s0/2,y0/2];edges.push(['H','K']);lines=[[1,c,'ℓ']]}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges,[[1/d,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-lattice-tri',label:'一次関数・直線と座標軸で囲まれた三角形の中の、座標が整数の点',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x座標を1つ決めるごとに、直線の式から y の上限を求め、その範囲にある整数の y を数えて合計する。辺の上の点をふくむかどうかに注意する。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-fn-lattice-tri',label:'一次関数・三角形の中の格子点',slot:'function',lane:'linear',item:'大問3 問1・問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x座標を1つ決めるごとに、直線の式から y の上限を求め、その範囲にある整数の y を数えて合計する。辺の上の点をふくむかどうかに注意する。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<300;tries++){const a=H.R(3,8),b=H.R(2,7);if(a===b)continue;const g=(x,y)=>y?g(y,x%y):x;if(task>0&&g(a,b)===1&&H.R(0,2)>0)continue;
     const m={task,a,b};const want=SOLVE['xt-fn-lattice-tri'](m);if(want.includes('NG')||(task===1&&parseInt(want)<4))continue;
@@ -2896,7 +2896,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[a,0],B:[0,b]};
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k,b,'ℓ']],[],[]),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-equal-area',label:'関数y＝ax²・△AOBと面積が等しい（何倍かの）三角形をつくる曲線上の点',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'底辺ABが共通な三角形は、高さが等しければ面積も等しい。y軸上に面積の条件を満たす点をとり、その点を通り直線ABに平行な直線と曲線の交点を求める（等積変形）。',year:2022,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-equal-area',label:'y＝ax²・△AOBと面積が等しい三角形',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'底辺ABが共通な三角形は、高さが等しければ面積も等しい。y軸上に面積の条件を満たす点をとり、その点を通り直線ABに平行な直線と曲線の交点を求める（等積変形）。',year:2022,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[1,3]][H.R(0,3)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,8);if(p===q)continue;const n=H.R(1,3);
     const m={task,a:[an,ad],p,q,n};const want=SOLVE['xt-fn-parabola-equal-area'](m);if(want.includes('NG'))continue;
@@ -2916,7 +2916,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task>0){pts.P=[r,a*r*r];edges.push(['A','P'],['P','B'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-quad-bisect',label:'一次関数・2直線と座標軸でできる四角形の面積と、原点を通って面積を2等分する直線',slot:'function',lane:'linear',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2直線の交点は式を連立して求める。四角形は対角線で2つの三角形に分けて面積を求める。原点を通る直線がどの辺と交わるかは、分けた三角形の面積と全体の半分をくらべて決める。',year:2021,file:'math_mondai',gen(H){
+  {id:'xt-fn-quad-bisect',label:'一次関数・四角形を2等分する直線',slot:'function',lane:'linear',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2直線の交点は式を連立して求める。四角形は対角線で2つの三角形に分けて面積を求める。原点を通る直線がどの辺と交わるかは、分けた三角形の面積と全体の半分をくらべて決める。',year:2021,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<600;tries++){const xa=H.R(1,6),ya=H.R(2,9),b=H.R(1,ya-1),c=xa+H.R(1,6);
     if((ya-b)%xa!==0||ya%(c-xa)!==0)continue;const k1=(ya-b)/xa,k2=-ya/(c-xa);if(k1===0)continue;
@@ -2936,7 +2936,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[xa,ya],B:[0,b],C:[c,0]};const edges=task===0?[]:[['O','A']];if(task===2){pts.D=[xd,yd];edges.push(['O','D'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===1?'number':'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k1,b,'ℓ'],[k2,-k2*c,'m']],edges,[]),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cone-path',label:'円すい・体積と、側面を1周して母線の中点までかけたひもの長さ',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'円すいの高さは、母線・半径・高さでできる直角三角形で三平方の定理を使う。側面の上の最短の長さは、展開図のおうぎ形にかいた線分として考え、中心角は 360° × (底面の半径) ÷ (母線の長さ) で求める。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-sp-cone-path',label:'円すい・体積と側面を通るひも',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'円すいの高さは、母線・半径・高さでできる直角三角形で三平方の定理を使う。側面の上の最短の長さは、展開図のおうぎ形にかいた線分として考え、中心角は 360° × (底面の半径) ÷ (母線の長さ) で求める。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;task=task===1?2:0;
    for(let tries=0;tries<100;tries++){const k=H.R(2,4);const r=[2,4,6][H.R(0,2)];const l=k*r;
     const m={task,r,k,l};const want=SOLVE['xt-sp-cone-path'](m);if(want.includes('NG'))continue;
@@ -2952,7 +2952,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      ex=angEx+'。展開図で、点Aが移る点をA′とすると、もっとも短いひもは線分A′Mになる。'+tail+'。答え '+want}
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:coneFig(H,r,l),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-isosceles',label:'関数y＝ax²・曲線上の点を頂点とし、底辺がy軸上にある二等辺三角形',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'二等辺三角形の頂点から底辺にひいた垂線は、底辺を2等分する。曲線上の点からy軸に垂線をひき、y座標を2倍して底辺のもう一方の端を求める。直線と曲線の交点は、式を連立して因数分解で求める。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-isosceles',label:'y＝ax²・底辺がy軸上の二等辺三角形',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'二等辺三角形の頂点から底辺にひいた垂線は、底辺を2等分する。曲線上の点からy軸に垂線をひき、y座標を2倍して底辺のもう一方の端を求める。直線と曲線の交点は、式を連立して因数分解で求める。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,3],[1,4],[2,1],[3,1],[2,3],[3,2],[1,6],[3,4]][H.R(0,9)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,8);const y=a*t*t;
     if(an*t*t%ad!==0||4*y>64||y<1)continue;
@@ -2972,7 +2972,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task===2){pts.C=[-2*t,4*y];edges.push(['B','C'])}
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-pyramid-side-path',label:'正四角すい・体積と、側面にそって辺上の点を通る2つの線分の長さの和の最小',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四角すいの高さは、頂点・底面の対角線の交点・底面の頂点でできる直角三角形で求める。側面を通る長さの最小は、2つの側面を切り開いて1つの平面に並べ、2点を結ぶ線分として考える。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-pyramid-side-path',label:'正四角すい・側面を通る最短の線',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'正四角すいの高さは、頂点・底面の対角線の交点・底面の頂点でできる直角三角形で求める。側面を通る長さの最小は、2つの側面を切り開いて1つの平面に並べ、2点を結ぶ線分として考える。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<200;tries++){const a=2*H.R(1,8),l=H.R(3,18);const m={task,a,l};const want=SOLVE['xt-sp-pyramid-side-path'](m);if(want.includes('NG'))continue;
     const h2=l*l-a*a/2,h1=l*l-a*a/4;if(task===0&&+(xtSurd(h2).split('√')[1]||1)>7)continue;if(task===1&&+(xtSurd(h1).split('√')[1]||1)>7)continue;
@@ -2985,7 +2985,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const rr=(2*l*l-a*a)/(2*l*l);
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:pyrSideFig(H,a,Math.sqrt(h2),rr,task),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-ratio',label:'関数y＝ax²・曲線上の2点を通る直線とy軸との交点が、線分を分ける比',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点を通る直線の式は、傾きを（yの増加量）÷（xの増加量）で求め、1点の座標を代入して切片を求める。y軸で分けられた線分の比は、両端からy軸にひいた垂線の長さ（x座標の絶対値）の比に等しい。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-ratio',label:'y＝ax²・y軸との交点が分ける比',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点を通る直線の式は、傾きを（yの増加量）÷（xの増加量）で求め、1点の座標を代入して切片を求める。y軸で分けられた線分の比は、両端からy軸にひいた垂線の長さ（x座標の絶対値）の比に等しい。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,3],[1,4],[2,1],[3,1],[2,3],[3,2],[1,6]][H.R(0,8)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,8),q=H.R(1,8);if(p===q)continue;
     const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||Math.max(yA,yB)>48||a*p*q===0)continue;
@@ -3004,7 +3004,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],A:[-p,yA],B:[q,yB],C:[0,b]};const edges=[['A','B']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-cube-face-path',label:'立方体・辺上の点を頂点とする三角すいの体積と、2つの面を通る線分の長さの和の最小',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'辺AEは面EFGHに垂直なので、PEが三角すいの高さになる。2つの面を通る長さの最小は、辺AEをはさむ2つの面を切り開いて1つの平面に並べ、2点を結ぶ線分として考える。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-sp-cube-face-path',label:'立方体・三角すいと2面を通る最短の線',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'辺AEは面EFGHに垂直なので、PEが三角すいの高さになる。2つの面を通る長さの最小は、辺AEをはさむ2つの面を切り開いて1つの平面に並べ、2点を結ぶ線分として考える。',year:2025,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<100;tries++){const a=H.R(3,9),t=H.R(1,a-1);const m={task,a,t};const want=SOLVE['xt-sp-cube-face-path'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺AE上にあり、頂点A、頂点Eのいずれにも一致しない点をPとする。';
@@ -3013,7 +3013,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :'BP は面ABFE上、PH は面AEHD上にある。辺AEで2つの面を切り開いて1つの平面に並べると、2つの正方形が辺AEで並んだ長方形になる。BP + PH が最も短くなるのは、点Bと点Hを結ぶ線分が辺AEと交わる点にPがあるときで、その長さは、たて '+a+' cm、横 '+a+' × 2 = '+(2*a)+' cm の長方形の対角線の長さに等しい。三平方の定理より '+a+'² + '+(2*a)+'² = '+(5*a*a)+'、√'+(5*a*a)+' = '+want.replace(' cm','')+' (cm)。（このとき点Pは辺AEの中点になる）答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:cubePathFig(H,a,t,task),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-min-path',label:'関数y＝ax²・x軸上の点Pを通る折れ線AP＋PBの長さが最も短くなるとき',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x軸について点Aと対称な点A′をとると AP = A′P なので、AP + PB = A′P + PB。これが最も短くなるのは、点Pが線分A′B上にあるとき。直線A′Bの式を求め、x軸との交点を考える。',year:2023,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-min-path',label:'y＝ax²・AP＋PBが最短になるx軸上の点',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'x軸について点Aと対称な点A′をとると AP = A′P なので、AP + PB = A′P + PB。これが最も短くなるのは、点Pが線分A′B上にあるとき。直線A′Bの式を求め、x軸との交点を考える。',year:2023,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[2,1],[1,3],[1,4]][H.R(0,4)];const an=A[0],ad=A[1],a=an/ad;const p=H.R(1,6),q=H.R(1,6);if(p===q)continue;
     const yA=a*p*p,yB=a*q*q;if(!Number.isInteger(yA)||!Number.isInteger(yB)||Math.max(yA,yB)>36)continue;
@@ -3033,7 +3033,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const px=q*0.55;const pts={O:[0,0],A:[-p,yA],B:[q,yB],P:[px,0]};const edges=[['A','P'],['P','B']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-sym-tri',label:'関数y＝ax²・y軸について対称な2点とy軸上の点でつくる三角形（面積・直角二等辺三角形・面積の比）',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'曲線はy軸について対称なので、点Qの座標は点Pのx座標の符号を変えたものになり、PQはx軸に平行。PQを底辺とみると、高さは点Pと点Rのy座標の差になる。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-sym-tri',label:'y＝ax²・y軸について対称な2点と三角形',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'曲線はy軸について対称なので、点Qの座標は点Pのx座標の符号を変えたものになり、PQはx軸に平行。PQを底辺とみると、高さは点Pと点Rのy座標の差になる。',year:2024,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,3],[1,4]][H.R(0,3)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,6),y=a*t*t;if(!Number.isInteger(y)||y>36||y<1)continue;
     let r,k=0;
@@ -3052,7 +3052,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const pts={O:[0,0],P:[t,y],Q:[-t,y],R:[0,r]};const edges=[['P','Q'],['Q','R'],['R','P']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
    return null}},
-  {id:'xt-sp-box-diag-point',label:'直方体・辺上の点と頂点を結ぶ線分の長さと、辺上の点を頂点とする四角すいの体積（点がどこにあっても体積が変わらない）',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'空間の線分の長さは、その線分をふくむ直角三角形を見つけて三平方の定理を2回使う。四角すいの高さは、頂点から底面までの距離で、辺FGは面AEHDに平行なので、点Pが辺FG上のどこにあっても高さは同じになる。',year:2024,file:'math_mondai',gen(H){
+  {id:'xt-sp-box-diag-point',label:'直方体・辺上の点と体積が変わらない四角すい',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'空間の線分の長さは、その線分をふくむ直角三角形を見つけて三平方の定理を2回使う。四角すいの高さは、頂点から底面までの距離で、辺FGは面AEHDに平行なので、点Pが辺FG上のどこにあっても高さは同じになる。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
    for(let tries=0;tries<200;tries++){const a=H.R(2,9),b=H.R(3,10),c=H.R(2,9),t=H.R(1,b-1);if(a===b&&b===c)continue;if(Math.max(a,b,c)>3*Math.min(a,c))continue;const m={task,a,b,c,t};const want=SOLVE['xt-sp-box-diag-point'](m);if(want.includes('NG'))continue;
     if(task===0&&!/^\d+ cm$|^\d+√\d+ cm$/.test(want))continue;if(task===0&&/√/.test(want)&&H.R(0,2)>0)continue;
@@ -3062,7 +3062,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
      :'四角すいP－AEHDの底面を長方形AEHDとすると、面積は '+b+' × '+c+' = '+(b*c)+' cm²。辺FGは面AEHDに平行で、辺FG上の点から面AEHDまでの距離は辺ABの長さに等しいので、高さは '+a+' cm（FP の長さに関係なく同じ）。体積は 1/3 × '+(b*c)+' × '+a+' = '+want.replace(' cm³','')+' (cm³)。（直方体の体積 '+(a*b*c)+' cm³ の 1/3 になっている）答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:boxDiagFig(H,a,b,c,t,task),explanationHtml:ex};}
    return null}},
-  {id:'xt-fn-parabola-iso-xaxis',label:'関数y＝ax²・曲線上の点Aと原点O、x軸上の点Pでつくる三角形が PO = PA の二等辺三角形になるとき',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点間の距離は、x座標の差とy座標の差を2辺とする直角三角形で三平方の定理を使う。PO = PA のときは PO² = PA² として、点Pのx座標を文字でおいて方程式をつくる。',year:2025,file:'math_mondai',gen(H){
+  {id:'xt-fn-parabola-iso-xaxis',label:'y＝ax²・PO＝PAの二等辺三角形',slot:'function',lane:'quadratic',item:'大問3 問2・問3の同系統（本型そのものの出題実績を意味しない）',method:'2点間の距離は、x座標の差とy座標の差を2辺とする直角三角形で三平方の定理を使う。PO = PA のときは PO² = PA² として、点Pのx座標を文字でおいて方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const task=H.task!=null?H.task:H.R(0,2);
    for(let tries=0;tries<400;tries++){const A=[[1,1],[1,2],[1,4],[1,3],[2,1],[1,6],[2,3],[3,4]][H.R(0,7)];const an=A[0],ad=A[1],a=an/ad;const t=H.R(1,8),y=a*t*t;if(!Number.isInteger(y)||y>40||y<2)continue;
     const pp=(t*t+y*y)/(2*t);let dn=1;while(Math.abs(Math.round(pp*dn)-pp*dn)>1e-9)dn++;if(dn>4||pp>48)continue;if(task===0&&H.R(0,2)===0&&!Number.isInteger(Math.sqrt(t*t+y*y)))continue;
