@@ -581,7 +581,7 @@ G['root/meaning']=p=>{const x=parseHtml(p.q);const lines=[];
   if(v.isInt()){const sl=sqrtLine(v.n);lines.push(N(qHtml(v)+' の平方根は ±√'+v.n+(sl?' = ±'+sl.res:'')))}
   else{lines.push(N('±√('+qHtml(v)+') = ±'+FR('√'+v.n,'√'+v.d)+' = ±'+ph(s)))}
   return {lines,vals:[s,s.neg()]};}
- if(x.t==='sqrt'&&x.x.t==='num'){const sl=sqrtLine(x.x.v.n);if(sl)lines.push(E(sl.mid))}
+ if(x.t==='sqrt'&&x.x.t==='num'){const v=x.x.v;if(v.isInt()){const sl=sqrtLine(v.n);if(sl)lines.push(E(sl.mid))}else{const a=Math.round(Math.sqrt(v.n)),b=Math.round(Math.sqrt(v.d));if(a*a===v.n&&b*b===v.d&&(b===10||b===100))lines.push(E('√('+String(a/b)+SUP(2)+')'))}}
  return {lines,vals:[val(x)]};};
 G['root/simplify']=p=>{if(/√a の形/.test(p.ins||'')){const x=parseHtml(p.q);const m=val(x).ms()[0];const k=m.c.n;return {lines:[E('√('+k+SUP(2)+' × '+m.r+')')],vals:[val(x)]}}return G['root/meaning'](p)};
 G['root/add']=p=>{const x=parseHtml(p.q);const lines=[];
