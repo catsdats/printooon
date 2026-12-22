@@ -23,7 +23,7 @@ addVariants('t2_angle','polygon',
 
 /* --- 中2 三角形と四角形 --- */
 addVariants('t2_quad','iso',
- d=>{if(d!==1)return null;const a=4*R(6,24);const b=(180-a)/2;const [A,B,C]=isoTri(a,30);const dir=vadd(vunit(vsub(A,B)),vunit(vsub(C,B)));const Dp=vint(B,vadd(B,dir),A,C);const f=new Fig();f.poly([A,B,C]).seg(B,Dp);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(Dp,'D',B,3.2);f.tick(A,B).tick(A,C);
+ d=>{if(d!==1)return null;const a=4*R(6,16);const b=(180-a)/2;const [A,B,C]=isoTri(a,30);const dir=vadd(vunit(vsub(A,B)),vunit(vsub(C,B)));const Dp=vint(B,vadd(B,dir),A,C);const f=new Fig();f.poly([A,B,C]).seg(B,Dp);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(Dp,'D',B,3.2);f.tick(A,B).tick(A,C);
   f.ang(A,B,C,a+'°',{r:5});f.ang(B,Dp,A,'',{r:6});f.ang(B,C,Dp,'',{r:7});const k=R(0,1);
   if(k){f.ang(Dp,B,C,'x',{r:4});return P(`右の図で、AB = AC、線分BDは∠Bの二等分線です。∠A = ${a}° のとき、∠x（∠BDC）の大きさを求めなさい。`,(180-1.5*b)+'°',eqLines(`∠ABC = ∠ACB = (180° − ${a}°) ÷ 2 = ${b}°`,`∠DBC = ${b}° ÷ 2 = ${b/2}°`,`△DBCで ∠x = 180° − ${b/2}° − ${b}° = ${180-1.5*b}°`),{fig:f.svg()})}
   f.ang(Dp,A,B,'x',{r:4});return P(`右の図で、AB = AC、線分BDは∠Bの二等分線です。∠A = ${a}° のとき、∠x（∠ADB）の大きさを求めなさい。`,(1.5*b)+'°',eqLines(`∠ABC = ∠ACB = (180° − ${a}°) ÷ 2 = ${b}°`,`∠DBC = ${b}° ÷ 2 = ${b/2}°`,`∠x は△DBCの外角なので ∠x = ${b/2}° + ${b}° = ${1.5*b}°`),{fig:f.svg()})});

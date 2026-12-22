@@ -4,7 +4,9 @@ const TR={3:[4],4:[3],5:[12],6:[8],8:[6,15],9:[12,40],12:[5,9,16,35],15:[8,20,36
 const hyp=(h,x)=>Math.round(Math.sqrt(h*h+x*x));
 function trapFig(A,B,C,D,o){const f=new Fig();const pts=[A,B,C,D];const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const W=Math.max(...xs)-Math.min(...xs),Hh=Math.max(...ys)-Math.min(...ys);const s=Math.min(56/W,34/Hh);
  const T=p=>V(p.x*s,p.y*s);const [a,b,c,d]=pts.map(T);f.poly([a,b,c,d]);const cen=V((a.x+c.x)/2,(a.y+c.y)/2);
- [['A',a],['B',b],['C',c],['D',d]].forEach(([n,p])=>f.lab(p,n,cen,3.2));
+ /* 上の辺ADが短いと、Dの名前とADの長さが重なるので、Dの名前は右へ出す */
+ const shortAD=(o.sides||[]).some(([i,j])=>i===0&&j===3)&&Math.hypot(d.x-a.x,d.y-a.y)<22;
+ [['A',a],['B',b],['C',c],['D',d]].forEach(([n,p])=>f.lab(p,n,n==='D'&&shortAD?{dir:vunit(V(1,-0.35))}:cen,3.2));
  (o.sides||[]).forEach(([i,j,t])=>{const P1=[a,b,c,d][i],P2=[a,b,c,d][j];const m=V((P1.x+P2.x)/2,(P1.y+P2.y)/2);if(i===0&&j===3)f.text(vadd(m,V(0,-2.6)),t,{size:3});else if(i===1&&j===2)f.text(vadd(m,V(0,o.feet?8.2:4.4)),t,{size:3});else f.side(P1,P2,t,cen,3.2,{size:3})});
  if(o.right)f.right(b,a,c,1.8);if(o.right)f.right(a,b,d,1.8);
  if(o.diag)f.seg(a,c,{dash:'1.2 0.8'});
