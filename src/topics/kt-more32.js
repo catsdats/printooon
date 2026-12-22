@@ -11,7 +11,7 @@ addVariants('t3_pyth','space',
   return P(`底面が1辺${a}cmの正方形で、ほかの辺の長さがすべて${l}cmの正四角錐O-ABCDがあります。底面の対角線の交点をHとします。<br>(1) AHの長さを求めなさい。<br>(2) この正四角錐の高さOHを求めなさい。<br>(3) この正四角錐の体積を求めなさい。`,`(1) ${a/2}√2cm　(2) ${h}cm　(3) ${fr(a*a*h,3)}cm${sup(3)}`.replace(/(\d+(?:\.\d+)?)√2cm/,(m,v)=>(v==='1'?'':v)+'√2cm'),
    eqLines(`(1) 底面の対角線ACは ${a}√2cm で、Hはその中点なので　AH = ${a/2===1?'':a/2}√2cm`,`(2) △OAHは ∠OHA = 90° の直角三角形なので　OH${sup(2)} = ${l}${sup(2)} − (${a/2===1?'':a/2}√2)${sup(2)} = ${l*l} − ${half} = ${h*h}　OH = ${h}cm`,`(3) ${fr(1,3)} × ${a} × ${a} × ${h} = ${fr(a*a*h,3)}（cm${sup(3)}）`),{blanks:['(1)','(2)','(3)']})});
 addVariants('t1_data','rep',
- d=>{if(d!==1)return null;const base=pick([50,60,150,160,40]);const n=pick([5,6,8]);let df;do{df=[...Array(n)].map(()=>R(-9,9))}while(sum(df)%n!==0||sum(df)===0||new Set(df).size<n-1);const vals=df.map(v=>base+v),m=base+sum(df)/n;const unit=base>=150?'cm':'点';const what=base>=150?`${n}人の身長`:`${n}人のテストの点数`;
+ d=>{if(d!==1)return null;const base=pick([50,60,150,160,40]);const n=pick([5,6,8]);let df;do{df=[...Array(n)].map(()=>R(-9,9))}while(sum(df)%n!==0||new Set(df).size<n-1);const vals=df.map(v=>base+v),m=base+sum(df)/n;const unit=base>=150?'cm':'点';const what=base>=150?`${n}人の身長`:`${n}人のテストの点数`;
   return P(`次のデータは、${what}です。<br>${vals.map(v=>v+unit).join('、')}<br>${base}${unit}を仮の平均（仮平均）として、平均値を求めなさい。`,`${m}${unit}`,
    eqLines(`仮平均 ${base}${unit} との差は　${df.map(v=>v>0?'+'+v:(v===0?'0':mn(v))).join('、')}`,`差の合計は ${mn(sum(df))} なので、差の平均は ${mn(sum(df))} ÷ ${n} = ${mn(sum(df)/n)}`,`平均値は　${base} ${sum(df)>=0?'+':'−'} ${Math.abs(sum(df)/n)} = ${m}（${unit}）`))});
 addVariants('t3_pyth','plane',
