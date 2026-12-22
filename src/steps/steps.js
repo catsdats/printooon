@@ -554,7 +554,8 @@ G['factorization/square']=p=>{const x=parseHtml(p.q);const v=val(x);let {a,b,c}=
  else{const sg=b.sgn()<0?'−':'+';lines.push(E(pre+(pre?'{':'')+XX+SUP(2)+' '+sg+' 2 × '+X+' × '+rc+' + '+rc+SUP(2)+(pre?'}':'')));lines.push(E(pre+'('+X+' '+sg+' '+rc+')'+SUP(2)))}
  return {lines,vals:[v],factored:true};};
 G['factorization/group']=p=>{const x=parseHtml(p.q);const v=val(x);const lines=[];
- // x(x+2) + 2(x+2) の形
+ // x(x+2) + 2(x+2) の形（係数の1を書かない (x+2) も 1(x+2) として読む）
+ if(x.t==='add'&&x.terms.length===2&&x.terms[0].x.t==='mul'&&x.terms[1].x.t==='par')x.terms[1]={...x.terms[1],x:{t:'mul',fs:[{x:{t:'num',v:ONE}},{x:x.terms[1].x}]}};
  if(x.t==='add'&&x.terms.length===2&&x.terms.every(t=>t.x.t==='mul')){
   const f0=x.terms[0].x.fs,f1=x.terms[1].x.fs;const A=ph(val(f0[f0.length-1].x));
   lines.push(N(A+' = A とおくと'));
