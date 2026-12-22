@@ -69,7 +69,9 @@ function plane(xr,yr,u=4.2,o={}){
  if(o.grid!==false){for(let x=xr[0];x<=xr[1];x++)f.seg(T(V(x,yr[0])),T(V(x,yr[1])),{w:0.15,col:'#9a9a9a'});for(let y=yr[0];y<=yr[1];y++)f.seg(T(V(xr[0],y)),T(V(xr[1],y)),{w:0.15,col:'#9a9a9a'})}
  f.arrow(T(V(xr[0]-0.4,0)),T(V(xr[1]+0.7,0)),{w:0.4});f.arrow(T(V(0,yr[0]-0.4)),T(V(0,yr[1]+0.7)),{w:0.4});
  f.text(vadd(T(V(xr[1]+0.7,0)),V(1.8,2.6)),'x',{italic:1,size:3.4});f.text(vadd(T(V(0,yr[1]+0.7)),V(2.6,0.6)),'y',{italic:1,size:3.4});f.text(vadd(T(V(0,0)),V(-2,2.6)),'O',{italic:1,size:3.2});
- const step=o.step||5;if(o.nums!==false){for(let x=xr[0];x<=xr[1];x++)if(x&&x%step===0)f.text(vadd(T(V(x,0)),V(0,3)),mn(x),{size:2.8});for(let y=yr[0];y<=yr[1];y++)if(y&&y%step===0)f.text(vadd(T(V(0,y)),V(-2.4,0)),mn(y),{size:2.8,anchor:'end'})}
+ const step=o.step||5;f.ticks=[];const tick=(p,s,op)=>{f.ticks.push({p,i:f.top.length});f.text(p,s,op)};if(o.nums!==false){for(let x=xr[0];x<=xr[1];x++)if(x&&x%step===0)tick(vadd(T(V(x,0)),V(0,3)),mn(x),{size:2.8});for(let y=yr[0];y<=yr[1];y++)if(y&&y%step===0)tick(vadd(T(V(0,y)),V(-2.4,0)),mn(y),{size:2.8,anchor:'end'})}
+ /* 点を打ったところの近くにある目もりの数は、点の名前と重なるので消す */
+ const dot0=f.dot.bind(f);f.dot=(p,op)=>{for(const t of f.ticks)if(!t.gone&&Math.hypot(t.p.x-p.x,t.p.y-p.y)<5.5){f.top[t.i]='';t.gone=1}return dot0(p,op)};
  return f}
 /* 関数 fn を [a,b] で描く（範囲外は切る） */
 function plot(f,fn,a,b,o={}){const T=f.T,[y0,y1]=[f.yr[0]-0.3,f.yr[1]+0.3];let pts=[],segs=[];const n=o.n||160;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);if(isFinite(y)&&y>=y0&&y<=y1)pts.push(T(V(x,y)));else{if(pts.length>1)segs.push(pts);pts=[]}}if(pts.length>1)segs.push(pts);for(const s of segs)f.poly(s,{open:1,w:o.w||0.5,col:o.col,dash:o.dash,nob:1});return f}
