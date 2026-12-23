@@ -11,6 +11,11 @@
    ?n=回数 &only=型ID の一部 を使える。?q1=回数 で大問1、&seeds=番号,番号 でその作成だけを確かめる。 */
 const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(20,+Q.get('n')||4)),ONLY=Q.get('only')||'';
 const out=document.getElementById('out'),status=document.getElementById('status');
+/* ?ov=1：図の中の文字どうしが重なっていないかも数える（同じ図の中の2つの文字の枠が重なるもの） */
+const OV=Q.get('ov')==='1',ovRes={};
+function ovCount(host,id){for(const svg of host.querySelectorAll('svg')){const ts=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()).map(t=>({s:t.textContent.trim(),r:t.getBoundingClientRect()}));
+ for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++){const a=ts[i].r,b=ts[j].r;const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+  if(ox>1.2&&oy>1.2&&ox*oy>0.12*Math.min(a.width*a.height,b.width*b.height)){const k=id+' '+ts[i].s+'~'+ts[j].s;ovRes[k]=(ovRes[k]||0)+1}}}}
 const log=t=>{out.textContent+=t+'\n';};
 document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
 async function run(){
@@ -35,6 +40,7 @@ async function run(){
     const gi=t.slot?slots[t.slot]:-1;
     if(t.slot?per[gi]>1:per.some(x=>x>1))cont++;
     for(const body of host.querySelectorAll('.tokyo-body'))if(body.scrollHeight>body.clientHeight+2){clip++;if(!first)first='はみ出し '+(body.closest('[data-tokyo-kind]')?.dataset.tokyoKind||'');break;}
+    if(OV)ovCount(host,t.id);
    }catch(e){err++;if(!first)first=String(e.message).slice(0,80);}
   }
   const line=(t.slot?'大問'+(slots[t.slot]+1)+' ':'')+t.id+'  またぎ '+cont+'/'+(t.slot?N:N*5)+'  はみ出し '+clip+'  エラー '+err+(first?'  ('+first+')':'');
@@ -43,6 +49,7 @@ async function run(){
   status.textContent='確認中 '+(++done)+'/'+jobs.length;await new Promise(r=>setTimeout(r,0));
  }
  host.remove();
+ if(OV){log('\n図の文字の重なり：');for(const k of Object.keys(ovRes).sort())log('OV '+k+' ×'+ovRes[k]);log('OVTOTAL '+Object.values(ovRes).reduce((x,y)=>x+y,0));}
  status.textContent='完了';
  log('\n合計：型 '+sum.types+'、ページをまたいだ型 '+sum.continued+'、はみ出し '+sum.clipped+'、エラー '+sum.errors);
  log('RESULT '+JSON.stringify(sum));
@@ -57,6 +64,7 @@ async function runQ1(T,P,D,M){
  for(let k=0;k<M;k++){const i=IDX[k];
   try{
    const b=T.generate({mode:'mock',scope:['forecast','broad','focused'][i%3],seed:'q1x'+i});P.render(b,host);
+   if(OV)ovCount(host,'作成'+i);
    const qs=[...host.querySelectorAll('[data-tokyo-kind="question"]')];
    let g=0,per=[],firstSheet=[];for(const sh of qs){if(sh.querySelector('.tokyo-major')){per[g]=1;firstSheet[g]=sh;g++;}else per[g-1]++;}
    per.forEach((x,k)=>{if(x>1)gcont[k]++;});
@@ -66,6 +74,7 @@ async function runQ1(T,P,D,M){
   if(k%10===0){status.textContent='大問1 確認中 '+k+'/'+M;await new Promise(r=>setTimeout(r,0));}
  }
  host.remove();status.textContent='完了';
+ if(OV){log('\n図の文字の重なり：');for(const k of Object.keys(ovRes).sort())log('OV '+k+' ×'+ovRes[k]);log('OVTOTAL '+Object.values(ovRes).reduce((x,y)=>x+y,0));}
  log('作成 '+M+' 回：ページをまたいだ回数 '+gcont.map((x,k)=>'大問'+(k+1)+' '+x).join('、')+'、はみ出し '+clipAll+'、エラー '+err+(first?' ('+first+')':''));
  for(const sl of ['angle','construction','short']){
   const ids=Object.keys(st).filter(k=>st[k].slot===sl);
