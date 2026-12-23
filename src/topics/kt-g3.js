@@ -190,7 +190,7 @@ topic('t3_circ','中3','円周角の定理','円',[
 
 /* --- 三平方の定理 --- */
 const TRIP=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];
-function rtri(a,b,lab){/* 直角はC。CA=a（縦）, CB=b（横） */const s=Math.min(6,36/Math.max(a,b));const C=V(0,0),B=V(b*s,0),A=V(0,-a*s);const f=new Fig();f.poly([A,B,C]);f.right(C,A,B,2);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.side(C,A,lab[0],B,3.2,{size:3});f.side(C,B,lab[1],A,3.2,{size:3});f.side(A,B,lab[2],C,3.2,{size:3});return f}
+function rtri(a,b,lab){/* 直角はC。CA=a（縦）, CB=b（横） */const s=Math.min(6,36/Math.max(a,b));/* 短い辺が短すぎると辺の長さと頂点の名前が重なるので、各辺を13mm以上でかく */const C=V(0,0),B=V(Math.max(b*s,13),0),A=V(0,-Math.max(a*s,13));const f=new Fig();f.poly([A,B,C]);f.right(C,A,B,2);f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.side(C,A,lab[0],B,3.2,{size:3});f.side(C,B,lab[1],A,3.2,{size:3});f.side(A,B,lab[2],C,3.2,{size:3});return f}
 topic('t3_pyth','中3','三平方の定理','三',[
  ['side','直角三角形の辺','a² + b² = c²（c は斜辺）',d=>{
   if(d===0){const [a,b,c]=pick(TRIP);const k=pick([1,1,2]);const [A,B,C]=[a*k,b*k,c*k];const ask=R(0,2);const lab=[A+'cm',B+'cm',C+'cm'];lab[ask]=MI('x')+'cm';const f=rtri(A,B,lab);
