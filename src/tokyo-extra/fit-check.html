@@ -22,6 +22,8 @@ async function run(){
  const W=document.getElementById('app').contentWindow,T=W.TokyoExam,P=W.TokyoExamPaper,D=W.document;
  if(!T||!P){status.textContent='読み込めませんでした';return;}
  const host=D.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0';D.body.append(host);
+ /* 数え方の自己確認：わざと重ねた2つの文字が1つと数えられるか */
+ if(OV){const t=D.createElement('div');t.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="40"><text x="10" y="20" font-size="12">AB</text><text x="14" y="22" font-size="12">CD</text></svg>';host.append(t);ovCount(t,'自己確認');t.remove();}
  if(Q.get('q1'))return runQ1(T,P,D,Math.max(30,Math.min(600,+Q.get('q1')||150)));
  const slots={activity:1,function:2,plane:3,space:4};
  const jobs=[];for(const t of T.listTypes())if(slots[t.slot]&&(!ONLY||t.id.includes(ONLY)))jobs.push(t);
