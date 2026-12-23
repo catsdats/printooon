@@ -52,7 +52,7 @@ function ktQItem(p,n){
  let q=ktTight(ktSup(p.q)).replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
  const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
  const left='<div class="kt-left"><div class="kt-q">'+q+'</div>'+(wide&&fig?'<div class="kt-fig kt-fig-wide">'+fig+'</div>':'')+(work?'<div class="kt-work" style="min-height:'+work+'mm"></div>':'')+ktSlots(p)+'</div>';
- return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
+ return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'" data-skill="'+p.skill+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
 }
 function ktAItem(p,n){
  const afig=p.afig?ktFigHtml(p.afig,1):'';
@@ -131,7 +131,7 @@ function ktRender(){
   const qp=ktPacker(i=>ktSheet('question-sheet kt-q-sheet',title,t.grade+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',false));
   const used=[];let skip=0;
   /* 単元全体では、どの小単元も1問は出す。入りきらないときは用紙を増やす（問題をはぶかない） */
-  const every=mode==='standard'&&skillId==='all'&&!manual,covered=new Set();
+  const every=(mode==='review'||skillId==='all')&&!manual,covered=new Set();/* まとめテストも同じ */
   for(const p of cands){if(manual&&used.length>=countWanted)break;
    const ok=qp.add(ktQItem(p,used.length+1),false,n=>n<pagesWanted||(every&&!covered.has(p.skill)&&n<pagesWanted+3));
    if(ok){used.push(p);covered.add(p.skill)}else{if(++skip>=3)break}}
