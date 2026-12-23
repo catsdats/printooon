@@ -115,6 +115,7 @@ function ktCollect(t,mode,skillId,diff,target){
  return list;
 }
 function ktRender(){
+ window.__kaiQtyNote='';
  const t=KT_MAP.get(ktUnit()),mode=ktMode()==='review'?'review':'standard';
  const diff=$k('diff_level').value,skillSel=$k('skill'),skillId=mode==='standard'&&skillSel?skillSel.value:'all';
  const sk=t.skills.find(s=>s.id===skillId);
@@ -129,11 +130,14 @@ function ktRender(){
   /* 問題用紙 */
   const qp=ktPacker(i=>ktSheet('question-sheet kt-q-sheet',title,t.grade+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',false));
   const used=[];let skip=0;
+  /* 単元全体では、どの小単元も1問は出す。入りきらないときは用紙を増やす（問題をはぶかない） */
+  const every=mode==='standard'&&skillId==='all'&&!manual,covered=new Set();
   for(const p of cands){if(manual&&used.length>=countWanted)break;
-   const ok=qp.add(ktQItem(p,used.length+1),false,n=>n<pagesWanted);
-   if(ok)used.push(p);else{if(++skip>=3)break}}
+   const ok=qp.add(ktQItem(p,used.length+1),false,n=>n<pagesWanted||(every&&!covered.has(p.skill)&&n<pagesWanted+3));
+   if(ok){used.push(p);covered.add(p.skill)}else{if(++skip>=3)break}}
   if(!used.length)throw new Error('問題を作れませんでした。');
   const qpages=qp.done();
+  if(every&&qpages.length>pagesWanted)window.__kaiQtyNote='この単元の内容が'+pagesWanted+'枚に入らないので、'+qpages.length+'枚にしました。';
   /* 解答用紙 */
   const ap=ktPacker(i=>ktSheet('answer-sheet kt-a-sheet','解答・解説',title+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',true));
   used.forEach((p,i)=>ap.add(ktAItem(p,i+1),true,()=>true));
