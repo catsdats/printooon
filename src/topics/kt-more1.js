@@ -1,7 +1,11 @@
 /* ===== 型をふやす その1（文章題・確率・データ） ===== */
 /* 既存の型はそのまま残し、同じ小単元に別の型を足す。その難しさに合わない型は null を返し、別の型が選ばれる。 */
 function findTopic(id){return TOPICS.find(t=>t.id===id)}
-function addVariants(tid,sid,...fns){const t=findTopic(tid);const s=t&&t.skills.find(k=>k.id===sid);if(!s)return;if(!s.alts)s.alts=[s.gen];s.alts.push(...fns);const alts=s.alts;s.gen=d=>{for(const g of shuffle(alts)){let p=null;try{p=g(d)}catch(e){p=null}if(p)return p}return null}}
+function addVariants(tid,sid,...fns){const t=findTopic(tid);const s=t&&t.skills.find(k=>k.id===sid);if(!s)return;if(!s.alts)s.alts=[s.gen];s.alts.push(...fns);const alts=s.alts;
+ /* 同じ型ばかり続かないよう、難易度ごとに「まだ使っていない型」から順に出す（全部使ったら一巡し直す） */
+ s.gen=d=>{const B=s._bags||(s._bags={});for(let pass=0;pass<2;pass++){let bag=B[d];if(!bag||!bag.length)bag=B[d]=shuffle(alts.slice());
+  for(const g of shuffle(bag.slice())){let p=null;for(let k=0;k<3&&!p;k++){try{p=g(d)}catch(e){p=null}}const i=bag.indexOf(g);if(i>=0)bag.splice(i,1);if(p)return p}
+  B[d]=null}return null}}
 const solveTxt=(v,val)=>`これを解いて ${v} = ${val}`;
 /* 割合は約分しないで a/100 と書く */
 const pct=(a,b=100)=>'<span class="frac"><span class="top">'+a+'</span><span class="bottom">'+b+'</span></span>';
