@@ -3,8 +3,10 @@
 function findTopic(id){return TOPICS.find(t=>t.id===id)}
 function addVariants(tid,sid,...fns){const t=findTopic(tid);const s=t&&t.skills.find(k=>k.id===sid);if(!s)return;if(!s.alts)s.alts=[s.gen];s.alts.push(...fns);const alts=s.alts;
  /* 同じ型ばかり続かないよう、難易度ごとに「まだ使っていない型」から順に出す（全部使ったら一巡し直す） */
- s.gen=d=>{const B=s._bags||(s._bags={});for(let pass=0;pass<2;pass++){let bag=B[d];if(!bag||!bag.length)bag=B[d]=shuffle(alts.slice());
-  for(const g of shuffle(bag.slice())){let p=null;for(let k=0;k<3&&!p;k++){try{p=g(d)}catch(e){p=null}}const i=bag.indexOf(g);if(i>=0)bag.splice(i,1);if(p)return p}
+ /* 問題の種類が多い型ほど多めに出す（1つの問題しかない型が何度も出ないように）。重みは型ごとに何通り出るかを少し試して決める */
+ const weight=d=>{const W=s._w||(s._w={});if(W[d])return W[d];W[d]=alts.map(g=>{const seen=new Set();for(let k=0;k<4;k++){let p=null;try{p=g(d)}catch(e){p=null}if(p)seen.add(String(p.q)+String(p.fig||'')+String(p.a))}return Math.max(1,seen.size)});return W[d]};
+ s.gen=d=>{const B=s._bags||(s._bags={});for(let pass=0;pass<2;pass++){let bag=B[d];if(!bag||!bag.length){const w=weight(d);bag=[];alts.forEach((g,i)=>{for(let k=0;k<w[i];k++)bag.push(g)});bag=B[d]=shuffle(bag)}
+  for(const g of shuffle(bag.slice())){if(bag.indexOf(g)<0)continue;let p=null;for(let k=0;k<3&&!p;k++){try{p=g(d)}catch(e){p=null}}if(p){bag.splice(bag.indexOf(g),1);return p}for(let i;(i=bag.indexOf(g))>=0;)bag.splice(i,1)}
   B[d]=null}return null}}
 const solveTxt=(v,val)=>`これを解いて ${v} = ${val}`;
 /* 割合は約分しないで a/100 と書く */
