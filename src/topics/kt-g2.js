@@ -115,7 +115,7 @@ topic('t2_angle','中2','平行線と角・多角形の角','角',[
    Dv=vint(Bv,vadd(Bv,V(Math.cos((b-bb)*Math.PI/180),-Math.sin((b-bb)*Math.PI/180))),Cv,vadd(Cv,V(-Math.cos((g2-cc)*Math.PI/180),-Math.sin((g2-cc)*Math.PI/180))));
    if(Math.hypot(A.x-Dv.x,A.y-Dv.y)>=13)break}
   const a=180-b-g2;
-  f.poly([A,Bv,Dv,Cv]);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.text(vadd(Dv,V(0,-3.6)),'D',{size:3.3});
+  f.poly([A,Bv,Dv,Cv]);f.lab(A,'A',[Bv,Cv]);f.lab(Bv,'B',[A,Cv]);f.lab(Cv,'C',[A,Bv]);f.text(vadd(Dv,V(3.4,-1.2)),'D',{size:3.3});
   f.ang(A,Bv,Cv,angText(a),{r:4});f.ang(Bv,A,Dv,angText(bb),{r:7,td:4.5});f.ang(Cv,Dv,A,angText(cc),{r:7,td:4.5});f.ang(Dv,Bv,Cv,'x',{r:3.4});
   return P('右の図で、∠x の大きさを求めなさい。',angText(a+bb+cc),`ADを延長して考えると、外角の性質を2回使って ∠x = ${a}° + ${bb}° + ${cc}° = ${a+bb+cc}°`,{fig:f.svg()})}],
  ['polygon','多角形の角','n角形の内角の和 180°×(n−2)、外角の和 360°',d=>{
