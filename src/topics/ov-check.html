@@ -10,6 +10,7 @@ const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(200,+Q.get('n
 const out=document.getElementById('out'),status=document.getElementById('status'),box=document.getElementById('box');
 const log=t=>{out.textContent+=t+'\n'};
 function count(svgHtml,id,res){box.innerHTML=svgHtml;const svg=box.querySelector('svg');if(!svg)return;
+ /* 図の枠からはみ出した文字も数える */const sr=svg.getBoundingClientRect();for(const t of svg.querySelectorAll('text')){if(!t.textContent.trim())continue;const r=t.getBoundingClientRect();if(r.left<sr.left-1||r.right>sr.right+1||r.top<sr.top-1||r.bottom>sr.bottom+1){const k=id+' はみ出し '+t.textContent.trim();res[k]=(res[k]||0)+1}}
  const ts=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()).map(t=>({s:t.textContent.trim(),r:t.getBoundingClientRect()}));
  for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++){const a=ts[i].r,b=ts[j].r;const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
   if(ox>1.2&&oy>1.2&&ox*oy>0.12*Math.min(a.width*a.height,b.width*b.height)){const k=id+' '+ts[i].s+'~'+ts[j].s;res[k]=(res[k]||0)+1}}}
