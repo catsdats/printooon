@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>単元の図 文字の重なりチェック</title>
+<style>body{font:14px sans-serif;margin:16px}pre{white-space:pre-wrap;font-size:12px}#box{position:absolute;left:-10000px;top:0}</style>
+<h1>単元の図 文字の重なりチェック（開発用）</h1>
+<p id="status">準備中…</p><pre id="out"></pre><div id="box"></div>
+<iframe id="app" src="../../index.html" style="width:10px;height:10px;opacity:0"></iframe>
+<script>
+/* 単元の問題の図を実際にブラウザで描き、同じ図の中の2つの文字の枠が重なるものを数える。
+   ?n=1つの型あたりの回数 &only=単元IDの一部 */
+const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(200,+Q.get('n')||30)),ONLY=Q.get('only')||'';
+const out=document.getElementById('out'),status=document.getElementById('status'),box=document.getElementById('box');
+const log=t=>{out.textContent+=t+'\n'};
+function count(svgHtml,id,res){box.innerHTML=svgHtml;const svg=box.querySelector('svg');if(!svg)return;
+ const ts=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()).map(t=>({s:t.textContent.trim(),r:t.getBoundingClientRect()}));
+ for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++){const a=ts[i].r,b=ts[j].r;const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+  if(ox>1.2&&oy>1.2&&ox*oy>0.12*Math.min(a.width*a.height,b.width*b.height)){const k=id+' '+ts[i].s+'~'+ts[j].s;res[k]=(res[k]||0)+1}}}
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2000));
+async function run(){const W=document.getElementById('app').contentWindow,K=W.KaiTopics;if(!K){status.textContent='読み込めませんでした';return}
+ const res={};const test={};count('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="40"><text x="10" y="20" font-size="12">AB</text><text x="14" y="22" font-size="12">CD</text></svg>','自己確認',test);
+ log('自己確認 '+JSON.stringify(test));let n=0,figs=0,err=0;
+ for(const t of K.TOPICS){if(ONLY&&!t.id.includes(ONLY))continue;for(const s of t.skills)for(const lv of [0,1,2]){for(let i=0;i<N;i++){let p;try{p=s.gen(lv)}catch(e){err++;continue}if(!p)continue;n++;
+   for(const f of [p.fig,p.afig])if(f){figs++;count(f,t.id+'/'+s.id+'/'+lv,res)}}}
+  status.textContent='確認中 '+t.id;await new Promise(r=>setTimeout(r,0))}
+ const keys=Object.keys(res).sort();for(const k of keys)log('OV '+k+' ×'+res[k]);
+ const tot=keys.reduce((a,k)=>a+res[k],0);log('問題 '+n+'、図 '+figs+'、エラー '+err+'、重なり '+tot);
+ const p=document.createElement('p');p.textContent='OVSUM 図 '+figs+' 重なり '+tot+' : '+(keys.map(k=>k+' ×'+res[k]).join(' / ')||'なし');document.body.prepend(p);status.textContent='完了'}
+</script>
