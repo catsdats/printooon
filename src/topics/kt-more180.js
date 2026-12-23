@@ -137,7 +137,7 @@ addVariants('t3_sim','cond',
 /* 縮図を使って高さを求める（基礎） */
  d=>{if(d!==0)return null;
   for(let k=0;k<100;k++){const s=pick([200,250,300,400,500]);const ab=R(3,8);const D=ab*s/100;if(!Number.isInteger(D))continue;const L=R(15,60)/10;const BC=Math.round(L*s)/100;const h=pick([1.4,1.5,1.6]);const H=Math.round((BC+h)*100)/100;
-   const Ls=dec(L,1),BCs=String(BC),Hs=String(H);
+   const Ls=Number.isInteger(L)?String(L):dec(L,1),BCs=String(BC),Hs=String(H);
    return P(`木の根もとから ${D}m はなれた地点に立って、木の先端を見上げました。目の位置をA、Aを通る水平な直線と木との交点をB、木の先端をCとします。△ABCの ${fr(1,s)} の縮図△A'B'C'をかいたところ、A'B' = ${ab}cm、B'C' = ${Ls}cm になりました。目の高さを ${h}m とするとき、木の高さを求めなさい。`,
     `${Hs}m`,
     eqLines(`縮図の長さの ${s} 倍が実際の長さなので　BC = ${Ls} × ${s} = ${Math.round(L*s)}（cm）= ${BCs}m`,`木の高さは BC に目の高さをたして　${BCs} + ${h} = ${Hs}（m）`),

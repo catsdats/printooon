@@ -55,7 +55,7 @@ addVariants('t2_linf','area',
 addVariants('t2_linf','draw',
  d=>{if(d!==0)return null;
   const CO=[[1,1],[1,-1],[2,1],[2,-1],[1,2],[1,-2],[3,1],[3,-1],[1,3],[1,-3],[2,3],[3,2],[2,-3],[3,-2]];
-  const tm1=(a,v)=>a===1?mn(v):a===-1?'−'+pn(v):`${mn(a)} × ${pn(v)}`;const tmS=(a,p,b,q)=>{const t2=tm1(b,q);return tm1(a,p)+(t2.startsWith('−')?' − '+t2.slice(1):' + '+t2)};
+  const tm1=(a,v)=>a===1?mn(v):a===-1?(v===0?'0':'−'+pn(v)):`${mn(a)} × ${pn(v)}`;const tmS=(a,p,b,q)=>{const t2=tm1(b,q);return tm1(a,p)+(t2.startsWith('−')?' − '+t2.slice(1):' + '+t2)};
   const eqS=(a,b,c)=>`${co(a)}${X} ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}${Y} = ${mn(c)}`;
   for(let t=0;t<400;t++){const p=R(-4,4),q=R(-4,4);const [a1,b1]=pick(CO),[a2,b2]=pick(CO);if(a1*b2===a2*b1)continue;const s1=R(0,1)?1:-1,s2=R(0,1)?1:-1;
    const A1=a1*s1,B1=b1,A2=a2*s2,B2=b2;const c1=A1*p+B1*q,c2=A2*p+B2*q;const F1=x=>(c1-A1*x)/B1,F2=x=>(c2-A2*x)/B2;
