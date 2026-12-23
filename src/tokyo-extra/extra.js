@@ -951,7 +951,7 @@
    for(let t=0;t<200;t++){const v=[];for(let i=0;i<8;i++)v.push(H.R(lo,hi));const s=v.slice().sort((a,b)=>a-b);const q1=(s[1]+s[2])/2,q3=(s[6]+s[7])/2,iqr=q3-q1;if(iqr<=0)continue;const k=H.R(2,3);const x=s[0]+k*iqr;if(!Number.isInteger(x)||x<s[7]+1||x>hi*2)continue;
     const m={vals:v,k};if(SOLVE['xt-data-iqr-max'](m)!==x)continue;const pos=H.R(0,8);const shown=v.map(String);shown.splice(pos,0,'<i>x</i>');
     const q='次のデータは、ある中学校の生徒9人の'+what+'を調べたものである。<br>'+shown.join('、')+'（'+u+'）<br><i>x</i> はこのデータの中で最も大きい値で、このデータの範囲は四分位範囲の'+k+'倍であった。<i>x</i> の値を求めよ。';
-    const ex='<i>x</i> が最も大きいので、小さい順に並べると '+s.join('、')+'、<i>x</i> となる。<br>第1四分位数は小さい方の4つ（'+s.slice(0,4).join('、')+'）の中央値で ('+s[1]+' + '+s[2]+') ÷ 2 = '+num(q1)+'、第3四分位数は大きい方の4つ（'+s.slice(5,8).join('、')+'、<i>x</i>）の中央値で ('+s[6]+' + '+s[7]+') ÷ 2 = '+num(q3)+'。<br>四分位範囲は '+num(q3)+' − '+num(q1)+' = '+num(iqr)+'、範囲は <i>x</i> − '+s[0]+' なので、<i>x</i> − '+s[0]+' = '+num(iqr)+' × '+k+'<br><i>x</i> = '+s[0]+' + '+num(k*iqr)+' = '+x;
+    const ex='<i>x</i> が最も大きいので、小さい順に並べると '+s.join('、')+'、<i>x</i> となる。<br>第1四分位数は小さい方の4つ（'+s.slice(0,4).join('、')+'）の中央値で ('+s[1]+' + '+s[2]+') ÷ 2 = '+num(q1)+'、第3四分位数は大きい方の4つ（'+s.slice(5,8).join('、')+'、<i>x</i>）の中央値で ('+s[6]+' + '+s[7]+') ÷ 2 = '+num(q3)+'。<br>四分位範囲は '+num(q3)+' − '+num(q1)+' = '+num(iqr)+'、範囲は '+(s[0]===0?'<i>x</i> − 0 = <i>x</i> なので、<i>x</i> = '+num(iqr)+' × '+k+' = '+x:'<i>x</i> − '+s[0]+' なので、<i>x</i> − '+s[0]+' = '+num(iqr)+' × '+k+'<br><i>x</i> = '+s[0]+' + '+num(k*iqr)+' = '+x);
     return {model:m,questionHtml:q,answer:{value:x,text:num(x)+u},explanationHtml:ex}}return null}},
   {id:'xt-data-max-min-mean',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'平均値と範囲から最小の値を求める',method:'平均値 × 人数で合計を出し、最大の値を除いた合計との差から最大の値を求め、範囲から最小の値を求める。',year:2023,file:'math_mondai',gen(H){
    const [what,u,lo,hi]=pick2(H,[['数学の小テスト（20点満点）の得点','点',2,20],['1分間に上体起こしをした回数','回',10,35],['1週間に読んだ本のページ数','ページ',20,120],['ソフトボール投げの記録','m',12,40]]);
@@ -1041,7 +1041,7 @@
    for(let t=0;t<500;t++){const n1=H.R(10,30),a=H.R(55,85),b=H.R(50,85),cc=H.R(50,85);if(!(Math.min(a,b)<cc&&cc<Math.max(a,b)))continue;const num0=n1*(a-cc),den=cc-b;if(num0%den)continue;const x=num0/den;if(x<5||x>40||x===n1)continue;
     const m={n1,a,b,c:cc};if(SOLVE['xt-data-group-size'](m)!==x)continue;
     const q='ある中学校のA組とB組で同じテストを行った。A組'+n1+'人の得点の平均値は'+a+'点、B組の得点の平均値は'+b+'点で、A組とB組を合わせた全員の得点の平均値は'+cc+'点だった。B組の人数は何人か。';
-    const ex='B組の人数を x 人とする。得点の合計について、'+a+' × '+n1+' + '+b+'x = '+cc+'('+n1+' + x)。'+(a*n1)+' + '+b+'x = '+(cc*n1)+' + '+cc+'x より、'+(b-cc>0?(b-cc)+'x = '+(cc*n1-a*n1):(cc-b)+'x = '+(a*n1-cc*n1))+'。よって x = '+x;
+    const ex='B組の人数を x 人とする。得点の合計について、'+a+' × '+n1+' + '+b+'x = '+cc+'('+n1+' + x)。'+(a*n1)+' + '+b+'x = '+(cc*n1)+' + '+cc+'x より、'+(Math.abs(b-cc)===1?'x = '+x+'。':(b-cc>0?(b-cc)+'x = '+(cc*n1-a*n1):(cc-b)+'x = '+(a*n1-cc*n1))+'。よって x = '+x);
     return {model:m,questionHtml:q,answer:{value:x,text:x+'人'},explanationHtml:ex}}return null}},
   {id:'xt-prob-circle-chord',label:'円周を等分する点から2点を選んでできる線分',method:'2点の選び方をすべて数え、2点の間にある弧が円周の何等分分かで線分の種類を調べる。',year:2025,file:'math_mondai',gen(H){
    const n=[6,8,10,12][H.R(0,3)];const ks=['dia','ang'];if(n===6||n===12)ks.push('side');const kind=ks[H.R(0,ks.length-1)];const m={n,kind};const [y,N]=COUNT['xt-prob-circle-chord'](m),v=fr(y,N);if(y===0||y===N)return null;
