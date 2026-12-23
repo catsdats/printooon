@@ -25,8 +25,8 @@ addVariants('t2_linf','use',
  d=>{if(d!==0)return null;
   for(let t=0;t<300;t++){const V=pick([18,20,24,30]);const r=pick([0.4,0.5,0.6,0.8,1.2,1.5]);const T=V/r;if(!Number.isInteger(T))continue;const h=R(2,Math.floor(T/2));const left=Math.round((V-r*h)*10)/10;const L2=pick([2,3,4,6]);const h2=(V-L2)/r;if(!Number.isInteger(h2)||h2===h)continue;
    return P(`ストーブのタンクに灯油が ${V}L 入っています。このストーブは、1時間に ${dec(r,1)}L ずつ灯油を使います。ストーブをつけてから ${X} 時間後のタンクの灯油の量を ${Y} L とします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ${h}時間後の灯油の量を求めなさい。<br>(3) 灯油の量が ${L2}L になるのは、ストーブをつけてから何時間後ですか。`,
-    `(1) ${Y} = −${dec(r,1)}${X} + ${V}　(2) ${dec(left,1)}L　(3) ${h2}時間後`,
-    eqLines(`(1) 1時間に ${dec(r,1)}L ずつ減るので　${Y} = −${dec(r,1)}${X} + ${V}`,`(2) ${X} = ${h} を代入して　${Y} = −${dec(r,1)} × ${h} + ${V} = ${dec(left,1)}`,`(3) ${Y} = ${L2} を代入して　${L2} = −${dec(r,1)}${X} + ${V}　　${dec(r,1)}${X} = ${V-L2}　　${X} = ${h2}`),
+    `(1) ${Y} = −${dec(r,1)}${X} + ${V}　(2) ${(Number.isInteger(left)?String(left):dec(left,1))}L　(3) ${h2}時間後`,
+    eqLines(`(1) 1時間に ${dec(r,1)}L ずつ減るので　${Y} = −${dec(r,1)}${X} + ${V}`,`(2) ${X} = ${h} を代入して　${Y} = −${dec(r,1)} × ${h} + ${V} = ${(Number.isInteger(left)?String(left):dec(left,1))}`,`(3) ${Y} = ${L2} を代入して　${L2} = −${dec(r,1)}${X} + ${V}　　${dec(r,1)}${X} = ${V-L2}　　${X} = ${h2}`),
     {model:{V,r,h,left,L2,h2},blanks:['(1)','(2)','(3)']})}return null});
 /* 大人と子どもの入館料（基礎） */
 addVariants('t1_eqword','cost',
