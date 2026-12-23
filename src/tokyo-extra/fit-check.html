@@ -49,7 +49,7 @@ async function run(){
   status.textContent='確認中 '+(++done)+'/'+jobs.length;await new Promise(r=>setTimeout(r,0));
  }
  host.remove();
- if(OV){log('\n図の文字の重なり：');for(const k of Object.keys(ovRes).sort())log('OV '+k+' ×'+ovRes[k]);log('OVTOTAL '+Object.values(ovRes).reduce((x,y)=>x+y,0));}
+ if(OV){log('\n図の文字の重なり：');for(const k of Object.keys(ovRes).sort())log('OV '+k+' ×'+ovRes[k]);log('OVTOTAL '+Object.values(ovRes).reduce((x,y)=>x+y,0));const ovp=document.createElement('p');ovp.id='ovsum';ovp.textContent='OVSUM '+(Object.keys(ovRes).sort().map(k=>k+' ×'+ovRes[k]).join(' / ')||'なし');document.body.prepend(ovp);}
  status.textContent='完了';
  log('\n合計：型 '+sum.types+'、ページをまたいだ型 '+sum.continued+'、はみ出し '+sum.clipped+'、エラー '+sum.errors);
  log('RESULT '+JSON.stringify(sum));
@@ -74,7 +74,7 @@ async function runQ1(T,P,D,M){
   if(k%10===0){status.textContent='大問1 確認中 '+k+'/'+M;await new Promise(r=>setTimeout(r,0));}
  }
  host.remove();status.textContent='完了';
- if(OV){log('\n図の文字の重なり：');for(const k of Object.keys(ovRes).sort())log('OV '+k+' ×'+ovRes[k]);log('OVTOTAL '+Object.values(ovRes).reduce((x,y)=>x+y,0));}
+ if(OV){log('\n図の文字の重なり：');for(const k of Object.keys(ovRes).sort())log('OV '+k+' ×'+ovRes[k]);log('OVTOTAL '+Object.values(ovRes).reduce((x,y)=>x+y,0));const ovp=document.createElement('p');ovp.id='ovsum';ovp.textContent='OVSUM '+(Object.keys(ovRes).sort().map(k=>k+' ×'+ovRes[k]).join(' / ')||'なし');document.body.prepend(ovp);}
  log('作成 '+M+' 回：ページをまたいだ回数 '+gcont.map((x,k)=>'大問'+(k+1)+' '+x).join('、')+'、はみ出し '+clipAll+'、エラー '+err+(first?' ('+first+')':''));
  for(const sl of ['angle','construction','short']){
   const ids=Object.keys(st).filter(k=>st[k].slot===sl);
