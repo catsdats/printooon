@@ -3119,7 +3119,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const X=(()=>{const f=want.match(/^\((.+), (.+)\)$/);return f})();
    const ex=task===0?'点Pのx座標を t とすると P(t, −'+kT+'t + '+c+')。OQ = t、PQ = −'+kT+'t + '+c+' で、正方形なので t = −'+kT+'t + '+c+'、これを解くと t = '+X[1]+'。答え '+want
     :task===1?'A('+toFr(xA)+', 0) なので OA = '+toFr(xA)+'。△OAPの高さは点Pのy座標だから、1/2 × '+toFr(xA)+' × (Pのy座標) = '+toFr(S)+' より Pのy座標は '+yP+'。'+yP+' = −'+kT+'x + '+c+' を解くと x = '+X[1]+'。答え '+want
-    :'△OAPと△OBPは、底辺をそれぞれAP、BPとみると高さが等しいので、面積の比は AP : PB = 1 : '+K+'。よって点Pは、点Aから点Bに向かって AB を 1 : '+K+' に分ける点で、x座標は '+toFr(xA)+' × '+K+'/'+(K+1)+' = '+toFr(xA*K/(K+1))+'、y座標は '+c+' × 1/'+(K+1)+' = '+toFr(c/(K+1))+'。直線OPの傾きは '+toFr(c/(K+1))+' ÷ '+toFr(xA*K/(K+1))+' = '+toFr(c/(xA*K))+'。答え '+want;
+    :'△OAPと△OBPは、底辺をそれぞれAP、BPとみると高さが等しいので、面積の比は AP : PB = 1 : '+K+'。よって点Pは、点Aから点Bに向かって AB を 1 : '+K+' に分ける点で、x座標は '+toFr(xA)+' × '+K+'/'+(K+1)+' = '+toFr(xA*K/(K+1))+'、y座標は '+c+' × 1/'+(K+1)+' = '+toFr(c/(K+1))+'。直線OPの傾きは '+toFr(c/(K+1))+' ÷ '+toFr(xA*K/(K+1))+(Number.isInteger(xA*K/(K+1))&&Number.isInteger(c/(K+1))?'':' = '+toFr(c/(K+1))+' × '+toFr((K+1)/(xA*K)))+' = '+toFr(c/(xA*K))+'。答え '+want;
    const pts={O:[0,0],A:[xA,0],B:[0,c]};let edges=[];
    if(task===0){const t=c/(k+1);Object.assign(pts,{P:[t,t],Q:[t,0],R:[0,t]});edges=[['P','Q'],['P','R']]}
    else if(task===1){const t=(c-yP)/k;pts.P=[t,yP];edges=[['O','P']]}
