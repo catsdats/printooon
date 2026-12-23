@@ -7,7 +7,7 @@ const rs=(a,b)=>{const g=gcd(a,b);return `${a/g} : ${b/g}`};
 const lerp=(a,b,t)=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
 const pm=p=>({x:Math.round(p.x*1000)/1000,y:Math.round(p.y*1000)/1000});
 const tbx=svg=>[...svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*text-anchor="(\w+)"[^>]*>(.*?)<\/text>/g)].map(m=>{const x=+m[1],y=+m[2],fs=+m[3],t=m[5].replace(/<[^>]+>/g,''),w=fs*0.55*[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?1.8:1),0);const x0=m[4]==='start'?x:m[4]==='end'?x-w:x-w/2;return {x0,x1:x0+w,y0:y-fs*0.75,y1:y+fs*0.2}});
-const ovlAny=svg=>{const b=tbx(svg);for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++)if(Math.min(b[i].x1,b[j].x1)-Math.max(b[i].x0,b[j].x0)>0.3&&Math.min(b[i].y1,b[j].y1)-Math.max(b[i].y0,b[j].y0)>0.3)return true;return false};
+const ovlAny=svg=>{const b=tbx(svg);for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++)if(Math.min(b[i].x1,b[j].x1)-Math.max(b[i].x0,b[j].x0)>-1.4&&Math.min(b[i].y1,b[j].y1)-Math.max(b[i].y0,b[j].y0)>-0.4)return true;return false};/* 文字の幅は目安なので、少しすき間をあける */
 /* x² + Bx + C の表示（係数は整数） */
 const tm=(k,s)=>k===0?'':(k<0?' − ':' + ')+(Math.abs(k)===1&&s?'':Math.abs(k))+s;
 const q2=(B,C,v=X,A=1)=>(A===1?'':A===-1?'−':A)+v+'²'+tm(B,v)+tm(C,'');

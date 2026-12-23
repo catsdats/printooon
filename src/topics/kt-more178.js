@@ -191,7 +191,7 @@ addVariants('t1_propg','use',
    const T=R(6,15),D=(a-b)*R(4,20);const m=D/(a-b);if(m===T||D%10)continue;const [p1,p2]=pick([['兄','弟'],['姉','妹'],['Aさん','Bさん']]);
    const f=plane([0,10],[0,10],4.4,{nums:false});const ya=x=>a*x/100,yb=x=>b*x/100;plot(f,ya,0,Math.min(10,1000/a),{w:0.55});plot(f,yb,0,Math.min(10,1000/b),{w:0.55});
    for(let x=2;x<=10;x+=2)f.text(vadd(f.T(V(x,0)),V(0,3)),String(x),{size:2.7});for(let y=2;y<=10;y+=2)f.text(vadd(f.T(V(0,y)),V(-1.4,0)),String(y*100),{size:2.6,anchor:'end'});
-   f.text(vadd(f.T(V(10.7,0)),V(1.8,6.4)),'(分)',{size:2.7});f.text(vadd(f.T(V(0,10.7)),V(-5.5,0.4)),'(m)',{size:2.7});
+   f.text(vadd(f.T(V(10.7,0)),V(1.8,6.4)),'(分)',{size:2.7});f.text(vadd(f.T(V(0,10.7)),V(-5.5,-2.4)),'(m)',{size:2.7});/* 目もりの1000と重ならないよう少し上に */
    const la=Math.min(10,1000/a),lb=Math.min(10,1000/b);f.text(vadd(f.T(V(la,ya(la))),V(-4.4,0.4)),p1,{size:3});f.text(vadd(f.T(V(lb,yb(lb))),V(lb>=10?-0.5:0,lb>=10?-3:-3)),p2,{size:3,anchor:lb>=10?'end':'middle'});
    const [ax,ay]=pa,[bx,by]=pb;
    return P(`${p1}と${p2}が同時に家を出発し、同じ道を進みました。右の図は、出発してから ${X} 分後に家から ${Y} m の地点にいるとして、${X} と ${Y} の関係を、2人それぞれについてグラフに表したものです。<br>(1) ${p1}、${p2}のそれぞれについて、${Y} を ${X} の式で表しなさい。<br>(2) 出発してから ${T} 分後に、2人は何m はなれていますか。<br>(3) 2人が ${yen(D)}m はなれるのは、出発してから何分後ですか。`,
