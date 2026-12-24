@@ -102,7 +102,9 @@ function ktPlan(t,mode,skillId,diff){
  const skills=t.skills;
  if(mode==='review'){
   /* 画面の「テストの構成」で選んだ難易度だけで出す（例：標準なら、すべて標準の問題） */
-  const d=LV(diff);let bag=[];return ()=>{if(!bag.length)bag=shuffle(skills);return {s:bag.shift(),d}};
+  /* 「まとめテストの出題範囲」でチェックした内容だけを出す（未習の内容を外せるように） */
+  let pick=skills;try{const on=reviewSelections.get(t.id);if(on&&on.size){const f=skills.filter(x=>on.has(x.id));if(f.length)pick=f}}catch(e){}
+  const d=LV(diff);let bag=[];return ()=>{if(!bag.length)bag=shuffle(pick);return {s:bag.shift(),d}};
  }
  const d=LV(diff);
  if(skillId&&skillId!=='all'){const s=skills.find(x=>x.id===skillId)||skills[0];return ()=>({s,d})}
@@ -159,8 +161,15 @@ function ktSkillOptions(){
  const unit=ktUnit(),t=KT_MAP.get(unit),s=$k('skill');if(!t||!s)return;
  if(s.dataset.unit!==unit){s.innerHTML='<option value="all">単元全体（いろいろな形をまぜる）</option><optgroup label="練習する内容をしぼる">'+t.skills.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('')+'</optgroup>';s.value='all';s.dataset.unit=unit}
 }
+function ktReviewText(on,diff){
+ /* まとめテストの説明は計算の単元向けなので、図形などの単元ではこの単元に合う文にする */
+ const box=$k('review-settings');if(!box)return;const h=box.querySelector('p.field-hint');
+ if(h){if(!h.dataset.orig)h.dataset.orig=h.textContent;h.textContent=on?'未習の内容はチェックを外してください。':h.dataset.orig}
+ const plan=$k('review-plan');if(plan&&on)plan.textContent=KT_DIFF[diff]+'の問題だけで、チェックした内容を1問以上ずつ出します。入りきらないときは用紙を増やします。'
+}
 function ktPaint(){
- if(!ktActive()){document.body.classList.remove('kt-on');return}
+ if(!ktActive()){document.body.classList.remove('kt-on');ktReviewText(false);return}
+ ktReviewText(ktMode()==='review',$k('diff_level').value);
  document.body.classList.add('kt-on');
  const t=KT_MAP.get(ktUnit()),mode=ktMode(),diff=$k('diff_level').value,skill=$k('skill');
  ktSkillOptions();
@@ -172,7 +181,7 @@ function ktPaint(){
  const qh=$k('quantity-hint');if(qh)qh.textContent=qv==='manual'?'図や文章題は1問が大きいので、入りきらない分は次のページに続きます（60問まで）。':'図・文章題・書きこむ余白の大きさに合わせて、'+(qv==='1'?'1ページ':qv+'ページ')+'に入るだけ出します。解答と解説は別のページです。';
  const tt=$k('ticket-title'),td=$k('ticket-details'),bs=$k('bench-symbol');
  if(tt)tt.textContent=t.label+' · '+(mode==='review'?'まとめテスト':'単元別練習');
- if(td)td.textContent=t.grade+' / '+(mode==='review'?'基礎〜発展':KT_DIFF[diff])+' / '+amount+' × '+$k('set_count').value+'セット';
+ if(td)td.textContent=t.grade+' / '+KT_DIFF[diff]+' / '+amount+' × '+$k('set_count').value+'セット';
  if(bs)bs.textContent=t.sym;
  const dl=$k('diff_level');if(dl&&dl.options.length>=3)['基礎：教科書の例題レベル','標準：教科書の章末・入試の小問レベル','発展：入試の大問の後半レベル'].forEach((x,i)=>dl.options[i].text=x);
 }
