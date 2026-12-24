@@ -101,8 +101,8 @@ function ktPacker(make,fill){
 function ktPlan(t,mode,skillId,diff){
  const skills=t.skills;
  if(mode==='review'){
-  const order=shuffle(skills);const ns=order.length;let round=0,i=0;
-  return ()=>{const s=order[i];const d=Math.min(2,Math.floor(i*3/ns)+round)%3;i++;if(i>=ns){i=0;round++}return {s,d:round?d:Math.min(2,Math.floor((i-1+ns)%ns*3/ns))}};
+  /* 画面の「テストの構成」で選んだ難易度だけで出す（例：標準なら、すべて標準の問題） */
+  const d=LV(diff);let bag=[];return ()=>{if(!bag.length)bag=shuffle(skills);return {s:bag.shift(),d}};
  }
  const d=LV(diff);
  if(skillId&&skillId!=='all'){const s=skills.find(x=>x.id===skillId)||skills[0];return ()=>({s,d})}
@@ -126,7 +126,7 @@ function ktRender(){
  if(manual){countWanted=Number($k('custom-count').value);if(!Number.isInteger(countWanted)||countWanted<1||countWanted>300)throw new Error('問題数は1〜300の整数で指定してください。');countWanted=Math.min(countWanted,60)}
  const sets=Math.max(1,Number($k('set_count').value)||1),box=$k('print-container');box.innerHTML='';
  const title=t.label;
- const what=mode==='review'?'まとめテスト（基礎〜発展）':(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
+ const what=mode==='review'?'まとめテスト・'+KT_DIFF[diff]:(sk?sk.label:'単元全体')+'・'+KT_DIFF[diff];
  for(let set=0;set<sets;set++){
   const cands=ktCollect(t,mode,skillId,diff,manual?{count:countWanted}:{pages:pagesWanted});
   /* 問題用紙 */
