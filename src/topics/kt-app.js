@@ -77,7 +77,7 @@ function ktSheet(cls,title,meta,answer){const s=document.createElement('div');s.
 let ktStage=null;
 function ktStageHost(){if(!ktStage){ktStage=document.createElement('div');ktStage.className='kt-stage';ktStage.style.cssText='position:fixed;left:-30000px;top:0;width:210mm;visibility:hidden;pointer-events:none;z-index:-1';}if(!ktStage.isConnected)document.body.append(ktStage);return ktStage}
 /* 用紙に積む。ok=false なら入らなかった */
-function ktPacker(make){
+function ktPacker(make,fill){
  const host=ktStageHost();const pages=[];let cur=null,used=0,count=0,measure=null;
  function open(){cur=make(pages.length);host.append(cur);pages.push(cur);used=0;count=0;
   const sh=cur.getBoundingClientRect().height,bd=cur.querySelector('.kt-body');measure=sh>50&&bd.clientHeight>50?bd:null}
@@ -89,6 +89,8 @@ function ktPacker(make){
     const h=ktEstimate(html,answer);if(used+h<=KT_PAGE_BODY){used+=h;return true}el.remove();return false};
    if(tryHere()){count++;return true}
    if(count===0){body.append(el);count++;used=KT_PAGE_BODY;return true}  /* 1問で1ページを超えるときはそのまま */
+   /* 前のページにあいている所があれば、そこに入れる（大きな余白を残したまま用紙を増やさない） */
+   if(fill&&measure)for(const pg of pages){if(pg===cur)continue;const bd=pg.querySelector('.kt-body');if(!bd||bd.clientHeight<=50)continue;bd.append(el);if(bd.scrollHeight<=bd.clientHeight+1)return true;el.remove()}
    if(!allowNew(pages.length))return false;
    open();return this.add(html,answer,()=>false);
   },
@@ -128,15 +130,18 @@ function ktRender(){
  for(let set=0;set<sets;set++){
   const cands=ktCollect(t,mode,skillId,diff,manual?{count:countWanted}:{pages:pagesWanted});
   /* 問題用紙 */
-  const qp=ktPacker(i=>ktSheet('question-sheet kt-q-sheet',title,t.grade+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',false));
+  const every=(mode==='review'||skillId==='all')&&!manual,covered=new Set();/* まとめテストも同じ */
+  const qp=ktPacker(i=>ktSheet('question-sheet kt-q-sheet',title,t.grade+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',false),every);
   const used=[];let skip=0;
   /* 単元全体では、どの小単元も1問は出す。入りきらないときは用紙を増やす（問題をはぶかない） */
-  const every=(mode==='review'||skillId==='all')&&!manual,covered=new Set();/* まとめテストも同じ */
   for(const p of cands){if(manual&&used.length>=countWanted)break;
-   const ok=qp.add(ktQItem(p,used.length+1),false,n=>n<pagesWanted||(every&&!covered.has(p.skill)&&n<pagesWanted+3));
+   const ok=qp.add(ktQItem(p,used.length+1).replace('<div class="kt-item','<div data-ui="'+used.length+'" class="kt-item'),false,n=>n<pagesWanted||(every&&!covered.has(p.skill)&&n<pagesWanted+3));
    if(ok){used.push(p);covered.add(p.skill)}else{if(++skip>=3)break}}
   if(!used.length)throw new Error('問題を作れませんでした。');
   const qpages=qp.done();
+  /* 前のページに入れた問題があるときは、上から順に番号を付け直し、解答もその順にする */
+  if(every){const order=[];qpages.forEach(pg=>pg.querySelectorAll('.kt-item[data-ui]').forEach(el=>order.push(el)));
+   if(order.length===used.length&&order.some((el,i)=>Number(el.dataset.ui)!==i)){const re=order.map(el=>used[Number(el.dataset.ui)]);order.forEach((el,i)=>{const nm=el.querySelector('.kt-num');if(nm)nm.textContent=String(i+1)});used.splice(0,used.length,...re)}}
   if(every&&qpages.length>pagesWanted)window.__kaiQtyNote='この単元の内容が'+pagesWanted+'枚に入らないので、'+qpages.length+'枚にしました。';
   /* 解答用紙 */
   const ap=ktPacker(i=>ktSheet('answer-sheet kt-a-sheet','解答・解説',title+'　'+what+(sets>1?'　セット'+(set+1):'')+'<span class="kt-pg"></span>',true));
