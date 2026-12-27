@@ -40,7 +40,8 @@ function fixOne(svg){
   if(/^[−\-]?\d+(\.\d+)?$/.test(x.s)){halo(x);continue}            /* 目盛りの数は動かさない */
   if(!x.t.hasAttribute('x')&&!x.t.querySelector('tspan[x]')){halo(x);continue}
   let best={c:c0,dx:0,dy:0,d:0};
-  for(const f of [0.15,0.3,0.45,0.6,0.8,1.0,1.25])for(const [ux,uy] of DIRS){const dx=ux*f*x.h,dy=uy*f*x.h,c=cost(x,sh(x.box,dx,dy))+f*0.8;if(c<best.c-0.01)best={c,dx,dy,d:f}}
+  const isPt=/^[A-Z][′'’0-9]?$/.test(x.s);/* 点の名前は点のまわりを広く探す。角度・長さは印や辺から離れると意味が変わるので少しだけ */
+  for(const f of (isPt?[0.15,0.3,0.45,0.6,0.8,1.0,1.25]:[0.12,0.25,0.4,0.55]))for(const [ux,uy] of DIRS){const dx=ux*f*x.h,dy=uy*f*x.h,c=cost(x,sh(x.box,dx,dy))+f*(isPt?0.8:2);if(c<best.c-0.01)best={c,dx,dy,d:f}}
   if(best.d&&best.c<c0){if(!moveBy(x,best.dx,best.dy)){halo(x);continue}}
   if(cost(x,x.box)>=2)halo(x)}
 }
