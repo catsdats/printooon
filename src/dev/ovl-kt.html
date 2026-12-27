@@ -8,7 +8,7 @@
 const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(100,+Q.get('n')||6)),ONLY=Q.get('only')||'',FIX=Q.get('fix')==='1',status=document.getElementById('status');
 document.getElementById('app').addEventListener('load',()=>setTimeout(run,2000));
 async function run(){const W=document.getElementById('app').contentWindow,D=W.document,K=W.KaiTopics;if(!K){status.textContent='読み込めませんでした';return}
- if(FIX&&!W.figLabelFix){await new Promise(r=>{const sc=D.createElement('script');sc.src='../figfix/figfix.js?'+Date.now();sc.onload=r;sc.onerror=r;D.head.append(sc)})}
+ if(FIX&&!W.figLabelFix){await new Promise(r=>{const sc=D.createElement('script');sc.src=new URL('../figfix/figfix.js',location.href).href+'?'+Date.now();sc.onload=r;sc.onerror=r;D.head.append(sc)})}
  const host=D.createElement('div');host.className='kt-sheet';host.style.cssText='position:absolute;left:0;top:0;width:900px;background:#fff';D.body.append(host);
  let err=0,n=0;for(const t of K.TOPICS){if(ONLY&&!t.id.includes(ONLY))continue;for(const s of t.skills){const alts=s.alts||[s.gen];
   for(let ai=0;ai<alts.length;ai++)for(const lv of [0,1,2])for(let i=0;i<N;i++){let p=null;try{p=alts[ai](lv)}catch(e){err++}if(!p)continue;n++;
