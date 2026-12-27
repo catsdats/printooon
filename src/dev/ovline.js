@@ -4,7 +4,7 @@
 const SKIP='defs,marker,clipPath,mask,pattern,symbol';
 const vis=(el,W)=>{for(let e=el;e&&e.nodeType===1&&e.tagName.toLowerCase()!=='svg';e=e.parentNode){const c=W.getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false}return true};
 const paintOn=v=>v&&v!=='none'&&!/rgba\([^)]*,\s*0\)$/.test(v)&&v!=='transparent';
-const light=v=>{const m=String(v).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);if(!m)return false;return (+m[1]+ +m[2]+ +m[3])/3>235};
+const light=(v,th=235)=>{const m=String(v).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);if(!m)return false;return (+m[1]+ +m[2]+ +m[3])/3>th};
 function glyphBox(t){const r=t.getBoundingClientRect(),h=r.height;return {l:r.left+h*0.06,r:r.right-h*0.06,t:r.top+h*0.2,b:r.bottom-h*0.2,R:r}}
 function scan(svg){
  const W=svg.ownerDocument.defaultView,out=[];const sr=svg.getBoundingClientRect();if(sr.width<3)return out;
@@ -25,14 +25,14 @@ function scan(svg){
   if(!sw&&!fill)continue;let L=0;try{L=e.getTotalLength()}catch(_){continue}if(!(L>0))continue;
   const n=Math.min(6000,Math.ceil(L*k/0.7)),half=Math.max(sw*k/2,fill?0:0)*0.8;const hits=near.map(()=>0);
   for(let i=0;i<=n;i++){const q=e.getPointAtLength(L*i/n).matrixTransform(m);near.forEach((x,j)=>{const g=x.g;if(q.x>g.l-half&&q.x<g.r+half&&q.y>g.t-half&&q.y<g.b+half)hits[j]++})}
-  near.forEach((x,j)=>{if(hits[j]>=3)out.push({text:x,kind:'line',what:tag+(sw?'':'(塗り)')})})}
+  const faint=sw&&(light(c.stroke,185)||+c.strokeOpacity<0.5||+c.opacity<0.5);near.forEach((x,j)=>{if(hits[j]>=3)out.push({text:x,kind:faint?'faint':'line',what:tag+(sw?'':'(塗り)')})})}
  return out}
 /* 見本：重なった文字に赤い枠をつけた図の写し（文字の見た目をその場で書き写すので、どのページでも同じに見える） */
 function sample(svg,hits){const W=svg.ownerDocument.defaultView,cl=svg.cloneNode(true);const src=[...svg.querySelectorAll('text')],dst=[...cl.querySelectorAll('text')];
  src.forEach((t,i)=>{const c=W.getComputedStyle(t);dst[i].setAttribute('style',(dst[i].getAttribute('style')||'')+';font-size:'+c.fontSize+';font-family:'+c.fontFamily+';font-style:'+c.fontStyle+';font-weight:'+c.fontWeight+';fill:'+c.fill)});
  const inv=svg.getScreenCTM();if(!inv)return cl.outerHTML;const iv=inv.inverse();const NS='http://www.w3.org/2000/svg';
  for(const h of hits){const g=h.text.g;const a=new DOMPoint(g.l,g.t).matrixTransform(iv),b=new DOMPoint(g.r,g.b).matrixTransform(iv);const r=svg.ownerDocument.createElementNS(NS,'rect');
-  r.setAttribute('x',Math.min(a.x,b.x));r.setAttribute('y',Math.min(a.y,b.y));r.setAttribute('width',Math.abs(b.x-a.x));r.setAttribute('height',Math.abs(b.y-a.y));r.setAttribute('fill','none');r.setAttribute('stroke','red');r.setAttribute('stroke-width','1');cl.append(r)}
+  r.setAttribute('x',Math.min(a.x,b.x));r.setAttribute('y',Math.min(a.y,b.y));r.setAttribute('width',Math.abs(b.x-a.x));r.setAttribute('height',Math.abs(b.y-a.y));r.setAttribute('fill','none');r.setAttribute('stroke','red');r.setAttribute('stroke-opacity','0.7');r.setAttribute('vector-effect','non-scaling-stroke');r.setAttribute('stroke-width','1');cl.append(r)}
  const sr=svg.getBoundingClientRect();cl.setAttribute('width',Math.round(sr.width));cl.setAttribute('height',Math.round(sr.height));return cl.outerHTML}
 window.OVL={scan,sample};
 })();
