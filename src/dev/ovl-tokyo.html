@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>都立の図 文字と線の重なり</title>
+<style>body{font:13px sans-serif;margin:12px}pre{white-space:pre-wrap;font-size:12px}.ex{display:inline-block;vertical-align:top;margin:6px;border:1px solid #ccc;padding:4px;max-width:420px}.ex svg{background:#fff}</style>
+<h1>都立の図：文字と線・点・文字の重なり（開発用）</h1><p id="status">準備中…</p><pre id="out"></pre><div id="gal"></div>
+<iframe id="app" src="../../index.html" style="position:absolute;left:-20000px;width:1200px;height:900px"></iframe>
+<script src="ovline.js"></script><script src="ovl-common.js"></script>
+<script>
+/* ?n=型ごとの回数（大問2〜5） &q1=型を指定しない作成の回数（大問1） &only=型IDの一部 */
+const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(30,+Q.get('n')||4)),Q1=Math.max(0,Math.min(400,+(Q.get('q1')??60))),ONLY=Q.get('only')||'',status=document.getElementById('status');
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
+function scanAll(b,host){const byId={};b.groups.forEach((g,gi)=>g.problems.forEach(p=>byId[p.id]={t:p.sourceType?.id||p.typeId||p.family,g:gi+1}));
+ for(const svg of host.querySelectorAll('svg')){const it=svg.closest('[data-problem-id]'),kind=svg.closest('[data-tokyo-kind]')?.dataset.tokyoKind||'?';const info=it&&byId[it.dataset.problemId];
+  const key=(info?'大問'+info.g+' '+info.t:'不明')+' '+({question:'問',explanation:'解',answer:'答',response:'答'}[kind]||kind);OVLR.add(key,svg)}}
+async function run(){const W=document.getElementById('app').contentWindow,T=W.TokyoExam,P=W.TokyoExamPaper,D=W.document;if(!T||!P){status.textContent='読み込めませんでした';return}
+ const host=D.createElement('div');host.style.cssText='position:absolute;left:0;top:0';D.body.append(host);let err=0,made=0;
+ const slots={activity:1,function:2,plane:3,space:4};const jobs=T.listTypes().filter(t=>slots[t.slot]&&(!ONLY||t.id.includes(ONLY)));
+ for(const t of jobs){for(let i=0;i<N;i++){try{const b=T.generate({mode:'mock',scope:'broad',seed:'ovl'+i+t.id,typeSelection:{[t.slot]:t.id}});P.render(b,host);made++;scanAll(b,host)}catch(e){err++}}
+  status.textContent='確認中 '+t.id;await new Promise(r=>setTimeout(r,0))}
+ for(let i=0;i<Q1;i++){try{const b=T.generate({mode:'mock',scope:['forecast','broad','focused'][i%3],seed:'ovq'+i});P.render(b,host);made++;scanAll(b,host)}catch(e){err++}if(i%5===0){status.textContent='大問1 '+i;await new Promise(r=>setTimeout(r,0))}}
+ host.remove();OVLR.show();status.textContent='完了 作成 '+made+' エラー '+err}
+</script>

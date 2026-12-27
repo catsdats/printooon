@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>単元の図 文字と線の重なり</title>
+<style>body{font:13px sans-serif;margin:12px}pre{white-space:pre-wrap;font-size:12px}.ex{display:inline-block;vertical-align:top;margin:6px;border:1px solid #ccc;padding:4px;max-width:420px}.ex svg{background:#fff}</style>
+<h1>単元の図：文字と線・点・文字の重なり（開発用）</h1><p id="status">準備中…</p><pre id="out"></pre><div id="gal"></div>
+<iframe id="app" src="../../index.html" style="position:absolute;left:-20000px;width:1200px;height:900px"></iframe>
+<script src="ovline.js"></script><script src="ovl-common.js"></script>
+<script>
+/* ?n=1つの型・難易度あたりの回数 &only=単元IDの一部 */
+const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(100,+Q.get('n')||6)),ONLY=Q.get('only')||'',status=document.getElementById('status');
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2000));
+async function run(){const W=document.getElementById('app').contentWindow,D=W.document,K=W.KaiTopics;if(!K){status.textContent='読み込めませんでした';return}
+ const host=D.createElement('div');host.className='kt-sheet';host.style.cssText='position:absolute;left:0;top:0;width:900px;background:#fff';D.body.append(host);
+ let err=0,n=0;for(const t of K.TOPICS){if(ONLY&&!t.id.includes(ONLY))continue;for(const s of t.skills){const alts=s.alts||[s.gen];
+  for(let ai=0;ai<alts.length;ai++)for(const lv of [0,1,2])for(let i=0;i<N;i++){let p=null;try{p=alts[ai](lv)}catch(e){err++}if(!p)continue;n++;
+   for(const [f,tag] of [[p.fig,'問'],[p.afig,'答']])if(f){host.innerHTML='<div class="kt-fig">'+(W.ktFigHtml?W.ktFigHtml(f,tag==='問'?(p.draw?1.35:W.KT_FIG||1):1):f)+'</div>';const svg=host.querySelector('svg');if(svg)OVLR.add(t.id+'/'+s.id+'#'+ai+'/'+lv+tag,svg)}}
+  status.textContent='確認中 '+t.id+' '+n;await new Promise(r=>setTimeout(r,0))}}
+ host.remove();OVLR.show();status.textContent='完了 問題 '+n+' エラー '+err}
+</script>
