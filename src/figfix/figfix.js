@@ -9,17 +9,18 @@ function shown(el,W){for(let e=el;e&&e.nodeType===1&&e.tagName.toLowerCase()!=='
 function fixOne(svg){
  const W=svg.ownerDocument.defaultView;if(!W||svg.closest('[data-nolabelfix]'))return;const r0=svg.getBoundingClientRect();if(r0.width<3||r0.height<3)return;
  const scr=svg.getScreenCTM();if(!scr)return;const inv=scr.inverse();const toSvg=el=>{const m=el.getScreenCTM();return m?inv.multiply(m):null};
+ const u=1/(Math.sqrt(Math.abs(scr.a*scr.d-scr.b*scr.c))||1);/* 画面の1pxが図の中でどれだけか */
  let vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width){const p=new DOMPoint(r0.right,r0.bottom).matrixTransform(inv);vb={x:0,y:0,width:p.x,height:p.y}}
  /* 線・曲線を細かい点にして、升目ごとに入れておく（あとで速く数えるため） */
- const G=6,grid=new Map(),dots=[];const put=(x,y,w)=>{const k=Math.floor(x/G)+','+Math.floor(y/G);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(x,y,w)};
+ const G=8*u,grid=new Map(),dots=[];const put=(x,y,w)=>{const k=Math.floor(x/G)+','+Math.floor(y/G);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(x,y,w)};
  for(const e of svg.querySelectorAll('line,polyline,polygon,path,circle,ellipse,rect')){
   if(e.closest(SKIP)||e.closest('text')||!shown(e,W))continue;const c=W.getComputedStyle(e),tag=e.tagName.toLowerCase(),m=toSvg(e);if(!m)continue;
   const k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1;
-  if(tag==='circle'&&on(c.fill)&&(rgb(c.fill)||{l:0}).l<200){const r=(+e.getAttribute('r')||0)*k;if(r<=4.5){const p=new DOMPoint(+e.getAttribute('cx')||0,+e.getAttribute('cy')||0).matrixTransform(m);dots.push([p.x,p.y,r]);continue}}
+  if(tag==='circle'&&on(c.fill)&&(rgb(c.fill)||{l:0}).l<200){const r=(+e.getAttribute('r')||0)*k;if(r<=4.5*u){const p=new DOMPoint(+e.getAttribute('cx')||0,+e.getAttribute('cy')||0).matrixTransform(m);dots.push([p.x,p.y,r]);continue}}
   if(!on(c.stroke)||!(parseFloat(c.strokeWidth)>0)||+c.strokeOpacity===0)continue;
   if(tag==='rect'){const b=e.getBBox();if(b.width*k*b.height*k>0.85*vb.width*vb.height)continue}
   const sc=rgb(c.stroke),faint=(sc&&sc.l>185)||+c.strokeOpacity<0.5||+c.opacity<0.5;let L=0;try{L=e.getTotalLength()}catch(_){continue}if(!(L>0))continue;
-  const n=Math.min(3000,Math.ceil(L*k/1.2));for(let i=0;i<=n;i++){const p=e.getPointAtLength(L*i/n).matrixTransform(m);put(p.x,p.y,faint?0.15:1)}}
+  const n=Math.min(4000,Math.ceil(L*k/(0.8*u)));for(let i=0;i<=n;i++){const p=e.getPointAtLength(L*i/n).matrixTransform(m);put(p.x,p.y,faint?0.15:1)}}
  const ptsIn=(b)=>{let s=0;const x0=Math.floor(b.l/G),x1=Math.floor(b.r/G),y0=Math.floor(b.t/G),y1=Math.floor(b.b/G);
   for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const a=grid.get(gx+','+gy);if(a)for(let i=0;i<a.length;i+=3)if(a[i]>b.l&&a[i]<b.r&&a[i+1]>b.t&&a[i+1]<b.b)s+=a[i+2]}return s};
  /* 文字の枠（字の形にそって少し内側） */
@@ -27,21 +28,21 @@ function fixOne(svg){
   const bb=t.getBBox();if(!(bb.width>0))continue;const k=m.a,h=bb.height*k,x=bb.x*k+m.e,y=bb.y*m.d+m.f;T.push({t,k,s:t.textContent.trim(),h,box:{l:x+h*0.06,r:x+bb.width*k-h*0.06,t:y+h*0.2,b:y+h*0.8}})}
  if(!T.length)return;
  const sh=(b,dx,dy)=>({l:b.l+dx,r:b.r+dx,t:b.t+dy,b:b.b+dy});
- function cost(x,b){let s=ptsIn({l:b.l-0.4,r:b.r+0.4,t:b.t-0.4,b:b.b+0.4});
+ function cost(x,b){let s=ptsIn({l:b.l-0.4*u,r:b.r+0.4*u,t:b.t-0.4*u,b:b.b+0.4*u});
   for(const d of dots)if(d[0]>b.l-d[2]&&d[0]<b.r+d[2]&&d[1]>b.t-d[2]&&d[1]<b.b+d[2])s+=6;
   for(const o of T)if(o!==x){const ox=Math.min(b.r,o.box.r)-Math.max(b.l,o.box.l),oy=Math.min(b.b,o.box.b)-Math.max(b.t,o.box.t);if(ox>0&&oy>0)s+=20}
   if(b.l-x.h*0.06<vb.x||b.r+x.h*0.06>vb.x+vb.width||b.t-x.h*0.2<vb.y||b.b+x.h*0.2>vb.y+vb.height)s+=100;return s}
  const halo=x=>{const t=x.t;t.style.paintOrder='stroke';t.style.stroke='#fff';t.style.strokeWidth=(x.h/x.k*0.2).toFixed(2)+'px';t.style.strokeLinejoin='round';t.parentNode.appendChild(t)};
  const moveBy=(x,dx,dy)=>{const t=x.t,ux=dx/x.k,uy=dy/x.k;for(const el of [t,...t.querySelectorAll('tspan')])for(const [a,d] of [['x',ux],['y',uy]]){const v=el.getAttribute(a);if(v==null||!v.trim())continue;const parts=v.trim().split(/[\s,]+/).map(Number);if(parts.some(Number.isNaN))return false;el.setAttribute(a,parts.map(n=>+(n+d).toFixed(2)).join(' '))}x.box=sh(x.box,dx,dy);return true};
  const DIRS=[];for(let i=0;i<16;i++){const a=i*Math.PI/8;DIRS.push([Math.cos(a),Math.sin(a)])}
- const bad=T.map(x=>({x,c:cost(x,x.box)})).filter(o=>o.c>=1.5).sort((a,b)=>b.c-a.c);
- for(const {x} of bad){const c0=cost(x,x.box);if(c0<1.5)continue;
+ const bad=T.map(x=>({x,c:cost(x,x.box)})).filter(o=>o.c>=2).sort((a,b)=>b.c-a.c);
+ for(const {x} of bad){const c0=cost(x,x.box);if(c0<2)continue;
   if(/^[−\-]?\d+(\.\d+)?$/.test(x.s)){halo(x);continue}            /* 目盛りの数は動かさない */
   if(!x.t.hasAttribute('x')&&!x.t.querySelector('tspan[x]')){halo(x);continue}
   let best={c:c0,dx:0,dy:0,d:0};
   for(const f of [0.15,0.3,0.45,0.6,0.8,1.0,1.25])for(const [ux,uy] of DIRS){const dx=ux*f*x.h,dy=uy*f*x.h,c=cost(x,sh(x.box,dx,dy))+f*0.8;if(c<best.c-0.01)best={c,dx,dy,d:f}}
   if(best.d&&best.c<c0){if(!moveBy(x,best.dx,best.dy)){halo(x);continue}}
-  if(cost(x,x.box)>=1.5)halo(x)}
+  if(cost(x,x.box)>=2)halo(x)}
 }
 window.figLabelFix=function(root){if(!root)return;const list=root.tagName&&root.tagName.toLowerCase()==='svg'?[root]:root.querySelectorAll('svg');for(const s of list){try{fixOne(s)}catch(e){}}};
 })();
