@@ -12,7 +12,7 @@ function fixOne(svg){
  const u=1/(Math.sqrt(Math.abs(scr.a*scr.d-scr.b*scr.c))||1);/* 画面の1pxが図の中でどれだけか */
  let vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width){const p=new DOMPoint(r0.right,r0.bottom).matrixTransform(inv);vb={x:0,y:0,width:p.x,height:p.y}}
  /* 線・曲線を細かい点にして、升目ごとに入れておく（あとで速く数えるため） */
- const G=8*u,grid=new Map(),dots=[];const put=(x,y,w)=>{const k=Math.floor(x/G)+','+Math.floor(y/G);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(x,y,w)};
+ const G=8*u,grid=new Map(),dots=[];const put=(x,y,w,r)=>{const k=Math.floor(x/G)+','+Math.floor(y/G);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(x,y,w,r)};
  for(const e of svg.querySelectorAll('line,polyline,polygon,path,circle,ellipse,rect')){
   if(e.closest(SKIP)||e.closest('text')||!shown(e,W))continue;const c=W.getComputedStyle(e),tag=e.tagName.toLowerCase(),m=toSvg(e);if(!m)continue;
   const k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1;
@@ -20,9 +20,9 @@ function fixOne(svg){
   if(!on(c.stroke)||!(parseFloat(c.strokeWidth)>0)||+c.strokeOpacity===0)continue;
   if(tag==='rect'){const b=e.getBBox();if(b.width*k*b.height*k>0.85*vb.width*vb.height)continue}
   const sc=rgb(c.stroke),faint=(sc&&sc.l>185)||+c.strokeOpacity<0.5||+c.opacity<0.5;let L=0;try{L=e.getTotalLength()}catch(_){continue}if(!(L>0))continue;
-  const n=Math.min(4000,Math.ceil(L*k/(0.8*u)));for(let i=0;i<=n;i++){const p=e.getPointAtLength(L*i/n).matrixTransform(m);put(p.x,p.y,faint?0.15:1)}}
- const ptsIn=(b)=>{let s=0;const x0=Math.floor(b.l/G),x1=Math.floor(b.r/G),y0=Math.floor(b.t/G),y1=Math.floor(b.b/G);
-  for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const a=grid.get(gx+','+gy);if(a)for(let i=0;i<a.length;i+=3)if(a[i]>b.l&&a[i]<b.r&&a[i+1]>b.t&&a[i+1]<b.b)s+=a[i+2]}return s};
+  const n=Math.min(4000,Math.ceil(L*k/(0.8*u))),hw=parseFloat(c.strokeWidth)*k/2;for(let i=0;i<=n;i++){const p=e.getPointAtLength(L*i/n).matrixTransform(m);put(p.x,p.y,faint?0.15:1,hw)}}
+ const ptsIn=(b)=>{let s=0;const x0=Math.floor((b.l-3*u)/G),x1=Math.floor((b.r+3*u)/G),y0=Math.floor((b.t-3*u)/G),y1=Math.floor((b.b+3*u)/G);
+  for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const a=grid.get(gx+','+gy);if(a)for(let i=0;i<a.length;i+=4){const r=a[i+3];if(a[i]>b.l-r&&a[i]<b.r+r&&a[i+1]>b.t-r&&a[i+1]<b.b+r)s+=a[i+2]}}return s};
  /* 文字の枠（字の形にそって少し内側） */
  const T=[];for(const t of svg.querySelectorAll('text')){if(t.closest(SKIP)||!t.textContent.trim()||!shown(t,W)||t.dataset.role==='number-grid')continue;const m=toSvg(t);if(!m||Math.abs(m.b)>1e-6||Math.abs(m.c)>1e-6)continue;
   const bb=t.getBBox();if(!(bb.width>0))continue;const k=m.a,h=bb.height*k,x=bb.x*k+m.e,y=bb.y*m.d+m.f;T.push({t,k,s:t.textContent.trim(),h,box:{l:x+h*0.06,r:x+bb.width*k-h*0.06,t:y+h*0.2,b:y+h*0.8}})}
