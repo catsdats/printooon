@@ -94,7 +94,7 @@ function ktPacker(make,fill){
    if(!allowNew(pages.length))return false;
    open();return this.add(html,answer,()=>false);
   },
-  done(){pages.forEach(p=>p.remove());return pages}};
+  done(){/* 描いた図の文字が線や点に重なっていたら直す（実際の配置が測れるときだけ） */if(measure&&window.figLabelFix)pages.forEach(p=>window.figLabelFix(p));pages.forEach(p=>p.remove());return pages}};
 }
 
 /* 出す問題の順番（候補を作る関数を返す） */
