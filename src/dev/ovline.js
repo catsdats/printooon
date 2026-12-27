@@ -9,7 +9,7 @@ function glyphBox(t){const r=t.getBoundingClientRect(),h=r.height;return {l:r.le
 function scan(svg){
  const W=svg.ownerDocument.defaultView,out=[];const sr=svg.getBoundingClientRect();if(sr.width<3)return out;
  const texts=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&!t.closest(SKIP)&&vis(t,W)).map(t=>{const c=W.getComputedStyle(t);
-  const halo=paintOn(c.stroke)&&light(c.stroke)&&parseFloat(c.strokeWidth)>=1;return {el:t,s:t.textContent.trim(),g:glyphBox(t),halo}}).filter(x=>x.g.R.width>0.5);
+  const halo=paintOn(c.stroke)&&light(c.stroke)&&parseFloat(c.strokeWidth)>=1;return {el:t,s:t.textContent.trim(),g:glyphBox(t),halo,dbg:c.stroke+'/'+c.strokeWidth}}).filter(x=>x.g.R.width>0.5);
  if(!texts.length)return out;
  for(const x of texts){const R=x.g.R;if(R.left<sr.left-1||R.right>sr.right+1||R.top<sr.top-1||R.bottom>sr.bottom+1)out.push({text:x,kind:'out',what:'図の外'})}
  for(let i=0;i<texts.length;i++)for(let j=i+1;j<texts.length;j++){const a=texts[i].g,b=texts[j].g;const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l),oy=Math.min(a.b,b.b)-Math.max(a.t,b.t);if(ox>0.8&&oy>0.8)out.push({text:texts[i],kind:'text',what:texts[j].s,other:texts[j]})}
