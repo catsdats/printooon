@@ -30,7 +30,7 @@ function fixOne(svg){
  if(!T.length)return;
  const sh=(b,dx,dy)=>({l:b.l+dx,r:b.r+dx,t:b.t+dy,b:b.b+dy});
  function cost(x,b){let s=ptsIn({l:b.l-0.4*u,r:b.r+0.4*u,t:b.t-0.4*u,b:b.b+0.4*u});
-  for(const d of dots)if(d[0]>b.l-d[2]&&d[0]<b.r+d[2]&&d[1]>b.t-d[2]&&d[1]<b.b+d[2])s+=6;
+  for(const d of dots){/* 点（黒丸）のふちが文字にふれるときも重なりとみる */const ex=Math.max(b.l-d[0],0,d[0]-b.r),ey=Math.max(b.t-d[1],0,d[1]-b.b),rr=d[2]+0.35*u;if(ex*ex+ey*ey<rr*rr)s+=6};
   for(const o of T)if(o!==x){const ox=Math.min(b.r,o.box.r)-Math.max(b.l,o.box.l),oy=Math.min(b.b,o.box.b)-Math.max(b.t,o.box.t);if(ox>0&&oy>0)s+=20}
   if(b.l-x.h*0.06<vb.x||b.r+x.h*0.06>vb.x+vb.width||b.t-x.h*0.2<vb.y||b.b+x.h*0.2>vb.y+vb.height)s+=100;return s}
  const halo=x=>{const t=x.t;t.style.paintOrder='stroke';t.style.stroke='#fff';t.style.strokeWidth=(x.h/x.k*0.2).toFixed(2)+'px';t.style.strokeLinejoin='round';t.parentNode.appendChild(t)};

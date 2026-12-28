@@ -327,7 +327,7 @@ addVariants('t2_linf','area',
 addVariants('t2_linf','area',
  d=>{if(d!==2)return null;
   for(let t=0;t<500;t++){const m=pick([-2,-1,1,2]),q=pick([-4,-3,-2,2,3,4]),p=R(-4,-1),r=R(1,4);const yA=m*p+q,yB=m*r+q;if(Math.abs(yA)>8||Math.abs(yB)>8||!yA||!yB)continue;const S=Math.abs(q)*(r-p)/2;
-   const f=plane([-5,5],[-9,9],2.8,{nums:false});plot(f,x=>m*x+q,-5,5,{w:0.45});const T=f.T;f.dot(T(V(p,yA))).dot(T(V(r,yB)));f.text(vadd(T(V(p,yA)),V(-2.6,-2)),'A',{size:3.2});f.text(vadd(T(V(r,yB)),V(2.6,-2)),'B',{size:3.2});
+   const f=plane([-5,5],[-9,9],2.8,{nums:false});plot(f,x=>m*x+q,-5,5,{w:0.45});const T=f.T;f.dot(T(V(p,yA))).dot(T(V(r,yB)));/* 点の名前は直線に垂直な向きに、点から十分はなして置く */const nL=Math.hypot(m,1),nU=V(-m/nL*3.2,-1/nL*3.2);f.text(vadd(T(V(p,yA)),nU),'A',{size:3.2});f.text(vadd(T(V(r,yB)),nU),'B',{size:3.2});
    return P(`右の図のように、直線ℓ上に2点A${pt(p,yA)}、B${pt(r,yB)} があります。原点をOとし、座標の1目もりを1cmとします。<br>(1) 直線ℓの式を求めなさい。<br>(2) △AOBの面積を求めなさい。<br>(3) ${Y} 軸上に、点Oと異なる点Pをとり、△ABPの面積が△AOBの面積と等しくなるようにします。点Pの座標を求めなさい。`,
     `(1) ${LQ(m,q)}　(2) ${nice(S)}cm²　(3) P(0, ${mn(2*q)})`,
     eqLines(`(1) 傾きは　${FR(`${mn(yB)} − ${pn(yA)}`,`${mn(r)} − ${pn(p)}`)} = ${mn(m)}、切片を求めて　${LQ(m,q)}`,`(2) ℓと ${Y} 軸の交点をQ(0, ${mn(q)}) とすると、△AOB ＝ △AOQ ＋ △BOQ`,`${fr(1,2)} × ${Math.abs(q)} × ${-p} + ${fr(1,2)} × ${Math.abs(q)} × ${r} = ${nice(S)}（cm²）`,`(3) △ABPも、${Y} 軸上の辺PQで2つに分けると　${fr(1,2)} × PQ × (${-p} + ${r}) となる`,`△ABP = △AOB となるのは PQ = OQ = ${Math.abs(q)} のとき。点Oと異なる点なので、PはQから見てOと反対側にある`,`P(0, ${mn(2*q)})`),
