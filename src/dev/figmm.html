@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>都立の図の実寸</title>
+<style>body{font:13px sans-serif;margin:12px}pre{white-space:pre-wrap;font-size:12px}</style>
+<h1>都立の図の実寸（開発用）</h1><p id="status">準備中…</p><pre id="out"></pre>
+<iframe id="app" src="../../index.html" style="position:absolute;left:-20000px;width:1200px;height:900px"></iframe>
+<script>
+/* ?n=型ごとの回数 &q1=大問1の回数 */
+const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(10,+Q.get('n')||1)),Q1=Math.max(0,Math.min(200,+(Q.get('q1')??20))),status=document.getElementById('status');
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
+const R={};
+function scan(b,host,mm){const byId={};b.groups.forEach((g,gi)=>g.problems.forEach(p=>byId[p.id]={t:p.sourceType?.id||p.typeId||p.family,g:gi+1}));
+ const gOf=new Map(),cnt={};for(const sh of host.querySelectorAll('[data-tokyo-kind]')){const k=sh.dataset.tokyoKind;cnt[k]=cnt[k]||0;if(sh.querySelector('.tokyo-major'))cnt[k]++;gOf.set(sh,cnt[k])}
+ for(const svg of host.querySelectorAll('svg')){const it=svg.closest('[data-problem-id]'),sh=svg.closest('[data-tokyo-kind]'),kind=sh?.dataset.tokyoKind||'?';let info=it&&byId[it.dataset.problemId];
+  if(!info&&sh){const g=gOf.get(sh)||0,gr=b.groups[g-1];if(gr)info={g,t:(gr.problems[0]?.sourceType?.id||gr.problems[0]?.family||'?')}}
+  const key=(info?'大問'+info.g+' '+info.t:'不明')+' '+({question:'問',explanation:'解',answer:'答',response:'答欄'}[kind]||kind);
+  const r=svg.getBoundingClientRect();if(!r.width)continue;const vb=svg.viewBox.baseVal,k=vb&&vb.width?r.width/vb.width:1;let fs=99;
+  for(const t of svg.querySelectorAll('text')){if(!t.textContent.trim())continue;const f=parseFloat(getComputedStyle(t).fontSize)*k/mm;if(f>0&&f<fs)fs=f}
+  (R[key]=R[key]||[]).push([r.width/mm,r.height/mm,fs])}}
+async function run(){const W=document.getElementById('app').contentWindow,T=W.TokyoExam,P=W.TokyoExamPaper,D=W.document;if(!T||!P){status.textContent='読み込めませんでした';return}
+ const probe=D.createElement('div');probe.style.cssText='position:absolute;width:100mm;height:1px';D.body.append(probe);const mm=probe.getBoundingClientRect().width/100;probe.remove();
+ const host=D.createElement('div');host.style.cssText='position:absolute;left:0;top:0';D.body.append(host);let made=0;
+ const slots={activity:1,function:2,plane:3,space:4};const jobs=T.listTypes().filter(t=>slots[t.slot]);
+ for(const t of jobs){for(let i=0;i<N;i++){try{const b=T.generate({mode:'mock',scope:'broad',seed:'mm'+i+t.id,typeSelection:{[t.slot]:t.id}});P.render(b,host);made++;scan(b,host,mm)}catch(e){}}status.textContent='確認中 '+t.id;await new Promise(r=>setTimeout(r,0))}
+ for(let i=0;i<Q1;i++){try{const b=T.generate({mode:'mock',scope:['forecast','broad','focused'][i%3],seed:'mmq'+i});P.render(b,host);made++;scan(b,host,mm)}catch(e){}}
+ host.remove();const f=x=>Math.round(x*10)/10;const lines=Object.entries(R).map(([k,a])=>{const w=a.map(x=>x[0]).sort((p,q)=>p-q),h=a.map(x=>x[1]).sort((p,q)=>p-q),fs=Math.min(...a.map(x=>x[2]));return [k,f(w[w.length>>1]),f(h[h.length>>1]),f(fs)]}).sort((a,b)=>a[1]*a[2]-b[1]*b[2]);
+ const all=lines.map(l=>l[1]);all.sort((a,b)=>a-b);
+ document.getElementById('out').textContent='FIGMM 種類 '+lines.length+' 幅の中央 '+all[all.length>>1]+'mm\n'+lines.map(l=>l[0]+'\t'+l[1]+'×'+l[2]+'mm\t文字'+l[3]+'mm').join('\n');status.textContent='完了 作成 '+made}
+</script>
