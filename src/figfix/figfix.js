@@ -5,7 +5,8 @@
 const SKIP='defs,marker,clipPath,mask,pattern,symbol,[data-nolabelfix]';
 function rgb(v){const m=String(v).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);return m?{l:(+m[1]+ +m[2]+ +m[3])/3,a:m[4]==null?1:+m[4]}:null}
 const on=v=>{if(!v||v==='none'||v==='transparent')return false;const c=rgb(v);return !c||c.a>0};
-function shown(el,W){for(let e=el;e&&e.nodeType===1&&e.tagName.toLowerCase()!=='svg';e=e.parentNode){const c=W.getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return false}return true}
+/* 見えない要素は数えない。ただし、印刷用の紙面は見えない所（visibility:hidden）で組み立てるので、図の外から受けついだ visibility は見ない */
+function shown(el,W){const sv=el.ownerSVGElement||el.closest('svg');const outer=sv?W.getComputedStyle(sv).visibility:'visible';for(let e=el;e&&e.nodeType===1&&e.tagName.toLowerCase()!=='svg';e=e.parentNode){const c=W.getComputedStyle(e);if(c.display==='none'||+c.opacity===0)return false;if(c.visibility==='hidden'&&outer!=='hidden')return false;if(outer==='hidden'&&(e.getAttribute('visibility')==='hidden'||(e.style&&e.style.visibility==='hidden')))return false}return true}
 function fixOne(svg){
  const W=svg.ownerDocument.defaultView;if(!W||svg.closest('[data-nolabelfix]'))return;const r0=svg.getBoundingClientRect();if(r0.width<3||r0.height<3)return;
  const scr=svg.getScreenCTM();if(!scr)return;const inv=scr.inverse();const toSvg=el=>{const m=el.getScreenCTM();return m?inv.multiply(m):null};
