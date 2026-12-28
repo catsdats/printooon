@@ -31,8 +31,12 @@ function ktRegister(){
 
 /* ---------- 用紙をつくる ---------- */
 const KT_PAGE_BODY=226;   /* 見出しを除いた本文の高さ（mm）。実際の画面では測って決める */
-const KT_FIG=1.12;        /* 図の拡大率（B5に縮めても文字が読める大きさ） */
-function ktFigHtml(svg,scale){if(!svg)return '';if(!/^<svg/.test(svg))return svg;return svg.replace(/width="([\d.]+)mm" height="([\d.]+)mm" style="width:[\d.]+mm;height:[\d.]+mm"/,(m,w,h)=>{let k=scale;const W=+w*k;if(W>82)k=82/+w;const H=+h*k;const maxH=scale>1.2?96:54;if(H>maxH)k=Math.min(k,maxH/+h);return 'width="'+r1(+w*k)+'mm" height="'+r1(+h*k)+'mm" style="width:'+r1(+w*k)+'mm;height:'+r1(+h*k)+'mm"'})}
+const KT_FIG=1.3;        /* 図の拡大率（B5に縮めても文字が読める大きさ） */
+function ktFigHtml(svg,scale,draw){if(!svg)return '';if(!/^<svg/.test(svg))return svg;let mmU=0;
+ let out=svg.replace(/width="([\d.]+)mm" height="([\d.]+)mm" style="width:[\d.]+mm;height:[\d.]+mm"/,(m,w,h)=>{let k=scale;const maxW=draw?136:82,W=+w*k;if(W>maxW)k=maxW/+w;const H=+h*k;const maxH=draw?124:66;if(H>maxH)k=Math.min(k,maxH/+h);const vb=/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/.exec(svg);if(vb)mmU=+w*k/+vb[1];return 'width="'+r1(+w*k)+'mm" height="'+r1(+h*k)+'mm" style="width:'+r1(+w*k)+'mm;height:'+r1(+h*k)+'mm"'});
+ /* 図を大きくしても、図の中の文字は本文と同じくらいまでにとどめる */
+ if(mmU>0){const cap=draw?4.3:4.6;out=out.replace(/font-size="([\d.]+)"/g,(m,f)=>+f*mmU>cap?'font-size="'+(Math.round(cap/mmU*100)/100)+'"':m)}
+ return out}
 function ktFigSize(html){const m=/width="([\d.]+)mm" height="([\d.]+)mm"/.exec(html||'');if(m)return [+m[1],+m[2]];if(/kt-table/.test(html||'')){const rows=(html.match(/<tr>/g)||[]).length;return [90,rows*8+2]}return [0,0]}
 function ktWork(p){if(p.space==='proof')return 0;if(p.draw)return 6;const base=KT_WORD.has(p.unit)?30:22;return base+p.d*(KT_WORD.has(p.unit)?5:7)}
 function ktSlots(p){
@@ -47,7 +51,8 @@ function ktSup(h){return String(h==null?'':h).replace(/(cm|mm|km|m)<sup>2<\/sup>
 function ktTight(h){return String(h).split(/(<[^>]+>)/g).map((t,i)=>i%2?t:t.replace(/([ぁ-んァ-ヶ一-龥々、。]) ([0-9][0-9,.]*%?) ?(?=[ぁ-んァ-ヶ一-龥々、。%°]|g\b|kg|mL|L\b|cm|mm|km|m\b|m[²³]|ha\b)/g,'$1$2').replace(/([0-9]) (?=[円人点個本枚冊倍])/g,'$1').replace(/([0-9](?:%|°|cm[²³]?|mm|km|kg|mL|m[²³]?|g|L|点|円|人|個|本|枚|冊|分|秒|時間|日|回|倍|番目|通り)) (?=[ぁ-んァ-ヶ一-龥々、。])/g,'$1')).join('')}
 function ktQItem(p,n){
  let fig=p.fig||'',wide=!!p.wide;
- const scale=p.draw?1.35:KT_FIG;fig=ktFigHtml(fig,scale);const [fw]=ktFigSize(fig);
+ /* かき込む図（作図・グラフをかく・箱ひげ図をかく）は大きく、問題文の下に広くとる */
+ const scale=p.draw?1.8:KT_FIG;fig=ktFigHtml(fig,scale,!!p.draw);const [fw]=ktFigSize(fig);
  if(fw>78||/kt-table/.test(fig)&&fw>70)wide=true;
  let q=ktTight(ktSup(p.q)).replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
  const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
@@ -55,7 +60,7 @@ function ktQItem(p,n){
  return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'" data-skill="'+p.skill+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';
 }
 function ktAItem(p,n){
- const afig=p.afig?ktFigHtml(p.afig,1):'';
+ const afig=p.afig?ktFigHtml(p.afig,1.15):'';
  return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+ktSup(p.a)+'</div><div class="kt-row"><div class="kt-left kt-ex">'+ktSup(p.ex)+'</div>'+(afig?'<div class="kt-fig">'+afig+'</div>':'')+'</div></div></div>';
 }
 /* 測れない環境（テストなど）での高さの見積もり（mm） */
