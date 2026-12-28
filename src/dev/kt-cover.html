@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>単元全体で全部の型が出るか</title>
+<style>body{font:13px sans-serif;margin:12px}pre{white-space:pre-wrap;font-size:12px}</style>
+<h1>単元全体で全部の小単元が出るか（実際の配置で・開発用）</h1><p id="status">準備中…</p><pre id="out"></pre>
+<iframe id="app" src="../../index.html" style="position:absolute;left:-20000px;width:1400px;height:1000px"></iframe>
+<script>
+/* ?n=各単元・難易度で作る回数 &mode=review */
+const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(10,+Q.get('n')||3)),MODE=Q.get('mode')||'',status=document.getElementById('status');
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
+async function run(){const W=document.getElementById('app').contentWindow,d=W.document,K=W.KaiTopics;if(!K){status.textContent='読み込めませんでした';return}
+ const ev=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('change',{bubbles:true}))};const lines=[];let bad=0,runs=0;
+ if(MODE==='review')ev(d.getElementById('practice-mode'),'review');
+ for(const t of K.TOPICS){for(const lv of ['easy','medium','hard']){ev(d.getElementById('diff_level'),lv);ev(d.getElementById('unit'),t.id);const s=d.getElementById('skill');if(s&&MODE!=='review')ev(s,'all');
+  let miss=new Set(),maxp=0,err='';for(let k=0;k<N;k++){try{W.createPrint()}catch(x){err=x.message;continue}runs++;const qs=[...d.querySelectorAll('#print-container .question-sheet')];maxp=Math.max(maxp,qs.length);
+   const sk=new Set([...d.querySelectorAll('#print-container .question-sheet .kt-item')].map(x=>x.dataset.skill));for(const x of t.skills)if(!sk.has(x.id))miss.add(x.id)}
+  if(miss.size||err){bad++;lines.push(t.id+' '+lv+' 用紙'+maxp+' 出ない:'+[...miss].join(',')+(err?' エラー:'+err.slice(0,40):''))}
+  status.textContent='確認中 '+t.id+' '+lv;await new Promise(r=>setTimeout(r,0))}}
+ document.getElementById('out').textContent='KTCOVER 作成 '+runs+' 出ない単元×難易度 '+bad+'\n'+lines.join('\n');status.textContent='完了'}
+</script>
