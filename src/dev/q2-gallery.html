@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>都立 大問2の紙面（開発用）</title>
+<style>body{font:13px sans-serif;margin:8px}#app{width:1900px;height:1400px;border:0}</style>
+<p id="status">準備中…</p><pre id="out" style="white-space:pre-wrap;font-size:12px"></pre>
+<iframe id="app" src="../../index.html"></iframe>
+<script>
+/* 大問2の型ごとに予想セットを作り、大問2の問題ページだけを縮小して並べる。?from=何番目の型から &count=何型 &seed= */
+const Q=new URLSearchParams(location.search),FROM=+Q.get('from')||0,COUNT=+Q.get('count')||4,SEED=Q.get('seed')||'g',st=document.getElementById('status'),out=document.getElementById('out');
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
+function run(){const W=document.getElementById('app').contentWindow,T=W.TokyoExam,P=W.TokyoExamPaper,D=W.document;if(!T||!P){st.textContent='読み込めませんでした';return}
+ const all=T.listTypes().filter(t=>t.slot==='activity');const jobs=all.slice(FROM,FROM+COUNT);
+ const gal=D.createElement('div');gal.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;overflow:auto;background:#ddd;z-index:99999;padding:6px;box-sizing:border-box';D.body.append(gal);
+ const host=D.createElement('div');host.style.cssText='position:absolute;left:-30000px;top:0';D.body.append(host);
+ const lines=['大問2の型 全'+all.length+'（ここでは '+FROM+'〜'+(FROM+jobs.length-1)+'）'];
+ for(const t of jobs){let b;try{b=T.generate({mode:'mock',scope:'broad',seed:SEED+t.id,typeSelection:{activity:t.id}});P.render(b,host)}catch(e){lines.push(t.id+' エラー '+e.message);continue}
+  const ids=new Set(b.groups[1].problems.map(p=>p.id));
+  const sheets=[...host.querySelectorAll('[data-tokyo-kind="question"]')].filter(sh=>sh.querySelector('.tokyo-activity-frame')||[...sh.querySelectorAll('[data-problem-id]')].some(e=>ids.has(e.dataset.problemId)));
+  let over=0,minCol=999;for(const sh of sheets){const body=sh.querySelector('.tokyo-sheet-body')||sh;if(body.scrollHeight>body.clientHeight+2)over++;
+   for(const pr of sh.querySelectorAll('.tokyo-activity-prose')){const w=pr.getBoundingClientRect().width/(96/25.4)*0.87;if(w>0)minCol=Math.min(minCol,w)}}
+  lines.push((all.indexOf(t))+' '+t.label+' ｜ '+sheets.length+'ページ ｜ はみ出し '+over+' ｜ 文章の幅(B5) '+(minCol<999?minCol.toFixed(0)+'mm':'-'));
+  const row=D.createElement('div');row.style.cssText='display:flex;gap:6px;margin-bottom:8px;align-items:flex-start';const cap=D.createElement('div');cap.textContent=all.indexOf(t)+' '+t.label;cap.style.cssText='width:90px;font:12px sans-serif';row.append(cap);
+  for(const sh of sheets){const box=D.createElement('div');box.style.cssText='width:420px;height:594px;overflow:hidden;background:#fff;flex:none';const c=sh.cloneNode(true);c.style.transform='scale(0.5292)';c.style.transformOrigin='0 0';box.append(c);row.append(box)}
+  gal.append(row)}
+ host.remove();out.textContent=lines.join('\n');st.textContent='完了'}
+</script>
