@@ -3,6 +3,7 @@
 <h1>都立の図：文字と線・点・文字の重なり（開発用）</h1><p id="status">準備中…</p><pre id="out"></pre><div id="gal"></div>
 <iframe id="app" src="../../index.html" style="position:absolute;left:-20000px;width:1200px;height:900px"></iframe>
 <script src="ovline.js"></script><script src="ovl-common.js"></script>
+<script>/*APPSRC*/{const a=new URLSearchParams(location.search).get('app');if(a&&/^[a-z0-9-]+\.html$/.test(a))document.getElementById('app').src='../../'+a}</script>
 <script>
 /* ?n=型ごとの回数（大問2〜5） &q1=型を指定しない作成の回数（大問1） &only=型IDの一部 */
 const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(30,+Q.get('n')||4)),Q1=Math.max(0,Math.min(400,+(Q.get('q1')??60))),ONLY=Q.get('only')||'',FIX=Q.get('fix')==='1',status=document.getElementById('status');

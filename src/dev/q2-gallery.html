@@ -2,6 +2,7 @@
 <style>body{font:13px sans-serif;margin:8px}#app{width:1900px;height:1400px;border:0}</style>
 <p id="status">準備中…</p><pre id="out" style="white-space:pre-wrap;font-size:12px"></pre>
 <iframe id="app" src="../../index.html"></iframe>
+<script>/*APPSRC*/{const a=new URLSearchParams(location.search).get('app');if(a&&/^[a-z0-9-]+\.html$/.test(a))document.getElementById('app').src='../../'+a}</script>
 <script>
 /* 大問2の型ごとに予想セットを作り、大問2の問題ページだけを縮小して並べる。?from=何番目の型から &count=何型 &seed= */
 const Q=new URLSearchParams(location.search),FROM=+Q.get('from')||0,COUNT=+Q.get('count')||4,SEED=Q.get('seed')||'g',st=document.getElementById('status'),out=document.getElementById('out');
