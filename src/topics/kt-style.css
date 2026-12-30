@@ -35,3 +35,4 @@
 /* 単元を選ぶ画面：計算とそれ以外を分けて見せる */
 .kai-unit-btns .kai-sub{flex-basis:100%;font-size:11px;color:#8d879b;margin:4px 0 -2px}
 .kai-unit-btns .kai-sub:first-child{margin-top:9px}
+.kt-ans-l{display:block;margin-top:2mm}.kt-slot-l{display:flex;align-items:flex-start;gap:1.5mm;margin-top:1mm}.kt-slot-l .kt-lab{padding-top:3.2mm;white-space:nowrap}.kt-lines{flex:1;display:flex;flex-direction:column}.kt-box-l{display:block;width:auto;height:9mm}

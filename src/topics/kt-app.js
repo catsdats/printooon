@@ -45,10 +45,13 @@ function ktSlots(p){
  if(labs&&labs.length===1&&/^答え?$/.test(labs[0]))labs=null;
  if(!labs){const m=strip(p.q).match(/\((\d)\)/g);if(m&&m.length>1){const n=Math.max(...m.map(x=>+x[1]));labs=range(1,n).map(i=>'('+i+')')}}
  if(!labs)return '<div class="kt-ans"><span class="kt-slot"><span class="kt-lab">答</span><span class="kt-box kt-box-w"></span></span></div>';
+ /* 文で答える問題（逆・反例など）は、答えごとに横いっぱいの線を引く */
+ let LN=p.lines;if(!LN){/* 答えが長い文や式になる問題も、横いっぱいの線にする */const a=strip(p.a||'').replace(/\((\d)\)|[ア-ン]：|逆：/g,'').replace(/\s+/g,'');if(a.length/labs.length>16||labs.some(l=>/条件|理由|説明|逆/.test(l)))LN=1}
+ if(LN){const n=Math.max(1,+LN||1);return '<div class="kt-ans kt-ans-l">'+labs.map(l=>'<div class="kt-slot-l"><span class="kt-lab">'+l+'</span><span class="kt-lines">'+'<span class="kt-box kt-box-l"></span>'.repeat(n)+'</span></div>').join('')+'</div>'}
  return '<div class="kt-ans">'+labs.map(l=>'<span class="kt-slot"><span class="kt-lab">'+l+'</span><span class="kt-box"></span></span>').join('')+'</div>';
 }
 function ktSup(h){return String(h==null?'':h).replace(/(cm|mm|km|m)<sup>2<\/sup>/g,'$1²').replace(/(cm|mm|km|m)<sup>3<\/sup>/g,'$1³')}
-function ktTight(h){return String(h).split(/(<[^>]+>)/g).map((t,i)=>i%2?t:t.replace(/([ぁ-んァ-ヶ一-龥々、。]) ([0-9][0-9,.]*%?) ?(?=[ぁ-んァ-ヶ一-龥々、。%°]|g\b|kg|mL|L\b|cm|mm|km|m\b|m[²³]|ha\b)/g,'$1$2').replace(/([0-9]) (?=[円人点個本枚冊倍])/g,'$1').replace(/([0-9](?:%|°|cm[²³]?|mm|km|kg|mL|m[²³]?|g|L|点|円|人|個|本|枚|冊|分|秒|時間|日|回|倍|番目|通り)) (?=[ぁ-んァ-ヶ一-龥々、。])/g,'$1')).join('')}
+function ktTight(h){return String(h).split(/(<[^>]+>)/g).map((t,i)=>i%2?t:t.replace(/([ぁ-んァ-ヶ一-龥々]) (?=[ぁ-んァ-ヶ一-龥々])/g,'$1').replace(/([ぁ-んァ-ヶ一-龥々、。]) ([0-9][0-9,.]*%?) ?(?=[ぁ-んァ-ヶ一-龥々、。%°]|g\b|kg|mL|L\b|cm|mm|km|m\b|m[²³]|ha\b)/g,'$1$2').replace(/([0-9]) (?=[円人点個本枚冊倍])/g,'$1').replace(/([0-9](?:%|°|cm[²³]?|mm|km|kg|mL|m[²³]?|g|L|点|円|人|個|本|枚|冊|分|秒|時間|日|回|倍|番目|通り)) (?=[ぁ-んァ-ヶ一-龥々、。])/g,'$1')).join('')}
 function ktQItem(p,n){
  let fig=p.fig||'',wide=!!p.wide;
  /* かき込む図（作図・グラフをかく・箱ひげ図をかく）は大きく、問題文の下に広くとる */
@@ -99,7 +102,10 @@ function ktPacker(make,fill){
    if(!allowNew(pages.length))return false;
    open();return this.add(html,answer,()=>false);
   },
-  done(){/* 描いた図の文字が線や点に重なっていたら直す（実際の配置が測れるときだけ） */if(measure&&window.figLabelFix)pages.forEach(p=>window.figLabelFix(p));pages.forEach(p=>p.remove());return pages}};
+  done(){/* 描いた図の文字が線や点に重なっていたら直す（実際の配置が測れるときだけ） */if(measure&&window.figLabelFix)pages.forEach(p=>window.figLabelFix(p));
+   /* 用紙の下が大きく空いたときは、その用紙の最後の証明の枠をのばして、書く場所にする */
+   if(measure)pages.forEach(pg=>{const bd=pg.querySelector('.kt-body');if(!bd)return;const boxes=bd.querySelectorAll('.kt-proofbox');if(!boxes.length)return;const box=boxes[boxes.length-1];const its=[...bd.querySelectorAll('.kt-item')];if(!its.length||!its[its.length-1].contains(box))return;
+    const mm=bd.clientHeight/(parseFloat(getComputedStyle(bd).height)||bd.clientHeight)||1;const free=bd.getBoundingClientRect().bottom-its[its.length-1].getBoundingClientRect().bottom;const px1mm=box.getBoundingClientRect().height/84||3.78;const add=free-6*px1mm;if(add>12*px1mm){const h0=box.getBoundingClientRect().height;box.style.height=((h0+add)/px1mm).toFixed(1)+'mm';if(bd.scrollHeight>bd.clientHeight+1)box.style.height=(h0/px1mm).toFixed(1)+'mm'}});pages.forEach(p=>p.remove());return pages}};
 }
 
 /* 出す問題の順番（候補を作る関数を返す） */
