@@ -707,7 +707,7 @@ G['positive_negative/absolute']=p=>{const ins=p.ins||'',h=p.q;
  if(/整数を/.test(ins)){const m=/絶対値が\s*([\d.]+)\s*(より小さい|以下)/.exec(plainT(h));const k=Number(m[1]),out=[];for(let n=-Math.ceil(k);n<=Math.ceil(k);n++){const a=Math.abs(n);if(m[2]==='以下'?a<=k:a<k)out.push(P.c(q(n)))}return {lines:[],vals:out}}
  const items=split(toksOf(h),[',']).map(t=>val(parse(t)));return {lines:[],vals:[],check:{kind:'order',items}};};
 /* 文字式で表す（文章から式をつくる） */
-G['algebra/express']=p=>({lines:[],check:{kind:'none'}});
+G['algebra/express']=p=>({lines:Array.isArray(p.hint)?p.hint.map(h=>N(h)):[],check:{kind:'none'}});
 /* 解から a を求める */
 G['equation/solution']=p=>{const env=envOf(cond(p.q));const h=stripCond(p.q).replace(/[，,]\s*$/,'');const [Ln,Rn]=sides(h);const lines=[N('x = '+qHtml(env.x)+' を代入して')];
  const sL=subNode(Ln,env),sR=subNode(Rn,env);lines.push(EQ(ahs(sL,false)+' = '+ahs(sR,false)));

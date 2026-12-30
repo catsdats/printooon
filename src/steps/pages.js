@@ -6,7 +6,7 @@ const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/[\s=]/g,'').replace(/-/
 /* 1問ぶんの途中式（HTML） */
 function stepsFor(it){
  let r={ok:false};
- try{r=KSteps.solve({u:it.u,s:it.s,ins:it.ins||'',q:it.q,a:it.a})}catch(e){r={ok:false}}
+ try{r=KSteps.solve({u:it.u,s:it.s,ins:it.ins||'',q:it.q,a:it.a,hint:it.hint})}catch(e){r={ok:false}}
  if(!r.ok)return {ok:false,html:''};
  let lines=r.lines.slice();
  const ansP=plain(it.a);
