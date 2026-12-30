@@ -756,7 +756,7 @@ G['expansion/numeric']=p=>{const x=parseHtml(eqOf(p.q));const lines=[];const res
   lines.push(E('('+B+pm(d)+')'+SUP(2)));lines.push(E(B+SUP(2)+(d<0?' '+MINUS+' ':' + ')+'2 × '+B+' × '+Math.abs(d)+' + '+Math.abs(d)+SUP(2)));lines.push(E((B*B)+pm(2*B*d)+' + '+d*d))}
  else if(x.t==='mul'&&x.fs.length===2){const a=val(x.fs[0].x).cv().n,b=val(x.fs[1].x).cv().n;
   if((a+b)%2===0&&nearRound((a+b)/2)===(a+b)/2){const B=(a+b)/2,d=Math.abs(a-B);lines.push(E('('+B+' + '+d+')('+B+' '+MINUS+' '+d+')'));lines.push(E(B+SUP(2)+' '+MINUS+' '+d+SUP(2)));lines.push(E((B*B)+' '+MINUS+' '+d*d))}
-  else{const B=nearRound(a),u=a-B,v=b-B;lines.push(E('('+B+pm(u)+')('+B+pm(v)+')'));lines.push(E(B+SUP(2)+' + ('+u+pm(v)+') × '+B+' + '+(u<0?'('+MINUS+(-u)+')':u)+' × '+(v<0?'('+MINUS+(-v)+')':v)));lines.push(E((B*B)+pm((u+v)*B)+pm(u*v)))}}
+  else{const B=nearRound(a),u=a-B,v=b-B;lines.push(E('('+B+pm(u)+')('+B+pm(v)+')'));lines.push(E(B+SUP(2)+' + ('+(u<0?MINUS+(-u):u)+pm(v)+') × '+B+' + '+(u<0?'('+MINUS+(-u)+')':u)+' × '+(v<0?'('+MINUS+(-v)+')':v)));lines.push(E((B*B)+pm((u+v)*B)+pm(u*v)))}}
  else throw new Error('形');
  lines.push(E(qHtml(res.cv())));return {lines,vals:[res]};};
 /* 因数分解（共通因数・公式・二文字） */
