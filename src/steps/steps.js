@@ -636,7 +636,7 @@ function quadSolveFrom(lp,rp,lines,how){
  // 整数に
  const L=d.denLcm();let D=d;if(L>1||!a.isInt()){D=d.scale(q(L));lines.push(N('両辺に '+L+' をかけて'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
  const g=gcd(gcd(a.n,b.n),c.n)*(a.sgn()<0?-1:1);if(g!==1){D=D.scale(q(1,g));lines.push(N('両辺を '+g+' でわって'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
- if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'));lines.push(N('x = '+(pr[0]===pr[1]?qHtml(q(-pr[0])):qHtml(q(-pr[0]))+'、'+qHtml(q(-pr[1])))));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
+ if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){if(pr[0]===pr[1]){lines.push(EQ('('+lin(q(pr[0]))+')'+SUP(2)+' = 0'));lines.push(N(lin(q(pr[0]))+' = 0'))}else{lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'))}lines.push(N('x = '+(pr[0]===pr[1]?qHtml(q(-pr[0])):qHtml(q(-pr[0]))+'、'+qHtml(q(-pr[1])))));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
  if(how==='complete'&&a.eq(ONE)){
   lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' = '+qHtml(c.neg())));
   const h=b.div(q(2));const hh=h.mul(h);
@@ -733,10 +733,21 @@ G['simultaneous/coefficient']=p=>{const env=envOf(cond(p.q));const eqs=sysParts(
  const rows=eqs.map(([L,R])=>{const d=val(L).sub(val(R)).subst('x',P.c(env.x)).subst('y',P.c(env.y));
   return {a:d.coef('a',1).coef('b',0).isZero()?ZERO:d.coef('a',1).coef('b',0).cv(),b:d.coef('b',1).coef('a',0).isZero()?ZERO:d.coef('b',1).coef('a',0).cv(),c:d.coef('a',0).coef('b',0).isZero()?ZERO:d.coef('a',0).coef('b',0).cv().neg()}});
  const show=r=>ph(P.x('a').scale(r.a).add(P.x('b').scale(r.b)))+' = '+qHtml(r.c);
- rows.forEach((r,i)=>{lines.push(EQ(show(r)))});
+ rows.forEach((r,i)=>{lines.push({...EQ(show(r)),tag:'①②'[i]})});
  const det=rows[0].a.mul(rows[1].b).sub(rows[0].b.mul(rows[1].a));if(det.isZero())throw new Error('解けない');
  const a=rows[0].c.mul(rows[1].b).sub(rows[0].b.mul(rows[1].c)).div(det),b=rows[0].a.mul(rows[1].c).sub(rows[0].c.mul(rows[1].a)).div(det);
- if(rows.every(r=>!r.a.isZero()&&!r.b.isZero()))lines.push(N('これを a、b の連立方程式として解いて'));
+ if(rows.every(r=>!r.a.isZero()&&!r.b.isZero())){const r0=rows[0],r1=rows[1];
+  if([r0.a,r0.b,r1.a,r1.b].every(v=>v.isInt())){const g=(x,y)=>y?g(y,x%y):x,b0=Math.abs(r0.b.n),b1=Math.abs(r1.b.n),L=b0*b1/g(b0,b1),m0=q(L/b0),m1=q(L/b1);
+   const mul=(r,m)=>({a:r.a.mul(m),b:r.b.mul(m),c:r.c.mul(m)});const e0=mul(r0,m0),e1=mul(r1,m1);
+   if(!m0.eq(ONE)){lines.push(N('① × '+qHtml(m0)));lines.push({...EQ(show(e0)),tag:'①′'})}
+   if(!m1.eq(ONE)){lines.push(N('② × '+qHtml(m1)));lines.push({...EQ(show(e1)),tag:'②′'})}
+   const same=e0.b.sgn()===e1.b.sgn(),ka=same?e0.a.sub(e1.a):e0.a.add(e1.a),kc=same?e0.c.sub(e1.c):e0.c.add(e1.c);
+   lines.push(N((m0.eq(ONE)?'①':'①′')+(same?' − ':' + ')+(m1.eq(ONE)?'②':'②′')+' より'));lines.push(EQ(ph(P.x('a').scale(ka))+' = '+qHtml(kc)));
+   if(!ka.eq(ONE))lines.push(EQ('a = '+qHtml(a)));
+   lines.push(N('a = '+qHtml(a)+' を ① に代入して'));const ra=r0.a.mul(a);
+   lines.push(EQ(qHtml(ra)+(r0.b.sgn()<0?' '+MINUS+' ':' + ')+ph(P.x('b').scale(r0.b.abs()))+' = '+qHtml(r0.c)));
+   lines.push(EQ(ph(P.x('b').scale(r0.b))+' = '+qHtml(r0.c.sub(ra))));if(!r0.b.eq(ONE))lines.push(EQ('b = '+qHtml(b)));}
+  else lines.push(N('これを a、b の連立方程式として解いて'));}
  return {lines,vals:[P.c(a),P.c(b)],sys:{eqs:[],sol:{a,b}}};};
 /* (x + a)(x + b) の公式 */
 G['expansion/product']=p=>{const x=parseHtml(p.q);if(x.t!=='mul'||x.fs.length!==2)throw new Error('形');const A=val(x.fs[0].x),B=val(x.fs[1].x);
