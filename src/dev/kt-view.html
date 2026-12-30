@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>単元プリントの紙面（開発用）</title>
+<style>body{font:13px sans-serif;margin:8px}iframe{width:1500px;height:3000px;border:0}</style>
+<p id="status">準備中…</p>
+<iframe id="app" src="../../index.html"></iframe>
+<script>
+/* ?unit=t2_proof&lv=hard&ans=1 実際のアプリで作った単元プリントの用紙だけを並べて見る */
+const Q=new URLSearchParams(location.search),U=Q.get('unit')||'t2_proof',LV=Q.get('lv')||'hard',ANS=Q.get('ans')==='1',status=document.getElementById('status');
+document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
+function run(){const f=document.getElementById('app'),W=f.contentWindow,d=W.document;const ev=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('change',{bubbles:true}))};
+ ev(d.getElementById('diff_level'),LV);ev(d.getElementById('unit'),U);const s=d.getElementById('skill');if(s)ev(s,'all');
+ try{W.createPrint()}catch(e){status.textContent='エラー '+e.message;return}
+ const pc=d.getElementById('print-container');const sheets=[...pc.querySelectorAll(ANS?'.answer-sheet,.question-sheet':'.question-sheet')];
+ const box=d.createElement('div');box.style.cssText='position:absolute;left:0;top:0;z-index:99999;background:#888;display:flex;flex-wrap:wrap;gap:12px;padding:12px;width:1480px';
+ for(const sh of sheets){const c=sh.cloneNode(true);c.style.background='#fff';box.append(c)}
+ d.body.append(box);W.scrollTo(0,0);status.textContent='完了 '+U+' '+LV+' 用紙'+sheets.length}
+</script>
