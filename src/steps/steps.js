@@ -640,6 +640,7 @@ function quadSolveFrom(lp,rp,lines,how){
  // 整数に
  const L=d.denLcm();let D=d;if(L>1||!a.isInt()){D=d.scale(q(L));lines.push(N('両辺に '+L+' をかけて'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
  const g=gcd(gcd(a.n,b.n),c.n)*(a.sgn()<0?-1:1);if(g!==1){D=D.scale(q(1,g));lines.push(N('両辺を '+g+' でわって'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
+ if(a.eq(ONE)&&c.isZero()&&!b.isZero()&&b.isInt()&&how!=='formula'&&how!=='complete'){lines.push(EQ('x('+lin(b)+') = 0'));lines.push(N('x = 0 または '+lin(b)+' = 0'));lines.push(N('x = 0、'+qHtml(b.neg())));return [P.c(ZERO),P.c(b.neg())]}
  if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){if(pr[0]===pr[1]){lines.push(EQ('('+lin(q(pr[0]))+')'+SUP(2)+' = 0'));lines.push(N(lin(q(pr[0]))+' = 0'))}else{lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'))}lines.push(N('x = '+(pr[0]===pr[1]?qHtml(q(-pr[0])):qHtml(q(-pr[0]))+'、'+qHtml(q(-pr[1])))));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
  if(how==='complete'&&a.eq(ONE)){
   lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' = '+qHtml(c.neg())));
@@ -686,6 +687,8 @@ G['quadratic/root']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
  const base=P.c(n.neg().div(m)),sp=s.scale(ONE.div(m));
  return {lines,vals:[base.add(sp),base.sub(sp)].filter((v,i,a)=>i===0||!v.eq(a[0]))};};
 G['quadratic/factor']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
+ if(Ln.t==='pow'&&Ln.b.t==='par'&&val(Rn).isZero()&&(()=>{try{return val(Ln.e).cv().eq(q(2))}catch(e){return false}})()){const v=val(Ln.b);lines.push(N(ah(Ln.b.x)+' = 0'));const r=P.c(v.coef('x',0).isZero()?ZERO:v.coef('x',0).cv().neg().div(v.coef('x',1).cv()));lines.push(N('x = '+ph(r)));return {lines,vals:[r]}}
+ if(Ln.t==='mul'&&val(Rn).isZero()&&Ln.fs.length===2&&Ln.fs.every(f=>f.x.t==='par'||f.x.t==='var')&&Ln.fs.some(f=>f.x.t==='par')){const inn=f=>f.x.t==='par'?f.x.x:f.x;lines.push(N(Ln.fs.map(f=>ah(inn(f))+' = 0').join(' または ')));const vals=Ln.fs.map(f=>{const v=val(inn(f));return P.c(v.coef('x',0).isZero()?ZERO:v.coef('x',0).cv().neg().div(v.coef('x',1).cv()))});lines.push(N('x = '+vals.map(v=>ph(v)).join('、')));return {lines,vals}}
  if(Ln.t==='mul'&&val(Rn).isZero()&&Ln.fs.every(f=>f.x.t==='par')){lines.push(N(Ln.fs.map(f=>ah(f.x.x)+' = 0').join(' または ')));const vals=Ln.fs.map(f=>{const v=val(f.x);return P.c(v.coef('x',0).isZero()?ZERO:v.coef('x',0).cv().neg().div(v.coef('x',1).cv()))});lines.push(N('x = '+vals.map(v=>ph(v)).join('、')));return {lines,vals}}
  /* 展開や移項が必要な式は、ax² + bx + c = 0 の形にするまでの行も書く */
  const lp=val(Ln),rp=val(Rn);
@@ -890,6 +893,7 @@ G['quadratic/coefficient']=p=>{const c=plainT(cond(p.q));const h=stripCond(p.q).
   lines.push(EQ('('+ph(f1)+')('+ph(f2)+') = 0'));const e=f1.mul(f2);lines.push(EQ(ph(e)+' = 0'));const a=e.coef('x',1).isZero()?ZERO:e.coef('x',1).cv(),b=e.coef('x',0).cv();
   lines.push(N('係数を比べて a = '+qHtml(a)+'、b = '+qHtml(b)));return {lines,vals:[P.c(a),P.c(b)],sys:{eqs:[],sol:{x:r1,a,b}}}}
  const r=roots[0];lines.push(N('x = '+qHtml(r)+' を代入して'));const sL=subNode(Ln,{x:r}),sR=subNode(Rn,{x:r});lines.push(EQ(ahs(sL,false)+' = '+ahs(sR,false)));
+ {const t=ph(val(sL))+' = '+ph(val(sR));if(t.replace(/<[^>]+>/g,'')!==(ahs(sL,false)+' = '+ahs(sR,false)).replace(/<[^>]+>/g,''))lines.push(EQ(t))}
  const a=solveLinear(val(sL),val(sR),'a',lines);const e=d.subst('a',P.c(a));lines.push(N('a = '+qHtml(a)+' をもとの式に代入して'));lines.push(EQ(ph(e)+' = 0'));
  const A=e.coef('x',2).cv(),B=e.coef('x',1).isZero()?ZERO:e.coef('x',1).cv();const other=B.neg().div(A).sub(r);
  const f1=P.x('x').sub(P.c(r)),f2=P.x('x').sub(P.c(other));if(A.eq(ONE))lines.push(EQ('('+ph(f1)+')('+ph(f2)+') = 0'));
