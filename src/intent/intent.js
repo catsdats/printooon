@@ -291,7 +291,7 @@ async function run(){
  try{
   await apply(r);await wait(60);
   const g=$('generate');if(g)g.click();
-  const extra=r.notes.join('')+(window.__kaiQtyNote||'');
+  const extra=r.notes.join('')+(window.__kaiQtyNote||'').replace(/\d+枚にしました/,()=>Math.ceil(document.querySelectorAll('#print-container .question-sheet').length/(Number(($('set_count')||{}).value)||1))+'枚にしました');
   const m=$('kai-intent-msg');if(m){m.textContent='「'+r.summary+'」で作りました。'+(left.length?'「'+left.join('」「')+'」は読めなかったので、Claudeに送りました。':'')+extra+'下の設定で直して作り直せます。';m.dataset.state='ok'}
  }catch(e){const m=$('kai-intent-msg');if(m){m.textContent='うまく設定できませんでした。下の設定から選んでください。';m.dataset.state='warn'}}
  finally{busy=false}
