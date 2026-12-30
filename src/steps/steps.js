@@ -379,7 +379,8 @@ G['transform/linear']=G['transform/formula']=p=>{
  const withV=L.ms().filter(m=>m.v[tv]),noV=L.ms().filter(m=>!m.v[tv]);
  if(noV.length){R=R.sub(new P(noV));L=new P(withV);lines.push(EQ(ph(L)+' = '+phPos(R)))}
  // 係数（多項式のこともある）
- const coef=L.coef(tv,1);if(L.deg(tv)!==1)throw new Error('次数');
+ let coef=L.coef(tv,1);if(L.deg(tv)!==1)throw new Error('次数');
+ if(coef.isConst()&&coef.cv().sgn()<0){L=L.scale(q(-1));R=R.scale(q(-1));lines.push(EQ(ph(L)+' = '+phPos(R)));coef=L.coef(tv,1)}
  const coefH=ph(coef);const multi=coef.ms().length>1;
  const rhs=FR(ph(R),multi?coefH:coefH);
  if(!(coef.isConst()&&coef.cv().eq(ONE)))lines.push(EQ(tv+' = '+(coef.isConst()?FR(phPos(R),coefH):FR(phPos(R),coefH))));
@@ -714,7 +715,10 @@ G['algebra/express']=p=>({lines:Array.isArray(p.hint)?p.hint.map(h=>N(h)):[],che
 /* 解から a を求める */
 G['equation/solution']=p=>{const env=envOf(cond(p.q));const h=stripCond(p.q).replace(/[，,]\s*$/,'');const [Ln,Rn]=sides(h);const lines=[N('x = '+qHtml(env.x)+' を代入して')];
  const sL=subNode(Ln,env),sR=subNode(Rn,env);lines.push(EQ(ahs(sL,false)+' = '+ahs(sR,false)));
- const sol=solveLinear(val(sL),val(sR),'a',lines);return {lines,vals:[P.c(sol)]};};
+ let vL=val(sL),vR=val(sR);const g2=(x,y)=>y?g2(y,x%y):x,d1=vL.denLcm(),d2=vR.denLcm(),dl=d1*d2/g2(d1,d2);
+ if(dl>1){vL=vL.scale(q(dl));vR=vR.scale(q(dl));lines.push(N('両辺に '+dl+' をかけて'));lines.push(EQ(ph(vL)+' = '+ph(vR)))}
+ else{const t=ph(vL)+' = '+ph(vR);if(t.replace(/<[^>]+>/g,'')!==(ahs(sL,false)+' = '+ahs(sR,false)).replace(/<[^>]+>/g,''))lines.push(EQ(t))}
+ const sol=solveLinear(vL,vR,'a',lines);return {lines,vals:[P.c(sol)]};};
 /* 分数をふくむ多項式 */
 G['polynomial/fraction']=G['algebra/fraction'];
 /* 一次式と数の乗除（÷分数は逆数のかけ算に） */
