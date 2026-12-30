@@ -607,6 +607,9 @@ G['root/multiply']=p=>{const x=parseHtml(p.q);const lines=[];
   const num=coef.filter((f,i)=>f.op!=='÷').map(f=>f.r).filter(r=>r>1),den=coef.filter(f=>f.op==='÷').map(f=>f.r).filter(r=>r>1);
   const cH=C.eq(ONE)?'':qHtml(C);
   const rad=den.length?'√'+FR(num.join(' × ')||'1',den.join(' × ')):'√('+num.join(' × ')+')';
+  {const dv=coef.filter(f=>f.op==='÷'),lf=coef.filter(f=>f.op!=='÷'),lr=lf.map(f=>f.r).filter(r=>r>1);
+   if(dv.length===1&&coef[coef.length-1].op==='÷'&&lr.length<=1){const c0=lf.reduce((a,f)=>a.mul(f.c),ONE),r0=lr[0]||1,d=dv[0];
+    const tH=(c,r)=>(r>1&&c.eq(ONE)?'':qHtml(c))+(r>1?'√'+r:'');lines.push(E(tH(c0,r0)+' × '+FR('1',tH(d.c,d.r))))}}
   if(num.length+den.length>=2)lines.push(E(cH+(C.eq(ONE)||!cH?'':' × ')+rad));
   const R=num.reduce((a,b)=>a*b,1),D=den.reduce((a,b)=>a*b,1);
   if(D===1&&num.length>=2){const sl=sqrtLine(R);lines.push(E(cH+(cH?' × ':'')+'√'+R));if(sl)lines.push(E(cH+(cH?' × ':'')+sl.res))}
