@@ -485,18 +485,19 @@ function fnReverse(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const env=e
  if(rp.deg('x')===2){const a=rp.coef('x',2).cv();const s=Y.div(a);lines.push(EQ('x'+SUP(2)+' = '+qHtml(s)));const root=P.sqrt(s);lines.push(EQ('x = ±'+ph(root)));return {lines,vals:[root,root.neg()]}}
  const sol=solveLinear(rp,P.c(Y),'x',lines);return {lines,vals:[P.c(sol)]};}
 G['proportion/reverse']=G['inverse/reverse']=G['linear_function/reverse']=G['square_function/reverse']=fnReverse;
+function fnAt(R,x1,y1,x2,y2){const one=(X,Y)=>{const m=ahs(subNode(R,{x:X}),false),v=qHtml(Y);return N('x = '+qHtml(X)+' のとき y = '+(m.replace(/<[^>]+>/g,'').replace(/[()\s]/g,'')===v.replace(/<[^>]+>/g,'').replace(/[()\s]/g,'')?'':m+' = ')+v)};return [one(x1,y1),one(x2,y2)]}
 function fnRange(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const parts=split(toksOf(rest),['≦']);const x1=val(parse(parts[0])).cv(),x2=val(parse(parts[2])).cv();
  const f=x=>val(subNode(R,{x})).cv();const y1=f(x1),y2=f(x2);const lines=[];
- lines.push(N('x = '+qHtml(x1)+' のとき y = '+qHtml(y1)+'、x = '+qHtml(x2)+' のとき y = '+qHtml(y2)));
+ lines.push(...fnAt(R,x1,y1,x2,y2));
  let lo=y1.v<y2.v?y1:y2,hi=y1.v<y2.v?y2:y1;
  const rp=val(R);if(rp.deg('x')===2&&x1.v<0&&x2.v>0){lines.push(N('x = 0 をふくむので、y = 0 も とる'));if(rp.coef('x',2).cv().sgn()>0)lo=ZERO;else hi=ZERO}
  return {lines,vals:[P.c(lo),P.c(hi)]};}
 G['proportion/range']=G['inverse/range']=G['linear_function/range']=G['square_function/range']=fnRange;
 function fnRate(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const m=/x が (−?-?[\d.]+) から (−?-?[\d.]+) まで/.exec(rest.replace(/<[^>]+>/g,''));const x1=val(parseHtml(m[1])).cv(),x2=val(parseHtml(m[2])).cv();
  const f=x=>val(subNode(R,{x})).cv();const y1=f(x1),y2=f(x2);const lines=[];
- lines.push(N('x = '+qHtml(x1)+' のとき y = '+qHtml(y1)+'、x = '+qHtml(x2)+' のとき y = '+qHtml(y2)));
+ lines.push(...fnAt(R,x1,y1,x2,y2));
  const r=y2.sub(y1).div(x2.sub(x1));
- lines.push(N('変化の割合 = '+FR('(yの増加量)','(xの増加量)')+' = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = '+qHtml(r)));
+ lines.push(N('変化の割合 = '+FR('(yの増加量)','(xの増加量)')+' = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+(x2.sub(x1).eq(ONE)?'':FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = ')+qHtml(r)));
  return {lines,vals:[P.c(r)]};}
 G['linear_function/rate']=G['square_function/rate']=fnRate;
 G['linear_function/formula']=p=>{const t=p.q.replace(/<[^>]+>/g,'');const lines=[];let a,b;
@@ -515,7 +516,7 @@ G['linear_function/formula']=p=>{const t=p.q.replace(/<[^>]+>/g,'');const lines=
  const res=P.x('x').scale(a).add(P.c(b));return {lines,vals:[res],cmpFn:true,sys:{eqs:[],sol:{b}}};};
 G['linear_function/intersection']=p=>{const [f1,f2]=p.q.split(/，/);const R1=rhsOf(f1),R2=rhsOf(f2);const lines=[N('2つの式から y を消して')];
  lines.push(EQ(ah(R1)+' = '+ah(R2)));const x=solveLinear(val(R1),val(R2),'x',lines);
- const y=val(subNode(R1,{x})).cv();lines.push(N('x = '+qHtml(x)+' を y = '+ah(R1)+' に代入して y = '+qHtml(y)));
+ const y=val(subNode(R1,{x})).cv();lines.push(N('x = '+qHtml(x)+' を y = '+ah(R1)+' に代入して'));lines.push(N('y = '+ahs(subNode(R1,{x}),false)+' = '+qHtml(y)));
  return {lines,vals:[P.c(x),P.c(y)]};};
 
 /* 展開 */
