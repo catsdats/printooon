@@ -426,8 +426,12 @@ function sysSolve(eqs,lines){
   return {lines,vals:[P.c(sol.x),P.c(sol.y)],sys:{eqs,sol}};
  }
  // 加減法
- const n1=normLin(eqs[0][0],eqs[0][1],lines,'①');const pre1=lines.length;
- const n2=normLin(eqs[1][0],eqs[1][1],lines,'②');
+ /* 整理した式には新しい番号（③、④）をつけ、あとでどの式を使ったかわかるようにする */
+ let lab1='①',lab2='②',nextNo=3;const NUM=['','①','②','③','④','⑤'];
+ const b1=lines.length;const n1=normLin(eqs[0][0],eqs[0][1],lines,'①');const pre1=lines.length;
+ if(lines.length>b1&&lines[lines.length-1].k==='eq'){lab1=NUM[nextNo++];lines[lines.length-1].tag=lab1}
+ const b2=lines.length;const n2=normLin(eqs[1][0],eqs[1][1],lines,'②');
+ if(lines.length>b2&&lines[lines.length-1].k==='eq'){lab2=NUM[nextNo++];lines[lines.length-1].tag=lab2}
  const f=[n1,n2];
  // y を消すか x を消すか：係数がそろっているほう、なければ小さい倍数ですむほう
  const co=(e,v)=>v==='x'?e.a:e.b;
@@ -437,17 +441,17 @@ function sysSolve(eqs,lines){
  const m1=q(l).div(A.abs()),m2=q(l).div(B.abs());
  const e1={a:f[0].a.mul(m1),b:f[0].b.mul(m1),c:f[0].c.mul(m1)},e2={a:f[1].a.mul(m2),b:f[1].b.mul(m2),c:f[1].c.mul(m2)};
  const show=e=>ph(P.x('x').scale(e.a).add(P.x('y').scale(e.b)))+' = '+qHtml(e.c);
- if(!m1.eq(ONE)){lines.push(N('① × '+qHtml(m1)));lines.push(EQ(show(e1)))}
- if(!m2.eq(ONE)){lines.push(N('② × '+qHtml(m2)));lines.push(EQ(show(e2)))}
+ if(!m1.eq(ONE)){lines.push(N(lab1+' × '+qHtml(m1)));lines.push({...EQ(show(e1)),tag:lab1+'′'})}
+ if(!m2.eq(ONE)){lines.push(N(lab2+' × '+qHtml(m2)));lines.push({...EQ(show(e2)),tag:lab2+'′'})}
  const same=co(e1,ev).eq(co(e2,ev));
  const r={a:same?e1.a.sub(e2.a):e1.a.add(e2.a),b:same?e1.b.sub(e2.b):e1.b.add(e2.b),c:same?e1.c.sub(e2.c):e1.c.add(e2.c)};
  const nm=(m,l)=>m.eq(ONE)?l:l+'′';
- lines.push(N(nm(m1,'①')+(same?' − ':' + ')+nm(m2,'②')+' より'));
+ lines.push(N(nm(m1,lab1)+(same?' − ':' + ')+nm(m2,lab2)+' より'));
  lines.push(EQ(show(r)));
  const kc=co(r,kv);const kval=r.c.div(kc);
  if(!kc.eq(ONE))lines.push(EQ(kv+' = '+qHtml(kval)));
  // もう一方
- lines.push(N(kv+' = '+qHtml(kval)+' を ① に代入して'));
+ lines.push(N(kv+' = '+qHtml(kval)+' を '+lab1+' に代入して'));
  const pE=P.x(ev).scale(co(f[0],ev)).add(P.c(co(f[0],kv).mul(kval)));
  const tl=['x','y'].map(v=>v===kv?{c:co(f[0],v).mul(kval),v:{},r:1}:{c:co(f[0],v),v:{[v]:1},r:1}).filter(m=>!m.c.isZero());
  lines.push(EQ(termsHtml(tl)+' = '+qHtml(f[0].c)));

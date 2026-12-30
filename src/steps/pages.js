@@ -14,7 +14,7 @@ function stepsFor(it){
  const last=lines[lines.length-1];
  if(last&&(last.k==='expr'||last.k==='eq'||last.k==='eqv')&&plain(last.h)===ansP)lines.pop();
  else if(last&&(last.k==='eq'||last.k==='eqv')&&plain(last.h).replace(/^[a-z]/,'')===ansP.replace(/^[a-z]/,''))lines.pop();
- const html=lines.map(l=>l.k==='note'?'<div class="st-line st-note">'+l.h+'</div>':l.k==='expr'?'<div class="st-line"><span class="st-eq">=</span> '+l.h+'</div>':'<div class="st-line">'+l.h+'</div>').join('');
+ const html=lines.map(l=>l.k==='note'?'<div class="st-line st-note">'+l.h+'</div>':l.k==='expr'?'<div class="st-line"><span class="st-eq">=</span> '+l.h+'</div>':'<div class="st-line">'+l.h+(l.tag?'<span class="st-tag">…'+l.tag+'</span>':'')+'</div>').join('');
  return {ok:true,html,n:lines.length};
 }
 function boxHtml(it){
