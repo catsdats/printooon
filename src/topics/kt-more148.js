@@ -30,6 +30,6 @@ addVariants('t1_propg','readgraph',
  d=>{if(d!==1)return null;
   for(let t=0;t<200;t++){const a=pick([6,8,12,18,24,36]);const p=pick([1,2,3,4,6].filter(v=>a%v===0));const q=pick([2,3,4,6].filter(v=>a%v===0&&v!==p));if(!q)continue;const yA=a/p,yB=a/q;const g=gcd(yB,q);
    const sl=q/g===1?(yB/g===1?'':String(yB/g)):fr(yB/g,q/g);
-   return P(`反比例のグラフが、点A(${p}, ${yA}) を通っています。<br>(1) このグラフの式を求めなさい。<br>(2) このグラフ上にあって、${X} 座標が ${q} である点Bの ${Y} 座標を求めなさい。<br>(3) 原点と点Bを通る直線は、比例のグラフです。この比例の式を求めなさい。`,`(1) ${Y} = ${a}/${X}　(2) ${yB}　(3) ${Y} = ${sl}${X}`,
+   return P(`反比例のグラフが、点A(${p}, ${yA}) を通っています。<br>(1) このグラフの式を求めなさい。<br>(2) このグラフ上にあって、${X} 座標が ${q} である点Bの ${Y} 座標を求めなさい。<br>(3) 原点と点Bを通る直線は、比例のグラフです。この比例の式を求めなさい。`,`(1) ${Y} = <span class="frac"><span class="top">${a}</span><span class="bottom">${X}</span></span>　(2) ${yB}　(3) ${Y} = ${sl}${X}`,
     eqLines(`(1) ${Y} = ${MI('a')}/${X} に ${X} = ${p}、${Y} = ${yA} を代入して　${MI('a')} = ${p} × ${yA} = ${a}`,`(2) ${Y} = ${a} ÷ ${q} = ${yB}`,`(3) ${Y} = ${MI('a')}${X} に ${X} = ${q}、${Y} = ${yB} を代入して　${yB} = ${q}${MI('a')}　${MI('a')} = ${sl===''?'1':sl}`),{model:{a,p,q},blanks:['(1)','(2)','(3)']})}return null});
 })();

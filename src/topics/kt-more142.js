@@ -17,14 +17,14 @@ addVariants('t3_pyth','side',
 addVariants('t1_propg','use',
  d=>{if(d!==1)return null;
   for(let t=0;t<200;t++){const S=pick([24,30,36,48,60,72]),a=R(2,12),k=pick([2,3]);if(S%a||a*k>S)continue;const b=S/a;if(!Number.isInteger(b))continue;
-   return P(`面積が ${S}cm${sup(2)} の長方形の、縦の長さを ${X} cm、横の長さを ${Y} cm とします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) 縦の長さが ${a}cm のとき、横の長さを求めなさい。<br>(3) 縦の長さを ${k} 倍にすると、横の長さは何倍になりますか。`,`(1) ${Y} = ${fr(S,1)}/${X}　(2) ${b}cm　(3) ${fr(1,k)}倍`,
-    eqLines(`(1) ${X}${Y} = ${S} より　${Y} = ${S}/${X}　（${Y} は ${X} に反比例する）`,`(2) ${Y} = ${S}/${a} = ${S} × ${fr(1,a)} = ${b}（cm）`,`(3) 反比例では、${X} の値が ${k} 倍になると ${Y} の値は ${fr(1,k)} 倍になる`),{model:{S,a,k},blanks:['(1)','(2)','(3)']})}return null});
+   return P(`面積が ${S}cm${sup(2)} の長方形の、縦の長さを ${X} cm、横の長さを ${Y} cm とします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) 縦の長さが ${a}cm のとき、横の長さを求めなさい。<br>(3) 縦の長さを ${k} 倍にすると、横の長さは何倍になりますか。`,`(1) ${Y} = <span class="frac"><span class="top">${fr(S,1)}</span><span class="bottom">${X}</span></span>　(2) ${b}cm　(3) ${fr(1,k)}倍`,
+    eqLines(`(1) ${X}${Y} = ${S} より　${Y} = <span class="frac"><span class="top">${S}</span><span class="bottom">${X}</span></span>　（${Y} は ${X} に反比例する）`,`(2) ${Y} = ${S}/${a} = ${S} × ${fr(1,a)} = ${b}（cm）`,`(3) 反比例では、${X} の値が ${k} 倍になると ${Y} の値は ${fr(1,k)} 倍になる`),{model:{S,a,k},blanks:['(1)','(2)','(3)']})}return null});
 /* 仕事にかかる日数（反比例の利用・発展） */
 addVariants('t1_propg','use',
  d=>{if(d!==2)return null;
   for(let t=0;t<300;t++){const a=R(3,12),b=R(4,20),T=a*b,c=R(2,b-1),need=T/c;if(!Number.isInteger(need)||need===a)continue;const x0=R(2,15);if(T%x0||x0===a)continue;
-   return P(`ある仕事を ${a} 人ですると、ちょうど ${b} 日で終わります。1人が1日にする仕事の量はみな同じとします。${X} 人でこの仕事をすると ${Y} 日で終わるものとします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ${x0} 人ですると、何日で終わりますか。<br>(3) ${c} 日で終わらせるには、何人ですればよいですか。`,`(1) ${Y} = ${T}/${X}　(2) ${T/x0}日　(3) ${need}人`,
-    eqLines(`(1) 仕事全体の量は　${a} × ${b} = ${T}（1人が1日にする量をもとにする）`,`${X}${Y} = ${T} より　${Y} = ${T}/${X}`,`(2) ${Y} = ${T} × ${fr(1,x0)} = ${T/x0}（日）`,`(3) ${c} = ${T}/${X}　${X} = ${T} × ${fr(1,c)} = ${need}（人）`),{model:{a,b,x0,c},blanks:['(1)','(2)','(3)']})}return null});
+   return P(`ある仕事を ${a} 人ですると、ちょうど ${b} 日で終わります。1人が1日にする仕事の量はみな同じとします。${X} 人でこの仕事をすると ${Y} 日で終わるものとします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ${x0} 人ですると、何日で終わりますか。<br>(3) ${c} 日で終わらせるには、何人ですればよいですか。`,`(1) ${Y} = <span class="frac"><span class="top">${T}</span><span class="bottom">${X}</span></span>　(2) ${T/x0}日　(3) ${need}人`,
+    eqLines(`(1) 仕事全体の量は　${a} × ${b} = ${T}（1人が1日にする量をもとにする）`,`${X}${Y} = ${T} より　${Y} = <span class="frac"><span class="top">${T}</span><span class="bottom">${X}</span></span>`,`(2) ${Y} = ${T} × ${fr(1,x0)} = ${T/x0}（日）`,`(3) ${c} = <span class="frac"><span class="top">${T}</span><span class="bottom">${X}</span></span>　${X} = ${T} × ${fr(1,c)} = ${need}（人）`),{model:{a,b,x0,c},blanks:['(1)','(2)','(3)']})}return null});
 /* 確率から白玉の個数を求める（標準） */
 addVariants('t2_prob','balls',
  d=>{if(d!==1)return null;

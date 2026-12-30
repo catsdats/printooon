@@ -707,7 +707,7 @@ G['equation/solution']=p=>{const env=envOf(cond(p.q));const h=stripCond(p.q).rep
 G['polynomial/fraction']=G['algebra/fraction'];
 /* 一次式と数の乗除（÷分数は逆数のかけ算に） */
 function distributeLines(p){let x=parseHtml(p.q);const lines=[];if(x.t==='add'&&x.terms.length===1&&x.terms[0].s<0&&x.terms[0].x.t==='mul'){const m=x.terms[0].x;x={t:'mul',fs:[{op:'',x:{t:'neg',x:m.fs[0].x}},...m.fs.slice(1)]}}
- if(x.t==='mul'&&x.fs.length===2&&x.fs[1].op==='÷'&&isNumNode(x.fs[1].x)&&!val(x.fs[1].x).cv().isInt()){
+ if(x.t==='mul'&&x.fs.length===2&&x.fs[1].op==='÷'&&isNumNode(x.fs[1].x)&&!val(x.fs[0].x).isConst()){/* 割り算は逆数のかけ算に直す（整数でわるときも） */
   const rv=ONE.div(val(x.fs[1].x).cv());const rx={t:'mul',fs:[x.fs[0],{op:'×',x:mkNum(rv)}]};const h0=ahs(rx,false);lines.push(E(h0));
   const r=simplifyLines(rx);r.lines.forEach(l=>{if(l.h!==h0)lines.push(l)});return {lines,vals:[r.res]};}
  const fr=x.t==='mul'&&x.fs.length===2?x.fs.findIndex(f=>f.x.t==='frac'&&isNumNode(f.x.d)&&val(f.x.n).ms().length>1):-1;
