@@ -57,7 +57,7 @@ function ktQItem(p,n){
  /* かき込む図（作図・グラフをかく・箱ひげ図をかく）は大きく、問題文の下に広くとる */
  const scale=p.draw?1.8:KT_FIG;fig=ktFigHtml(fig,scale,!!p.draw);const [fw]=ktFigSize(fig);
  if(fw>78||/kt-table/.test(fig)&&fw>70)wide=true;
- let q=ktTight(ktSup(p.q)).replace(/。\s*\((\d)\)/g,'。<br>($1)');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
+ let q=ktTight(ktSup(p.q)).replace(/。\s*\((\d)\)/g,'。<br>($1)').replace(/）\s+\((\d)\)/g,'）<br>($1)');if(/<br>\(1\)/.test(q))q=q.replace(/([^>])\s+\(([2-9])\)\s/g,'$1<br>($2) ');if(wide&&fig)q=q.replace(/右の(図|表)/g,'下の$1');
  const work=ktWork(p),proof=p.space==='proof'?'<div class="kt-proofbox"><span>証明</span></div>':'';
  const left='<div class="kt-left"><div class="kt-q">'+q+'</div>'+(wide&&fig?'<div class="kt-fig kt-fig-wide">'+fig+'</div>':'')+(work?'<div class="kt-work" style="min-height:'+work+'mm"></div>':'')+ktSlots(p)+'</div>';
  return '<div class="kt-item'+(p.space==='proof'?' kt-item-proof':'')+'" data-skill="'+p.skill+'"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-row">'+left+(!wide&&fig?'<div class="kt-fig">'+fig+'</div>':'')+'</div>'+proof+'</div></div>';

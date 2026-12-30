@@ -520,7 +520,7 @@ G['expansion/square']=p=>{const x=parseHtml(p.q);if(x.t!=='pow')throw new Error(
  const t1=sqB(a1),t2=sqB(a2);
  lines.push(E(t1+SUP(2)+' + 2 × '+t1+' × '+t2+' + '+t2+SUP(2)));
  const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
-G['expansion/difference']=p=>{const x=parseHtml(p.q);const a=val(x.fs[0].x),b=val(x.fs[1].x);const s=a.add(b).scale(q(1,2)),d=a.sub(b).scale(q(1,2));
+G['expansion/difference']=p=>{const x=parseHtml(p.q);const a=val(x.fs[0].x),b=val(x.fs[1].x);const s=a.add(b).scale(q(1,2));let d=a.sub(b).scale(q(1,2));{const m0=sortMs(d.ms())[0];if(m0&&m0.c.sgn()<0)d=d.neg();}
  const lines=[E(sqB(s)+SUP(2)+' − '+sqB(d)+SUP(2))];const res=val(x);lines.push(E(ph(res)));return {lines,vals:[res]};};
 G['expansion/combine']=p=>{const x=parseHtml(p.q);if(x.t!=='add')throw new Error('形');const lines=[];
  const parts=x.terms.map(t=>{const v=val(t.x);const isProd=t.x.t==='mul'||t.x.t==='pow';return {s:t.s,v,isProd}});
