@@ -7,12 +7,13 @@
 const Q=new URLSearchParams(location.search),N=Math.max(1,Math.min(10,+Q.get('n')||3)),MODE=Q.get('mode')||'',status=document.getElementById('status');
 document.getElementById('app').addEventListener('load',()=>setTimeout(run,2500));
 async function run(){const W=document.getElementById('app').contentWindow,d=W.document,K=W.KaiTopics;if(!K){status.textContent='読み込めませんでした';return}
- const ev=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('change',{bubbles:true}))};const lines=[];let bad=0,runs=0;
+ const ev=(el,v)=>{el.value=v;el.dispatchEvent(new W.Event('change',{bubbles:true}))};const lines=[],fills=[];let bad=0,runs=0;
  if(MODE==='review')ev(d.getElementById('practice-mode'),'review');
  for(const t of K.TOPICS){for(const lv of ['easy','medium','hard']){ev(d.getElementById('diff_level'),lv);ev(d.getElementById('unit'),t.id);const s=d.getElementById('skill');if(s&&MODE!=='review')ev(s,'all');
   let miss=new Set(),maxp=0,err='';for(let k=0;k<N;k++){try{W.createPrint()}catch(x){err=x.message;continue}runs++;const qs=[...d.querySelectorAll('#print-container .question-sheet')];maxp=Math.max(maxp,qs.length);
    const sk=new Set([...d.querySelectorAll('#print-container .question-sheet .kt-item')].map(x=>x.dataset.skill));for(const x of t.skills)if(!sk.has(x.id))miss.add(x.id)}
   if(miss.size||err){bad++;lines.push(t.id+' '+lv+' 用紙'+maxp+' 出ない:'+[...miss].join(',')+(err?' エラー:'+err.slice(0,40):''))}
+  if(Q.get('fill')==='1'){/* 用紙ごとの埋まり具合（最後の問題の下端÷本文の高さ） */const fl=[...d.querySelectorAll('#print-container .question-sheet')].map(sh=>{const bd=sh.querySelector('.kt-body');if(!bd)return '-';const r=bd.getBoundingClientRect();if(!(r.height>0))return '?';const its=[...bd.querySelectorAll('.kt-item')];if(!its.length)return '0';const b=Math.max(...its.map(i=>i.getBoundingClientRect().bottom));return Math.round((b-r.top)/r.height*100)});const nq=d.querySelectorAll('#print-container .question-sheet .kt-item').length;fills.push(t.id+' '+lv+' 問'+nq+' 用紙'+fl.length+' 埋まり%['+fl.join(',')+']')}
   status.textContent='確認中 '+t.id+' '+lv;await new Promise(r=>setTimeout(r,0))}}
- document.getElementById('out').textContent='KTCOVER 作成 '+runs+' 出ない単元×難易度 '+bad+'\n'+lines.join('\n');status.textContent='完了'}
+ document.getElementById('out').textContent='KTCOVER 作成 '+runs+' 出ない単元×難易度 '+bad+'\n'+lines.join('\n')+(fills.length?'\nFILL\n'+fills.join('\n'):'');status.textContent='完了'}
 </script>
