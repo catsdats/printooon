@@ -250,7 +250,7 @@ G['integer/square']=p=>{const n=Number(p.q.replace(/<[^>]+>/g,'').trim());const 
  const lines=[N(f.length===1?n+' は素数':n+' = '+powForm(f)),N('指数が奇数の素因数 '+odd.join('、')+' をかけると、すべての指数が偶数になる'),N(n+' × '+ans+' = '+(n*ans)+' = '+Math.sqrt(n*ans)+SUP(2))];
  return {lines,vals:[P.c(ans)]}};
 G['integer/gcd_lcm']=p=>{const [a,b]=p.q.replace(/<[^>]+>/g,'').split(/[，,]/).map(s=>Number(s.trim()));const g=gcd(a,b),l=lcm(a,b);
- return {lines:[N(a+' = '+(a>1?powForm(factorize(a)):'1')+'、'+b+' = '+(b>1?powForm(factorize(b)):'1')),N('最大公約数は共通な素因数をかけて '+g+'、最小公倍数は '+g+' × '+(a/g)+' × '+(b/g)+' = '+l)],vals:[P.c(g),P.c(l)]}};
+ return {lines:[N(a+' = '+(a>1?powForm(factorize(a)):'1')+'、'+b+' = '+(b>1?powForm(factorize(b)):'1')),N('最大公約数は共通な素因数をかけて '+g),N(a+' = '+g+' × '+(a/g)+'、'+b+' = '+g+' × '+(b/g)+' なので、最小公倍数は '+g+' × '+(a/g)+' × '+(b/g)+' = '+l)],vals:[P.c(g),P.c(l)]}};
 
 /* 正負の数・数の計算 */
 function arithProblem(h){const x=parseHtml(eqOf(h));const dec=K.hasDec(x);
@@ -481,7 +481,7 @@ G['proportion/coefficient']=G['inverse/coefficient']=G['linear_function/coeffici
 function fnReverse(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const env=envOf(rest);const Y=env.y;const lines=[];
  lines.push(EQ(qHtml(Y)+' = '+ah(R)));
  const rp=val(R);
- if(R.t==='frac'){const a=val(R.n).cv();const X=a.div(Y);lines.push(EQ('x = '+qHtml(a)+' ÷ '+parC(Y)));lines.push(EQ('x = '+qHtml(X)));return {lines,vals:[P.c(X)]}}
+ if(R.t==='frac'){const a=val(R.n).cv();const X=a.div(Y);lines.push(EQ('x = '+qHtml(a)+' × '+parC(ONE.div(Y))));lines.push(EQ('x = '+qHtml(X)));return {lines,vals:[P.c(X)]}}
  if(rp.deg('x')===2){const a=rp.coef('x',2).cv();const s=Y.div(a);lines.push(EQ('x'+SUP(2)+' = '+qHtml(s)));const root=P.sqrt(s);lines.push(EQ('x = ±'+ph(root)));return {lines,vals:[root,root.neg()]}}
  const sol=solveLinear(rp,P.c(Y),'x',lines);return {lines,vals:[P.c(sol)]};}
 G['proportion/reverse']=G['inverse/reverse']=G['linear_function/reverse']=G['square_function/reverse']=fnReverse;
