@@ -2314,7 +2314,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:g6CylFig(H,r,h),explanationHtml:ex};}},
   {id:'xt-sp-cube-trapezoid-cut',label:'立方体・台形の切り口と体積',slot:'space',lane:'space',item:'大問5 問1・問2の同系統（本型そのものの出題実績を意味しない）',method:'平行な2つの面を1つの平面で切ると、切り口の線は平行になる。台形の高さは、等しい辺の端から垂線をひいて三平方の定理で求める。頂点Aをふくむ立体は、3本の直線を延長して交わる点を頂点とする三角すいから、相似な小さい三角すいを取り除いた立体とみる。',year:2024,file:'math_mondai',gen(H){
    let task=H.task!=null?H.task:H.R(0,1);if(task>1)task=1;
-   for(let tries=0;tries<200;tries++){const a=[4,6,8,10,12][H.R(0,4)],p=2*H.R(Math.ceil(a/6),a/2-1),q=a-p;const m={task,a,p};const want=SOLVE['xt-sp-cube-trapezoid-cut'](m);if(want.includes('NG'))continue;
+   for(let tries=0;tries<200;tries++){const a=[4,6,8,10,12][H.R(0,4)],p=2*H.R(Math.ceil(a/6),a/2-1),q=a-p;const m={task,a,p};if(task===0){const s2=2*a*a+q*q,r2=Math.round(Math.sqrt(s2));if(r2*r2!==s2)continue;}/* 切り口の面積が 18√51 のような数にならない組だけ */const want=SOLVE['xt-sp-cube-trapezoid-cut'](m);if(want.includes('NG'))continue;
     const base='右の図に示した立体ABCD－EFGHは、1辺の長さが '+a+' cm の立方体である。辺AB上に AP = '+p+' cm となる点Pをとり、3点P、F、Hを通る平面で立方体を切る。この平面と辺ADとの交点をQとする。';
     const prompt=['切り口の四角形PFHQの面積は何cm²か。','立方体を切ってできる2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³か。'][task];
     const co=v=>v===1?'':String(v),PK2=a*a+q*q/2,OA=a*p/q,OE=OA+a,v=want.replace(/ cm.$/,'');
