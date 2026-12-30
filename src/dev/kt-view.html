@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>単元プリントの紙面（開発用）</title>
-<style>body{font:13px sans-serif;margin:8px}iframe{width:1500px;height:3000px;border:0}</style>
+<style>body{font:13px sans-serif;margin:8px}iframe{width:1500px;height:9000px;border:0}</style>
 <p id="status">準備中…</p>
 <iframe id="app" src="../../index.html"></iframe>
+<script>/*APPSRC*/{const a=new URLSearchParams(location.search).get('app');if(a&&/^[a-z0-9-]+\.html$/.test(a))document.getElementById('app').src='../../'+a}</script>
 <script>
 /* ?unit=t2_proof&lv=hard&ans=1 実際のアプリで作った単元プリントの用紙だけを並べて見る */
 const Q=new URLSearchParams(location.search),U=Q.get('unit')||'t2_proof',LV=Q.get('lv')||'hard',ANS=Q.get('ans')==='1',status=document.getElementById('status');
@@ -10,7 +11,7 @@ function run(){const f=document.getElementById('app'),W=f.contentWindow,d=W.docu
  ev(d.getElementById('diff_level'),LV);ev(d.getElementById('unit'),U);const s=d.getElementById('skill');if(s)ev(s,'all');
  try{W.createPrint()}catch(e){status.textContent='エラー '+e.message;return}
  const pc=d.getElementById('print-container');const sheets=[...pc.querySelectorAll(ANS?'.answer-sheet,.question-sheet':'.question-sheet')];
- const box=d.createElement('div');box.style.cssText='position:absolute;left:0;top:0;z-index:99999;background:#888;display:flex;flex-wrap:wrap;gap:12px;padding:12px;width:1480px';
+ const box=d.createElement('div');box.style.cssText='position:absolute;left:0;top:0;z-index:99999;background:#888;display:flex;flex-wrap:wrap;gap:12px;padding:12px;width:1480px;zoom:0.6';
  for(const sh of sheets){const c=sh.cloneNode(true);c.style.background='#fff';box.append(c)}
  d.body.append(box);W.scrollTo(0,0);status.textContent='完了 '+U+' '+LV+' 用紙'+sheets.length}
 </script>
