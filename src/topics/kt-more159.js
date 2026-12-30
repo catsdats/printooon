@@ -8,14 +8,14 @@ addVariants('t3_parab','use',
    `(1) ${L1}m　(2) ${x2}秒`,
    eqLines(`(1) ${X} = ${x1} を代入して　${Y} = ${fr(1,4)} × ${x1}${sup(2)} = ${L1}`,`(2) ${Y} = ${L2} を代入して　${L2} = ${fr(1,4)}${X}${sup(2)}　　${X}${sup(2)} = ${4*L2}`,`${X} ＞ 0 なので　${X} = ${x2}`),
    {model:{x1,L1,L2,x2},blanks:['(1)','(2)']})});
-/* 二次方程式が決まった解をもつ確率（発展） */
+/* 方程式が決まった解をもつ確率（発展）：中2の範囲なので一次方程式で */
 addVariants('t2_prob','dice',
  d=>{if(d!==2)return null;
-  const k=pick([1,2,3]);const hits=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(k*k-a*k+b===0)hits.push([a,b]);if(!hits.length)return null;
-  return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とします。${X} についての二次方程式 ${X}${sup(2)} − a${X} + b = 0 が ${X} = ${k} を解にもつ確率を求めなさい。`,
+  const k=pick([2,3]);const H=c=>{const h=[];for(let a=1;a<=6;a++){const b=a*k-c;if(b>=1&&b<=6)h.push([a,b])}return h};const cs=[];for(let c=-5;c<=17;c++)if(H(c).length>=2&&c!==0)cs.push(c);const c=pick(cs),hits=H(c);
+  return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とします。${X} についての方程式 a${X} − b = ${c<0?'−'+(-c):c} の解が ${X} = ${k} になる確率を求めなさい。`,
    fr(hits.length,36),
-   eqLines(`${X} = ${k} を代入すると　${k*k} − ${k===1?'':k}a + b = 0　より　b = ${k===1?'':k}a − ${k*k}`,`これを満たす (a, b) は　${hits.map(h=>`(${h[0]}, ${h[1]})`).join('、')}　の ${hits.length} 通り`,`目の出方は全部で 36 通りなので、求める確率は　${fr(hits.length,36)}`),
-   {model:{k,hit:hits.length}})});
+   eqLines(`${X} = ${k} を代入すると　${k}a − b = ${c<0?'−'+(-c):c}　より　b = ${k}a ${c<0?'+ '+(-c):'− '+c}`,`これを満たす (a, b) は　${hits.map(h=>`(${h[0]}, ${h[1]})`).join('、')}　の ${hits.length} 通り`,`目の出方は全部で 36 通りなので、求める確率は　${fr(hits.length,36)}`),
+   {model:{k,c,hit:hits.length}})});
 /* 赤玉の個数を確率から求める（発展） */
 addVariants('t2_prob','balls',
  d=>{if(d!==2)return null;

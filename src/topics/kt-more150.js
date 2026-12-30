@@ -29,7 +29,7 @@ addVariants('t3_pyth','special',
    {model:{c},blanks:['(1)','(2)','(3)']})});
 /* 辺の中点を通り、他の辺に平行な直線（基礎） */
 addVariants('t3_sim','mid',
- d=>{if(d!==0)return null;const ac=2*R(4,9),bc=2*R(5,11);
+ d=>{if(d!==0)return null;const ac=2*R(4,9);let bc=2*R(5,11);if(bc===ac)bc+=2;/* 同じ長さだと AN と MN が同じ数になり、どちらを求めたかわかりにくい */
   return P(`△ABCで、辺ABの中点Mを通り、辺BCに平行な直線をひき、辺ACとの交点をNとします。AC = ${ac}cm、BC = ${bc}cm のとき、ANとMNの長さを求めなさい。`,
    `AN = ${ac/2}cm、MN = ${bc/2}cm`,
    eqLines(`MN ∥ BC なので　AN : NC = AM : MB = 1 : 1`,`点Nは辺ACの中点だから　AN = ${ac} ÷ 2 = ${ac/2}（cm）`,`M、Nはそれぞれ辺AB、ACの中点なので、中点連結定理より　MN = ${fr(1,2)}BC = ${bc/2}（cm）`),

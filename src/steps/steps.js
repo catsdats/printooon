@@ -829,7 +829,8 @@ G['factorization/value']=valueByFactor;G['root/value']=valueByFactor;
 G['root/compare']=p=>{const t=plainT(p.q);
  const mc=/([\d.]+)\s*<\s*√n\s*<\s*([\d.]+)/.exec(t);if(mc){const a=Number(mc[1]),b=Number(mc[2]);const cnt=b*b-a*a-1;return {lines:[N(a+SUP(2)+' < n < '+b+SUP(2)+' より、'+(a*a)+' < n < '+(b*b))],check:{kind:'text',expect:cnt+' 個'}}}
  const items=split(toksOf(p.q),[',']).map(s=>val(parse(s)));
- const sq=items.map(v=>{const a=numOf(v)<0?v.neg():v;return sqB(a)+SUP(2)+' = '+qHtml(a.mul(a).cv())});
+ const raw=t.split(/[，,、]/).map(x=>x.trim().split(/\s+/)[0]).filter(Boolean);/* 問題に書いてある形のまま2乗する（√76 を 2√19 に直さない） */
+ const sq=items.map((v,i)=>{const a=numOf(v)<0?v.neg():v;let lab=raw.length===items.length?raw[i].replace(/^[−-]\s*/,''):'';const shown=lab?(/[√\/]/.test(lab)&&!/^√\d+$/.test(lab)||/^√\d+$/.test(lab)?'('+lab+')':lab):sqB(a);return shown+SUP(2)+' = '+qHtml(a.mul(a).cv())});
  const lines=[N(sq.join('、'))];if(items.some(v=>numOf(v)<0))lines.push(N('負の数は、絶対値が大きいほど小さい'));
  return {lines,vals:[],check:{kind:'order',items}};};
 /* √ の中を整数にする自然数 n */

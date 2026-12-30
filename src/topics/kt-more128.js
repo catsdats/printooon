@@ -18,8 +18,8 @@ addVariants('t1_eqword','speed',
 addVariants('t2_quad','area',
  d=>{if(d!==2)return null;
   for(let t=0;t<300;t++){const [a,b]=pick([[1,2],[1,3],[2,3],[3,4],[2,5],[3,5],[1,4],[3,7]]);const k=R(1,4),S=a*a*k;const C=b*b*k,B=a*b*k,T=(a+b)*(a+b)*k;if(T>200)continue;
-   return P(`AD ∥ BC の台形ABCDで、AD : BC = ${a} : ${b} です。対角線AC、BDの交点をOとすると、△OADの面積は ${S}cm${sup(2)} でした。<br>(1) △OBCの面積を求めなさい。<br>(2) △OABの面積を求めなさい。<br>(3) 台形ABCDの面積を求めなさい。`,`(1) ${C}cm${sup(2)}　(2) ${B}cm${sup(2)}　(3) ${T}cm${sup(2)}`,
-    eqLines(`AD ∥ BC より錯角が等しいので、△OAD ∽ △OCB で、相似比は AD : CB = ${a} : ${b}`,`(1) 面積の比は相似比の2乗なので　△OAD : △OCB = ${a*a} : ${b*b}　△OBC = ${S} × ${fr(b*b,a*a)} = ${C}（cm${sup(2)}）`,`(2) OD : OB = ${a} : ${b}。△OAD と △OAB は高さが等しいので、面積の比は底辺の比になる`,`△OAB = ${S} × ${fr(b,a)} = ${B}（cm${sup(2)}）`,`(3) 同じように △OCD = ${B}cm${sup(2)} なので　台形ABCD = ${S} + ${B} + ${C} + ${B} = ${T}（cm${sup(2)}）`),{model:{a,b,S},blanks:['(1)','(2)','(3)']})}return null});
+   return P(`AD ∥ BC の台形ABCDで、対角線AC、BDの交点をOとすると、AO : OC = ${a} : ${b} でした。△OADの面積が ${S}cm${sup(2)} のとき、次の面積を求めなさい。<br>(1) △OCD<br>(2) △OAB<br>(3) 台形ABCD`,`(1) ${B}cm${sup(2)}　(2) ${B}cm${sup(2)}　(3) ${T}cm${sup(2)}`,
+    eqLines(`(1) △OAD と △OCD は、底辺をそれぞれ AO、OC とみると高さが等しいので、面積の比は AO : OC = ${a} : ${b}`,`△OCD = ${S} × ${fr(b,a)} = ${B}（cm${sup(2)}）`,`(2) AD ∥ BC より、△ABC と △DBC は底辺BCが共通で高さが等しいので面積が等しい`,`どちらからも △OBC をひくと　△OAB = △OCD = ${B}（cm${sup(2)}）`,`(3) △OAB と △OBC の面積の比も AO : OC = ${a} : ${b} なので　△OBC = ${B} × ${fr(b,a)} = ${C}（cm${sup(2)}）`,`台形ABCD = ${S} + ${B} + ${C} + ${B} = ${T}（cm${sup(2)}）`),{model:{a,b,S},blanks:['(1)','(2)','(3)']})}return null});
 /* 底辺の比と三角形の面積（基礎） */
 addVariants('t2_quad','area',
  d=>{if(d!==0)return null;
