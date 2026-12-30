@@ -821,6 +821,12 @@ function valueByFactor(p){const c=cond(p.q).replace(/[：:]\s*$/,'');const expr=
  if(xx&&v.eq(xx)){const s=P.x(vars[0]).add(P.x(vars[1])),pr=P.x(vars[0]).mul(P.x(vars[1]));lines.push({k:'expr0',h:'('+ph(s)+')'+SUP(2)+' '+MINUS+' 2'+ph(pr)});
   const sv=substP(s,env),pv=substP(pr,env);lines.push(E(sqB(sv)+SUP(2)+' '+MINUS+' 2 × '+phPar(pv)));lines.push(E(ph(sv.pow(2))+' '+MINUS+' '+phPar(pv.scale(q(2))).replace(/^\((.*)\)$/,'($1)')));}
  else{const tmp=[];const f=factorGeneral(v,tmp);lines.push({k:'expr0',h:factorHtml(f.cm,f.fs)});
+  /* 値を代入した形（例：(7 − 9)²）を、計算する前に1行見せる */
+  {const raw={};{const tt=plainT(c);let mm;const re=/([a-z])\s*=\s*([−-]?[0-9.]+)(?![0-9.\/√])/g;while((mm=re.exec(tt)))raw[mm[1]]=mm[2].replace('-',MINUS)}
+   const subT=g=>{const ms=sortMs(g.ms());let h='';for(let i=0;i<ms.length;i++){const m=ms[i],ks=Object.keys(m.v);if(m.r!==1||ks.length>1||(ks.length===1&&m.v[ks[0]]!==1)||!(ks.length===0||env[ks[0]]))return null;const neg=m.c.sgn()<0,ac=m.c.sgn()<0?m.c.neg():m.c;let body;if(!ks.length)body=qHtml(ac);else{const vv=env[ks[0]];const vh=raw[ks[0]]?(/^−/.test(raw[ks[0]])?'('+raw[ks[0]]+')':raw[ks[0]]):phPar(vv);if(!vv.isConst())return null;body=(ac.eq(ONE)?'':qHtml(ac)+' × ')+vh}h+=i===0?(neg?MINUS:'')+body:(neg?' '+MINUS+' ':' + ')+body}return h};
+   const sp=[];let ok=true;const cmS=f.cm.isConst()?null:subT(f.cm);if(!f.cm.isConst()){if(cmS===null)ok=false;else sp.push(f.cm.ms().length>1?'('+cmS+')':cmS)}else{const c0=ph(f.cm);if(c0!=='1')sp.push(c0===MINUS+'1'?MINUS:c0)}
+   for(const g of f.fs){const t=subT(g.p);if(t===null){ok=false;break}sp.push('('+t+')'+(g.e===2?SUP(2):''))}
+   if(ok&&sp.length)lines.push(E(sp.join(f.cm.isConst()?'':' × ').replace(/\) \(/g,')(')));}
   const parts=[];const cmv=substP(f.cm,env);if(!cmv.eq(P.c(1)))parts.push(phPar(cmv));for(const g of f.fs){const gv=substP(g.p,env);parts.push(g.e===2?sqB(gv)+SUP(2):phPar(gv))}
   lines.push(E(parts.join(' × ').replace(/^\((−[^()]*)\)(?!<sup)/,'$1')));}
  lines.push(E(ph(res)));return {lines,vals:[res],start:res,start0:v};}
