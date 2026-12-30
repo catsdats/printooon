@@ -373,7 +373,7 @@ addVariants('t3_pyth','space',
 addVariants('t3_pyth','space',
  d=>{if(d!==2)return null;
   for(let t=0;t<100;t++){let [a,b,hy]=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5]]);const c=R(4,10);if(c===a||c===b||b*0.39<0.3*a)continue;
-   const N=a*a*b*b+c*c*hy*hy;const [s,m]=sq(N);if(m!==1)continue;/* 切り口の面積が根号の大きな数にならない組だけ */const gq=gcd(s,hy);
+   const N=a*a*b*b+c*c*hy*hy;const [s,m]=sq(N);if(m!==1&&Math.random()<.6)continue;/* 面積が根号のままになる組も出すが、きれいな数の組を多めに */const gq=gcd(s,hy);
    const eh=m===1?fr(s,hy):`<span class="frac"><span class="top">${s/gq===1?'':s/gq}√${m}</span><span class="bottom">${hy/gq}</span></span>`.replace(/<span class="bottom">1<\/span>/,'');
    const EH=m===1?fr(s,hy):(hy/gq===1?`${s/gq===1?'':s/gq}√${m}`:eh);
    const area=m===1?fr(s,2):(s%2===0?`${s/2===1?'':s/2}√${m}`:`<span class="frac"><span class="top">${s===1?'':s}√${m}</span><span class="bottom">2</span></span>`);
