@@ -635,7 +635,7 @@ function quadSolveFrom(lp,rp,lines,how){
  // 整数に
  const L=d.denLcm();let D=d;if(L>1||!a.isInt()){D=d.scale(q(L));lines.push(N('両辺に '+L+' をかけて'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
  const g=gcd(gcd(a.n,b.n),c.n)*(a.sgn()<0?-1:1);if(g!==1){D=D.scale(q(1,g));lines.push(N('両辺を '+g+' でわって'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
- if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
+ if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'));lines.push(N('x = '+(pr[0]===pr[1]?qHtml(q(-pr[0])):qHtml(q(-pr[0]))+'、'+qHtml(q(-pr[1])))));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
  if(how==='complete'&&a.eq(ONE)){
   lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' = '+qHtml(c.neg())));
   const h=b.div(q(2));const hh=h.mul(h);
@@ -681,8 +681,12 @@ G['quadratic/root']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
  const base=P.c(n.neg().div(m)),sp=s.scale(ONE.div(m));
  return {lines,vals:[base.add(sp),base.sub(sp)].filter((v,i,a)=>i===0||!v.eq(a[0]))};};
 G['quadratic/factor']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
- if(Ln.t==='mul'&&val(Rn).isZero()&&Ln.fs.every(f=>f.x.t==='par')){lines.push(N(Ln.fs.map(f=>ah(f.x.x)+' = 0').join(' または ')));const vals=Ln.fs.map(f=>{const v=val(f.x);return P.c(v.coef('x',0).isZero()?ZERO:v.coef('x',0).cv().neg().div(v.coef('x',1).cv()))});return {lines,vals}}
- return {lines,vals:quadSolveFrom(val(Ln),val(Rn),lines,'factor')};};
+ if(Ln.t==='mul'&&val(Rn).isZero()&&Ln.fs.every(f=>f.x.t==='par')){lines.push(N(Ln.fs.map(f=>ah(f.x.x)+' = 0').join(' または ')));const vals=Ln.fs.map(f=>{const v=val(f.x);return P.c(v.coef('x',0).isZero()?ZERO:v.coef('x',0).cv().neg().div(v.coef('x',1).cv()))});lines.push(N('x = '+vals.map(v=>ph(v)).join('、')));return {lines,vals}}
+ /* 展開や移項が必要な式は、ax² + bx + c = 0 の形にするまでの行も書く */
+ const lp=val(Ln),rp=val(Rn);
+ if(/\(/.test(ah(Ln))){try{lines.push(EQ(termsHtml(termList(Ln))+' = '+ph(rp)))}catch(e){}}
+ if(!rp.isZero()||/\(/.test(ah(Ln)))lines.push(EQ(ph(lp.sub(rp))+' = 0'));
+ return {lines,vals:quadSolveFrom(lp,rp,lines,'factor')};};
 G['quadratic/formula']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];const lp=val(Ln),rp=val(Rn);if(!rp.isZero())lines.push(EQ(ph(lp.sub(rp))+' = 0'));return {lines,vals:quadSolveFrom(lp,rp,lines,'formula')}};
 G['quadratic/complete']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];return {lines,vals:quadSolveFrom(val(Ln),val(Rn),lines,'complete')}};
 G['quadratic/prepare']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];const lp=val(Ln),rp=val(Rn);
