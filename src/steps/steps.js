@@ -502,7 +502,7 @@ G['linear_function/formula']=p=>{const t=p.q.replace(/<[^>]+>/g,'');const lines=
   return {lines,vals:[P.x('x').scale(a).add(P.c(b))],cmpFn:true,sys:{eqs:[],sol:{a,b}}};}
  if(/に平行/.test(t)){const ex=/y = ([\s\S]+?) に平行/.exec(p.q)[1];a=val(parseHtml(ex)).coef('x',1).cv();lines.push(N('平行な直線は傾きが等しいので、傾きは '+qHtml(a)))}
  else if(/傾き/.test(t)){a=val(parseHtml(/傾き\s*([^，,]+)/.exec(p.q)[1].trim())).cv()}
- else{const [[x1,y1],[x2,y2]]=pts;a=y2.sub(y1).div(x2.sub(x1));lines.push(N('傾き = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = '+qHtml(a)))}
+ else{const [[x1,y1],[x2,y2]]=pts;a=y2.sub(y1).div(x2.sub(x1));lines.push(N('傾き = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+(x2.sub(x1).eq(ONE)?'':' = '+FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1))))+' = '+qHtml(a)))}
  const [X,Y]=pts[0];lines.push(N('y = '+qHtml(a)+'x + b に x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));
  lines.push(EQ(qHtml(Y)+' = '+qHtml(a)+' × '+parC(X)+' + b'));
  b=Y.sub(a.mul(X));lines.push(EQ('b = '+qHtml(b)));
