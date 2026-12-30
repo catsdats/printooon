@@ -353,7 +353,7 @@ addVariants('t1_data','rep',
    return P(`次のデータは、${n} 人の生徒の${ctx}を調べたものです。<br>${show.join('、')}（${unit}）<br>(1) 平均値と中央値をそれぞれ求めなさい。<br>(2) このデータの代表値として、平均値と中央値のどちらを用いる方が適切ですか。`,
     `(1) 平均値 ${nice(mean)}${unit}　中央値 ${nice(med)}${unit}　(2) 中央値`,
     eqLines(`(1) 平均値：合計は ${S}${unit}なので　${S} × ${FR(1,n)} = ${nice(mean)}（${unit}）`,`中央値：小さい順に並べると　${vals.slice().sort((p,q)=>p-q).join('、')}　→ ${nice(med)}${unit}`,`(2) ${Math.max(...vals)}${unit}という、ほかからはなれた値が1つあり、平均値はその値に引っぱられて大きくなっている。中央値はその影響をほとんど受けないので、中央値の方が適切`),
-    {model:{vals},blanks:['(1)','(2)']})}return null});
+    {model:{vals},blanks:['(1) 平均値','(1) 中央値','(2)']})}return null});
 
 /* 相対度数の度数折れ線でくらべる（標準） */
 function relPolyFig(st,w,ra,rb,unit,na,nb){const f=new Fig();const bw=7,hu=110;const k=ra.length,n=k+2;const top=Math.ceil(Math.max(...ra,...rb)*20+0.001)/20;
