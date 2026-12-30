@@ -635,9 +635,14 @@ function quadSolveFrom(lp,rp,lines,how){
   const h=b.div(q(2));const hh=h.mul(h);
   lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' + '+parC(hh)+' = '+qHtml(c.neg())+' + '+parC(hh)));
   const r=c.neg().add(hh);lines.push(EQ('('+ph(P.x('x').add(P.c(h)))+')'+SUP(2)+' = '+qHtml(r)));
-  const s=P.sqrt(r);lines.push(EQ(ph(P.x('x').add(P.c(h)))+' = ±'+ph(s)));
+  const s=P.sqrt(r);const sm=s.ms()[0];const isRad=!s.isConst()&&s.ms().length===1&&sm.r>1;
+  /* (1/2)√13 ではなく √13/2 の形で書く */
+  const sH=isRad?(sm.c.d>1?FR((sm.c.n===1?'':sm.c.n)+'√'+sm.r,sm.c.d):ph(s)):ph(s);
+  lines.push(EQ(ph(P.x('x').add(P.c(h)))+' = ±'+sH));
   if(s.isConst()){lines.push(EQ('x = '+qHtml(h.neg())+' ± '+qHtml(s.cv())));lines.push(N('x = '+qHtml(h.neg().add(s.cv()))+'、'+qHtml(h.neg().sub(s.cv()))))}
-  else if(!h.isZero())lines.push(EQ('x = '+qHtml(h.neg())+' ± '+ph(s)));
+  else if(!h.isZero()){lines.push(EQ('x = '+qHtml(h.neg())+' ± '+sH));
+   /* 分母がそろうときは1つの分数にまとめて、答えと同じ形にする */
+   if(isRad&&(h.d>1||sm.c.d>1)){const D=h.d*sm.c.d/gcd(h.d,sm.c.d);const k=sm.c.n*D/sm.c.d;lines.push(EQ('x = '+FR(qHtml(h.neg().mul(q(D)))+' ± '+(k===1?'':k)+'√'+sm.r,D)))}}
   return [P.c(h.neg()).add(s),P.c(h.neg()).sub(s)];
  }
  // 解の公式
