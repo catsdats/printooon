@@ -46,7 +46,7 @@ function ktSlots(p){
  if(!labs){const m=strip(p.q).match(/\((\d)\)/g);if(m&&m.length>1){const n=Math.max(...m.map(x=>+x[1]));labs=range(1,n).map(i=>'('+i+')')}}
  if(!labs)return '<div class="kt-ans"><span class="kt-slot"><span class="kt-lab">答</span><span class="kt-box kt-box-w"></span></span></div>';
  /* 文で答える問題（逆・反例など）は、答えごとに横いっぱいの線を引く */
- let LN=p.lines;if(!LN){/* 答えが長い文や式になる問題も、横いっぱいの線にする */const a=strip(p.a||'').replace(/\((\d)\)|[ア-ン]：|逆：/g,'').replace(/\s+/g,'');if(a.length/labs.length>16||labs.some(l=>/条件|理由|説明|逆/.test(l)))LN=1}
+ let LN=p.lines;if(!LN){/* 答えが長い文や式になる問題も、横いっぱいの線にする */const a=strip(p.a||'').replace(/\((\d)\)|[ア-ン]：|逆：/g,'').replace(/\s+/g,'');if(a.length/labs.length>16||/番目と/.test(a)||labs.some(l=>/条件|理由|説明|逆/.test(l)))LN=1}
  if(LN){const n=Math.max(1,+LN||1);return '<div class="kt-ans kt-ans-l">'+labs.map(l=>'<div class="kt-slot-l"><span class="kt-lab">'+l+'</span><span class="kt-lines">'+'<span class="kt-box kt-box-l"></span>'.repeat(n)+'</span></div>').join('')+'</div>'}
  return '<div class="kt-ans">'+labs.map(l=>'<span class="kt-slot"><span class="kt-lab">'+l+'</span><span class="kt-box"></span></span>').join('')+'</div>';
 }
