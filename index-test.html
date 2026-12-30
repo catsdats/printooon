@@ -7732,7 +7732,7 @@ function eqPrismFig(H,a,h,t,task){const k=.5,sq=a*Math.sqrt(3)/2,sx=Math.min(250
   return '';
  }catch(e){return ''}};
  /* A ＝ B ＝ C のように等号が2つ以上ある式は、式の途中（等号のあいだ）で改行しないように、等号ごとに区切ってまとめる */
-globalThis.eqNoWrap=function(h){h=String(h);if((h.match(/ = /g)||[]).length<2)return h;const parts=[];let depth=0,last=0;for(let i=0;i<h.length;i++){if(h.startsWith('</',i))depth--;else if(h[i]==='<'&&!h.startsWith('<br',i))depth++;else if(depth===0&&h.startsWith(' = ',i)){parts.push(h.slice(last,i));last=i+3;i+=2}}parts.push(h.slice(last));if(parts.length<3)return h;return parts.map(x=>'<span class="eq-seg">'+x+'</span>').join(' = ')};
+globalThis.eqNoWrap=function(h){h=String(h);if((h.match(/ = /g)||[]).length<2)return h;{const cs=[];let d=0,l=0;for(let i=0;i<h.length;i++){if(h.startsWith('</',i))d--;else if(h[i]==='<'&&!h.startsWith('<br',i))d++;else if(d===0&&h[i]==='，'){cs.push(h.slice(l,i));l=i+1}}cs.push(h.slice(l));if(cs.length>1&&cs.filter(c=>/ = /.test(c)).length>=2&&cs.every(c=>(c.match(/ = /g)||[]).length<=1&&c.replace(/<[^>]+>/g,'').length<=40))return cs.map(c=>/ = /.test(c)?'<span class="eq-seg">'+c+'</span>':c).join('，')}const parts=[];let depth=0,last=0;for(let i=0;i<h.length;i++){if(h.startsWith('</',i))depth--;else if(h[i]==='<'&&!h.startsWith('<br',i))depth++;else if(depth===0&&h.startsWith(' = ',i)){parts.push(h.slice(last,i));last=i+3;i+=2}}parts.push(h.slice(last));if(parts.length<3)return h;return parts.map(x=>'<span class="eq-seg">'+x+'</span>').join(' = ')};
 function sqrtPart(c,d){if(!c[0])return '';const sign=c[0]<0?'−':'',a=[Math.abs(c[0]),c[1]];return sign+(a[1]===1?(a[0]===1?'':String(a[0]))+'√'+d:'('+(a[0]===1?'':a[0])+'√'+d+')/'+a[1]);}
  function radicalAnswer(a){const c=a.constant||[0,1],k=a.coefficient||[0,1];if(!k[0])return ft(c);if(!c[0])return sqrtPart(k,a.radicand);return ft(c)+(k[0]<0?' − ':' + ')+sqrtPart([Math.abs(k[0]),k[1]],a.radicand);}
  function formulaAnswer(a){const r=(a.radicalCoefficient===1?'':a.radicalCoefficient)+'√'+a.radicand;if(a.denominator===1)return 'x = '+signInt(a.centerNumerator)+' ± '+r;return 'x = ('+signInt(a.centerNumerator)+' ± '+r+')/'+a.denominator;}
@@ -11017,7 +11017,7 @@ G['linear_function/formula']=p=>{const t=p.q.replace(/<[^>]+>/g,'');const lines=
  const res=P.x('x').scale(a).add(P.c(b));return {lines,vals:[res],cmpFn:true,sys:{eqs:[],sol:{b}}};};
 G['linear_function/intersection']=p=>{const [f1,f2]=p.q.split(/，/);const R1=rhsOf(f1),R2=rhsOf(f2);const lines=[N('2つの式から y を消して')];
  lines.push(EQ(ah(R1)+' = '+ah(R2)));const x=solveLinear(val(R1),val(R2),'x',lines);
- const y=val(subNode(R1,{x})).cv();lines.push(N('x = '+qHtml(x)+' を y = '+ah(R1)+' に代入して y = '+qHtml(y)));
+ const y=val(subNode(R1,{x})).cv();lines.push(N('x = '+qHtml(x)+' を y = '+ah(R1)+' に代入して'));lines.push(N('y = '+ahs(subNode(R1,{x}),false)+' = '+qHtml(y)));
  return {lines,vals:[P.c(x),P.c(y)]};};
 
 /* 展開 */
