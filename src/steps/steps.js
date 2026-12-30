@@ -542,6 +542,10 @@ G['factorization/common']=p=>{const x=parseHtml(p.q);const v=val(x);const ms=v.m
  return {lines,vals:[v],factored:true};};
 G['factorization/product']=p=>{const x=parseHtml(p.q);const v=val(x);let {a,b,c}=polyX(v);const lines=[];let pre='';
  if(!a.eq(ONE)){const g=gcd(gcd(a.n,b.n),c.n);pre=qHtml(q(g));lines.push(E(pre+'('+ph(v.scale(q(1,g)))+')'));a=a.div(q(g));b=b.div(q(g));c=c.div(q(g))}
+ /* x² ± 2kx + k² は平方の公式で */
+ {const k=Math.sqrt(c.v);if(c.sgn()>0&&Number.isInteger(k)&&Math.abs(b.v)===2*k){const sg=b.sgn()<0?'−':'+';lines.push(E(pre+(pre?'{':'')+'x'+SUP(2)+' '+sg+' 2 × x × '+k+' + '+k+SUP(2)+(pre?'}':'')));lines.push(E(pre+'('+lin(q(b.sgn()<0?-k:k))+')'+SUP(2)));return {lines,vals:[v],factored:true}}}
+ /* x² − k² は「和と差の積」の公式で */
+ if(b.isZero()&&c.sgn()<0&&Number.isInteger(Math.sqrt(-c.v))){const k=Math.sqrt(-c.v);lines.push(E(pre+(pre?'{':'(')+'x'+SUP(2)+' − '+k+SUP(2)+(pre?'}':')').replace(/^\((.*)\)$/,'$1')));lines.push(E(pre+'('+lin(q(k))+')('+lin(q(-k))+')'));return {lines,vals:[v],factored:true}}
  const pr=pairFor(b,c);if(!pr)throw new Error('2数');
  lines.push(N('たして '+qHtml(b)+'、かけて '+qHtml(c)+' になる2数は '+qHtml(q(pr[0]))+' と '+qHtml(q(pr[1]))));
  lines.push(E(pre+'('+lin(q(pr[0]))+')('+lin(q(pr[1]))+')'));return {lines,vals:[v],factored:true};};
@@ -929,6 +933,9 @@ function solve(p){
  r.lines=r.lines.filter((l,i,a)=>i===0||l.h!==a[i-1].h);
  const v=verify(p,r);
  if(!v.ok)return {ok:false,why:v.why,lines:r.lines};
+ /* 因数分解：途中式の最後の行を、答えと同じ因数の並びにそろえる */
+ if(r.factored&&r.lines.length){const L=r.lines[r.lines.length-1];const fz=h=>{const t=String(h).replace(/<[^>]+>/g,'').replace(/&minus;|−/g,'-').replace(/\s+/g,'');const i=t.indexOf('(');if(i<0)return null;const fs=t.slice(i).match(/\([^()]*\)\d?/g)||[];if(fs.join('')!==t.slice(i))return null;return t.slice(0,i)+'|'+fs.sort().join('')};
+  const a=fz(p.a),b=fz(L.h);if(L.k==='expr'&&a&&a===b&&String(L.h)!==String(p.a))L.h=String(p.a)}
  return {ok:true,lines:r.lines};
 }
 return {solve};
