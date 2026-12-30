@@ -86,6 +86,8 @@ function flatTop(x,dec){
   if(x.fs.some((f,i)=>i>0&&f.op==='÷'&&isFracNode(f.x))){return {...x,fs:x.fs.map((f,i)=>i>0&&f.op==='÷'&&isFracNode(f.x)?{op:'×',x:recip(f.x)}:f)}}
   // 3つ以上の乗除：÷整数 も ×逆数 に直す
   if(x.fs.length>=3&&x.fs.some((f,i)=>i>0&&f.op==='÷')&&x.fs.every(f=>isAtom(f.x))){return {...x,fs:x.fs.map((f,i)=>i>0&&f.op==='÷'?{op:'×',x:recip(f.x)}:f)}}
+  // (−2) ÷ 8 のように答えが分数になる割り算も ×逆数 に直す
+  if(!dec&&x.fs.length===2&&x.fs[1].op==='÷'&&x.fs.every(f=>isAtom(f.x))&&!val(x).cv().isInt()){return {...x,fs:[x.fs[0],{op:'×',x:recip(x.fs[1].x)}]}}
   // 負の数が3つ以上：先に符号
   const negs=x.fs.filter(f=>atomVal(f.x).sgn()<0).length;
   if(x.fs.length>=3&&negs>=1&&x.fs.every(f=>isAtom(f.x))&&!x._signed){
