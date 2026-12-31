@@ -25,7 +25,7 @@ const PF=[
   lines:['△OAP と △OCQ において',['平行四辺形の ',{b:'対角線'},' はそれぞれの中点で交わるから　OA = OC　…①'],['AD ∥ BC より、',{b:'錯角'},' は等しいから　∠OAP = ∠OCQ　…②'],['対頂角は等しいから　∠AOP = ',{b:'∠COQ'},'　…③'],['①、②、③より、',{b:'1組の辺とその両端の角'},' がそれぞれ等しいので'],'△OAP ≡ △OCQ','合同な図形の対応する辺は等しいので　OP = OQ']}
 ];
 function pfPick(d){return pick(PF.filter(t=>t.lv===d))}
-function pfLines(t,mode){/* mode: full | blanks(set of indexes) */let k=0;const keys=[];const out=t.lines.map(l=>{const parts=Array.isArray(l)?l:[l];return parts.map(p=>{if(typeof p==='string')return p;const i=k++;if(mode&&mode.has(i)){const lab=KANA[keys.length];keys.push([lab,p.b]);return `<span class="kt-blank">${lab}</span>`}return p.b}).join('')});return {html:out.join('<br>'),keys,count:k}}
+function pfLines(t,mode){/* mode: full | blanks(set of indexes) */let k=0;const keys=[];const out=t.lines.map(l=>{const parts=Array.isArray(l)?l:[l];return parts.map(p=>{if(typeof p==='string')return p;const i=k++;if(mode&&mode.has(i)){const lab=KANA[keys.length];keys.push([lab,p.b]);return `<span class="kt-blank">${lab}</span>`}return '\u0001'+p.b+'\u0002'}).join('').replace(/(^|[\u3040-\u30ff\u4e00-\u9fff々、。）]) \u0001(?=[\u3040-\u30ff\u4e00-\u9fff々0-9])/g,'$1').replace(/([\u3040-\u30ff\u4e00-\u9fff々])\u0002 (?=[\u3040-\u30ff\u4e00-\u9fff々])/g,'$1').replace(/[\u0001\u0002]/g,'')});return {html:out.join('<br>'),keys,count:k}}
 topic('t2_proof','中2','合同と証明','証',[
  ['cond','合同条件を見つける','等しい辺・角を3つ見つけて合同条件を選ぶ',d=>{const t=pfPick(d);const full=pfLines(t);
   return P(`右の図で、${t.setup}このとき、${t.goal} であることを証明するには、どの三角形とどの三角形が合同であることを示せばよいですか。また、そのときに使う合同条件を答えなさい。`,`${t.tri}、${t.cond}がそれぞれ等しい`,'【証明の例】<br>'+full.html,{fig:t.fig(),blanks:['三角形','合同条件'],wide:0})}],

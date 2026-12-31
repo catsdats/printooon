@@ -7,4 +7,4 @@ addVariants('t2_quad','iso',
 addVariants('t2_quad','para',
  d=>{if(d!==0)return null;const [p,q]=pick([[2,1],[3,2],[4,1],[5,1],[5,4],[7,2],[7,3],[7,5],[11,7],[13,5]]);const u=180/(p+q);if(!Number.isInteger(u))return null;const A=p*u,Bv=q*u;
   return P(`平行四辺形ABCDで、∠A : ∠B = ${p} : ${q} です。∠A、∠B、∠C、∠D の大きさをそれぞれ求めなさい。`,`∠A = ${A}°、∠B = ${Bv}°、∠C = ${A}°、∠D = ${Bv}°`,
-   eqLines(`平行四辺形の となり合う角の和は180° なので　∠A + ∠B = 180°`,`∠A = 180° × ${fr(p,p+q)} = ${A}°、∠B = 180° × ${fr(q,p+q)} = ${Bv}°`,`平行四辺形の2組の対角はそれぞれ等しいので　∠C = ∠A = ${A}°、∠D = ∠B = ${Bv}°`),{blanks:['∠A','∠B','∠C','∠D']})});
+   eqLines(`平行四辺形のとなり合う角の和は 180° なので　∠A + ∠B = 180°`,`∠A = 180° × ${fr(p,p+q)} = ${A}°、∠B = 180° × ${fr(q,p+q)} = ${Bv}°`,`平行四辺形の2組の対角はそれぞれ等しいので　∠C = ∠A = ${A}°、∠D = ∠B = ${Bv}°`),{blanks:['∠A','∠B','∠C','∠D']})});
