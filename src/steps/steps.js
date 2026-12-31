@@ -609,8 +609,8 @@ G['root/multiply']=p=>{const x=parseHtml(p.q);const lines=[];
   const cH=C.eq(ONE)?'':qHtml(C);
   const rad=den.length?'√'+FR(num.join(' × ')||'1',den.join(' × ')):'√('+num.join(' × ')+')';
   {const dv=coef.filter(f=>f.op==='÷'),lf=coef.filter(f=>f.op!=='÷'),lr=lf.map(f=>f.r).filter(r=>r>1);
-   if(dv.length===1&&coef[coef.length-1].op==='÷'&&lr.length<=1){const c0=lf.reduce((a,f)=>a.mul(f.c),ONE),r0=lr[0]||1,d=dv[0];
-    const tH=(c,r)=>(r>1&&c.eq(ONE)?'':qHtml(c))+(r>1?'√'+r:'');lines.push(E(tH(c0,r0)+' × '+FR('1',tH(d.c,d.r))))}}
+   if(dv.length===1&&coef[coef.length-1].op==='÷'){const c0=lf.reduce((a,f)=>a.mul(f.c),ONE),r0=lr[0]||1,d=dv[0];
+    const tH=(c,r)=>(r>1&&c.eq(ONE)?'':qHtml(c))+(r>1?'√'+r:'');{const qp=String(p.q).split(' ÷ ');lines.push(E((lr.length<=1?tH(c0,r0):qp.length===2?qp[0].trim():lf.map(f=>tH(f.c,f.r)).join(' × '))+' × '+FR('1',tH(d.c,d.r))))}}}
   if(num.length+den.length>=2)lines.push(E(cH+(C.eq(ONE)||!cH?'':' × ')+rad));
   const R=num.reduce((a,b)=>a*b,1),D=den.reduce((a,b)=>a*b,1);
   if(D===1&&num.length>=2){const sl=sqrtLine(R);lines.push(E(cH+(cH?' × ':'')+'√'+R));if(sl)lines.push(E(cH+(cH?' × ':'')+sl.res))}
@@ -856,7 +856,15 @@ function valueByFactor(p){const c=cond(p.q).replace(/[：:]\s*$/,'');const expr=
    const subT=g=>{const ms=sortMs(g.ms());let h='';for(let i=0;i<ms.length;i++){const m=ms[i],ks=Object.keys(m.v);if(m.r!==1||ks.length>1||(ks.length===1&&m.v[ks[0]]!==1)||!(ks.length===0||env[ks[0]]))return null;const neg=m.c.sgn()<0,ac=m.c.sgn()<0?m.c.neg():m.c;let body;if(!ks.length)body=qHtml(ac);else{const vv=env[ks[0]];const vh=raw[ks[0]]?(/^−/.test(raw[ks[0]])?'('+raw[ks[0]]+')':raw[ks[0]]):phPar(vv);if(!vv.isConst())return null;body=(ac.eq(ONE)?'':qHtml(ac)+' × ')+vh}h+=i===0?(neg?MINUS:'')+body:(neg?' '+MINUS+' ':' + ')+body}return h};
    const sp=[];let ok=true;const cmS=f.cm.isConst()?null:subT(f.cm);if(!f.cm.isConst()){if(cmS===null)ok=false;else sp.push(f.cm.ms().length>1?'('+cmS+')':cmS)}else{const c0=ph(f.cm);if(c0!=='1')sp.push(c0===MINUS+'1'?MINUS:c0)}
    for(const g of f.fs){const t=subT(g.p);if(t===null){ok=false;break}sp.push('('+t+')'+(g.e===2?SUP(2):''))}
-   if(ok&&sp.length)lines.push(E(sp.join(f.cm.isConst()?'':' × ').replace(/\) \(/g,')(')));}
+   if(ok&&sp.length)lines.push(E(sp.join(f.cm.isConst()?'':' × ').replace(/\) \(/g,')(')));
+   /* 根号をふくむ値（x = √3 + √2 など）のときは、因数ごとに代入した計算を1行ずつ見せる */
+   if(!(ok&&sp.length)){const rr={};{const tt=plainT(c);let mm;const re2=/([a-z])\s*=\s*([^，、,：:]+)/g;while((mm=re2.exec(tt)))rr[mm[1]]=mm[2].trim()}
+    const vs=Object.keys(rr);if(vs.length===2&&vs.some(k=>/√/.test(rr[k]))){const [a,b]=vs;const pa='('+rr[a]+')',pb='('+rr[b]+')';
+     for(const g of [f.cm,...f.fs.map(x=>x.p)]){if(g.isConst())continue;const h=plainT(ph(g)).replace(/\s+/g,' ').trim();let t=null;
+      if(h===a+b||h===b+a)t=pa+pb;else if(h===a+' + '+b)t=pa+' + '+pb;else if(h===a+' − '+b)t=pa+' − '+pb;if(!t)continue;
+      let mid='';const m1=rr[a].match(/^(.+?) \+ (.+)$/),m2=rr[b].match(/^(.+?) − (.+)$/);
+      if((h===a+b||h===b+a)&&m1&&m2&&m1[1]===m2[1]&&m1[2]===m2[2]){const sq=x=>/^\d+$/.test(x)?x+SUP(2):'('+x+')'+SUP(2);mid=' = '+sq(m1[1])+' − '+sq(m1[2])}
+      lines.push(N(ph(g)+' = '+t+mid+' = '+ph(substP(g,env))))}}}}
   const parts=[];const cmv=substP(f.cm,env);if(!cmv.eq(P.c(1)))parts.push(phPar(cmv));for(const g of f.fs){const gv=substP(g.p,env);parts.push(g.e===2?sqB(gv)+SUP(2):phPar(gv))}
   lines.push(E(parts.join(' × ').replace(/^\((−[^()]*)\)(?!<sup)/,'$1')));}
  lines.push(E(ph(res)));return {lines,vals:[res],start:res,start0:v};}
