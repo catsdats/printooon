@@ -834,7 +834,7 @@
    const cnt=[[2,2,1],[3,1,1],[2,1,2],[3,2,0],[2,3,0],[1,2,2]][H.R(0,5)];const kind=['same','diff','red'][H.R(0,2)];const m={cnt,kind};const [y,n]=COUNT['xt-prob-bag-two'](m),v=fr(y,n);if(y===0||y===n)return null;
    const C=['赤玉','白玉','青玉'];const what=cnt.map((k,i)=>k?C[i]+k+'個':'').filter(Boolean).join('、');const cond={same:'2個が同じ色である',diff:'2個の色がちがう',red:'少なくとも1個は赤玉である'}[kind];
    return {model:m,questionHtml:'袋の中に、'+what+'が入っている。この袋から同時に2個の玉を取り出すとき、'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、2個の取り出し方は全部で'+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'玉を区別すると、2個の取り出し方は全部で'+n+'通り。そのうち'+cond+'のは、'+(()=>{const b=[];cnt.forEach((k,ci)=>{for(let i=0;i<k;i++)b.push([ci,C[ci][0]+(k>1?(i+1):'')])});const L=[];for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const ok=kind==='same'?b[i][0]===b[j][0]:kind==='diff'?b[i][0]!==b[j][0]:(b[i][0]===0||b[j][0]===0);if(ok)L.push('{'+b[i][1]+', '+b[j][1]+'}')}return L.join('、')})()+' の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-median-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表の中央値の階級と最頻値',method:'累積度数で中央値の位置をさがし、度数がいちばん多い階級の階級値を最頻値とする。',year:2022,file:'02_mondai',gen(H){
    const [what,u,w]=pick2(H,[['通学時間','分',10],['1週間の読書時間','分',30],['ハンドボール投げの記録','m',5]]);const N=[20,24,30,32][H.R(0,3)];
    let c=null;for(let t=0;t<300&&!c;t++){const x=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);x[r<10?0:r<32?1:r<62?2:r<86?3:4]++}if(x.every(v=>v>0)&&SOLVE['xt-data-median-class']({c:x,w,u})!=='NG')c=x}if(!c)return null;
@@ -859,7 +859,7 @@
    const n=H.R(4,5),kind=['adj','gap1','ends','notend','order'][H.R(0,4)];if(n===5&&kind==='order')return null;const m={n,kind};const [y,N]=COUNT['xt-prob-line-up'](m),v=fr(y,N);if(y===0||y===N)return null;
    const names='ABCDE'.slice(0,n).split('').join('、');const cond={adj:'AとBがとなり合う',gap1:'AとBの間にちょうど1人がいる',ends:'AとBが両はしにいる',notend:'Aがどちらのはしにもいない',order:'左から見て、A、B、Cがこの順に並ぶ（間にほかの人がいてもよい）'}[kind];
    return {model:m,questionHtml:names+'の'+n+'人が、くじで順番を決めて横一列に並ぶ。'+cond+'確率を求めよ。ただし、どの並び方になることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:n+'人の並び方は全部で'+N+'通り。そのうち'+cond+'並び方は'+y+'通り。よって確率は '+y+'/'+N+' = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:n+'人の並び方は全部で '+Array.from({length:n},(_,i)=>n-i).join(' × ')+' = '+N+'（通り）。'+(()=>{const F=k=>k<=1?1:k*F(k-1),FS=k=>k<=1?'1':Array.from({length:k},(_,i)=>k-i).join(' × ');let t='',z=0;if(kind==='adj'){t='AとBをひとまとまりと考えると、'+(n-1)+'個の並び方は '+FS(n-1)+' = '+F(n-1)+'（通り）。その中でAとBの順が2通りあるので、'+F(n-1)+' × 2 = ';z=F(n-1)*2}else if(kind==='gap1'){t='AとBの位置の組は左から（1番目、3番目）…のように'+(n-2)+'通りで、AとBの入れかわりが2通り、残りの'+(n-2)+'人の並び方が '+FS(n-2)+' = '+F(n-2)+'（通り）なので、'+(n-2)+' × 2 × '+F(n-2)+' = ';z=(n-2)*2*F(n-2)}else if(kind==='ends'){t='AとBの両はしへの入り方が2通り、残りの'+(n-2)+'人の並び方が '+FS(n-2)+' = '+F(n-2)+'（通り）なので、2 × '+F(n-2)+' = ';z=2*F(n-2)}else if(kind==='notend'){t='Aの位置ははし以外の'+(n-2)+'通りで、残りの'+(n-1)+'人の並び方が '+FS(n-1)+' = '+F(n-1)+'（通り）なので、'+(n-2)+' × '+F(n-1)+' = ';z=(n-2)*F(n-1)}else{t='A、B、Cが入る3つの位置の選び方は'+(N/6)+'通りで、その位置にはA、B、Cの順に入るしかないので、残りの人の並び方とあわせて ';z=N/6}return z===y?'そのうち'+cond+'並び方は、'+t+y+'（通り）。':'そのうち'+cond+'並び方は'+y+'通り。'})()+'よって確率は '+y+'/'+N+' = '+ft(v)+'。'}}},
   {id:'xt-data-remove-outlier',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'大きくはなれた値を除いたときの平均値と中央値の変化',method:'平均値は合計 ÷ 個数で、1つの値が大きくはなれていると大きく変わる。中央値は真ん中の順位の値なので、個数が1つ減ったときは真ん中の位置がずれる分だけ変わる。',year:2023,file:'02_mondai',gen(H){
    const C=[['生徒が1か月に図書室で借りた本の冊数','冊',1,9,3],['生徒が先週1週間に家で学習した時間','時間',3,12,3],['生徒が1分間にできた計算問題の数','問',8,20,2],['生徒の家から最寄りの駅まで歩いてかかる時間','分',3,15,3]][H.R(0,3)];
    const [ctx,u,lo,hi,k]=C;const N=H.R(0,1)?9:10;
@@ -930,7 +930,7 @@
   {id:'xt-prob-hexagon-walk',label:'正六角形の頂点を進むコマ',method:'進む数を6でわった余りで、止まる頂点を決めて数える。',year:2022,file:'02_mondai',gen(H){
    const mode=H.R(0,1)?'sum':'prod',target=H.R(0,5);const m={mode,target};const [y,n]=COUNT['xt-prob-hexagon-walk'](m),v=fr(y,n);if(y===0)return null;const V='ABCDEF';
    return {model:m,questionHtml:'正六角形ABCDEFの頂点Aにコマを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマを頂点Aから、A→B→C→D→E→F→A→…の向きに、'+(mode==='sum'?'a + b':'a × b')+' の値と同じ数だけ頂点を1つずつ移動させるとき、コマが頂点'+V[target]+'に止まる確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'36通りのうち、そうなる組は'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'6つ進むと頂点Aにもどるので、'+(mode==='sum'?'a + b':'ab')+'を6でわった余りが'+target+'のとき頂点'+V[target]+'に止まる。'+'a の値ごとに調べると、<br>'+[1,2,3,4,5,6].map(a=>{const bs=[1,2,3,4,5,6].filter(b=>(mode==='sum'?a+b:a*b)%6===target);return 'a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り')}).join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-cards-sum-rest',label:'取り出した2枚の和と残りの和',method:'5枚から2枚を取り出す10通りを書き出し、取り出した2枚の和と残り3枚の和をくらべる。',year:2024,file:'math_mondai',gen(H){
    const sets=[[1,2,3,4,5],[1,2,4,6,7],[1,3,4,5,9],[2,3,5,6,8],[1,2,3,6,9],[1,4,5,7,8]];const c=sets[H.R(0,sets.length-1)];const kind=['gt','ge'][H.R(0,1)];const m={c,kind};
    const [y,n]=COUNT['xt-prob-cards-sum-rest'](m),v=fr(y,n);if(y===0||y===n)return null;const T=c.reduce((a,b)=>a+b,0);
@@ -977,7 +977,7 @@
    const c=H.R(1,6),kind=['arith','mid'][H.R(0,1)];const m={c,kind};const [y,n]=COUNT['xt-prob-dice-arith'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond=kind==='arith'?'3つの数 a、b、'+c+' を小さい順に並べると、となり合う2つの数の差がどちらも同じ（0もふくむ）になる':c+' が3つの数 a、b、'+c+' の平均値に等しくなる';
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:(kind==='arith'?'3つの数が等しい間かくで並ぶのは、どれか1つが残りの2つの数の平均になるときである。':c+' が平均値になるのは、a + b + '+c+' = '+c+' × 3、つまり a + b = '+(2*c)+' のときである。')+'36通りを表で調べると、条件に合うのは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:(kind==='arith'?'3つの数が等しい間かくで並ぶのは、どれか1つが残りの2つの数の平均になるときである。':c+' が平均値になるのは、a + b + '+c+' = '+c+' × 3、つまり a + b = '+(2*c)+' のときである。')+'a の値ごとに条件に合う b を調べると、<br>'+[1,2,3,4,5,6].map(a=>{const bs=[1,2,3,4,5,6].filter(b=>{if(kind==='mid')return a+b===2*c;const t=[a,b,c].sort((p,q)=>p-q);return t[1]-t[0]===t[2]-t[1]});return 'a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り')}).join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-board',label:'番号のついたマスとさいころの目',method:'マスの位置を行と列で表し、2つのマスの位置の関係ごとに36通りを数える。',year:2025,file:'math_mondai',gen(H){
    const kind=['adj','col','diag'][H.R(0,2)],w=[3,2][H.R(0,1)];const m={kind,w};const [y,n]=COUNT['xt-prob-dice-board'](m),v=fr(y,n);if(y===0)return null;
    const cond=kind==='adj'?'2つのマスが辺を共有してとなり合う':kind==='col'?'2つのマスが同じ列（縦にならぶ位置）にある':'2つのマスが頂点だけを共有する（ななめにとなり合う）';
