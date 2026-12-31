@@ -40,7 +40,7 @@ addVariants('t3_parab','use',
  d=>{if(d!==1)return null;
   for(let t=0;t<200;t++){const a=R(1,4),s=R(1,4),tt=R(s+1,8);const D=a*(tt*tt-s*s);
    return P(`斜面でボールを転がすとき、転がり始めてから ${X} 秒間に転がる距離を ${Y} m とすると、${Y} = ${cf(a)}${X}${sup(2)} という関係があります。転がり始めて ${s} 秒後から ${D}m 転がるのは、転がり始めてから何秒後ですか。`,`${tt}秒後`,
-    eqLines(`${s} 秒間に転がる距離は　${Y} = ${a===1?'':a+' × '}${s}${sup(2)} = ${a*s*s}（m）`,`転がり始めてから ${a*s*s} + ${D} = ${a*s*s+D}（m）転がるときを求める`,`${cf(a)}${X}${sup(2)} = ${a*s*s+D}　${X}${sup(2)} = ${tt*tt}　${X} ＞ 0 より　${X} = ${tt}`),{model:{a,s,tt,D}})}return null});
+    eqLines(`${s} 秒間に転がる距離は　${Y} = ${a===1?'':a+' × '}${s}${sup(2)} = ${a*s*s}（m）`,`転がり始めてから ${a*s*s} + ${D} = ${a*s*s+D}（m）転がるときを求める`,`${cf(a)}${X}${sup(2)} = ${a*s*s+D}`,...(a===1?[]:[`${X}${sup(2)} = ${a*s*s+D} × ${fr(1,a)} = ${tt*tt}`]),`${X} ＞ 0 より　${X} = ${tt}`),{model:{a,s,tt,D}})}return null});
 /* てんびんのつりあい（反比例）（標準） */
 addVariants('t1_propg','use',
  d=>{if(d!==1)return null;
