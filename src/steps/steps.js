@@ -191,6 +191,8 @@ function solveLinear(lp,rp,v='x',lines,dec){
  const ax=ph(P.x(v).scale(a),{dec});
  if(moved&&(left.length>1||right.length>1))lines.push(EQ(ax+' = '+qHtml(bv,dec)));
  const sol=bv.div(a);
+ /* 両辺を a でわる所は、逆数のかけ算で1行見せる（a = ±1、小数のときは省く） */
+ if(!a.eq(ONE)&&!a.eq(ONE.neg())&&!dec&&!bv.isZero())lines.push(EQ(v+' = '+parC(bv)+' × '+parC(ONE.div(a))));
  if(!a.eq(ONE))lines.push(EQ(v+' = '+(a.isInt()&&!dec&&!bv.div(a).isInt()?qHtml(sol):qHtml(sol,dec))));
  return sol;
 }
@@ -450,6 +452,7 @@ function sysSolve(eqs,lines){
  lines.push(N(nm(m1,lab1)+(same?' − ':' + ')+nm(m2,lab2)+' より'));
  lines.push(EQ(show(r)));
  const kc=co(r,kv);const kval=r.c.div(kc);
+ if(!kc.eq(ONE)&&!kc.eq(ONE.neg())&&!r.c.eq(ZERO))lines.push(EQ(kv+' = '+parC(r.c)+' × '+parC(ONE.div(kc))));
  if(!kc.eq(ONE))lines.push(EQ(kv+' = '+qHtml(kval)));
  // もう一方
  lines.push(N(kv+' = '+qHtml(kval)+' を '+lab1+' に代入して'));
@@ -755,10 +758,10 @@ G['simultaneous/coefficient']=p=>{const env=envOf(cond(p.q));const eqs=sysParts(
    if(!m1.eq(ONE)){lines.push(N('② × '+qHtml(m1)));lines.push({...EQ(show(e1)),tag:'②′'})}
    const same=e0.b.sgn()===e1.b.sgn(),ka=same?e0.a.sub(e1.a):e0.a.add(e1.a),kc=same?e0.c.sub(e1.c):e0.c.add(e1.c);
    lines.push(N((m0.eq(ONE)?'①':'①′')+(same?' − ':' + ')+(m1.eq(ONE)?'②':'②′')+' より'));lines.push(EQ(ph(P.x('a').scale(ka))+' = '+qHtml(kc)));
-   if(!ka.eq(ONE))lines.push(EQ('a = '+qHtml(a)));
+   if(!ka.eq(ONE)&&!ka.eq(ONE.neg())&&!kc.eq(ZERO))lines.push(EQ('a = '+parC(kc)+' × '+parC(ONE.div(ka))));   if(!ka.eq(ONE))lines.push(EQ('a = '+qHtml(a)));
    lines.push(N('a = '+qHtml(a)+' を ① に代入して'));const ra=r0.a.mul(a);
    lines.push(EQ(qHtml(ra)+(r0.b.sgn()<0?' '+MINUS+' ':' + ')+ph(P.x('b').scale(r0.b.abs()))+' = '+qHtml(r0.c)));
-   lines.push(EQ(ph(P.x('b').scale(r0.b))+' = '+qHtml(r0.c.sub(ra))));if(!r0.b.eq(ONE))lines.push(EQ('b = '+qHtml(b)));}
+   lines.push(EQ(ph(P.x('b').scale(r0.b))+' = '+qHtml(r0.c.sub(ra))));if(!r0.b.eq(ONE)&&!r0.b.eq(ONE.neg())&&!r0.c.sub(ra).eq(ZERO))lines.push(EQ('b = '+parC(r0.c.sub(ra))+' × '+parC(ONE.div(r0.b))));if(!r0.b.eq(ONE))lines.push(EQ('b = '+qHtml(b)));}
   else lines.push(N('これを a、b の連立方程式として解いて'));}
  return {lines,vals:[P.c(a),P.c(b)],sys:{eqs:[],sol:{a,b}}};};
 /* (x + a)(x + b) の公式 */
