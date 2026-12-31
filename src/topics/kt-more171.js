@@ -235,7 +235,7 @@ addVariants('t2_simword','cost',
   for(let t=0;t<300;t++){const a=R(6,20)*10,b=R(6,20)*10,x=R(2,12),y=R(2,12);if(a===b||x===y)continue;const T=a*x+b*y,T2=b*x+a*y,D=T2-T;
    return P(`1個 ${a} 円のりんごと1個 ${b} 円のももを買う予定で、代金は ${yen(T)}円になるはずでした。ところが、りんごとももの個数を逆にして買ってしまったため、代金は予定より ${yen(Math.abs(D))}円${D>0?'高く':'安く'}なりました。はじめに買う予定だったりんごとももの個数をそれぞれ求めなさい。`,
     `りんご ${x}個、もも ${y}個`,
-    eqLines(`予定していたりんごの個数を x 個、ももの個数を y 個とすると`,`${a}x + ${b}y = ${T}　……①`,`${b}x + ${a}y = ${T2}　……②`,`① + ② より　${a+b}x + ${a+b}y = ${T+T2}　　x + y = ${x+y}　……③`,`② − ① より　${mn(b-a)}x ${a-b<0?'−':'+'} ${Math.abs(a-b)}y = ${mn(T2-T)}　　両辺を ${mn(b-a)} でわって　x − y = ${mn(x-y)}　……④`,`③、④ より　x = ${x}、y = ${y}`),
+    eqLines(`予定していたりんごの個数を x 個、ももの個数を y 個とすると`,`${a}x + ${b}y = ${T}　……①`,`${b}x + ${a}y = ${T2}　……②`,`① + ② より　${a+b}x + ${a+b}y = ${T+T2}　　x + y = ${x+y}　……③`,`② − ① より　${mn(b-a)}x ${a-b<0?'−':'+'} ${Math.abs(a-b)}y = ${mn(T2-T)}　　両辺を ${mn(b-a)} でわって　x − y = ${mn(x-y)}　……④`,...simSteps('x','y',[1,1,x+y],[1,-1,x-y],x,y,'③','④')),
     {model:{a,b,x,y},blanks:['りんご','もも']})}
   return null});
 /* 速さを変えると遅刻・早く着く（標準） */
@@ -264,7 +264,7 @@ addVariants('t2_simword','digits',
    if(g1===1||g2===1||d1>9||d2>9||n1>=d1)continue;if(d1*n2===n1*d2)continue;
    return P(`ある分数があります。この分数の分子に ${al} を加えると ${fr(n1,d1)} になり、分母に ${be} を加えると ${fr(n2,d2)} になります。もとの分数を求めなさい。`,
     `${fr(x,y)}`,
-    eqLines(`もとの分数を <span class="frac"><span class="top">x</span><span class="bottom">y</span></span> とすると`,`<span class="frac"><span class="top">x + ${al}</span><span class="bottom">y</span></span> = ${fr(n1,d1)}　より　${cf(d1)}(x + ${al}) = ${cf(n1)}y　　${cf(d1)}x − ${cf(n1)}y = ${mn(-d1*al)}　……①`,`<span class="frac"><span class="top">x</span><span class="bottom">y + ${be}</span></span> = ${fr(n2,d2)}　より　${cf(d2)}x = ${n2===1?`y + ${be}`:`${n2}(y + ${be})`}　　${cf(d2)}x − ${cf(n2)}y = ${n2*be}　……②`,`①、②を解いて　x = ${x}、y = ${y}`),
+    eqLines(`もとの分数を <span class="frac"><span class="top">x</span><span class="bottom">y</span></span> とすると`,`<span class="frac"><span class="top">x + ${al}</span><span class="bottom">y</span></span> = ${fr(n1,d1)}　より　${cf(d1)}(x + ${al}) = ${cf(n1)}y　　${cf(d1)}x − ${cf(n1)}y = ${mn(-d1*al)}　……①`,`<span class="frac"><span class="top">x</span><span class="bottom">y + ${be}</span></span> = ${fr(n2,d2)}　より　${cf(d2)}x = ${n2===1?`y + ${be}`:`${n2}(y + ${be})`}　　${cf(d2)}x − ${cf(n2)}y = ${n2*be}　……②`,...simSteps('x','y',[d1,-n1,-d1*al],[d2,-n2,n2*be],x,y)),
     {model:{x,y,al,be},blanks:['答え']})}
   return null});
 })();

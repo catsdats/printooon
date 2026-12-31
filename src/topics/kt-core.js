@@ -28,6 +28,11 @@ const cf=n=>n===1?'':n===-1?'−':mn(n);   // 文字の係数
 const sup=n=>'<sup>'+n+'</sup>';
 /* 連立方程式 a1x + b1y = c1 …n1、a2x + b2y = c2 …n2（係数は整数）を加減法で解く途中式 */
 const sEq=(a,b,c,X,Y)=>{let t='';if(a)t=cf(a)+X;if(b)t+=(t?(b<0?' − ':' + '):(b<0?'−':''))+(Math.abs(b)===1?'':Math.abs(b))+Y;return (t||'0')+' = '+mn(c)};
+/* 2直線 y = ax + b、y = cx + e（整数）の交点を求める途中式 */
+function meetSteps(a,b,c,e,X,Y,name){const k=a-c,r=e-b,out=[`${lin(a,b)} = ${lin(c,e)}`];
+ out.push(`${cf(a)}${X}${c?` ${c<0?'+':'−'} ${Math.abs(c)===1?'':Math.abs(c)}${X}`:''} = ${mn(e)}${b?(b<0?' + ':' − ')+Math.abs(b):''}`);
+ out.push(`${cf(k)}${X} = ${mn(r)}`);if(k!==1)out.push(`${X} = ${mn(r)} × ${k<0?'('+fr(1,k)+')':fr(1,k)} = ${fr(r,k)}`);
+ const yn=a*r+b*k,yd=k,xs=fr(r,k),neg=r*k<0;const ex=(a===1?'':a===-1?'−':mn(a)+' × ')+(neg&&a!==1?'('+xs+')':xs)+(b?(b<0?' − ':' + ')+Math.abs(b):'');out.push(`${X} = ${xs} を ${name||'一方の式'}に代入して　${Y} = ${ex} = ${fr(yn,yd)}`);return out}
 function simSteps(X,Y,e1,e2,x,y,n1='①',n2='②'){
  const [a1,b1,c1]=e1,[a2,b2,c2]=e2,out=[];const lcm=(p,q)=>Math.abs(p*q)/gcd(p,q);
  const cost=(p,q)=>{if(!p||!q)return 1e9;const L=lcm(p,q);return L/Math.abs(p)+L/Math.abs(q)};

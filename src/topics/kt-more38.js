@@ -13,7 +13,7 @@ addVariants('t2_simword','cost',
  d=>{if(d!==2)return null;for(let t=0;t<300;t++){const [A,B,u]=pick([['ノート','ボールペン','冊','本'],['りんご','なし','個','個'],['シュークリーム','プリン','個','個']].map(x=>[x[0],x[1],x.slice(2)]));const a=R(8,30)*10,b=R(8,30)*10;if(a===b)continue;
   const p=R(2,6),q=R(2,6),r=R(2,6),s2=R(2,6);if(p*s2===q*r)continue;const M=pick([1000,1500,2000,2500,3000]);const o=M-(p*a+q*b),sh=(r*a+s2*b)-M;if(o<=0||sh<=0)continue;
   return P(`${A}を${p}${u[0]}と${B}を${q}${u[1]}買うと、持っている${M.toLocaleString('ja-JP')}円で${o}円のおつりがあります。${A}を${r}${u[0]}と${B}を${s2}${u[1]}買おうとすると、${sh}円たりません。${A}1${u[0]}、${B}1${u[1]}の値段をそれぞれ求めなさい。`,`${A} ${a}円、${B} ${b}円`,
-   eqLines(`${A}1${u[0]}を ${X} 円、${B}1${u[1]}を ${Y} 円とすると`,`${p}${X} + ${q}${Y} = ${M} − ${o} = ${M-o}　…①`,`${r}${X} + ${s2}${Y} = ${M} + ${sh} = ${M+sh}　…②`,`①、②を解いて　${X} = ${a}、${Y} = ${b}`))}return null});
+   eqLines(`${A}1${u[0]}を ${X} 円、${B}1${u[1]}を ${Y} 円とすると`,`${p}${X} + ${q}${Y} = ${M} − ${o} = ${M-o}　…①`,`${r}${X} + ${s2}${Y} = ${M} + ${sh} = ${M+sh}　…②`,...simSteps(X,Y,[p,q,M-o],[r,s2,M+sh],a,b)))}return null});
 addVariants('t1_data','table',
  d=>{if(d!==1)return null;const [what,u,w,lo]=pick([['通学時間','分',10,0],['ハンドボール投げの記録','m',5,10],['1日の家庭学習の時間','分',20,0],['握力の記録','kg',5,15]]);
   for(let t=0;t<400;t++){const f=[R(1,4),R(3,8),R(4,10),R(2,7),R(1,4)];const N=sum(f);const cm=f.map((_,i)=>lo+w*i+w/2);const S=sum(f.map((v,i)=>v*cm[i]));if((S*10)%N)continue;const m=S/N;

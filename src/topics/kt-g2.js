@@ -39,14 +39,14 @@ topic('t2_linf','中2','一次関数（グラフ・利用）','一',[
   const e1=Math.abs(n1*6+b1)<=6?V(6,n1*6+b1):V((6*Math.sign(n1)-b1)/n1,6*Math.sign(n1)),e2=Math.abs(n2*6+b2)<=6?V(6,n2*6+b2):V((6*Math.sign(n2)-b2)/n2,6*Math.sign(n2));
   f.text(vadd(f.T(e1),V(2.4,-1.6)),'ℓ',{size:3.4,italic:1});f.text(vadd(f.T(e2),V(2.4,1.8)),'m',{size:3.4,italic:1});
   const [xn,xd]=[b2-b1,n1-n2];
-  return P('右の図の2直線ℓ、mの式をそれぞれ求めなさい。また、ℓとmの交点の座標を求めなさい。',`ℓ：${linEq(n1,1,b1)}　m：${linEq(n2,1,b2)}　交点 (${fr(xn,xd)}, ${fr(n1*xn+b1*xd,xd)})`,eqLines(`ℓ は切片 ${mn(b1)}、傾き ${mn(n1)}。m は切片 ${mn(b2)}、傾き ${mn(n2)}`,`連立方程式 ${linEq(n1,1,b1)}、${linEq(n2,1,b2)} を解いて ${X} = ${fr(xn,xd)}、${Y} = ${fr(n1*xn+b1*xd,xd)}`),{fig:f.svg(),blanks:['ℓ','m','交点']})}],
+  return P('右の図の2直線ℓ、mの式をそれぞれ求めなさい。また、ℓとmの交点の座標を求めなさい。',`ℓ：${linEq(n1,1,b1)}　m：${linEq(n2,1,b2)}　交点 (${fr(xn,xd)}, ${fr(n1*xn+b1*xd,xd)})`,eqLines(`ℓ は切片 ${mn(b1)}、傾き ${mn(n1)}。m は切片 ${mn(b2)}、傾き ${mn(n2)}`,`交点は、連立方程式 ${linEq(n1,1,b1)}、${linEq(n2,1,b2)} の解`,...meetSteps(n1,b1,n2,b2,X,Y,'ℓ の式')),{fig:f.svg(),blanks:['ℓ','m','交点']})}],
  ['area','2直線と三角形の面積','交点を求め、y軸上の辺を底辺にする',d=>{
   let n1,b1,n2,b2,px,py;for(;;){n1=R(-3,3);n2=R(-3,3);b1=R(2,6);b2=R(-5,-2);if(!n1||!n2||n1===n2)continue;px=(b2-b1)/(n1-n2);py=n1*px+b1;if(Number.isInteger(px)&&px!==0&&Math.abs(px)<=5&&Math.abs(py)<=6)break}
   const f=plane([-6,6],[-6,7],3.9,{grid:false,nums:false});plot(f,t=>n1*t+b1,-6,6,{w:0.5});plot(f,t=>n2*t+b2,-6,6,{w:0.5});const A=f.T(V(0,b1)),B=f.T(V(0,b2)),Pp=f.T(V(px,py));
   f.poly([A,B,Pp],{fill:'#e6e6e6',w:0.1,nob:1});f.dot(A).dot(B).dot(Pp);f.text(vadd(A,V(px>0?-2.6:2.6,-1.6)),'A',{size:3.3});f.text(vadd(B,V(px>0?-2.6:2.6,1.6)),'B',{size:3.3});f.text(vadd(Pp,V(0,-3)),'P',{size:3.3});
   const S=Math.abs(b1-b2)*Math.abs(px)/2;
   const q=`右の図のように、直線ℓ：${linEq(n1,1,b1)} と直線m：${linEq(n2,1,b2)} が点Pで交わり、ℓ、mとy軸との交点をそれぞれA、Bとします。`;
-  if(d===0)return P(q+'点Pの座標を求めなさい。',`P(${mn(px)}, ${mn(py)})`,eqLines(`${lin(n1,b1)} = ${lin(n2,b2)} を解いて ${X} = ${mn(px)}`,`${Y} = ${mn(py)}`),{fig:f.svg()});
+  if(d===0)return P(q+'点Pの座標を求めなさい。',`P(${mn(px)}, ${mn(py)})`,eqLines(...meetSteps(n1,b1,n2,b2,X,Y,'ℓ の式')),{fig:f.svg()});
   if(d===1)return P(q+'△PABの面積を求めなさい。ただし、座標の1目もりを1cmとします。',`${nice(S)} cm${sup(2)}`,eqLines(`交点 P(${mn(px)}, ${mn(py)})`,`AB = ${b1} − ${pn(b2)} = ${b1-b2} を底辺とすると、高さは P の x 座標の絶対値 ${Math.abs(px)}`,`${fr(1,2)} × ${b1-b2} × ${Math.abs(px)} = ${nice(S)}`),{fig:f.svg()});
   const m=b1+b2;/* 中点 M(0,m/2) */const sl=[2*py-m,2*px];
   return P(q+'点Pを通り、△PABの面積を2等分する直線の式を求めなさい。',`<i>y</i> = ${lin(sl,[m,2])}`,eqLines(`ABの中点を M(0, ${fr(m,2)}) とすると、△PAM と △PBM は底辺 AM = BM で高さが共通なので面積が等しい。よって直線PMは △PAB の面積を2等分する`,`P(${mn(px)}, ${mn(py)}) と M を通るので 傾き ＝ (${mn(py)} − ${m<0?'('+fr(m,2)+')':fr(m,2)}) ÷ (${mn(px)} − 0) = ${fr(sl[0],sl[1])}`,`<i>y</i> = ${lin(sl,[m,2])}`),{fig:f.svg()})}],

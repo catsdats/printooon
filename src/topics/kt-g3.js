@@ -20,7 +20,7 @@ topic('t3_quadword','中3','二次方程式の利用','利',[
    f.poly([V(0,0),V(w,0),V(w,h),V(0,h)]);const cx=w*0.42,cy=h*0.38;f.poly([V(cx,0),V(cx+xx,0),V(cx+xx,h),V(cx,h)],{fill:'#e8e8e8'});f.poly([V(0,cy),V(w,cy),V(w,cy+xx),V(0,cy+xx)],{fill:'#e8e8e8'});f.seg(V(cx,0),V(cx,h)).seg(V(cx+xx,0),V(cx+xx,h)).seg(V(0,cy),V(w,cy)).seg(V(0,cy+xx),V(w,cy+xx));
    f.side(V(0,0),V(w,0),W+'m',V(0,h));f.side(V(0,0),V(0,h),H+'m',V(w,0));
    const W2=W-x,H2=H-x,big=W+H-x;
-   return P(`横${W}m、縦${H}mの長方形の土地に、右の図のように、同じ幅の道を縦と横に1本ずつつくり、残りを花だんにします。花だんの面積を${S}m${sup(2)}にするには、道の幅を何mにすればよいですか。`,`${x}m`,eqLines(`道の幅を ${X} m とする。道を端に寄せると、花だんは横 (${W} − ${X}) m、縦 (${H} − ${X}) m の長方形になる`,`(${W} − ${X})(${H} − ${X}) = ${S}`,`${X}${sup(2)} − ${W+H}${X} + ${W*H-S} = 0`,`(${X} − ${x})(${X} − ${big}) = 0`,`${X} = ${x}、${X} = ${big}`,`0 < ${X} < ${H} なので ${X} = ${x}`),{fig:f.svg()})}
+   return P(`横${W}m、縦${H}mの長方形の土地に、右の図のように、同じ幅の道を縦と横に1本ずつつくり、残りを花だんにします。花だんの面積を${S}m${sup(2)}にするには、道の幅を何mにすればよいですか。`,`${x}m`,eqLines(`道の幅を ${X} m とする。道を端に寄せると、花だんは横 (${W} − ${X}) m、縦 (${H} − ${X}) m の長方形になる`,`(${W} − ${X})(${H} − ${X}) = ${S}`,`${W*H} − ${W+H}${X} + ${X}${sup(2)} = ${S}`,`${X}${sup(2)} − ${W+H}${X} + ${W*H-S} = 0`,`(${X} − ${x})(${X} − ${big}) = 0`,`${X} = ${x}、${X} = ${big}`,`0 < ${X} < ${H} なので ${X} = ${x}`),{fig:f.svg()})}
   let c,a,x,V0;do{c=R(2,4);a=R(3,8);x=a+2*c;V0=c*a*a}while(V0>600);
   const s=Math.min(4.2,40/x);const f=new Fig();const L=x*s,cc=c*s;f.poly([V(0,0),V(L,0),V(L,L),V(0,L)]);
   for(const [px,py] of [[0,0],[L-cc,0],[0,L-cc],[L-cc,L-cc]])f.poly([V(px,py),V(px+cc,py),V(px+cc,py+cc),V(px,py+cc)],{fill:'#e8e8e8',w:0.3});
