@@ -46,4 +46,4 @@ addVariants('t2_prob','choose',
  d=>{if(d!==1)return null;const n=pick([4,5,6]);const ps='ABCDEF'.slice(0,n).split('');const pairs=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pairs.push(ps[i]+ps[j]);const T=pairs.length;
   const ev=pick([['Aが選ばれる',p=>p.includes('A')],['Aが選ばれない',p=>!p.includes('A')],['AとBがともに選ばれる',p=>p==='AB'],['AとBのどちらか1人だけが選ばれる',p=>p.includes('A')!==p.includes('B')]]);const k=pairs.filter(ev[1]).length;
   return P(`${ps.join('、')} の${n}人の中から、くじびきで2人の代表を選びます。<br>(1) 選び方は全部で何通りありますか。<br>(2) ${ev[0]}確率を求めなさい。`,`(1) ${T}通り　(2) ${fr(k,T)}`,
-   eqLines(`(1) ${pairs.join('、')} の ${T}通り`,`(2) ${ev[0]}のは ${k}通りなので　${fr(k,T)}`),{blanks:['(1)','(2)']})});
+   eqLines(`(1) ${pairs.join('、')} の ${T}通り`,`(2) ${ev[0]}のは ${pairs.filter(ev[1]).join('、')} の ${k}通りなので　${fr(k,T)}`),{blanks:['(1)','(2)']})});

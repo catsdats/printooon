@@ -200,7 +200,7 @@ addVariants('t2_prob','balls',
    const [tt,f]=pick(evs);const ok=tri.filter(f);if(!ok.length)continue;
    return P(`袋の中に赤玉 ${r} 個、白玉 ${w} 個が入っています。この袋から同時に3個の玉を取り出すとき、${tt}確率を求めなさい。ただし、どの玉が取り出されることも同様に確からしいものとします。`,
     fr(ok.length,tri.length),
-    eqLines(`玉を ${balls.map(b=>b[0]).join('、')} と区別すると、3個の取り出し方は全部で ${tri.length} 通り`,tt.startsWith('少なくとも')?`3個とも赤玉である取り出し方は ${tri.length-ok.length} 通りなので、少なくとも1個は白玉であるのは　${tri.length} − ${tri.length-ok.length} = ${ok.length}（通り）`:`あてはまる取り出し方は ${ok.length} 通り`,`確率は　${fU(ok.length,tri.length)}`),
+    eqLines(`玉を ${balls.map(b=>b[0]).join('、')} と区別すると、3個の取り出し方は全部で ${tri.length} 通り`,tt.startsWith('少なくとも')?`3個とも赤玉である取り出し方は ${tri.length-ok.length} 通りなので、少なくとも1個は白玉であるのは　${tri.length} − ${tri.length-ok.length} = ${ok.length}（通り）`:`あてはまる取り出し方は ${ok.length<=10?ok.map(x=>'{'+x.map(b=>b[0]).join(', ')+'}').join('、')+' の ':''}${ok.length} 通り`,`確率は　${fU(ok.length,tri.length)}`),
     {model:{r,w,cnt:ok.length,tot:tri.length},blanks:['答え']})}return null});
 /* 〜が出ない確率（基礎） */
 addVariants('t2_prob','balls',

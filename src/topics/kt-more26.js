@@ -24,7 +24,7 @@ addVariants('t1_data','hist',
 addVariants('t2_prob','balls',
  d=>{if(d!==2)return null;const r=R(2,4),w=R(1,3);const bl=[...range(1,r).map(i=>'赤'+i),...range(1,w).map(i=>'白'+i)];const all=[];for(const a of bl)for(const b of bl)if(a!==b)all.push([a,b]);const c=s=>s[0];
   const evs=[['2回目に赤玉が出る',s=>c(s[1])==='赤'],['1回目と2回目で色がちがう',s=>c(s[0])!==c(s[1])],['2回とも同じ色の玉が出る',s=>c(s[0])===c(s[1])],['少なくとも1回は白玉が出る',s=>c(s[0])==='白'||c(s[1])==='白']];const [t,fn]=pick(evs);const ok=all.filter(fn);
-  return P(`袋の中に赤玉${r}個と白玉${w}個が入っています。この袋から玉を1個取り出し、それを袋にもどさずに、もう1個取り出します。${t}確率を求めなさい。`,fr(ok.length,all.length),`玉を ${bl.join('、')} と区別すると、もどさないので取り出し方は ${bl.length} × ${bl.length-1} = ${all.length} 通り。${t}のは ${ok.length} 通り。確率は ${fr(ok.length,all.length)}`)});
+  return P(`袋の中に赤玉${r}個と白玉${w}個が入っています。この袋から玉を1個取り出し、それを袋にもどさずに、もう1個取り出します。${t}確率を求めなさい。`,fr(ok.length,all.length),`玉を ${bl.join('、')} と区別すると、もどさないので取り出し方は ${bl.length} × ${bl.length-1} = ${all.length} 通り。${t}のは ${ok.length<=12?ok.map(x=>`(${x[0]}, ${x[1]})`).join('、')+' の ':''}${ok.length} 通り${ok.length>12?`（${t}でないのは ${all.filter(x=>!fn(x)).map(x=>`(${x[0]}, ${x[1]})`).join('、')} の ${all.length-ok.length} 通りなので、${all.length} − ${all.length-ok.length} = ${ok.length}）`:''}。確率は ${fr(ok.length,all.length)}`)});
 addVariants('t2_prob','choose',
  d=>{if(d!==0)return null;const n=pick([4,5]);const names=['A','B','C','D','E'].slice(0,n);const pairs=[],ords=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i<j)pairs.push(names[i]+names[j]);if(i!==j)ords.push(names[i]+names[j])}
   if(R(0,1)){const job=pick(['2人の掃除当番','2人の代表','2人の日直','図書委員2人']);return P(`${names.join('、')} の${n}人の中から、${job}を選びます。選び方は全部で何通りありますか。`,`${pairs.length}通り`,`AとB、BとAは同じ選び方なので、組み合わせを書き出すと ${pairs.join('、')} の ${pairs.length} 通り`)}
