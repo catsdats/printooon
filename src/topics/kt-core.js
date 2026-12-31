@@ -113,3 +113,6 @@ function plot(f,fn,a,b,o={}){const T=f.T,[y0,y1]=[f.yr[0]-0.3,f.yr[1]+0.3];let p
 const TOPICS=[];
 function topic(id,grade,label,sym,skills){TOPICS.push({id,grade,label,sym,skills:skills.map(([sid,slabel,why,gen])=>({id:sid,label:slabel,why,gen}))})}
 const LV=d=>({easy:0,medium:1,hard:2})[d]??(typeof d==='number'?d:1);
+/* 中央値が何番目かを書く：「8個なので、4番目と5番目の平均で (15 + 19) ÷ 2 = 17」 */
+function medHow(s){const n=s.length,f=v=>Number.isInteger(v)?String(v):String(+v.toFixed(2));if(n%2)return `${n}個なので、${(n+1)/2}番目の ${f(s[(n-1)/2])}`;const a=s[n/2-1],b=s[n/2];return `${n}個なので、${n/2}番目と${n/2+1}番目の平均で (${f(a)} + ${f(b)}) ÷ 2 = ${f((a+b)/2)}`}
+function quartHow(s){const n=s.length,lo=s.slice(0,Math.floor(n/2)),hi=s.slice(Math.ceil(n/2));return [`中央値（第2四分位数）は、${medHow(s)}`,`前半 ${lo.join('、')} の中央値は、${medHow(lo)}（第1四分位数）`,`後半 ${hi.join('、')} の中央値は、${medHow(hi)}（第3四分位数）`,...(n%2?[`${n}個なので、真ん中の中央値は前半にも後半にも入れない`]:[])]}

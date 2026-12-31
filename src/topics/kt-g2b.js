@@ -123,7 +123,7 @@ topic('t2_box','中2','データの活用（箱ひげ図）','箱',[
  ['quart','四分位数を求める','データを小さい順に並べて半分に分ける',d=>{
   const n=d===0?pick([8,10]):d===1?pick([9,11]):pick([12,13,15]);let a,q;do{a=genData(n,1,30);q=quart(a)}while(q.some(v=>!Number.isInteger(v*2)));
   const s=a.slice().sort((x,y)=>x-y);const half=Math.floor(n/2);
-  return P(`次のデータは、${n}人の生徒が1か月に図書室で借りた本の冊数です。第1四分位数、第2四分位数（中央値）、第3四分位数と、四分位範囲を求めなさい。<br><span class="kt-data">${a.join('、')}</span>`,`第1四分位数 ${nice(q[1])}、第2四分位数 ${nice(q[2])}、第3四分位数 ${nice(q[3])}、四分位範囲 ${nice(q[3]-q[1])}`,eqLines(`小さい順：${s.join('、')}`,`中央値（第2四分位数）は ${nice(q[2])}`,`前半 ${s.slice(0,half).join('、')} の中央値 ${nice(q[1])} が第1四分位数`,`後半 ${s.slice(Math.ceil(n/2)).join('、')} の中央値 ${nice(q[3])} が第3四分位数`+(n%2?`（${n}個なので、中央値は前半にも後半にも入れない）`:''),`四分位範囲 ${nice(q[3])} − ${nice(q[1])} = ${nice(q[3]-q[1])}`),{blanks:['Q1','Q2','Q3','範囲'],wide:1})}],
+  return P(`次のデータは、${n}人の生徒が1か月に図書室で借りた本の冊数です。第1四分位数、第2四分位数（中央値）、第3四分位数と、四分位範囲を求めなさい。<br><span class="kt-data">${a.join('、')}</span>`,`第1四分位数 ${nice(q[1])}、第2四分位数 ${nice(q[2])}、第3四分位数 ${nice(q[3])}、四分位範囲 ${nice(q[3]-q[1])}`,eqLines(`小さい順：${s.join('、')}`,...quartHow(s),`四分位範囲 ${nice(q[3])} − ${nice(q[1])} = ${nice(q[3]-q[1])}`),{blanks:['Q1','Q2','Q3','範囲'],wide:1})}],
  ['read','箱ひげ図を読む','箱は真ん中の約半分のデータ',d=>{
   const mk=()=>{let q;do{const a=genData(R(20,35),R(2,8),R(14,20)).map(v=>v*1);q=quart(a)}while(q.some(v=>!Number.isInteger(v)));return q};const A=mk(),B=mk(),C=mk();
   const ax=[0,20,2];const [W,u]=boxScene();
@@ -140,5 +140,5 @@ topic('t2_box','中2','データの活用（箱ひげ図）','箱',[
  ['draw','箱ひげ図をかく','5つの値を求めてから図にする',d=>{
   const n=d===0?10:d===1?11:14;let a,q;do{a=genData(n,2,20);q=quart(a)}while(q.some(v=>!Number.isInteger(v)));const ax=[0,20,2];
   const blank=boxFig([['',null]],ax,{minor:1,unit:'(点)'}),ans=boxFig([['',q]],ax,{minor:1,unit:'(点)'});
-  return P(`次のデータは、${n}人の小テストの得点です。このデータの箱ひげ図を右の図にかきなさい。<br><span class="kt-data">${a.join('、')}</span>`,'右の図',eqLines(`小さい順：${a.slice().sort((x,y)=>x-y).join('、')}`,`最小値 ${q[0]}、第1四分位数 ${q[1]}、中央値 ${q[2]}、第3四分位数 ${q[3]}、最大値 ${q[4]}`),{fig:blank,afig:ans,draw:1})}]
+  return P(`次のデータは、${n}人の小テストの得点です。このデータの箱ひげ図を右の図にかきなさい。<br><span class="kt-data">${a.join('、')}</span>`,'右の図',eqLines(`小さい順：${a.slice().sort((x,y)=>x-y).join('、')}`,...quartHow(a.slice().sort((x,y)=>x-y)),`最小値 ${q[0]}、第1四分位数 ${q[1]}、中央値 ${q[2]}、第3四分位数 ${q[3]}、最大値 ${q[4]}`),{fig:blank,afig:ans,draw:1})}]
 ]);
