@@ -491,14 +491,14 @@ function fnRange(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const parts=s
  const f=x=>val(subNode(R,{x})).cv();const y1=f(x1),y2=f(x2);const lines=[];
  lines.push(...fnAt(R,x1,y1,x2,y2));
  let lo=y1.v<y2.v?y1:y2,hi=y1.v<y2.v?y2:y1;
- const rp=val(R);if(rp.deg('x')===2&&x1.v<0&&x2.v>0){lines.push(N('x = 0 をふくむので、y = 0 も とる'));if(rp.coef('x',2).cv().sgn()>0)lo=ZERO;else hi=ZERO}
+ const rp=val(R);if(rp.deg('x')===2&&x1.v<0&&x2.v>0){const up=rp.coef('x',2).cv().sgn()>0;lines.push(N('x = 0 をふくむので、x = 0 のとき y = 0 で'+(up?'最小':'最大')));if(up)lo=ZERO;else hi=ZERO}
  return {lines,vals:[P.c(lo),P.c(hi)]};}
 G['proportion/range']=G['inverse/range']=G['linear_function/range']=G['square_function/range']=fnRange;
 function fnRate(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const m=/x が (−?-?[\d.]+) から (−?-?[\d.]+) まで/.exec(rest.replace(/<[^>]+>/g,''));const x1=val(parseHtml(m[1])).cv(),x2=val(parseHtml(m[2])).cv();
  const f=x=>val(subNode(R,{x})).cv();const y1=f(x1),y2=f(x2);const lines=[];
  lines.push(...fnAt(R,x1,y1,x2,y2));
  const r=y2.sub(y1).div(x2.sub(x1));
- lines.push(N('変化の割合 = '+FR('(yの増加量)','(xの増加量)')+' = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+(x2.sub(x1).eq(ONE)?'':FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = ')+qHtml(r)));
+ lines.push(N('変化の割合 = '+FR('(yの増加量)','(xの増加量)')+' = '+FR(qHtml(y2)+' − '+parC(y1),qHtml(x2)+' − '+parC(x1))+' = '+(x2.sub(x1).eq(ONE)||(!r.isInt()&&r.d===x2.sub(x1).n&&x2.sub(x1).isInt())?'':FR(qHtml(y2.sub(y1)),qHtml(x2.sub(x1)))+' = ')+qHtml(r)));
  return {lines,vals:[P.c(r)]};}
 G['linear_function/rate']=G['square_function/rate']=fnRate;
 G['linear_function/formula']=p=>{const t=p.q.replace(/<[^>]+>/g,'');const lines=[];let a,b;
