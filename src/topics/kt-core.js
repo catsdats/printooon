@@ -26,6 +26,34 @@ function lin(a,b,v='x',frac){ // a,b は [分子,分母] か整数
 const strip=h=>String(h).replace(/<\/?i>/g,'').replace(/<span class="frac"><span class="top">([^<]*)<\/span><span class="bottom">([^<]*)<\/span><\/span>/g,'$1/$2').replace(/<sup>([^<]*)<\/sup>/g,'^$1').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 const cf=n=>n===1?'':n===-1?'−':mn(n);   // 文字の係数
 const sup=n=>'<sup>'+n+'</sup>';
+/* 連立方程式 a1x + b1y = c1 …n1、a2x + b2y = c2 …n2（係数は整数）を加減法で解く途中式 */
+const sEq=(a,b,c,X,Y)=>{let t='';if(a)t=cf(a)+X;if(b)t+=(t?(b<0?' − ':' + '):(b<0?'−':''))+(Math.abs(b)===1?'':Math.abs(b))+Y;return (t||'0')+' = '+mn(c)};
+function simSteps(X,Y,e1,e2,x,y,n1='①',n2='②'){
+ const [a1,b1,c1]=e1,[a2,b2,c2]=e2,out=[];const lcm=(p,q)=>Math.abs(p*q)/gcd(p,q);
+ const cost=(p,q)=>{if(!p||!q)return 1e9;const L=lcm(p,q);return L/Math.abs(p)+L/Math.abs(q)};
+ const elimY=cost(b1,b2)<=cost(a1,a2);
+ const p1=elimY?b1:a1,p2=elimY?b2:a2;const L=lcm(p1,p2),m1=L/Math.abs(p1),m2=L/Math.abs(p2);
+ const sub=(p1>0)===(p2>0);
+ const E1=[a1*m1,b1*m1,c1*m1],E2=[a2*m2,b2*m2,c2*m2];
+ let R=sub?[E1[0]-E2[0],E1[1]-E2[1],E1[2]-E2[2]]:[E1[0]+E2[0],E1[1]+E2[1],E1[2]+E2[2]];
+ const lab=(n,m)=>n+(m>1?' × '+m:'');let first=lab(n1,m1),second=lab(n2,m2);
+ if(sub&&(elimY?R[0]:R[1])<0){R=R.map(v=>-v);[first,second]=[second,first]}
+ if(m1>1)out.push(`${lab(n1,m1)}　${sEq(E1[0],E1[1],E1[2],X,Y)}`);
+ if(m2>1)out.push(`${lab(n2,m2)}　${sEq(E2[0],E2[1],E2[2],X,Y)}`);
+ const V=elimY?X:Y,v=elimY?x:y,K=elimY?R[0]:R[1];
+ if((elimY?R[1]:R[0])!==0||K*v!==R[2]||a1*x+b1*y!==c1||a2*x+b2*y!==c2){if(typeof SIM_BAD!=='undefined')SIM_BAD.push([e1,e2,x,y]);return [`これを解いて ${X} = ${mn(x)}、${Y} = ${mn(y)}`]}
+ out.push(`${first} ${sub?'−':'+'} ${second} より　${cf(K)}${V} = ${mn(R[2])}`);
+ if(K!==1)out.push(`${V} = ${mn(v)}`);
+ // もう一方の文字：係数の小さい式に代入
+ const W=elimY?Y:X,w=elimY?y:x;
+ const useFirst=Math.abs(elimY?b1:a1)<=Math.abs(elimY?b2:a2);
+ const [ka,kb,kc]=useFirst?e1:e2;const kv=elimY?ka:kb,kw=elimY?kb:ka;const known=kv*v;
+ out.push(`${V} = ${mn(v)} を ${useFirst?n1:n2} に代入して`);
+ if(known)out.push(`${cf(kw)}${W} = ${mn(kc)} ${known>0?'−':'+'} ${Math.abs(known)}`);
+ if(kw!==1||known)out.push(`${cf(kw)}${W} = ${mn(kc-known)}`);
+ out.push(`${W} = ${mn(w)}`);
+ return out}
+
 const ol=s=>s; // 線分の表記はそのまま
 const KANA=['ア','イ','ウ','エ','オ','カ','キ','ク'];
 
