@@ -2,7 +2,7 @@
 addVariants('t1_plane','sector',
  d=>{if(d!==2)return null;for(let t=0;t<100;t++){const r=R(3,15),deg=pick([30,40,45,60,72,80,90,108,120,135,144,150,160,180,200,210,216,225,240,270]);const l2=2*r*deg;if(l2%360)continue;const L=l2/360;if((L*r)%2)continue;const S=L*r/2;if(L<2)continue;
   return P(`弧の長さが ${L}π cm、面積が ${S}π cm${sup(2)} のおうぎ形があります。このおうぎ形の半径と中心角を求めなさい。（円周率はπ）`,`半径 ${r}cm、中心角 ${deg}°`,
-   eqLines(`おうぎ形の面積は S = ${fr(1,2)}ℓr（ℓ は弧の長さ、r は半径）で求められるので　${S}π = ${fr(1,2)} × ${L}π × r`,`${fr(L,2)}πr = ${S}π`,`r = ${S} × ${fr(2,L)} = ${r}`,`中心角を a° とすると　2π × ${r} × <span class="frac"><span class="top">a</span><span class="bottom">360</span></span> = ${L}π より　a = ${L} × 360 × ${fr(1,2*r)} = ${deg}`))}return null});
+   eqLines(`おうぎ形の面積は S = ${fr(1,2)}ℓr（ℓ は弧の長さ、r は半径）で求められるので　${S}π = ${fr(1,2)} × ${L}π × r`,`${L===2?'':fr(L,2)}πr = ${S}π`,...(L===2?[`r = ${r}`]:[`r = ${S} × ${fr(2,L)} = ${r}`]),`中心角を a° とすると　2π × ${r} × <span class="frac"><span class="top">a</span><span class="bottom">360</span></span> = ${L}π`,`両辺を π でわって　${fr(r,180)}<i>a</i> = ${L}`,`<i>a</i> = ${L} × ${fr(180,r)} = ${deg}`))}return null});
 
 addVariants('t1_solid','volume',
  d=>{if(d!==2)return null;for(let t=0;t<200;t++){const a=R(3,9),b=R(3,9),c=R(5,10),p=R(2,c-2);if((a*b*p)%6)continue;const v=a*b*p/6,W=a*b*c,rest=W-v;const g=gcd(v,rest);
