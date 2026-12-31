@@ -19,7 +19,7 @@ addVariants('t1_eqword','ratio',
 addVariants('t2_simword','speed',
  d=>{if(d!==2)return null;let v,L,t1,t2,B1,B2;for(let k=0;k<300;k++){v=R(15,30);L=R(10,30)*10;t1=R(20,40);t2=R(t1+8,t1+40);B1=v*t1-L;B2=v*t2-L;if(B1>=200&&B1%10===0&&B2%10===0)break;v=0}if(!v)return null;
   return P(`一定の速さで走る列車が、長さ${B1.toLocaleString()}mの鉄橋Aを渡り始めてから渡り終わるまでに${t1}秒かかりました。また、長さ${B2.toLocaleString()}mの鉄橋Bを渡り始めてから渡り終わるまでには${t2}秒かかりました。この列車の長さと、秒速何mで走っているかを求めなさい。`,`長さ ${L}m、秒速 ${v}m`,
-   eqLines(`列車の長さを ${X} m、速さを秒速 ${Y} m とする`,`渡り始めてから渡り終わるまでに進む道のりは（鉄橋の長さ ＋ 列車の長さ）なので`,`${X} + ${B1} = ${t1}${Y}　…①`,`${X} + ${B2} = ${t2}${Y}　…②`,`② − ① より　${B2-B1} = ${t2-t1}${Y}　${Y} = ${v}`,`① に代入して　${X} + ${B1} = ${t1*v}　${X} = ${L}`),{blanks:['長さ','速さ']})});
+   eqLines(`列車の長さを ${X} m、速さを秒速 ${Y} m とする`,`渡り始めてから渡り終わるまでに進む道のりは（鉄橋の長さ ＋ 列車の長さ）なので`,`${X} + ${B1} = ${t1}${Y}　…①`,`${X} + ${B2} = ${t2}${Y}　…②`,`② − ① より　${B2-B1} = ${t2-t1}${Y}`,`${Y} = ${B2-B1} × ${fr(1,t2-t1)} = ${v}`,`① に代入して　${X} + ${B1} = ${t1*v}`,`${X} = ${t1*v} − ${B1} = ${L}`),{blanks:['長さ','速さ']})});
 addVariants('t3_circ','arc',
  d=>{if(d!==1)return null;let m,n;do{m=R(1,7);n=R(1,8)}while(gcd(m,n)!==1||(90*m)%(m+n)!==0||m===n||m+n<3);const x1=90*m/(m+n),x2=90*n/(m+n);if(x1<15||x2<15)return null;const atB=R(0,1);
   const f=circBase();const O=V(0,0);const A=cp(180),B=cp(0),C=cp(180-180*m/(m+n));f.seg(A,B).seg(A,C).seg(C,B);f.dot(O,{r:0.6});f.text(V(0,3.4),'O',{size:3.2});cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');

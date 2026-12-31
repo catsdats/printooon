@@ -7,12 +7,16 @@ function IXY(h){if(typeof h!=='string'||!/[abcdhnpqrstxy']/.test(h))return h;let
  return out}
 /* 「12 = 5a、a = 12/5」のように係数でわる所を「a = 12 × 1/5 = 12/5」と逆数のかけ算で書く（すでに × があるときはそのまま） */
 function RECIP(h){if(typeof h!=='string'||h.indexOf('<i>')<0)return h;
- return h.replace(/(^|<br>|<br\/>|、|　|[^\d.,\/>−+=×(\s]|[^\d+−=×,(] )(−?\d+) = (\d+)<i>([ax])<\/i>(?:、|　+| |　?より　?| より )<i>\4<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,N,M,v)=>{if(M==='1'||M==='0')return m;return `${pre}${N} = ${M}<i>${v}</i>、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})
-  .replace(/(^|<br>|<br\/>|、|　|[^\d.,\/>−+=×(\s]|[^\d+−=×,(] )(−?\d+)<i>([ax])<\/i> = (−?\d+)(?:、|　+| |　?より　?| より )<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N)=>{const k=+M.replace('−','-');if(!Number.isFinite(k)||k===1||k===0||k===-1)return m;const r=fr(1,k);return `${pre}${M}<i>${v}</i> = ${N}、<i>${v}</i> = ${N.startsWith('−')&&k<0?'('+N+')':N} × ${k<0?'('+r+')':r} = `})
-  .replace(/(^|<br>|<br\/>|、|　)(−?\d+)<i>([ax])<\/i> = (−?\d+)(<br>|<br\/>)<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N,br)=>{const k=+M.replace('−','-');if(!Number.isFinite(k))return m;if(k===1||k===0||k===-1)return m;const r=fr(1,k);return `${pre}${M}<i>${v}</i> = ${N}${br}<i>${v}</i> = ${N.startsWith('−')&&k<0?'('+N+')':N} × ${k<0?'('+r+')':r} = `})}
+ return h.replace(/(^|<br>|<br\/>|、|　|[^\d.,\/>−+=×(\s]|[^\d+−=×,(] )(−?\d+) = (\d+)<i>([abtxy])<\/i>(?:、|　+| |　?より　?| より )<i>\4<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,N,M,v)=>{if(M==='1'||M==='0')return m;return `${pre}${N} = ${M}<i>${v}</i>、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})
+  .replace(/(^|<br>|<br\/>|、|　|[^\d.,\/>−+=×(\s]|[^\d+−=×,(] )(−?\d+)<i>([abtxy])<\/i> = (−?\d+)(?:、|　+| |　?より　?| より )<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N)=>{const k=+M.replace('−','-');if(!Number.isFinite(k)||k===1||k===0||k===-1)return m;const r=fr(1,k);return `${pre}${M}<i>${v}</i> = ${N}、<i>${v}</i> = ${N.startsWith('−')&&k<0?'('+N+')':N} × ${k<0?'('+r+')':r} = `})
+  .replace(/(^|<br>|<br\/>|、|　)(−?\d+)<i>([abtxy])<\/i> = (−?\d+)(<br>|<br\/>)<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N,br)=>{const k=+M.replace('−','-');if(!Number.isFinite(k))return m;if(k===1||k===0||k===-1)return m;const r=fr(1,k);return `${pre}${M}<i>${v}</i> = ${N}${br}<i>${v}</i> = ${N.startsWith('−')&&k<0?'('+N+')':N} × ${k<0?'('+r+')':r} = `})}
 /* 2乗・3乗は ² の文字と <sup>2</sup> がまざっていたので、<sup> にそろえる（大きさと位置を同じにする） */
 const SUP=h=>typeof h==='string'?h.replace(/²/g,'<sup>2</sup>').replace(/³/g,'<sup>3</sup>'):h;
-const P=(q,a,ex,o={})=>Object.assign({q:SUP(IXY(q)),a:SUP(IXY(a)),ex:SUP(RECIP(IXY(ex)))},o);
+/* 1行に「3x + 14 = 4x − 5　　−x = −19　　x = 19」のように式を全角の空白でならべていた所を、式ごとに行を分ける */
+function SPLITEQ(h){if(typeof h!=='string'||h.indexOf('　　')<0)return h;
+ return h.split(/(<br\s*\/?>)/).map(line=>{if(/^<br/.test(line))return line;const ps=line.split(/　{2,}/);if(ps.length<2)return line;
+  let out=ps[0];for(let i=1;i<ps.length;i++){const prev=ps[i-1],cur=ps[i];const eqP=/ = |＝/.test(prev.replace(/<[^>]*>/g,'')),eqC=/^[^、。]{0,4}[^=]* = /.test(cur.replace(/<[^>]*>/g,''));out+=(eqP&&eqC&&!/<(span|sup|i)[^>]*>[^<]*$/.test(prev))?'<br>'+cur:'　　'+cur}return out}).join('')}
+const P=(q,a,ex,o={})=>Object.assign({q:SUP(IXY(q)),a:SUP(IXY(a)),ex:SUP(RECIP(SPLITEQ(IXY(ex))))},o);
 /* 同じ行が続いたときは1行にする（係数が1のとき「x = 7」が2回続くなど） */
 const eqLines=(...l)=>l.filter((v,i)=>i===0||String(v).replace(/\s+/g,'')!==String(l[i-1]).replace(/\s+/g,'')).join('<br>');
 const yen=n=>n.toLocaleString('ja-JP');
