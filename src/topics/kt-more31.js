@@ -19,7 +19,7 @@ addVariants('t2_linf','draw',
   const f=plane([-6,6],[-6,6],4.2),g=plane([-6,6],[-6,6],4.2);g.seg(g.T(V(-6,k)),g.T(V(6,k)),{w:0.6});g.seg(g.T(V(h,-6)),g.T(V(h,6)),{w:0.6});
   g.text(vadd(g.T(V(h>0?-4.5:4.5,k)),V(0,-2.6)),'(1)',{size:3});g.text(vadd(g.T(V(h,k>0?-3:3)),V(h>0?3.4:-3.4,0)),'(2)',{size:3});
   return P(`次の方程式のグラフを右の図にかきなさい。<br>(1) ${Y} = ${mn(k)}　(2) ${mn(a)}${X} = ${mn(c)}`,'右の図',
-   eqLines(`(1) ${X} がどんな値でも ${Y} = ${mn(k)} なので、点 (0, ${mn(k)}) を通り、${X} 軸に平行な直線`,`(2) ${X} = ${mn(c)} ÷ ${pn(a)} = ${mn(h)} なので、点 (${mn(h)}, 0) を通り、${Y} 軸に平行な直線`),{fig:f.svg(),afig:g.svg(),draw:1})});
+   eqLines(`(1) ${X} がどんな値でも ${Y} = ${mn(k)} なので、点 (0, ${mn(k)}) を通り、${X} 軸に平行な直線`,`(2) ${X} = ${mn(c)} × ${a<0?'(−'+fr(1,-a)+')':fr(1,a)} = ${mn(h)} なので、点 (${mn(h)}, 0) を通り、${Y} 軸に平行な直線`),{fig:f.svg(),afig:g.svg(),draw:1})});
 addVariants('t2_simword','speed',
  d=>{if(d!==0)return null;const v1=pick([10,12,14,15,16,18]),v2=pick([3,4,5]);const h1=pick([0.5,1,1.5,2]),h2=pick([0.5,1,1.5]);const x=v1*h1,y=v2*h2;if(!Number.isInteger(x)||!Number.isInteger(y))return null;const D=x+y,T=h1+h2;
   const hm=t=>{const h=Math.floor(t),m=Math.round((t-h)*60);return (h?h+'時間':'')+(m?m+'分':'')};const L0=v1*v2/gcd(v1,v2)*(Number.isInteger(T)?1:2);const L=L0/gcd(gcd(L0/v1,L0/v2),L0*T);const Tt=Number.isInteger(T)?String(T):fr(2*T,2);

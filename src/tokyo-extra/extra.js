@@ -64,6 +64,9 @@
  /* ---- 確率以外：答えを元データから計算しなおす ---- */
  /* ---- 大問1（問7の関数の小問・問8の角度・問9の作図）：図と検算は同じ座標から作る ---- */
  const XQ={sg:n=>n<0?'−'+(-n):String(n),pa:n=>n<0?'('+toFr(n)+')':toFr(n),
+  /* 代入した式：y = a × (x)² = …、y = k × (x) + c = … */
+  sq:(av,x,y)=>'y = '+(av===1?'':toFr(av)+' × ')+(x<0?'('+toFr(x)+')':toFr(x))+'² = '+toFr(y),
+  ln:(kv,c,x,y)=>'y = '+(kv===1?'':toFr(kv)+' × ')+(x<0?'('+toFr(x)+')':toFr(x))+(c>0?' + '+c:c<0?' − '+(-c):'')+' = '+toFr(y),
   co:v=>v===1?'':v===-1?'−':toFr(v),ca:k=>k===0?'0':k===1?'a':k===-1?'−a':XQ.sg(k)+'a',
   pt:(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)],
   ang:(V,A,B)=>{const u=[A[0]-V[0],A[1]-V[1]],w=[B[0]-V[0],B[1]-V[1]];return Math.acos(Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1])/Math.hypot(...u)/Math.hypot(...w))))*180/Math.PI},
@@ -300,14 +303,14 @@
    const ok=(a,b)=>{const S=a+b,Q=a*b;return kind==='gt'?Q>S:kind==='lt'?Q<S:kind==='mult'?Q%S===0:(S%2===0&&Q%2===0)};
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り'))}
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。'+cond+'確率を求めよ。ただし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。'+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。'+'<br>'+rows.join('<br>')+'<br>合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-card-fraction',label:'2枚のカードで分数をつくる',method:'1枚目を分子、2枚目を分母とする組を、分子の数ごとに書き出して数える。',year:2021,file:'math_mondai',gen(H){
    const N=H.R(4,6),kind=['int','ge2','irr'][H.R(0,2)];const m={n:N,kind};const [y,n]=COUNT['xt-prob-card-fraction'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cards=Array.from({length:N},(_,i)=>i+1).join('、');
    const cond=kind==='int'?'できた分数が整数になる':kind==='ge2'?'できた分数の値が2以上になる':'できた分数がそれ以上約分できない分数になる';
    const rows=[];for(let a=1;a<=N;a++){const bs=[];for(let b=1;b<=N;b++){if(a===b)continue;if(kind==='int'?a%b===0:kind==='ge2'?a>=2*b:gcd(a,b)===1)bs.push(b)}rows.push('分子が'+a+'のとき'+(bs.length?'分母が'+bs.join('、')+'の'+bs.length+'通り':'0通り'))}
    return {model:m,questionHtml:'袋の中に、'+cards+'の数字を1つずつ書いた'+N+'枚のカードが入っている。この袋の中から1枚ずつ続けて2枚のカードを取り出し、1枚目のカードに書かれた数を分子、2枚目のカードに書かれた数を分母とする分数をつくる。'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は全部で '+N+' × '+(N-1)+' = '+n+'（通り）。'+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は全部で '+N+' × '+(N-1)+' = '+n+'（通り）。'+'<br>'+rows.join('<br>')+'<br>合わせて'+y+'通り。よって、確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-rps-four',label:'4人で1回じゃんけんをする',method:'勝つ人の組み合わせを先に決め、その組み合わせごとに、勝つ人の出すもの（3通り）をかけて数える。',year:2020,file:'math_mondai',gen(H){
    const kind=['Aonly','two','Ain'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-rps-four'](m),v=fr(y,n);
    const cond=kind==='Aonly'?'Aさんだけが勝つ':kind==='two'?'ちょうど2人が勝つ':'Aさんが勝つ人の中に入る';
@@ -324,7 +327,7 @@
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り'))}
    const key=m.kind==='int'?'OP² = a² + b² が整数の2乗になればよい。':'CP² = (a − '+cx+')² + (b − '+cy+')² なので、これが '+m.r2+(m.kind==='in'?' 以下':'')+' になればよい。';
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。原点をOとする座標平面上に、点P（a, b）をとる。'+cond+'確率を求めよ。ただし、座標軸の1目もりを1cmとし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。三平方の定理より '+key+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。三平方の定理より '+key+'<br>'+rows.join('<br>')+'<br>合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-triangle-area',label:'さいころの目で決まる三角形の面積',method:'△OAB の面積は ab ÷ 2 なので、ab についての条件に直して、a ごとに b を数える。',year:2021,file:'math_mondai',gen(H){
    const c=H.R(0,2);const m=c===0?{kind:'int'}:c===1?{kind:'ge',k:[4,6,8][H.R(0,2)]}:{kind:'eq',k:[3,6][H.R(0,1)]};const [y,n]=COUNT['xt-prob-dice-triangle-area'](m),v=fr(y,n);
    const cond=m.kind==='int'?'△OABの面積が整数になる':m.kind==='ge'?'△OABの面積が'+m.k+'cm²以上になる':'△OABの面積がちょうど'+m.k+'cm²になる';
@@ -332,7 +335,7 @@
    const ok=(a,b)=>{const Q=a*b;return m.kind==='int'?Q%2===0:m.kind==='ge'?Q>=2*m.k:Q===2*m.k};
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき '+(bs.length?'b = '+bs.join('、')+' の'+bs.length+'通り':'0通り'))}
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。原点をOとする座標平面上に、点A（a, 0）、点B（0, b）をとり、△OABをつくる。'+cond+'確率を求めよ。ただし、座標軸の1目もりを1cmとし、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。'+key+rows.join('、')+'で、合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で 6 × 6 = 36（通り）。'+key+'<br>'+rows.join('<br>')+'<br>合わせて'+y+'通り。よって、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-twodigit',label:'さいころの目でつくる2けたの整数',method:'十の位 a ごとに、10a + b が条件に合う b を書き出して数える。',year:2022,file:'math_mondai',gen(H){
    const m=H.R(0,3)===0?{kind:'sq'}:{kind:'mult',k:[4,6,7][H.R(0,2)]};const [y,n]=COUNT['xt-prob-dice-twodigit'](m),v=fr(y,n);if(y===0)return null;
    const ok=N=>m.kind==='mult'?N%m.k===0:Number.isInteger(Math.sqrt(N));
@@ -384,8 +387,8 @@
    const [y,n]=COUNT['xt-prob-dice-divisor'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond=kind==='div'?'a が b の約数になる':kind==='ndiv'?'a が b の約数にならない':kind==='prod'?'a × b が '+m.N+' の約数になる':'a + b が '+m.N+' の約数になる';
    const list=[];for(let b=1;b<=6;b++){const as=[];for(let a=1;a<=6;a++){const ok=kind==='div'?b%a===0:kind==='ndiv'?b%a!==0:kind==='prod'?m.N%(a*b)===0:m.N%(a+b)===0;if(ok)as.push(a)}list.push('b = '+b+' のとき（'+(as.length?'a = '+as.join('、'):'なし')+'）')}
-   const pre=kind==='ndiv'?'a が b の約数になるのは、'+(()=>{const t=[];for(let b=1;b<=6;b++){const as=[];for(let a=1;a<=6;a++)if(b%a===0)as.push(a);t.push('b = '+b+' のとき（a = '+as.join('、')+'）')}return t.join('、')})()+'の '+(36-y)+'通りなので、約数にならないのは 36 − '+(36-y)+' = '+y+'（通り）。'
-    :'条件に合う a は、'+list.join('、')+'の '+y+'通り。';
+   const pre=kind==='ndiv'?'a が b の約数になるのは、'+(()=>{const t=[];for(let b=1;b<=6;b++){const as=[];for(let a=1;a<=6;a++)if(b%a===0)as.push(a);t.push('b = '+b+' のとき（a = '+as.join('、')+'）')}return '<br>'+t.join('<br>')})()+'<br>以上の '+(36-y)+'通りなので、約数にならないのは 36 − '+(36-y)+' = '+y+'（通り）。'
+    :'条件に合う a は、'+'<br>'+list.join('<br>')+'<br>以上の '+y+'通り。';
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+cond+'確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+pre+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-two-bags-balls',label:'2つの袋から玉を1個ずつ取り出す',method:'それぞれの袋の玉に番号をつけて区別し、袋Aの玉と袋Bの玉の組をすべて書き出して数える。',year:2024,file:'math_mondai',gen(H){
@@ -404,21 +407,21 @@
    const show={'2a+b':'2a + b','a+2b':'a + 2b','ab+1':'ab + 1','a2+b':'a<sup>2</sup> + b'}[e];
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(pr(f(a,b)))bs.push(b);rows.push('a = '+a+' のとき（'+(bs.length?'b = '+bs.join('、'):'なし')+'）')}
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+show+' の値が素数になる確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+show+' の値が素数になるのは、'+rows.join('、')+'の '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+show+' の値が素数になるのは、'+'<br>'+rows.join('<br>')+'<br>以上の '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-handicap',label:'得点のきまりがちがう2人のさいころゲーム',method:'Aの目ごとにAの得点を出し、それより小さい（等しい・大きい）Bの目を数える。',year:2024,file:'math_mondai',gen(H){
    const kind=['add','odd2'][H.R(0,1)];const m={kind,k:H.R(1,3),ask:['win','draw','lose'][H.R(0,2)]};const [y,n]=COUNT['xt-prob-dice-handicap'](m),v=fr(y,n);if(y===0||y===n)return null;
    const sa=a=>kind==='add'?a+m.k:(a%2?2*a:a);const rule=kind==='add'?'Aは出た目の数に '+m.k+' を加えた数を得点とし、Bは出た目の数をそのまま得点とする':'Aは出た目の数が奇数のときはその数を2倍した数を、偶数のときはその数をそのまま得点とし、Bは出た目の数をそのまま得点とする';
    const askT={win:'Aが勝つ',draw:'引き分けになる',lose:'Bが勝つ'}[m.ask];const ok=(A,b)=>m.ask==='win'?A>b:m.ask==='draw'?A===b:A<b;
    const rows=[];for(let a=1;a<=6;a++){const A=sa(a),bs=[];for(let b=1;b<=6;b++)if(ok(A,b))bs.push(b);rows.push('Aの目が '+a+'（得点 '+A+'）のとき'+bs.length+'通り')}
    return {model:m,questionHtml:'A、Bの2人が、1から6までの目が出るさいころを1回ずつ投げて、得点の大きい方を勝ちとするゲームをする。得点が等しいときは引き分けとする。ただし、'+rule+'。'+askT+'確率を求めよ。ただし、さいころはどの目が出ることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'2人の目の出方は全部で36通り。'+askT+'のは、'+rows.join('、')+'で、合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'2人の目の出方は全部で36通り。'+askT+'のは、'+'<br>'+rows.join('<br>')+'<br>合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-tri-sides',label:'さいころの目を辺の長さとする三角形ができる確率',method:'三角形ができるのは「2辺の差 ＜ 残りの1辺 ＜ 2辺の和」のとき。大きいさいころの目ごとに、条件を満たす小さいさいころの目を数える。',year:2024,file:'math_mondai',gen(H){
    const c=H.R(3,5),kind=['any','iso','scal'][H.R(0,2)];const m={c,kind};const [y,n]=COUNT['xt-prob-dice-tri-sides'](m),v=fr(y,n);if(y===0||y===n)return null;
    const askT={any:'三角形ができる',iso:'二等辺三角形ができる',scal:'3辺の長さがすべてちがう三角形ができる'}[kind];
    const ok=(a,b)=>{const tri=Math.abs(a-b)<c&&c<a+b;if(!tri)return false;return kind==='any'||(kind==='iso'&&(a===b||a===c||b===c))||(kind==='scal'&&a!==b&&a!==c&&b!==c)};
    const rows=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);rows.push('a = '+a+' のとき'+(bs.length?' b = '+bs.join('、')+' の'+bs.length+'通り':' 0通り'))}
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とする。3つの線分の長さが a cm、b cm、'+c+' cm であるとき、この3つの線分を3辺とする'+askT+'確率を求めよ。ただし、3つの線分で三角形ができるのは、いちばん長い線分の長さが、ほかの2つの線分の長さの和より小さいときである。また、大小2つのさいころはともに、1から6までのどの目が出ることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。いちばん長い線分がほかの2つの和より小さいのは、a ＜ b + '+c+'、b ＜ a + '+c+'、'+c+' ＜ a + b がすべて成り立つとき'+(kind==='iso'?'で、そのうち2辺以上の長さが等しいもの':kind==='scal'?'で、そのうち a、b、'+c+' がすべてちがうもの':'')+'。'+rows.join('、')+'。合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。いちばん長い線分がほかの2つの和より小さいのは、a ＜ b + '+c+'、b ＜ a + '+c+'、'+c+' ＜ a + b がすべて成り立つとき'+(kind==='iso'?'で、そのうち2辺以上の長さが等しいもの':kind==='scal'?'で、そのうち a、b、'+c+' がすべてちがうもの':'')+'。'+'<br>'+rows.join('<br>')+'<br>合わせて '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-cards-three',label:'カードを同時に3枚取り出すときの確率',method:'取り出す3枚の組を、小さい数から順に書き出して数えもれ・重なりを防ぐ。',year:2023,file:'math_mondai',gen(H){
    const N=H.R(5,6),kind=['even','mul3','max','mid'][H.R(0,3)];const k=kind==='max'?H.R(3,N):kind==='mid'?H.R(2,N-1):0;const m={N,kind,k};const [y,n]=COUNT['xt-prob-cards-three'](m),v=fr(y,n);if(y===0||y===n)return null;
    const nums=[];for(let i=1;i<=N;i++)nums.push(i);const ok=(a,b,c)=>{const S=a+b+c;return kind==='even'?S%2===0:kind==='mul3'?S%3===0:kind==='max'?c===k:b===k};
@@ -432,7 +435,7 @@
    const per=[];for(let q=1;q<=6;q++){let c=0;for(let p=1;p<=6;p++){const d=q/gcd(p,q);if(kind==='rep'?d%3===0:kind==='all'?d%3!==0:(d!==1&&d%3!==0))c++}if(c)per.push(Q+' = '+q+' のとき'+c+'通り')}
    const cond=kind==='rep'?'わり切れずに、限りなく続く小数になる':kind==='all'?'わり切れる（整数になる場合もふくめる）':'わり切れて、整数でない小数になる';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+P+'/'+Q+' の値を小数で表すと'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:P+'/'+Q+' を約分したときの分母が1なら整数、2・4・5のように2と5以外の素因数をもたないならわり切れる小数、3・6のように素因数3をもつなら限りなく続く小数になる。目の出方は36通りで、'+cond+'のは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:P+'/'+Q+' を約分したときの分母が1なら整数、2・4・5のように2と5以外の素因数をもたないならわり切れる小数、3・6のように素因数3をもつなら限りなく続く小数になる。目の出方は36通りで、'+cond+'のは '+'<br>'+per.join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-square-two-pieces',label:'正方形の頂点を逆向きに進む2つのコマ',method:'2つのコマの位置の「ずれ」は a + b を4でわった余りで決まる。余りごとに組を数える。',year:2022,file:'02_mondai',gen(H){
    const kind=['same','opp','side'][H.R(0,2)];const m={kind};const [y,n]=COUNT['xt-prob-square-two-pieces'](m),v=fr(y,n);
@@ -448,7 +451,7 @@
    const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、')+' の'+bs.length+'通り')}
    const sign=kind==='gt'?'>':kind==='eq'?'=':'<';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、縦の長さがa cm、横の長さがb cmの長方形をつくる。この長方形の'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'長方形の面積は ab cm²、周の長さは 2(a + b) cm。目の出方は36通りで、ab '+sign+' 2(a + b) となるのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'長方形の面積は ab cm²、周の長さは 2(a + b) cm。目の出方は36通りで、ab '+sign+' 2(a + b) となるのは '+'<br>'+per.join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-dice-median5',label:'さいころの目を加えた5つの値の中央値・平均値',method:'5つの値を小さい順に並べた3番目が中央値。aの値ごとに、条件に合うbを数える。',year:2024,file:'math_mondai',gen(H){
    for(let t=0;t<100;t++){const pool=[1,2,3,4,5,6];const base=[];while(base.length<3){const c=pick2(H,pool.filter(x=>!base.includes(x)));base.push(c)}base.sort((p,q)=>p-q);
@@ -458,7 +461,7 @@
    const cond=kind==='med'?'5人の得点の中央値が'+k+'点になる':'5人の得点の平均値が整数になる';
    const why=kind==='med'?'5人の得点を小さい順に並べたときの3番目の値が中央値である。':'平均値が整数になるのは、5人の得点の合計 '+(base[0]+base[1]+base[2])+' + a + b が5の倍数になるときである。';
    return {model:m,questionHtml:'5人でゲームをして、それぞれ1点から6点までのいずれかの得点をつける。3人の得点は '+base.join('点、')+'点であった。残りの2人の得点は、大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa点、小さいさいころの出た目の数をb点とする。このとき、'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+per.join('、')+'。合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}return null}},
+    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+'<br>'+per.join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}return null}},
 
   {id:'xt-prob-lottery-order',label:'続けて引くくじの当たり方',method:'くじを1本ずつ区別して、Aの引き方とBの引き方の組をすべて数える。',year:2025,file:'math_mondai',gen(H){
    for(let t=0;t<100;t++){const n=H.R(4,6),w=H.R(1,n-2);const kind=pick2(H,['B','Aonly','one','atleast']);const m={n,w,kind};const [y,N]=COUNT['xt-prob-lottery-order'](m);if(y===0||y===N)continue;const v=fr(y,N);
@@ -516,7 +519,7 @@
    const cond=kind==='same'?'コマPとコマQが同じ頂点に止まる':kind==='long'?'線分PQが、正八角形の対角線のうちで最も長いものになる':'線分PQが、正八角形の辺になる';
    const why=kind==='same'?'PとQが同じ頂点に止まるのは、2つのコマが合わせて8つ進んだとき、つまり a + b = 8 のとき。':kind==='long'?'最も長い対角線は、両はしの頂点の間に頂点が3つずつある対角線（AとEを結ぶ線分など）である。PとQの間が4つ分になるのは、a + b = 4 または a + b = 12 のとき。':'線分PQが辺になるのは、PとQがとなり合う頂点に止まるとき。そうなるのは、a + b を8でわった余りが1または7のとき、つまり a + b = 7、9 のとき（a + b = 1 にはならない）。';
    return {model:m,questionHtml:'正八角形ABCDEFGHの頂点Aに、2つのコマP、Qを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマPは頂点Aから A→B→C→…の向きにaだけ頂点を1つずつ移動させ、コマQは頂点Aから A→H→G→…の向きにbだけ頂点を1つずつ移動させる。このとき、'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+per.join('、')+' の'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は36通りで、条件に合うのは '+'<br>'+per.join('<br>')+'<br>以上の '+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-dice-flip',label:'さいころの目の約数のカードを裏返す',method:'2回とも裏返されたカードは表にもどる。ちょうど1回だけ裏返されたカードが裏向きになる。',year:2024,file:'math_mondai',gen(H){
    const kind=pick2(H,['card','card','count']);const k=kind==='card'?H.R(2,6):H.R(1,3);const m={kind,k};const [y,n]=COUNT['xt-prob-dice-flip'](m),v=fr(y,n);
@@ -526,7 +529,7 @@
    if(kind==='card'){const ms=[1,2,3,4,5,6].filter(x=>x%k===0),c=ms.length;
     why='a、b の両方の約数になっているカードは2回裏返されて表向きにもどるので、裏向きになるのは a、b のどちらか一方だけの約数になっているカードである。'+k+' のカードが裏向きになるのは、a、b のうち一方だけが '+k+' の倍数のとき。1から6までの '+k+' の倍数は '+ms.join('、')+' の'+c+'個なので、aだけが '+k+' の倍数になるのは '+c+' × '+(6-c)+' = '+(c*(6-c))+'（通り）、bだけのときも '+(c*(6-c))+'通りで、合わせて'+y+'通り。';}
    else{const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(down(a,b).length===k)bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、'))}
-    why='a、b の両方の約数になっているカードは2回裏返されて表向きにもどるので、裏向きになるのは a、b のどちらか一方だけの約数になっているカードである。'+'たとえば a = 4、b = 6 のとき、4の約数は1、2、4、6の約数は1、2、3、6なので、裏向きは 3、4、6 の3枚になる。このように調べると、裏向きがちょうど'+k+'枚になるのは、'+per.join('、')+' の'+y+'通り。';}
+    why='a、b の両方の約数になっているカードは2回裏返されて表向きにもどるので、裏向きになるのは a、b のどちらか一方だけの約数になっているカードである。'+'たとえば a = 4、b = 6 のとき、4の約数は1、2、4、6の約数は1、2、3、6なので、裏向きは 3、4、6 の3枚になる。このように調べると、裏向きがちょうど'+k+'枚になるのは、'+'<br>'+per.join('<br>')+'<br>以上の '+y+'通り。';}
    return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-pentagon-coins',label:'硬貨の表裏で正五角形の頂点を進むコマ',method:'表の回数ごとに進む数の合計を求め、5でわった余りで止まる頂点を決める。',year:2023,file:'math_mondai',gen(H){
    const n=H.R(3,4),a=H.R(1,3);let b=H.R(1,3);if(a===b)return null;const kind=pick2(H,['v','v','home','diag','side']);const V5='ABCDE';const m={n,a,b,kind};if(kind==='v')m.k=H.R(1,4);
@@ -540,7 +543,7 @@
    const k=pick2(H,[6,8,10,12]),ask=pick2(H,['x','x','y']);const m={k,ask};const [y,n]=COUNT['xt-prob-dice-two-lines'](m),v=fr(y,n);if(y===0||y===n)return null;
    const ok=(a,b)=>(ask==='x'?k:a*k)%(a+b)===0;const per=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)per.push('a = '+a+' のとき b = '+bs.join('、'))}
    const ds=[];for(let s=2;s<=12;s++)if(k%s===0)ds.push(s);
-   const why='ax = −bx + '+k+' より (a + b)x = '+k+'、x = '+k+'/(a + b)、y = '+k+'a/(a + b)。'+(ask==='x'?'x座標が整数になるのは、a + b が '+k+' の約数のとき。a + b は2以上12以下なので、a + b = '+ds.join('、')+' のときで、':'y座標が整数になるのは、'+k+'a が a + b でわりきれるとき。1つずつ調べると、')+per.join('、')+' の'+y+'通り。';
+   const why='ax = −bx + '+k+' より (a + b)x = '+k+'、x = '+k+'/(a + b)、y = '+k+'a/(a + b)。'+(ask==='x'?'x座標が整数になるのは、a + b が '+k+' の約数のとき。a + b は2以上12以下なので、a + b = '+ds.join('、')+' のときで、':'y座標が整数になるのは、'+k+'a が a + b でわりきれるとき。1つずつ調べると、')+'<br>'+per.join('<br>')+'<br>以上の'+y+'通り。';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。座標平面上に、直線 y = ax と直線 y = −bx + '+k+' をひくとき、2直線の交点の'+(ask==='x'?'x座標':'y座標')+'が整数になる確率を求めよ。'+DICE,
     answer:{value:v,text:ft(v)},explanationHtml:why+'目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-tetra-cube',label:'正四面体のさいころと立方体のさいころを同時に投げる',method:'正四面体のさいころは4通り、立方体のさいころは6通りなので、出方は全部で 4 × 6 = 24（通り）。aの値ごとに、条件に合うbを数える。',year:2025,file:'math_mondai',gen(H){
@@ -550,12 +553,12 @@
    const q='1、2、3、4 の数字を1つずつ書いた正四面体のさいころAと、1から6までの目がある立方体のさいころBを同時に1回投げる。さいころAは底面に書かれた数をa、さいころBは出た目の数をbとする。このとき、'+cond+'確率を求めよ。'+(kind==='line'?'なお、点 (a, b) が '+fx+' のグラフ上にある場合は、下側にあるとは考えない。':'')+'ただし、さいころA、Bはともに、どの数が出ることも同様に確からしいものとする。';
    const per=[];for(let a=1;a<=4;a++){const bs=[];for(let b=1;b<=6;b++){let ok;if(kind==='div')ok=b%a===0;else if(kind==='sq'){const r=Math.round(Math.sqrt(a*b));ok=r*r===a*b}else if(kind==='mult')ok=(a*b)%m.k===0;else if(kind==='prime')ok=[2,3,5,7,11,13].includes(a+b);else ok=b<m.k*a+m.c;if(ok)bs.push(b)}per.push('a = '+a+' のとき'+(bs.length?' b = '+bs.join('、')+' の'+bs.length+'通り':'はなし'))}
    const rhs=(m.k===1?'':m.k)+'a'+(m.c>0?' + '+m.c:m.c<0?' − '+(-m.c):'');const lead=kind==='div'?'b ÷ a が整数になるのは、b が a の倍数のとき。':kind==='sq'?'√(ab) が整数になるのは、ab が整数の2乗（1、4、9、16、…）になるとき。':kind==='mult'?'a の値ごとに、ab が '+m.k+' の倍数になる b を調べる。':kind==='prime'?'a + b のとりうる値は 2 から 10 までで、このうち素数は 2、3、5、7。':'点 (a, b) が '+fx+' のグラフより下側にあるのは、b < '+rhs+' のとき。';
-   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:'さいころAの出方は4通り、さいころBの出方は6通りなので、出方は全部で 4 × 6 = 24（通り）。'+lead+per.join('、')+'で、合わせて'+y+'通り。確率は '+y+'/24'+(v[1]===24?'':' = '+ft(v))+'。'}}},
+   return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:'さいころAの出方は4通り、さいころBの出方は6通りなので、出方は全部で 4 × 6 = 24（通り）。'+lead+'<br>'+per.join('<br>')+'<br>合わせて'+y+'通り。確率は '+y+'/24'+(v[1]===24?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-dist',label:'さいころの目で決まる点と原点との距離',method:'(a, b)の組ごとに a² + b² を計算し、距離の条件を a² + b² の大きさの条件に直して数える。',year:2023,file:'math_mondai',gen(H){
    const r=[4,5,5,6][H.R(0,3)],lt=H.R(0,1)===1;const m={r,lt};const [y,n]=COUNT['xt-prob-dice-dist'](m),v=fr(y,n);
    const rows=[];for(let a=1;a<=6;a++){let c=0;for(let b=1;b<=6;b++){const q=a*a+b*b;if(lt?q<r*r:q<=r*r)c++}if(c)rows.push('a = '+a+' のとき'+c+'通り')}
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、座標が(a, b)である点をP、原点をOとする。線分OPの長さが '+r+' cm'+(lt?'より短くなる':'以下になる')+'確率を求めよ。座標軸の1目もりは1cmとする。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'三平方の定理より OP<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> なので、a<sup>2</sup> + b<sup>2</sup> '+(lt?'＜':'≦')+' '+r*r+' となる組を数える。'+rows.join('、')+'で、合わせて'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'三平方の定理より OP<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> なので、a<sup>2</sup> + b<sup>2</sup> '+(lt?'＜':'≦')+' '+r*r+' となる組を数える。'+'<br>'+rows.join('<br>')+'<br>合わせて'+y+'通り。目の出方は全部で36通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-cumrel',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表と累積相対度数',method:'最初の階級からその階級までの度数を合計し、全体の度数でわって累積相対度数を求める。',year:2023,file:'math_mondai',gen(H){
    const C=[['生徒のハンドボール投げの記録','m',10,5,'記録'],['生徒の家から学校までの通学時間','分',0,5,'通学時間'],['生徒の握力の記録','kg',15,5,'記録'],['生徒が1日に読書をした時間','分',0,15,'読書時間']][H.R(0,3)];
    const [ctx,u,lo,w,lab]=C;const N=[20,25,40,50][H.R(0,3)];const pk=H.R(1,3);const wt=[0,1,2,3,4].map(i=>Math.max(1,4-2*Math.abs(i-pk))+H.R(0,2));const W=wt.reduce((a,b)=>a+b,0);const c=wt.map(v=>Math.max(1,Math.round(N*v/W)));c[pk]+=N-c.reduce((a,b)=>a+b,0);if(c[pk]<1)return null;
@@ -589,7 +592,7 @@
    const rows=[];for(let h=0;h<=n;h++){const pos=h*up-(n-h)*down;let c=1;for(let i=0;i<h;i++)c=c*(n-i)/(i+1);rows.push('表'+h+'回（'+c+'通り）：'+(pos<0?'−'+(-pos):pos))}
    const cond=kind==='eq'?'点Pの位置を表す数が '+(m.k<0?'−'+(-m.k):m.k)+' になる':kind==='pos'?'点Pが原点より右（正の数の位置）にある':'点Pが原点より左（負の数の位置）にある';
    return {model:m,questionHtml:'数直線上の原点に点Pがある。1枚の硬貨を投げて、表が出たら点Pを正の方向に '+up+'、裏が出たら負の方向に '+down+' だけ動かす。硬貨を続けて'+n+'回投げたあと、'+cond+'確率を求めよ。ただし、硬貨の表と裏の出方は同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'表と裏の出方は全部で 2を'+n+'回かけて '+N+'通り。表の回数ごとの最後の位置は、'+rows.join('、')+'。'+cond+'のは'+y+'通りなので、確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'表と裏の出方は全部で 2を'+n+'回かけて '+N+'通り。表の回数ごとの最後の位置は、'+'<br>'+rows.join('<br>')+'<br>'+cond+'のは'+y+'通りなので、確率は '+y+'/'+N+(v[1]===N?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-hidden-freq',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'度数分布表のかくれた度数を平均値から求める',method:'かくれた度数を文字でおき、人数の合計と（階級値 × 度数）の合計で連立方程式をつくる。',year:2022,file:'02_mondai',gen(H){
    const [what,u,w,lo]=pick2(H,[['通学時間','分',10,0],['1日の家庭学習の時間','分',20,0],['ハンドボール投げの記録','m',5,10],['1週間の読書時間','分',30,0]]);
    for(let t=0;t<300;t++){const c=[H.R(1,4),H.R(3,8),H.R(4,10),H.R(2,7),H.R(1,4)];const N=c.reduce((a,b)=>a+b,0);const cm=k=>lo+w*k+w/2;const S=c.reduce((a,v,k)=>a+v*cm(k),0);if((S*10)%N)continue;const M=S/N;
@@ -819,7 +822,7 @@
    const c=[[1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[1,3,4,6,7]][H.R(0,3)];const kind=['lt','mult3','odd'][H.R(0,2)];const m={c,kind};const [y,n]=COUNT['xt-prob-cards-replace'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond={lt:'1回目にひいたカードの数より2回目にひいたカードの数の方が大きくなる',mult3:'1回目と2回目にひいたカードの数の和が3の倍数になる',odd:'1回目と2回目にひいたカードの数の積が奇数になる'}[kind];
    return {model:m,questionHtml:''+c.join('、')+' の数が1つずつ書かれた'+c.length+'枚のカードが袋に入っている。この袋からカードを1枚取り出して数を確かめ、袋にもどしてから、もう一度カードを1枚取り出す。このとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'カードをもどすので、2回の取り出し方は全部で '+c.length+' × '+c.length+' = '+n+'通り。そのうち'+cond+'のは'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'カードをもどすので、2回の取り出し方は全部で '+c.length+' × '+c.length+' = '+n+'通り。そのうち'+cond+'のは、'+'<br>'+c.map(a=>{const bs=c.filter(b=>kind==='lt'?b>a:kind==='mult3'?(a+b)%3===0:(a*b)%2===1);return '1回目が '+a+' のとき、2回目は '+(bs.length?bs.join('、'):'ない')}).join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-correction',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'データを1つ訂正したときの代表値',method:'訂正の前後で、平均値（合計）、中央値（真ん中の位置）、範囲（最大値と最小値）を順に調べる。',year:2024,file:'math_mondai',gen(H){
    const [what,u]=pick2(H,[['1週間に図書室を利用した回数','回'],['1分間の脈拍数から60をひいた値',''],['ある1日に受け取ったメールの件数','件'],['小テストの得点','点']].filter(x=>x[1]));
    const n=[7,9][H.R(0,1)];const v=[];for(let i=0;i<n;i++)v.push(H.R(2,20));v.sort((a,b)=>a-b);if(new Set(v).size<n-1)return null;const i=H.R(0,n-1);let to;do{to=H.R(1,22)}while(to===v[i]);
@@ -843,7 +846,7 @@
    const f=H.R(0,1)?'max':'min',cmp=H.R(0,1)?'eq':'ge',k=H.R(2,5);const m={f,cmp,k};const [y,n]=COUNT['xt-prob-dice-max'](m),v=fr(y,n);if(y===0||y===n)return null;
    const W=f==='max'?'大きい方':'小さい方';
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。出た2つの目の数のうち'+W+'の数（2つの目の数が同じときはその数）が '+k+(cmp==='eq'?' になる':' 以上になる')+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。表に'+W+'の数を書きこむと、'+k+(cmp==='eq'?'になる':'以上になる')+'のは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+(f==='max'?(cmp==='eq'?'大きい方が '+k+' になるのは、どちらも '+k+' 以下の '+k+' × '+k+' = '+k*k+'（通り）から、どちらも '+(k-1)+' 以下の '+(k-1)+' × '+(k-1)+' = '+(k-1)*(k-1)+'（通り）をひいて、'+k*k+' − '+(k-1)*(k-1)+' = '+(k*k-(k-1)*(k-1))+'（通り）。':'大きい方が '+k+' 以上になるのは、全体から、どちらも '+(k-1)+' 以下の '+(k-1)+' × '+(k-1)+' = '+(k-1)*(k-1)+'（通り）をひいて、36 − '+(k-1)*(k-1)+' = '+(36-(k-1)*(k-1))+'（通り）。'):(cmp==='eq'?'小さい方が '+k+' になるのは、どちらも '+k+' 以上の '+(7-k)+' × '+(7-k)+' = '+(7-k)*(7-k)+'（通り）から、どちらも '+(k+1)+' 以上の '+(6-k)+' × '+(6-k)+' = '+(6-k)*(6-k)+'（通り）をひいて、'+(7-k)*(7-k)+' − '+(6-k)*(6-k)+' = '+((7-k)*(7-k)-(6-k)*(6-k))+'（通り）。':'小さい方が '+k+' 以上になるのは、どちらも '+k+' 以上のときで、'+(7-k)+' × '+(7-k)+' = '+(7-k)*(7-k)+'（通り）。'))+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-relfreq-compare',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'人数のちがう2つの組を相対度数でくらべる',method:'度数ではなく、全体に対する割合（相対度数）でくらべる。',year:2022,file:'02_mondai',gen(H){for(let tt=0;tt<500;tt++){
    const C=pick2(H,[['通学時間','分',10],['1日の家庭学習の時間','分',20],['ハンドボール投げの記録','m',5]]);const [what,u,w]=C;const N1=[20,25,40][H.R(0,2)];let N2;do{N2=[20,25,40,50][H.R(0,3)]}while(N2===N1);
    const mk=N=>{for(let t=0;t<200;t++){const c=[0,0,0,0,0];for(let i=0;i<N;i++){const r=H.R(0,99);c[r<12?0:r<35?1:r<65?2:r<88?3:4]++}if(c.every(v=>v>0))return c}return null};const c1=mk(N1),c2=mk(N2);if(!c1||!c2)continue;const th=H.R(2,3);
@@ -904,7 +907,7 @@
    const swap=H.R(0,1),r=H.R(0,2);const m={swap,r};const [y,n]=COUNT['xt-prob-dice-remainder'](m),v=fr(y,n);if(y===0||y===n)return null;
    const [P,Q]=swap?['b','a']:['a','b'];
    return {model:m,questionHtml:'大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとするとき、'+P+' を '+Q+' でわったときの余りが '+r+' になる確率を求めよ。'+(r===0?'ただし、わりきれるときの余りは0とする。':'')+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+Q+' の値ごとに '+P+' を '+Q+' でわった余りを調べると、余りが '+r+' になるのは'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'目の出方は全部で36通り。'+Q+' の値ごとに '+P+' を '+Q+' でわった余りを調べると、余りが '+r+' になるのは、'+'<br>'+[1,2,3,4,5,6].map(q=>{const ps=[1,2,3,4,5,6].filter(x=>x%q===r);return Q+' = '+q+' のとき '+(ps.length?P+' = '+ps.join('、'):'なし')}).join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
 
   {id:'xt-prob-dice-point',label:'さいころの目で決まる点とグラフ',method:'(a, b)を座標平面の点と見て、条件を満たす点を6×6の表で数える。',year:2023,file:'math_mondai',gen(H){
    const kind=['hyp','below','above'][H.R(0,2)];let m;
@@ -912,18 +915,18 @@
    const [y,n]=COUNT['xt-prob-dice-point'](m),v=fr(y,n);
    const cond=kind==='hyp'?'点Pが関数 y = '+m.k+'/x のグラフ上にある':'点Pが直線 y = 1/2 x'+(m.t?' + '+m.t:'')+' より'+(kind==='below'?'下':'上')+'の部分にある（直線上の点はふくまない）';
    return {model:m,questionHtml:'1から6までの目が出る大小1つずつのさいころを同時に1回投げる。大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、座標が(a, b)である点をPとする。'+cond+'確率を求めよ。'+DICE,
-    answer:{value:v,text:ft(v)},explanationHtml:'(a, b)の組は36通り。'+(kind==='hyp'?'ab = '+m.k+' となる組を数えると'+y+'通り。':'b '+(kind==='below'?'＜':'＞')+' 1/2 a'+(m.t?' + '+m.t:'')+' を満たす組を、aごとに数えると'+y+'通り。')+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'(a, b)の組は36通り。'+(kind==='hyp'?'ab = '+m.k+' となる組は '+(()=>{const L=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a*b===m.k)L.push('('+a+', '+b+')');return L.join('、')})()+' の'+y+'通り。':'b '+(kind==='below'?'＜':'＞')+' 1/2 a'+(m.t?' + '+m.t:'')+' を満たす組を a の値ごとに数えると、'+'<br>'+[1,2,3,4,5,6].map(a=>{const bs=[1,2,3,4,5,6].filter(b=>kind==='below'?b<a/2+m.t:b>a/2+m.t);return 'a = '+a+' のとき '+(bs.length?'b = '+bs.join('、'):'なし')}).join('<br>')+'<br>合わせて'+y+'通り。')+'よって確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-two-bags',label:'2つの袋のカードでつくる数',method:'袋A・袋Bの組を表にして、すべての組から条件に合うものを数える。',year:2022,file:'02_mondai',gen(H){
    const sets=[[[1,2,3],[1,3,5,7]],[[1,2,3,4],[1,3,7]],[[2,3,4],[1,3,7,9]],[[1,2,4],[2,3,5,9]],[[3,5,7],[1,3,7]]];const kind=['prime','square','div'][H.R(0,2)];const [A,B]=sets[H.R(0,sets.length-1)];const m={kind,A,B};
    const [y,n]=COUNT['xt-prob-two-bags'](m),v=fr(y,n);if(y===0||y===n)return null;
    const cond=kind==='prime'?'袋Aから取り出したカードの数を十の位の数、袋Bから取り出したカードの数を一の位の数として2けたの整数をつくるとき、その整数が素数になる':kind==='square'?'取り出した2枚のカードに書かれた数の積が、ある自然数の2乗になる':'袋Aから取り出したカードの数が、袋Bから取り出したカードの数でわり切れる';
    return {model:m,questionHtml:'袋Aには '+A.join('、')+' の数が1つずつ書かれた'+A.length+'枚のカードが、袋Bには '+B.join('、')+' の数が1つずつ書かれた'+B.length+'枚のカードが入っている。袋A、袋Bからそれぞれ1枚ずつカードを取り出す。'+cond+'確率を求めよ。ただし、それぞれの袋から、どのカードが取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は '+A.length+' × '+B.length+' = '+n+'通り。表をかいて条件に合う組を数えると'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は '+A.length+' × '+B.length+' = '+n+'通り。条件に合う組を（袋Aの数, 袋Bの数）で表すと、'+(()=>{const L=[];for(const a of A)for(const b of B){const q=10*a+b;if(kind==='prime'?q>1&&[...Array(q).keys()].slice(2).every(d=>q%d):kind==='square'?Number.isInteger(Math.sqrt(a*b)):a%b===0)L.push('('+a+', '+b+')'+(kind==='prime'?'→'+q:kind==='square'?'→'+a*b:''))}return L.join('、')})()+' の'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-coins-sum',label:'3枚の硬貨の表の金額',method:'3枚の表裏の出方8通りを樹形図でかき、表の硬貨の金額の合計を調べる。',year:2023,file:'math_mondai',gen(H){
    const coins=[[10,50,100],[1,5,10],[5,10,50],[10,100,500]][H.R(0,3)];const tot=coins.reduce((s,c)=>s+c,0);const ge=H.R(0,1);const cand=[];for(let s=1;s<7;s++){let t=0;coins.forEach((c,i)=>{if(s>>i&1)t+=c});cand.push(t)}const t=cand[H.R(0,cand.length-1)];const m={coins,ge,t};
    const [y,n]=COUNT['xt-prob-coins-sum'](m),v=fr(y,n);if(y===0||y===n)return null;
    return {model:m,questionHtml:coins.map(c=>c+'円').join('、')+'の硬貨が1枚ずつある。この3枚を同時に1回投げるとき、表が出た硬貨の金額の合計が'+t+'円'+(ge?'以上':'以下')+'になる確率を求めよ。ただし、どの硬貨も表と裏のどちらが出ることも同様に確からしいものとし、表が1枚も出ないときの合計は0円とする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'表裏の出方は 2 × 2 × 2 = 8通り。樹形図をかいて表の硬貨の金額の合計を調べると、'+t+'円'+(ge?'以上':'以下')+'になるのは'+y+'通り。よって確率は '+y+'/8 = '+ft(v)+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'表裏の出方は 2 × 2 × 2 = 8（通り）。樹形図をかいて表の硬貨の金額の合計を調べると、小さい順に '+(()=>{const L=[];for(let s=0;s<8;s++){let u=0;coins.forEach((c,i)=>{if(s>>i&1)u+=c});L.push(u)}return L.sort((a,b)=>a-b).join('、')})()+'（円）で、'+t+'円'+(ge?'以上':'以下')+'になるのは'+y+'通り。よって確率は '+y+'/8'+(v[1]===8?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-hexagon-walk',label:'正六角形の頂点を進むコマ',method:'進む数を6でわった余りで、止まる頂点を決めて数える。',year:2022,file:'02_mondai',gen(H){
    const mode=H.R(0,1)?'sum':'prod',target=H.R(0,5);const m={mode,target};const [y,n]=COUNT['xt-prob-hexagon-walk'](m),v=fr(y,n);if(y===0)return null;const V='ABCDEF';
    return {model:m,questionHtml:'正六角形ABCDEFの頂点Aにコマを置く。大小1つずつのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。コマを頂点Aから、A→B→C→D→E→F→A→…の向きに、'+(mode==='sum'?'a + b':'a × b')+' の値と同じ数だけ頂点を1つずつ移動させるとき、コマが頂点'+V[target]+'に止まる確率を求めよ。'+DICE,
@@ -932,7 +935,7 @@
    const sets=[[1,2,3,4,5],[1,2,4,6,7],[1,3,4,5,9],[2,3,5,6,8],[1,2,3,6,9],[1,4,5,7,8]];const c=sets[H.R(0,sets.length-1)];const kind=['gt','ge'][H.R(0,1)];const m={c,kind};
    const [y,n]=COUNT['xt-prob-cards-sum-rest'](m),v=fr(y,n);if(y===0||y===n)return null;const T=c.reduce((a,b)=>a+b,0);
    return {model:m,questionHtml:c.join('、')+' の数が1つずつ書かれた5枚のカードが入っている袋から、同時に2枚のカードを取り出す。取り出した2枚のカードに書かれた数の和が、袋に残った3枚のカードに書かれた数の和'+(kind==='gt'?'より大きくなる':'以上になる')+'確率を求めよ。ただし、どのカードが取り出されることも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は10通り。5枚の数の和は'+T+'なので、取り出した2枚の和が'+T+'の半分の'+(T/2)+(kind==='gt'?'より大きい':'以上の')+'ときを数えると'+y+'通り。よって確率は '+y+'/10'+(v[1]===10?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'取り出し方は10通り。5枚の数の和は'+T+'なので、取り出した2枚の和が'+T+'の半分の'+(T/2)+(kind==='gt'?'より大きい':'以上の')+'ときを書き出すと、'+(()=>{const L=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const u=c[i]+c[j];if(kind==='gt'?u>T/2:u>=T/2)L.push('{'+c[i]+', '+c[j]+'}')}return L.join('、')})()+' の'+y+'通り。よって確率は '+y+'/10'+(v[1]===10?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-balls-row',label:'玉を1列に並べたときの色の並び',method:'玉に番号をつけて区別し、並べ方をすべて数える（色だけの並びで数えるときは、どの並びも同様に確からしいことを確かめる）。',year:2025,file:'math_mondai',gen(H){
    const [r,w]=[[2,2],[2,3],[3,2],[3,3],[1,3],[3,1]][H.R(0,5)];const kind=['noadj','ends','second'][H.R(0,2)];const m={r,w,kind};
    const [y,n]=COUNT['xt-prob-balls-row'](m),v=fr(y,n);if(y===0||y===n)return null;const N=r+w;
@@ -945,7 +948,7 @@
    const sets=[[[1,4,6],[2,3,5]],[[2,5,8],[3,4,7]],[[1,6,7],[2,4,9]],[[3,5,6],[1,7,8]],[[1,2,9],[3,4,6]],[[2,6,7],[1,5,9]],[[1,5,8],[2,6,7]],[[2,3,9],[4,5,6]],[[1,3,8],[2,5,6]],[[4,5,9],[2,7,8]]];const [A,B]=sets[H.R(0,sets.length-1)];const kind=['gt','eq'][H.R(0,1)];const m={A,B,kind};
    const [y,n]=COUNT['xt-prob-cards-swap'](m),v=fr(y,n);if(y===0||y===n)return null;const sa=A.reduce((a,b)=>a+b,0),sb=B.reduce((a,b)=>a+b,0);
    return {model:m,questionHtml:'Aさんは '+A.join('、')+' の数が1つずつ書かれた3枚のカードを、Bさんは '+B.join('、')+' の数が1つずつ書かれた3枚のカードを持っている。2人はそれぞれ自分のカードの中から1枚を選んで相手にわたし、カードを1枚ずつ交換する。交換したあと、Aさんの持っている3枚のカードに書かれた数の和が、Bさんの持っている3枚のカードに書かれた数の和'+(kind==='gt'?'より大きくなる':'と等しくなる')+'確率を求めよ。ただし、2人とも、どのカードを選ぶことも同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'交換の仕方は 3 × 3 = 9通り。はじめの和はAさん'+sa+'、Bさん'+sb+'。Aさんが a のカードを、Bさんが b のカードをわたすと、Aさんの和は '+sa+' − a + b、Bさんの和は '+sb+' + a − b になる。'+(kind==='gt'?'Aさんの和の方が大きくなる':'2人の和が等しくなる')+'組を数えると'+y+'通り。よって確率は '+y+'/9'+(v[1]===9?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'交換の仕方は 3 × 3 = 9通り。はじめの和はAさん'+sa+'、Bさん'+sb+'。Aさんが a のカードを、Bさんが b のカードをわたすと、Aさんの和は '+sa+' − a + b、Bさんの和は '+sb+' + a − b になる。'+(kind==='gt'?'Aさんの和の方が大きくなる':'2人の和が等しくなる')+'組を（Aさんがわたす数, Bさんがわたす数）で表すと、'+(()=>{const L=[];for(const a of A)for(const b of B){const x=sa-a+b,z=sb+a-b;if(kind==='gt'?x>z:x===z)L.push('('+a+', '+b+')')}return L.join('、')})()+' の'+y+'通り。よって確率は '+y+'/9'+(v[1]===9?'':' = '+ft(v))+'。'}}},
   {id:'xt-data-iqr-max',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'範囲と四分位範囲の関係から最大の値を求める',method:'わからない値が最大であることから並び順を決め、x をふくまない四分位数を先に求める。',year:2024,file:'math_mondai',gen(H){
    const [what,u,lo,hi]=pick2(H,[['1か月に図書室で借りた本の冊数','冊',0,14],['小テスト（30点満点）の得点','点',4,26],['1週間に家で勉強した時間','時間',2,15],['ハンドボール投げの記録','m',10,28]]);
    for(let t=0;t<200;t++){const v=[];for(let i=0;i<8;i++)v.push(H.R(lo,hi));const s=v.slice().sort((a,b)=>a-b);const q1=(s[1]+s[2])/2,q3=(s[6]+s[7])/2,iqr=q3-q1;if(iqr<=0)continue;const k=H.R(2,3);const x=s[0]+k*iqr;if(!Number.isInteger(x)||x<s[7]+1||x>hi*2)continue;
@@ -1007,7 +1010,7 @@
    const n=[4,6,8][H.R(0,2)],kind=['meet','notmeet'][H.R(0,1)];if(n===6&&kind==='notmeet')return null;const m={n,kind};const [y,N]=COUNT['xt-prob-bracket'](m),v=fr(y,N);
    const names='ABCDEFGH'.slice(0,n).split('').join('、');const pairs=n/2;
    return {model:m,questionHtml:names+' の'+n+'人が、1回戦は2人ずつの'+pairs+'試合を行うトーナメントで試合をする。1回戦の組み合わせは、'+n+'人がくじで'+n+'つの位置（1番から'+n+'番）に入って決め、1番と2番、3番と4番、…が1回戦で対戦する。AさんとBさんが1回戦で'+(kind==='meet'?'対戦する':'対戦しない')+'確率を求めよ。ただし、どの入り方も同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'Aさんがどの位置に入っても、残りの'+(n-1)+'つの位置のうち、Aさんと1回戦で対戦する位置は1つだけである。Bさんはこの'+(n-1)+'つの位置のどれにも同じように入るので、対戦する確率は 1/'+(n-1)+(kind==='meet'?'':'、対戦しない確率は 1 − 1/'+(n-1)+' = '+ft(v))+'。'+(kind==='meet'?'よって確率は '+ft(v)+'。':'')}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'Aさんがどの位置に入っても、残りの'+(n-1)+'つの位置のうち、Aさんと1回戦で対戦する位置は1つだけである。Bさんはこの'+(n-1)+'つの位置のどれにも同じように入るので、対戦する確率は 1/'+(n-1)+(kind==='meet'?'':'、対戦しない確率は 1 − 1/'+(n-1)+' = '+ft(v))+'。'}}},
   {id:'xt-prob-dice-line-pass',label:'さいころの目を係数とする直線が点を通る',method:'直線の式に点の座標を代入して a と b の関係式をつくり、36通りから当てはまる組を数える。',year:2024,file:'math_mondai',gen(H){
    const px=H.R(1,3),py=H.R(px+2,4*px+6),form=['ab','ba'][H.R(0,1)];const m={px,py,form};const [y,n]=COUNT['xt-prob-dice-line-pass'](m),v=fr(y,n);if(y===0||y===n)return null;
    const eq=form==='ab'?'y = ax + b':'y = bx − a';const rel=form==='ab'?py+' = '+(px===1?'':px)+'a + b':py+' = '+(px===1?'':px)+'b − a';
@@ -1187,7 +1190,7 @@
    const aT=cn+'/'+cd+' ';const cond=kind==='on'?'上にある':kind==='above'?'より上側にある':'より下側にある';
    const yv=a=>{const f=fr(cn*a*a,cd);return ft(f)};const cnt=a=>{let k=0;for(let b=1;b<=6;b++){const L=b*cd,R=cn*a*a;if(kind==='on'?L===R:kind==='above'?L>R:L<R)k++}return k};
    const parts=[];for(let a=1;a<=6;a++){const k=cnt(a);if(k)parts.push('a = '+a+' のとき、y 座標は '+yv(a)+' で、b は'+k+'通り')}
-   const ex='x 座標が a のときのグラフ上の点の y 座標は '+aT+'a²。点Pがグラフ'+cond+'のは、b がこの値'+(kind==='on'?'と等しい':kind==='above'?'より大きい':'より小さい')+'とき。'+parts.join('、')+'。ほかの a では1つもない。合わせて'+y+'通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   const ex='x 座標が a のときのグラフ上の点の y 座標は '+aT+'a²。点Pがグラフ'+cond+'のは、b がこの値'+(kind==='on'?'と等しい':kind==='above'?'より大きい':'より小さい')+'とき。'+'<br>'+parts.join('<br>')+'<br>ほかの a では1つもない。合わせて'+y+'通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとし、座標が (a, b) である点をPとする。点Pが関数 y = '+aT+'x² のグラフ'+cond+'確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
   {id:'xt-prob-three-places',label:'3人がそれぞれ行き先を選ぶときの確率',method:'3人の選び方を（Aの行き先, Bの行き先, Cの行き先）の組で表すと、全部で（場所の数）³ 通りあり、どれも同様に確からしい。',year:2024,file:'math_mondai',gen(H){
    const k=H.R(3,4),kind=['alldiff','allsame','ab','two'][H.R(0,3)];const m={k,kind};const [y,n]=COUNT['xt-prob-three-places'](m),v=fr(y,n);if(y===0||y===n)return null;
@@ -1205,7 +1208,7 @@
    const cond=kind==='eqhalf'?'1/2 になる':kind==='gt1'?'1 より大きくなる':kind==='int'?'整数になる':'1/2 以下になる';
    const ok=(a,b)=>kind==='eqhalf'?2*(a+b)===a*b:kind==='gt1'?a+b>a*b:kind==='int'?(a+b)%(a*b)===0:2*(a+b)<=a*b;
    const parts=[];for(let a=1;a<=6;a++){const bs=[];for(let b=1;b<=6;b++)if(ok(a,b))bs.push(b);if(bs.length)parts.push('a = '+a+' のとき b = '+bs.join('、')+'（'+bs.length+'通り）')}
-   const ex='1/a + 1/b = (a + b)/ab なので、a、b の組ごとに比べる。'+(kind==='eqhalf'?'1/a + 1/b = 1/2 は、2(a + b) = ab と同じこと。':kind==='gt1'?'1/a + 1/b ＞ 1 は、a + b ＞ ab と同じこと。':kind==='int'?'1/a + 1/b が整数になるのは、a + b が ab で割り切れるとき。':'1/a + 1/b ≦ 1/2 は、2(a + b) ≦ ab と同じこと。')+'条件に合うのは、'+parts.join('、')+'。合わせて'+y+'通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
+   const ex='1/a + 1/b = (a + b)/ab なので、a、b の組ごとに比べる。'+(kind==='eqhalf'?'1/a + 1/b = 1/2 は、2(a + b) = ab と同じこと。':kind==='gt1'?'1/a + 1/b ＞ 1 は、a + b ＞ ab と同じこと。':kind==='int'?'1/a + 1/b が整数になるのは、a + b が ab で割り切れるとき。':'1/a + 1/b ≦ 1/2 は、2(a + b) ≦ ab と同じこと。')+'条件に合うのは、'+'<br>'+parts.join('<br>')+'<br>合わせて'+y+'通りなので、確率は '+y+'/36'+(v[1]===36?'':' = '+ft(v))+'。';
    return {model:m,questionHtml:'大小2つのさいころを同時に1回投げ、大きいさいころの出た目の数をa、小さいさいころの出た目の数をbとする。1/a + 1/b の値が'+cond+'確率を求めよ。'+DICE,answer:{value:v,text:ft(v)},explanationHtml:ex}}},
   {id:'xt-prob-dice-three-order',label:'さいころを3回投げたときの目の並び方',method:'目の出方は 6 × 6 × 6 = 216 通り。条件に合う目の組み合わせを選んでから、その並べ方が何通りあるかを考える。',year:2024,file:'math_mondai',gen(H){
    const kind=['inc','diff','two','nondec'][H.R(0,3)];const m={kind};const [y,n]=COUNT['xt-prob-dice-three-order'](m),v=fr(y,n);
@@ -1315,7 +1318,7 @@
     const cond=kind==='sum'?'a + b = '+k+' となる':kind==='div'?'a が b の倍数となる':'a × b が'+k+'の倍数となる';
     const L=[];for(let a=1;a<=N;a++){const bs=[];for(let b=1;b<=6;b++)if(OKCD(m,a,b))bs.push(b);if(bs.length)L.push('a = '+a+' のとき b = '+bs.join('、')+' の'+bs.length+'通り')}
     const q='1から'+N+'までの数が1つずつ書かれた'+N+'枚のカードが入った袋がある。この袋から1枚のカードを取り出し、そのカードに書かれた数を a とする。また、1つのさいころを1回投げ、出た目の数を b とする。このとき、'+cond+'確率を求めよ。ただし、どのカードが取り出されることも、さいころのどの目が出ることも同様に確からしいものとする。';
-    const ex='カードの取り出し方は'+N+'通り、さいころの目の出方は6通りなので、a と b の組は全部で '+N+' × 6 = '+n+'（通り）。このうち、'+cond.replace('となる','となるのは')+'、'+L.join('、')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    const ex='カードの取り出し方は'+N+'通り、さいころの目の出方は6通りなので、a と b の組は全部で '+N+' × 6 = '+n+'（通り）。このうち、'+cond.replace('となる','となるのは')+'、'+'<br>'+L.join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
     return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
   {id:'xt-prob-grid-two-cells',label:'ます目から2つのますを選んで色をぬる',method:'選び方の全部を数えてから、横にとなり合う組、縦にとなり合う組、ななめに頂点だけで接する組のように分けて数える。',year:2023,file:'math_mondai',gen(H){
    const sz=[[3,3],[2,3],[2,4],[3,4]][H.R(0,3)],r=sz[0],c=sz[1],kind=['side','line','touch','apart'][H.R(0,3)];const m={r,c,kind};const [y,n]=COUNT['xt-prob-grid-two-cells'](m),v=fr(y,n);if(y===0||y===n)return null;
@@ -1469,7 +1472,7 @@
     const parts=OPS.map(([o,f])=>{const ok=[];for(const a of S)for(const b of S){if(a===b)continue;const r=f(a,b);if(m.kind==='neg'?r<0:r>0)ok.push(sh(a)+' '+o+' '+sh(b))}return '記号が'+o+'のとき '+ok.length+'通り'+(ok.length&&ok.length<=6?'（'+ok.join('、')+'）':'')});
     const cond=kind==='neg'?'負の数':'正の数';
     const q='袋Aには ＋、−、× の記号が1つずつ書かれた3枚のカードが、袋Bには '+S.map(shn).join('、')+' の数が1つずつ書かれた4枚のカードが入っている。袋Aから1枚、袋Bから1枚ずつ2枚のカードを続けて取り出し、袋Bから1枚目に取り出したカードの数を <i>a</i>、2枚目に取り出したカードの数を <i>b</i>、袋Aから取り出した記号を ○ として、式 <i>a</i> ○ <i>b</i> をつくる。この式の値が'+cond+'になる確率を求めよ。ただし、取り出したカードはもとにもどさないものとし、どのカードが取り出されることも同様に確からしいものとする。';
-    const ex='記号の取り出し方は3通り、<i>a</i>、<i>b</i> の取り出し方は 4 × 3 = 12（通り）なので、全部で 3 × 12 = '+n+'（通り）。式の値が'+cond+'になるのは、'+parts.join('、')+'で、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    const ex='記号の取り出し方は3通り、<i>a</i>、<i>b</i> の取り出し方は 4 × 3 = 12（通り）なので、全部で 3 × 12 = '+n+'（通り）。式の値が'+cond+'になるのは、'+'<br>'+parts.join('<br>')+'<br>合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
     return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
   {id:'xt-data-mode-mean-unknown',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'最頻値と平均値から2つのわからない値を求める',method:'（平均値）×（人数）でわからない2つの値の和を求める。最頻値がただ1つに決まるためには、その値が2人以上いなければならないことから、一方の値を決める。',year:2024,file:'math_mondai',gen(H){
    const [what,u,lo,hi]=pick2(H,[['10点満点の小テストの得点','点',1,10],['1か月に読んだ本の冊数','冊',0,9],['1週間に運動した日数','日',0,7],['懸垂の回数','回',1,12]]);
@@ -1600,7 +1603,7 @@
    for(let t=0;t<300;t++){const a=A[H.R(0,A.length-1)],p=H.R(-6,5),q=H.R(p+1,6);if(p+q===0||(p*p)%a[1]||(q*q)%a[1])continue;
     const m={a,p,q},yp=a[0]*p*p/a[1],yq=a[0]*q*q/a[1],dy=yq-yp,dx=q-p,ans=toFr(a[0]*(p+q)/a[1]);
     const q0='関数 y = '+XQ.co(a[0]/a[1])+'x² について、x の値が '+XQ.sg(p)+' から '+XQ.sg(q)+' まで増加するときの変化の割合を求めよ。';
-    const ex='x = '+XQ.sg(p)+' のとき y = '+toFr(yp)+'、x = '+XQ.sg(q)+' のとき y = '+toFr(yq)+'。yの増加量は '+toFr(yq)+' − '+XQ.pa(yp)+' = '+toFr(dy)+'、xの増加量は '+XQ.sg(q)+' − '+XQ.pa(p)+' = '+dx+'。変化の割合は、yの増加量にxの増加量の逆数をかけて、'+toFr(dy)+' × 1/'+dx+' = '+ans+'。答え '+ans;
+    const ex='x = '+XQ.sg(p)+' のとき '+XQ.sq(a[0]/a[1],p,yp)+'、x = '+XQ.sg(q)+' のとき '+XQ.sq(a[0]/a[1],q,yq)+'。yの増加量は '+toFr(yq)+' − '+XQ.pa(yp)+' = '+toFr(dy)+'、xの増加量は '+XQ.sg(q)+' − '+XQ.pa(p)+' = '+dx+'。変化の割合は、yの増加量にxの増加量の逆数をかけて、'+toFr(dy)+' × 1/'+dx+' = '+ans+'。答え '+ans;
     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}return null}},
   {id:'xt-q7-quad-rate-a',slot:'short',lane:'function-short',item:XQ.item7,label:'変化の割合から関数y＝ax²のaを求める',method:'yの増加量をaを使って表し、それにxの増加量の逆数をかけたものが変化の割合に等しいとして方程式をつくる。',year:2015,file:'math_mondai',gen(H){
    const A=[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3],[1,4],[-1,4],[2,3],[-2,3],[3,4],[-3,4]];
@@ -1622,7 +1625,7 @@
    for(let t=0;t<300;t++){const a=A[H.R(0,A.length-1)],neg=H.R(0,1);let p=H.R(1,5),q=H.R(p+1,6);if(neg)[p,q]=[-q,-p];if((p*p)%a[1]||(q*q)%a[1])continue;
     const m={a,p,q},yp=a[0]*p*p/a[1],yq=a[0]*q*q/a[1],lo=Math.min(yp,yq),hi=Math.max(yp,yq),ans=toFr(lo)+' ≦ y ≦ '+toFr(hi);
     const q0='関数 y = '+XQ.co(a[0]/a[1])+'x² について、x の変域が '+XQ.sg(p)+' ≦ x ≦ '+XQ.sg(q)+' のときの y の変域を求めよ。';
-    const ex='x の変域に 0 がふくまれないので、y の最大値と最小値は、x の変域の両はしでとる。x = '+XQ.sg(p)+' のとき y = '+toFr(yp)+'、x = '+XQ.sg(q)+' のとき y = '+toFr(yq)+'。よって y の変域は '+ans+'。答え '+ans;
+    const ex='x の変域に 0 がふくまれないので、y の最大値と最小値は、x の変域の両はしでとる。x = '+XQ.sg(p)+' のとき '+XQ.sq(a[0]/a[1],p,yp)+'、x = '+XQ.sg(q)+' のとき '+XQ.sq(a[0]/a[1],q,yq)+'。よって y の変域は '+ans+'。答え '+ans;
     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}return null}},
   {id:'xt-q7-quad-range-end',slot:'short',lane:'function-short',item:XQ.item7,label:'yの変域からxの変域のはしの値を求める（関数y＝ax²）',method:'わかっているはしのyの値と、yの最大値（最小値）をくらべ、もう一方のはしで最大（最小）になることから方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    const A=[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1],[1,2],[-1,2]];
@@ -1645,14 +1648,14 @@
    for(let t=0;t<300;t++){const k=K[H.R(0,K.length-1)],c=H.R(-6,6),u=H.R(-6,4),v=H.R(u+2,7);if(u%k[1]||v%k[1])continue;
     const kv=k[0]/k[1],yu=kv*u+c,yv=kv*v+c,m={k,c,u,v},ans=toFr(Math.min(yu,yv))+' ≦ y ≦ '+toFr(Math.max(yu,yv));
     const q0='一次関数 '+lineStr(kv,c)+' について、x の変域が '+XQ.sg(u)+' ≦ x ≦ '+XQ.sg(v)+' のときの y の変域を求めよ。';
-    const ex=(kv>0?'傾きが正なので、x が増加すると y も増加する。':'傾きが負なので、x が増加すると y は減少する。')+'x = '+XQ.sg(u)+' のとき y = '+toFr(yu)+'、x = '+XQ.sg(v)+' のとき y = '+toFr(yv)+'。よって y の変域は '+ans+'。答え '+ans;
+    const ex=(kv>0?'傾きが正なので、x が増加すると y も増加する。':'傾きが負なので、x が増加すると y は減少する。')+'x = '+XQ.sg(u)+' のとき '+XQ.ln(kv,c,u,yu)+'、x = '+XQ.sg(v)+' のとき '+XQ.ln(kv,c,v,yv)+'。よって y の変域は '+ans+'。答え '+ans;
     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}return null}},
   {id:'xt-q7-quad-value',slot:'short',lane:'function-short',item:XQ.item7,label:'yはxの2乗に比例する・式と値',method:'y = ax² とおいて、1組のx、yの値を代入してaを求める。',year:2021,file:'math_mondai',gen(H){
    const A=[[1,1],[2,1],[3,1],[-1,1],[-2,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3],[1,4],[-1,4]];
    for(let t=0;t<300;t++){const a=A[H.R(0,A.length-1)],task=H.R(0,1),p=H.R(1,4)*(H.R(0,1)?1:-1),s=H.R(1,6)*(H.R(0,1)?1:-1);if((a[0]*p*p)%a[1]||Math.abs(s)===Math.abs(p))continue;
     const av=a[0]/a[1],q=av*p*p,m={p,q,s,task},ans=task?'y = '+XQ.co(av)+'x²':toFr(av*s*s);
     const q0='y は x の2乗に比例し、x = '+XQ.sg(p)+' のとき y = '+XQ.sg(q)+' である。'+(task?'y を x の式で表せ。':'x = '+XQ.sg(s)+' のときの y の値を求めよ。');
-    const ex='y = ax² とおく。x = '+XQ.sg(p)+'、y = '+XQ.sg(q)+' を代入すると、'+XQ.sg(q)+' = '+XQ.ca(p*p)+'、a = '+XQ.sg(q)+' × 1/'+(p*p)+' = '+toFr(av)+'。よって y = '+XQ.co(av)+'x²'+(task?'':'。x = '+XQ.sg(s)+' を代入すると、y = '+toFr(av)+' × '+XQ.pa(s)+'² = '+ans)+'。答え '+ans;
+    const ex='y = ax² とおく。x = '+XQ.sg(p)+'、y = '+XQ.sg(q)+' を代入すると、'+XQ.sg(q)+' = a × '+XQ.pa(p)+'²、'+(p*p===1?'a = '+toFr(av):XQ.sg(q)+' = '+XQ.ca(p*p)+'、a = '+XQ.sg(q)+' × 1/'+(p*p)+' = '+toFr(av))+'。よって y = '+XQ.co(av)+'x²'+(task?'':'。x = '+XQ.sg(s)+' を代入すると、y = '+toFr(av)+' × '+XQ.pa(s)+'² = '+ans)+'。答え '+ans;
     return {model:m,questionHtml:q0,answer:{text:ans},explanationHtml:ex}}return null}},
   {id:'xt-q7-quad-same-range',slot:'short',lane:'function-short',item:XQ.item7,label:'関数y＝ax²と一次関数のyの変域が一致するときのa',method:'一次関数のyの変域を両はしから求め、y = ax² のyの変域がそれと同じになるように、0から遠い方のはしで方程式をつくる。',year:2025,file:'math_mondai',gen(H){
    for(let t=0;t<300;t++){const k=H.R(1,4)*(H.R(0,1)?1:-1),u=-H.R(1,5),v=H.R(1,5);if(-u===v)continue;const c=k>0?-k*u:-k*v;
@@ -2544,7 +2547,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const cT=c<0?' − '+(-c):' + '+c;
     const base='右の図で、点Oは原点、点Aの座標は ('+x1+', '+y1+')、点Bの座標は ('+x2+', '+y2+') であり、点Aと点Bを結ぶ。直線ℓは一次関数 y = ax'+cT+' のグラフを表し、直線ℓとy軸との交点をCとする。';
     const prompt=['直線ℓが点Aを通るとき、aの値を求めよ。','直線ℓが線分ABと交わるとき、aのとる値の範囲を、不等号を使って表せ。','直線ℓと線分ABとの交点をPとする。AP : PB = '+mm+' : '+nn+' となるとき、aの値を求めよ。'][task];
-    const thr=(x,y)=>'y = ax'+cT+' に x = '+toFr(x)+'、y = '+toFr(y)+' を代入すると、'+toFr(y)+' = '+z3C(x,'a')+cT+'、'+z3C(x,'a')+' = '+toFr(y-c)+'、a = '+toFr(y-c)+' × '+toFr(1/x)+' = '+toFr((y-c)/x);let ex;
+    const thr=(x,y)=>'y = ax'+cT+' に x = '+toFr(x)+'、y = '+toFr(y)+' を代入すると、'+toFr(y)+' = '+z3C(x,'a')+cT+'、'+(x===1?'a = '+toFr(y-c):z3C(x,'a')+' = '+toFr(y-c)+'、a = '+toFr(y-c)+' × '+(x<0?'(':'')+toFr(1/x)+(x<0?')':'')+' = '+toFr((y-c)/x));let ex;
     if(task===0)ex=thr(x1,y1)+'。答え '+want;
     else if(task===1){const lo=Math.min(s1,s2),hi=Math.max(s1,s2);ex='直線ℓは、aの値にかかわらず点C(0, '+toFr(c)+')を通り、aの値を変えると点Cを中心に回る。点Aを通るとき、'+thr(x1,y1)+'。点Bを通るとき、'+thr(x2,y2)+'。直線ℓが線分ABと交わるのは、点Aを通るときから点Bを通るときまでの間なので、'+toFr(lo)+' ≦ a ≦ '+toFr(hi)+'。答え '+want}
     else ex='AP : PB = '+mm+' : '+nn+' なので、点Pは線分ABを '+mm+' : '+nn+' に分ける点。点Pのx座標は '+x1+' + ('+x2+' − '+x1+') × '+mm+'/'+T+' = '+toFr(xP)+'、y座標は '+y1+' + '+z3P(y2-y1)+' × '+mm+'/'+T+' = '+toFr(yP)+'。直線ℓが点Pを通るので、'+thr(xP,yP)+'。答え '+want;
@@ -2580,7 +2583,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const s1=aT+'x² = '+z3L(k,b,'x')+(a===1?' を移項して':' の両辺に '+toFr(1/a)+' をかけて移項すると')+' '+qx+'、(x + '+p+')(x − '+q+') = 0 より、点Aのx座標は −'+p+'、点Bのx座標は '+q+'。';let ex;
     if(task===0){const xs=[];for(let x=-p;x<=q;x++)if(Number.isInteger(Math.round(f(x)*1e9)/1e9))xs.push(x);ex=s1+'−'+p+' ≦ x ≦ '+q+' の整数 x について y = '+aT+'x² を計算すると、y が整数になるのは x = '+xs.map(x=>toFr(x)).join('、')+' のとき（y = '+xs.map(x=>toFr(f(x))).join('、')+'）。答え '+want}
     else{const parts=[],cnts=[];for(let x=task===1?-p:-p+1;x<=(task===1?q:q-1);x++){const lo=f(x),hi=g(x);const c=task===1?hi-Math.ceil(lo-1e-9)+1:hi-Math.floor(lo+1e-9)-1;cnts.push(c);parts.push('x = '+toFr(x)+' のとき '+toFr(lo)+(task===1?' ≦ y ≦ ':' ＜ y ＜ ')+toFr(hi)+' で '+c+'個')}
-     ex=s1+(task===1?'−'+p+' ≦ x ≦ '+q:'−'+p+' ＜ x ＜ '+q)+' の整数 x について、y は曲線fの値'+(task===1?'以上':'より大きく')+'、直線ℓの値'+(task===1?'以下':'より小さい')+'。'+parts.join('、')+'。合計 '+cnts.join(' + ')+' = '+cnts.reduce((s,v)=>s+v,0)+'（個）。答え '+want}
+     ex=s1+(task===1?'−'+p+' ≦ x ≦ '+q:'−'+p+' ＜ x ＜ '+q)+' の整数 x について、y は曲線fの値'+(task===1?'以上':'より大きく')+'、直線ℓの値'+(task===1?'以下':'より小さい')+'。'+'<br>'+parts.join('<br>')+'<br>合計 '+cnts.join(' + ')+' = '+cnts.reduce((s,v)=>s+v,0)+'（個）。答え '+want}
     const pts={O:[0,0],A:[-p,f(-p)],B:[q,f(q)]};
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:z3Graph(H,pts,[[k,b,'ℓ']],[],[[a,'f']],{off:{A:[-14,-6]}}),explanationHtml:ex};}
    return null}},
@@ -2675,9 +2678,9 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const want=SOLVE['xt-fn-line-min-path'](m),lT=lineStr(-k,b);
     const base='右の図で、点Oは原点、直線ℓは一次関数 '+lT+' のグラフを表している。直線ℓとx軸との交点をBとする。点Aは直線ℓ上にあり、x座標は '+s+' である。点Pはy軸上の点で、点Aと点P、点Pと点Bをそれぞれ結ぶ。';
     const prompt=['一次関数 '+lT+' について、xの変域が '+toFr(u1)+' ≦ x ≦ '+toFr(u2)+' のとき、yの変域を求めよ。','AP + PB の長さが最も短くなるとき、点Pの座標を求めよ。','座標軸の1目もりを1cmとする。AP + PB の長さが最も短くなるとき、△ABPの面積は何cm²か。'][task];
-    const sP='直線ℓの式で y = 0 とすると x = '+xB+' なので B('+xB+', 0)。x = '+s+' のとき y = '+toFr(yA)+' なので A('+s+', '+toFr(yA)+')。y軸について点Bと対称な点をCとすると C(−'+xB+', 0) で、PB = PC。AP + PB = AP + PC なので、これが最も短くなるのは、点Pが線分AC上にあるときである。直線ACの傾きは ('+toFr(yA)+' − 0)/{'+s+' − (−'+xB+')} = '+toFr(kc)+'。式を y = '+z3C(kc,'x')+' + e とおいて点Cの座標を代入すると、0 = '+toFr(kc)+' × (−'+xB+') + e、e = '+toFr(yP)+'。点Pは直線ACとy軸との交点なので、P(0, '+toFr(yP)+')。';
+    const yv=x=>toFr(-k)+' × '+(x<0?'('+toFr(x)+')':toFr(x))+' + '+b,sP='直線ℓの式で y = 0 とすると 0 = '+z3C(-k,'x')+' + '+b+'、x = '+xB+' なので B('+xB+', 0)。x = '+s+' のとき y = '+yv(s)+' = '+toFr(yA)+' なので A('+s+', '+toFr(yA)+')。y軸について点Bと対称な点をCとすると C(−'+xB+', 0) で、PB = PC。AP + PB = AP + PC なので、これが最も短くなるのは、点Pが線分AC上にあるときである。直線ACの傾きは ('+toFr(yA)+' − 0)/{'+s+' − (−'+xB+')} = '+toFr(kc)+'。式を y = '+z3C(kc,'x')+' + e とおいて点Cの座標を代入すると、0 = '+toFr(kc)+' × (−'+xB+') + e、e = '+toFr(yP)+'。点Pは直線ACとy軸との交点なので、P(0, '+toFr(yP)+')。';
     let ex;
-    if(task===0){const y1=b-k*u1,y2=b-k*u2;ex='傾きが負の数なので、xの値が増加するとyの値は減少する。x = '+toFr(u1)+' のとき y = '+toFr(y1)+'、x = '+toFr(u2)+' のとき y = '+toFr(y2)+'。答え '+want}
+    if(task===0){const y1=b-k*u1,y2=b-k*u2;ex='傾きが負の数なので、xの値が増加するとyの値は減少する。x = '+toFr(u1)+' のとき y = '+yv(u1)+' = '+toFr(y1)+'、x = '+toFr(u2)+' のとき y = '+yv(u2)+' = '+toFr(y2)+'。よって '+toFr(y2)+' ≦ y ≦ '+toFr(y1)+'。答え '+want}
     else if(task===1)ex=sP+'答え '+want;
     else ex=sP+'△ABC = 1/2 × '+(2*xB)+' × '+toFr(yA)+' = '+toFr(xB*yA)+'、△PBC = 1/2 × '+(2*xB)+' × '+toFr(yP)+' = '+toFr(xB*yP)+'。点Pは線分AC上にあるので、△ABP = △ABC − △PBC = '+toFr(xB*yA)+' − '+toFr(xB*yP)+' = '+toFr(xB*(yA-yP))+' (cm²)。答え '+want;
     const pts={O:[0,0],A:[s,yA],B:[xB,0]};const edges=[],dashed=[];if(task>0){pts.P=[0,yP];pts.C=[-xB,0];edges.push(['A','P'],['P','B']);dashed.push(['P','C'])}
@@ -2743,9 +2746,9 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const base='右の図で、点Oは原点、直線ℓは一次関数 y = −x + '+c+' のグラフ、直線mは一次関数 y = ax （aは正の数）のグラフを表している。直線ℓと直線mの交点をA、直線ℓとx軸との交点をBとする。';
    const ext='a = '+aT+' とする。線分OB上に点Pをとり、点Pを通りy軸に平行な直線と直線ℓ、直線mとの交点をそれぞれQ、Rとする。ただし、点Pのx座標は点Aのx座標より小さく、0より大きいものとする。';
    const prompt=['a = '+aT+' のとき、点Aの座標を求めよ。','点Aのx座標が '+s+' のとき、直線mの式を求めよ。','QR : RP = '+K+' : 1 となるとき、点Pのx座標を求めよ。'][task];
-   const ex=task===0?'y = '+aX+'x と y = −x + '+c+' を連立すると、'+aX+'x = −x + '+c+' より x = '+xA+'、y = '+yA+'。答え '+want
+   const ex=task===0?'y = '+aX+'x と y = −x + '+c+' を連立すると、'+aX+'x = −x + '+c+'。移項して '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?(n===1?'':String(n)):n+'/'+d+' '})(an+ad,ad)+'x = '+c+'、x = '+c+' × '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d})(ad,an+ad)+' = '+xA+'。y = '+aX+'x に代入して y = '+yA+'。答え '+want
     :task===1?'点Aは直線ℓ上にあるので、x = '+s+' のとき y = −'+s+' + '+c+' = '+(c-s)+'。直線mは原点と A('+s+', '+(c-s)+') を通るので、傾きは '+(c-s)+' ÷ '+s+' = '+ft(fr(c-s,s))+'。答え '+want
-    :'点Pのx座標を t とすると、Q(t, −t + '+c+')、R(t, '+aX+'t)、P(t, 0)。QR = (−t + '+c+') − '+aX+'t、RP = '+aX+'t。QR = '+(K===1?'':K)+'RP より (−t + '+c+') − '+aX+'t = '+(K===1?'':K+' × ')+aX+'t、これを解くと t = '+ft(T)+'。0 ＜ t ＜ '+xA+' を満たす。答え '+want;
+    :'点Pのx座標を t とすると、Q(t, −t + '+c+')、R(t, '+aX+'t)、P(t, 0)。QR = (−t + '+c+') − '+aX+'t、RP = '+aX+'t。QR = '+(K===1?'':K)+'RP より (−t + '+c+') − '+aX+'t = '+(K===1?'':K+' × ')+aX+'t。移項して '+c+' = '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?(n===1?'':String(n)):n+'/'+d+' '})(tD,ad)+'t、t = '+c+' × '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d})(ad,tD)+' = '+ft(T)+'。0 ＜ t ＜ '+xA+' を満たす。答え '+want;
    const pts={O:[0,0],A:[xA,yA],B:[c,0]};const lines=[[-1,c,'ℓ'],[an/ad,0,'m']];let edges=[];
    if(task===2){const P=[Tv,0],Q=[Tv,c-Tv],R=[Tv,an/ad*Tv];Object.assign(pts,{P,Q,R});edges=[['P','Q']];}
    return {model:Object.assign(m,{baseContext:base,extensionContext:ext,points2d:pts}),answer:{text:want},answerKind:task===1?'expression':'number',questionHtml:base+(task===2?ext:'')+'<br>'+prompt,figureHtml:graph2(H,pts,lines,edges),explanationHtml:ex};}},
@@ -2892,7 +2895,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task===0)ex='直線ℓは点Bを通るので、切片は '+b+'。傾きは (0 − '+b+') ÷ ('+a+' − 0) = '+toFr(k)+'。よって '+lT+'。答え '+want;
     else{const parts=[];let tot=0;const xs=[];for(let x=task===1?1:0;x<=(task===1?a-1:a);x++)xs.push(x);
      for(const x of xs){const v=yv(x);const c=task===1?Math.ceil(v-1e-9)-1:Math.floor(v+1e-9)+1;tot+=c;parts.push('x = '+x+' のとき、y座標は '+(task===1?'0 ＜ y ＜ '+ys(x):'0 ≦ y ≦ '+ys(x))+' の整数で '+c+'個')}
-     ex=(task===1?'辺上の点をふくまないので、x座標は 1 から '+(a-1)+' まで。':'x座標は 0 から '+a+' まで。')+'直線ℓの式は '+lT+' なので、x座標が決まると、点のy座標の上限は '+lT.slice(4)+' の値になる。'+parts.join('、')+'。合計すると '+parts.map(t=>t.match(/(\d+)個$/)[1]).join(' + ')+' = '+tot+'（個）。答え '+want}
+     ex=(task===1?'辺上の点をふくまないので、x座標は 1 から '+(a-1)+' まで。':'x座標は 0 から '+a+' まで。')+'直線ℓの式は '+lT+' なので、x座標が決まると、点のy座標の上限は '+lT.slice(4)+' の値になる。'+'<br>'+parts.join('<br>')+'<br>合計すると '+parts.map(t=>t.match(/(\d+)個$/)[1]).join(' + ')+' = '+tot+'（個）。答え '+want}
     const pts={O:[0,0],A:[a,0],B:[0,b]};
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:task===0?'expression':'number',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[[k,b,'ℓ']],[],[]),explanationHtml:ex};}
    return null}},
@@ -2926,7 +2929,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const lT=lineStr(k1,b),mT=lineStr(k2,-k2*c);
     const base='右の図で、点Oは原点、直線ℓは一次関数 '+lT+' のグラフ、直線mは一次関数 '+mT+' のグラフを表している。直線ℓと直線mの交点をA、直線ℓとy軸の交点をB、直線mとx軸の交点をCとする。';
     const prompt=['点Aの座標を求めよ。','座標軸の1目もりを1cmとする。四角形OBACの面積は何cm²か。','点Oを通り、四角形OBACの面積を2等分する直線の式を求めよ。'][task];
-    const stepA=lT.slice(4)+' = '+mT.slice(4)+' を解くと x = '+xa+'、このとき y = '+ya+'。';
+    const KK=k1-k2,RR=KK*xa;const stepA=lT.slice(4)+' = '+mT.slice(4)+'。移項して '+(KK===1?'':KK)+'x = '+RR+(KK===1?'':'、x = '+RR+' × 1/'+KK+' = '+xa)+'。ℓの式に代入して y = '+ya+'。';
     const stepS='四角形OBACを線分OAで△OBAと△OACに分ける。B(0, '+b+')、C('+c+', 0) なので、△OBA = 1/2 × '+b+' × '+xa+' = '+toFr(S1)+'、△OAC = 1/2 × '+c+' × '+ya+' = '+toFr(S2)+'。四角形OBAC = '+toFr(S1)+' + '+toFr(S2)+' = '+toFr(S);
     let ex;
     if(task===0)ex='点Aは2直線の交点なので、'+stepA+'答え '+want;
@@ -2943,7 +2946,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const base='右の図に示した立体は、頂点を点O、母線OAの長さが '+l+' cm、底面の半径が '+r+' cm の円すいである。点Aは底面の円周上の点、点Mは母線OAの中点である。';
     const prompt=['この円すいの体積は何cm³か。ただし、円周率はπとする。','','点Aから、円すいの側面にそって1周して点Mまで、ひもをゆるまないようにかける。ひもの長さがもっとも短くなるとき、そのひもの長さは何cmか。'][task];
     const ang=360/k;const h2=l*l-r*r;const hT=xtSurd(h2);
-    const angEx='側面のおうぎ形の弧の長さは、底面の円周と等しく 2π × '+r+' = '+(2*r)+'π (cm)。半径 '+l+' cm の円の円周は '+(2*l)+'π cm なので、中心角は 360° × '+(2*r)+'π ÷ '+(2*l)+'π = '+ang+'°';
+    const angEx='側面のおうぎ形の弧の長さは、底面の円周と等しく 2π × '+r+' = '+(2*r)+'π (cm)。半径 '+l+' cm の円の円周は '+(2*l)+'π cm なので、中心角は 360° × '+(2*r)+'π/'+(2*l)+'π = '+ang+'°';
     let ex;
     if(task===0)ex='底面の円の中心をHとすると、△OAHは ∠OHA = 90° の直角三角形なので、OH² = OA² − AH² = '+l+'² − '+r+'² = '+h2+'、OH ＞ 0 より OH = '+hT+' cm。体積は 1/3 × π × '+r+'² × '+hT+' = '+want.replace(' cm³','')+' (cm³)。答え '+want;
     else{const L=want.replace(' cm','');const tail=k===2?'中心角が180°なので、展開図で点A′、O、Mは一直線上にあり、求める長さは A′O + OM = '+l+' + '+(l/2)+' = '+L+' (cm)'
@@ -3117,8 +3120,8 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const ext0='点Pからx軸、y軸にそれぞれ垂線をひき、x軸、y軸との交点をそれぞれQ、Rとする。';
    const prompt=[ext0+'四角形OQPRが正方形になるとき、点Pの座標を求めよ。','点Oと点Pを結んだ場合を考える。△OAPの面積が '+toFr(S)+' cm² のとき、点Pの座標を求めよ。ただし、座標軸の1目もりは1cmとする。','点Oと点Pを結んだ場合を考える。△OBPの面積が△OAPの面積の'+K+'倍になるとき、直線OPの式を求めよ。'][task];
    const X=(()=>{const f=want.match(/^\((.+), (.+)\)$/);return f})();
-   const ex=task===0?'点Pのx座標を t とすると P(t, −'+kT+'t + '+c+')。OQ = t、PQ = −'+kT+'t + '+c+' で、正方形なので t = −'+kT+'t + '+c+'、これを解くと t = '+X[1]+'。答え '+want
-    :task===1?'A('+toFr(xA)+', 0) なので OA = '+toFr(xA)+'。△OAPの高さは点Pのy座標だから、1/2 × '+toFr(xA)+' × (Pのy座標) = '+toFr(S)+' より Pのy座標は '+yP+'。'+yP+' = −'+kT+'x + '+c+' を解くと x = '+X[1]+'。答え '+want
+   const ex=task===0?'点Pのx座標を t とすると P(t, −'+kT+'t + '+c+')。OQ = t、PQ = −'+kT+'t + '+c+' で、正方形なので t = −'+kT+'t + '+c+'。移項して '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?(n===1?'':String(n)):n+'/'+d+' '})(kd+kn,kd)+'t = '+c+'、t = '+c+' × '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d})(kd,kd+kn)+' = '+X[1]+'。答え '+want
+    :task===1?'A('+toFr(xA)+', 0) なので OA = '+toFr(xA)+'。△OAPの高さは点Pのy座標だから、1/2 × '+toFr(xA)+' × (Pのy座標) = '+toFr(S)+' より Pのy座標は '+yP+'。'+yP+' = −'+kT+'x + '+c+'。移項して '+kT+'x = '+(c-yP)+'、x = '+(c-yP)+(kn===1&&kd===1?'':' × '+((n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d})(kd,kn))+' = '+X[1]+'。答え '+want
     :'△OAPと△OBPは、底辺をそれぞれAP、BPとみると高さが等しいので、面積の比は AP : PB = 1 : '+K+'。よって点Pは、点Aから点Bに向かって AB を 1 : '+K+' に分ける点で、x座標は '+toFr(xA)+' × '+K+'/'+(K+1)+' = '+toFr(xA*K/(K+1))+'、y座標は '+c+' × 1/'+(K+1)+' = '+toFr(c/(K+1))+'。直線OPの傾きは '+toFr(c/(K+1))+' ÷ '+toFr(xA*K/(K+1))+(Number.isInteger(xA*K/(K+1))&&Number.isInteger(c/(K+1))?'':' = '+toFr(c/(K+1))+' × '+toFr((K+1)/(xA*K)))+' = '+toFr(c/(xA*K))+'。答え '+want;
    const pts={O:[0,0],A:[xA,0],B:[0,c]};let edges=[];
    if(task===0){const t=c/(k+1);Object.assign(pts,{P:[t,t],Q:[t,0],R:[0,t]});edges=[['P','Q'],['P','R']]}
