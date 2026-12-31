@@ -483,7 +483,8 @@ function fnReverse(p){const {fx,rest}=fnParts(p.q);const R=rhsOf(fx);const env=e
  lines.push(EQ(qHtml(Y)+' = '+ah(R)));
  const rp=val(R);
  if(R.t==='frac'){const a=val(R.n).cv();const X=a.div(Y);lines.push(EQ('x = '+qHtml(a)+' × '+parC(ONE.div(Y))));lines.push(EQ('x = '+qHtml(X)));return {lines,vals:[P.c(X)]}}
- if(rp.deg('x')===2){const a=rp.coef('x',2).cv();const s=Y.div(a);lines.push(EQ('x'+SUP(2)+' = '+qHtml(s)));const root=P.sqrt(s);lines.push(EQ('x = ±'+ph(root)));return {lines,vals:[root,root.neg()]}}
+ if(rp.deg('x')===2){const a=rp.coef('x',2).cv();const s=Y.div(a);if(!a.eq(ONE))lines.push(EQ('x'+SUP(2)+' = '+parC(Y)+' × '+parC(ONE.div(a))));lines.push(EQ('x'+SUP(2)+' = '+qHtml(s)));const root=P.sqrt(s);lines.push(EQ('x = ±'+ph(root)));return {lines,vals:[root,root.neg()]}}
+ if(rp.deg('x')===1&&rp.coef('x',0).cv().eq(ZERO)){const c=rp.coef('x',1).cv();if(!c.eq(ONE)){const X=Y.div(c);lines.push(EQ((c.eq(ONE.neg())?MINUS:qHtml(c))+'x = '+qHtml(Y)));lines.push(EQ('x = '+parC(Y)+' × '+parC(ONE.div(c))));lines.push(EQ('x = '+qHtml(X)));return {lines,vals:[P.c(X)]}}}
  const sol=solveLinear(rp,P.c(Y),'x',lines);return {lines,vals:[P.c(sol)]};}
 G['proportion/reverse']=G['inverse/reverse']=G['linear_function/reverse']=G['square_function/reverse']=fnReverse;
 function fnAt(R,x1,y1,x2,y2){const one=(X,Y)=>{const m=ahs(subNode(R,{x:X}),false),v=qHtml(Y);return N('x = '+qHtml(X)+' のとき y = '+(m.replace(/<[^>]+>/g,'').replace(/[()\s]/g,'')===v.replace(/<[^>]+>/g,'').replace(/[()\s]/g,'')?'':m+' = ')+v)};return [one(x1,y1),one(x2,y2)]}
@@ -698,6 +699,7 @@ G['quadratic/factor']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];
 G['quadratic/formula']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];const lp=val(Ln),rp=val(Rn);if(!rp.isZero())lines.push(EQ(ph(lp.sub(rp))+' = 0'));return {lines,vals:quadSolveFrom(lp,rp,lines,'formula')}};
 G['quadratic/complete']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];return {lines,vals:quadSolveFrom(val(Ln),val(Rn),lines,'complete')}};
 G['quadratic/prepare']=p=>{const [Ln,Rn]=sides(p.q);const lines=[];const lp=val(Ln),rp=val(Rn);
+ if(Ln.t==='frac'&&rp.isZero()&&Ln.d.t==='num'){const dn=val(Ln.d).cv(),num=val(Ln.n);if(num.deg('x')===2){lines.push(N('両辺に '+qHtml(dn)+' をかけて'));lines.push(EQ(ph(num)+' = 0'));return {lines,vals:quadSolveFrom(num,new P(),lines,'factor')}}}
  if(/\(/.test(ah(Ln))){lines.push(EQ(termsHtml(termList(Ln))+' = '+ph(rp)))}
  const d=lp.sub(rp);if(!K.hasDec(Ln))lines.push(EQ(ph(d)+' = 0'));
  if(K.hasDec(Ln)){return {lines,vals:quadSolveFrom(lp,rp,lines,'factor')}}
@@ -845,10 +847,17 @@ function valueByFactor(p){const c=cond(p.q).replace(/[：:]\s*$/,'');const expr=
  if(!c){const x=parseHtml(eqOf(expr));const v=val(x);if(x.t!=='add'||x.terms.length!==2)throw new Error('形');
   const ab=x.terms.map(t=>val(t.x.t==='pow'?t.x.b:t.x).cv());const [a,b]=ab;lines.push(E('('+qHtml(a)+' + '+qHtml(b)+')('+qHtml(a)+' '+MINUS+' '+qHtml(b)+')'));lines.push(E(qHtml(a.add(b))+' × '+qHtml(a.sub(b))));lines.push(E(qHtml(v.cv())));return {lines,vals:[v]}}
  const env=envP(c);const X=parseHtml(expr);const v=val(X);const res=substP(v,env);const fl=[];let shown;
+ const rootNotes=gs=>{const rr={};{const tt=plainT(c);let mm;const re2=/([a-z])\s*=\s*([^，、,：:]+)/g;while((mm=re2.exec(tt)))rr[mm[1]]=mm[2].trim()}
+    const vs=Object.keys(rr);if(vs.length===2&&vs.some(k=>/√/.test(rr[k]))){const [a,b]=vs;const pa='('+rr[a]+')',pb='('+rr[b]+')';
+     for(const g of gs){if(g.isConst())continue;const h=plainT(ph(g)).replace(/\s+/g,' ').trim();let t=null;
+      if(h===a+b||h===b+a)t=pa+pb;else if(h===a+' + '+b)t=pa+' + '+pb;else if(h===a+' − '+b)t=pa+' − '+pb;if(!t)continue;
+      let mid='';const m1=rr[a].match(/^(.+?) \+ (.+)$/),m2=rr[b].match(/^(.+?) − (.+)$/);
+      if((h===a+b||h===b+a)&&m1&&m2&&m1[1]===m2[1]&&m1[2]===m2[2]){const sq=x=>/^\d+$/.test(x)?x+SUP(2):'('+x+')'+SUP(2);mid=' = '+sq(m1[1])+' − '+sq(m1[2])}
+      lines.push(N(ph(g)+' = '+t+mid+' = '+ph(substP(g,env))))}}};
  const vars=v.vars();
  // x² + y² = (x + y)² − 2xy
  const xx=vars.length===2?P.x(vars[0]).pow(2).add(P.x(vars[1]).pow(2)):null;
- if(xx&&v.eq(xx)){const s=P.x(vars[0]).add(P.x(vars[1])),pr=P.x(vars[0]).mul(P.x(vars[1]));lines.push({k:'expr0',h:'('+ph(s)+')'+SUP(2)+' '+MINUS+' 2'+ph(pr)});
+ if(xx&&v.eq(xx)){const s=P.x(vars[0]).add(P.x(vars[1])),pr=P.x(vars[0]).mul(P.x(vars[1]));lines.push({k:'expr0',h:'('+ph(s)+')'+SUP(2)+' '+MINUS+' 2'+ph(pr)});rootNotes([s,pr]);
   const sv=substP(s,env),pv=substP(pr,env);lines.push(E(sqB(sv)+SUP(2)+' '+MINUS+' 2 × '+phPar(pv)));lines.push(E(ph(sv.pow(2))+' '+MINUS+' '+phPar(pv.scale(q(2))).replace(/^\((.*)\)$/,'($1)')));}
  else{const tmp=[];const f=factorGeneral(v,tmp);lines.push({k:'expr0',h:factorHtml(f.cm,f.fs)});
   /* 値を代入した形（例：(7 − 9)²）を、計算する前に1行見せる */
@@ -858,13 +867,7 @@ function valueByFactor(p){const c=cond(p.q).replace(/[：:]\s*$/,'');const expr=
    for(const g of f.fs){const t=subT(g.p);if(t===null){ok=false;break}sp.push('('+t+')'+(g.e===2?SUP(2):''))}
    if(ok&&sp.length)lines.push(E(sp.join(f.cm.isConst()?'':' × ').replace(/\) \(/g,')(')));
    /* 根号をふくむ値（x = √3 + √2 など）のときは、因数ごとに代入した計算を1行ずつ見せる */
-   if(!(ok&&sp.length)){const rr={};{const tt=plainT(c);let mm;const re2=/([a-z])\s*=\s*([^，、,：:]+)/g;while((mm=re2.exec(tt)))rr[mm[1]]=mm[2].trim()}
-    const vs=Object.keys(rr);if(vs.length===2&&vs.some(k=>/√/.test(rr[k]))){const [a,b]=vs;const pa='('+rr[a]+')',pb='('+rr[b]+')';
-     for(const g of [f.cm,...f.fs.map(x=>x.p)]){if(g.isConst())continue;const h=plainT(ph(g)).replace(/\s+/g,' ').trim();let t=null;
-      if(h===a+b||h===b+a)t=pa+pb;else if(h===a+' + '+b)t=pa+' + '+pb;else if(h===a+' − '+b)t=pa+' − '+pb;if(!t)continue;
-      let mid='';const m1=rr[a].match(/^(.+?) \+ (.+)$/),m2=rr[b].match(/^(.+?) − (.+)$/);
-      if((h===a+b||h===b+a)&&m1&&m2&&m1[1]===m2[1]&&m1[2]===m2[2]){const sq=x=>/^\d+$/.test(x)?x+SUP(2):'('+x+')'+SUP(2);mid=' = '+sq(m1[1])+' − '+sq(m1[2])}
-      lines.push(N(ph(g)+' = '+t+mid+' = '+ph(substP(g,env))))}}}}
+   if(!(ok&&sp.length))rootNotes([f.cm,...f.fs.map(x=>x.p)]);}
   const parts=[];const cmv=substP(f.cm,env);if(!cmv.eq(P.c(1)))parts.push(phPar(cmv));for(const g of f.fs){const gv=substP(g.p,env);parts.push(g.e===2?sqB(gv)+SUP(2):phPar(gv))}
   lines.push(E(parts.join(' × ').replace(/^\((−[^()]*)\)(?!<sup)/,'$1')));}
  lines.push(E(ph(res)));return {lines,vals:[res],start:res,start0:v};}
@@ -910,8 +913,8 @@ G['quadratic/coefficient']=p=>{const c=plainT(cond(p.q));const h=stripCond(p.q).
 function fnFormula(p){const t=p.q;const m=/x = ([\s\S]+?) のとき y = ([\s\S]+)$/.exec(t);if(!m)throw new Error('形');const X=val(parseHtml(m[1])).cv(),Y=val(parseHtml(m[2])).cv();
  const lines=[];let a,res,form;
  if(/反比例/.test(plainT(t))){form=FR('a','x');a=Y.mul(X);lines.push(N('y = '+form+' より a = xy、これに x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));lines.push(EQ('a = '+parC(X)+' × '+parC(Y)));lines.push(EQ('a = '+qHtml(a)));res=P.c(a).div(P.x('x'))}
- else if(/2乗に比例|<sup/.test(t)&&/2乗/.test(plainT(t))){a=Y.div(X.mul(X));lines.push(N('y = ax'+SUP(2)+' に x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));lines.push(EQ(qHtml(Y)+' = a × '+parC(X)+SUP(2)));lines.push(EQ('a = '+qHtml(a)));res=P.x('x').pow(2).scale(a)}
- else{a=Y.div(X);lines.push(N('y = ax に x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));lines.push(EQ(qHtml(Y)+' = a × '+parC(X)));lines.push(EQ('a = '+qHtml(a)));res=P.x('x').scale(a)}
+ else if(/2乗に比例|<sup/.test(t)&&/2乗/.test(plainT(t))){a=Y.div(X.mul(X));lines.push(N('y = ax'+SUP(2)+' に x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));lines.push(EQ(qHtml(Y)+' = a × '+parC(X)+SUP(2)));{const X2=X.mul(X);if(!X2.eq(ONE)){lines.push(EQ(qHtml(X2)+'a = '+qHtml(Y)));lines.push(EQ('a = '+parC(Y)+' × '+qHtml(ONE.div(X2))))}}lines.push(EQ('a = '+qHtml(a)));res=P.x('x').pow(2).scale(a)}
+ else{a=Y.div(X);lines.push(N('y = ax に x = '+qHtml(X)+'、y = '+qHtml(Y)+' を代入して'));lines.push(EQ(qHtml(Y)+' = a × '+parC(X)));if(!X.eq(ONE)){lines.push(EQ((X.eq(ONE.neg())?MINUS:qHtml(X))+'a = '+qHtml(Y)));lines.push(EQ('a = '+parC(Y)+' × '+parC(ONE.div(X))))}lines.push(EQ('a = '+qHtml(a)));res=P.x('x').scale(a)}
  return {lines,vals:[res],cmpFn:true,sys:{eqs:[],sol:{a}}};}
 G['proportion/formula']=G['inverse/formula']=G['square_function/formula']=fnFormula;
 
