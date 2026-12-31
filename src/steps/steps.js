@@ -644,8 +644,8 @@ function quadSolveFrom(lp,rp,lines,how){
  // 整数に
  const L=d.denLcm();let D=d;if(L>1||!a.isInt()){D=d.scale(q(L));lines.push(N('両辺に '+L+' をかけて'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
  const g=gcd(gcd(a.n,b.n),c.n)*(a.sgn()<0?-1:1);if(g!==1){D=D.scale(q(1,g));lines.push(N('両辺を '+g+' でわって'));lines.push(EQ(ph(D)+' = 0'));({a,b,c}=polyX(D))}
- if(a.eq(ONE)&&c.isZero()&&!b.isZero()&&b.isInt()&&how!=='formula'&&how!=='complete'){lines.push(EQ('x('+lin(b)+') = 0'));lines.push(N('x = 0 または '+lin(b)+' = 0'));lines.push(N('x = 0、'+qHtml(b.neg())));return [P.c(ZERO),P.c(b.neg())]}
- if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){if(pr[0]===pr[1]){lines.push(EQ('('+lin(q(pr[0]))+')'+SUP(2)+' = 0'));lines.push(N(lin(q(pr[0]))+' = 0'))}else{lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'))}lines.push(N('x = '+(pr[0]===pr[1]?qHtml(q(-pr[0])):qHtml(q(-pr[0]))+'、'+qHtml(q(-pr[1])))));return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
+ if(a.eq(ONE)&&c.isZero()&&!b.isZero()&&b.isInt()&&how!=='formula'&&how!=='complete'){lines.push(EQ('x('+lin(b)+') = 0'));lines.push(N('x = 0 または '+lin(b)+' = 0'));lines.push(N(b.neg().sgn()<0?'x = '+qHtml(b.neg())+'、0':'x = 0、'+qHtml(b.neg())));return [P.c(ZERO),P.c(b.neg())]}
+ if(a.eq(ONE)&&how!=='formula'&&how!=='complete'){const pr=pairFor(b,c);if(pr){if(pr[0]===pr[1]){lines.push(EQ('('+lin(q(pr[0]))+')'+SUP(2)+' = 0'));lines.push(N(lin(q(pr[0]))+' = 0'))}else{lines.push(EQ('('+lin(q(pr[0]))+')('+lin(q(pr[1]))+') = 0'));lines.push(N(lin(q(pr[0]))+' = 0 または '+lin(q(pr[1]))+' = 0'))}{const rs=[-pr[0],-pr[1]].sort((u,v)=>u-v);lines.push(N('x = '+(pr[0]===pr[1]?qHtml(q(-pr[0])):qHtml(q(rs[0]))+'、'+qHtml(q(rs[1])))))}return [P.c(q(-pr[0])),P.c(q(-pr[1]))]}}
  if(how==='complete'&&a.eq(ONE)){
   lines.push(EQ(ph(P.x('x').pow(2).add(P.x('x').scale(b)))+' = '+qHtml(c.neg())));
   const h=b.div(q(2));const hh=h.mul(h);
