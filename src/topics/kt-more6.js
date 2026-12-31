@@ -12,12 +12,12 @@ addVariants('t1_data','table',
  d=>{if(d<1)return null;const w=10,st=0;const k=d===1?4:5;const T=pick([10,20,25,40]);let fq;for(let t=0;t<300;t++){fq=mkFreq(k,T,T>20?12:6);if(fq&&(sum(fq.map((v,i)=>v*(st+w*i+w/2)))*10)%T===0)break;fq=null}if(!fq)return null;
   const mids=fq.map((_,i)=>st+w*i+w/2);const tot=sum(fq.map((v,i)=>v*mids[i]));const mean=tot/T;
   const rows=fq.map((v,i)=>[`${st+w*i} 以上 ${st+w*(i+1)} 未満`,mids[i],v,'']);rows.push(['計','',T,'']);
-  return P(`右の表は、ある${T}人の1日のスマートフォンの使用時間をまとめたものです。表を完成させて、平均値を求めなさい。${d===2?'答えは小数第1位まで求めなさい。':''}`,`${nice(mean)}分`,eqLines(`（階級値）×（度数）を計算すると ${fq.map((v,i)=>`${mids[i]} × ${v} = ${mids[i]*v}`).join('、')}`,`その合計は ${tot}`,`平均値 ＝ ${tot} ÷ ${T} = ${nice(mean)}（分）`),{fig:freqTable(rows,['時間(分)','階級値(分)','度数(人)','階級値×度数']),wide:1})});
+  return P(`右の表は、ある${T}人の1日のスマートフォンの使用時間をまとめたものです。表を完成させて、平均値を求めなさい。${d===2?'答えは小数第1位まで求めなさい。':''}`,`${nice(mean)}分`,eqLines(`（階級値）×（度数）を計算すると ${fq.map((v,i)=>`${mids[i]} × ${v} = ${mids[i]*v}`).join('、')}`,`その合計は ${tot}`,`平均値 ＝ ${tot} × ${fr(1,T)} = ${nice(mean)}（分）`),{fig:freqTable(rows,['時間(分)','階級値(分)','度数(人)','階級値×度数']),wide:1})});
 addVariants('t1_data','relfreq',
  /* 基礎：相対度数と累積相対度数 */
  d=>{if(d!==0)return null;const k=5,w=5,st=pick([10,15,20]);const T=pick([20,25,40,50]);const fq=mkFreq(k,T,T>=40?14:7);if(!fq)return null;const i=R(1,3);const cum=sum(fq.slice(0,i+1));
   const rows=fq.map((v,j)=>[`${st+w*j} 以上 ${st+w*(j+1)} 未満`,v]);rows.push(['計',T]);
-  return P(`右の表は、ある中学校の1年生${T}人のハンドボール投げの記録をまとめたものです。<br>(1) ${st+w*i}m以上${st+w*(i+1)}m未満の階級の相対度数を求めなさい。<br>(2) ${st+w*(i+1)}m未満の累積相対度数を求めなさい。`,`(1) ${dec(fq[i]/T)}　(2) ${dec(cum/T)}`,eqLines(`(1) 相対度数 ＝ その階級の度数 ÷ 度数の合計 ＝ ${fq[i]} ÷ ${T} = ${dec(fq[i]/T)}`,`(2) ${st+w*(i+1)}m未満の累積度数は ${fq.slice(0,i+1).join(' + ')} = ${cum}（人）`,`累積相対度数 ＝ ${cum} ÷ ${T} = ${dec(cum/T)}`),{fig:freqTable(rows,['記録(m)','度数(人)']),blanks:['(1)','(2)']})});
+  return P(`右の表は、ある中学校の1年生${T}人のハンドボール投げの記録をまとめたものです。<br>(1) ${st+w*i}m以上${st+w*(i+1)}m未満の階級の相対度数を求めなさい。<br>(2) ${st+w*(i+1)}m未満の累積相対度数を求めなさい。`,`(1) ${rf(fq[i]/T)}　(2) ${rf(cum/T)}`,eqLines(`(1) 相対度数 ＝ その階級の度数 ÷ 度数の合計 ＝ ${fq[i]} ÷ ${T} = ${rf(fq[i]/T)}`,`(2) ${st+w*(i+1)}m未満の累積度数は ${fq.slice(0,i+1).join(' + ')} = ${cum}（人）`,`累積相対度数 ＝ ${cum} ÷ ${T} = ${rf(cum/T)}`),{fig:freqTable(rows,['記録(m)','度数(人)']),blanks:['(1)','(2)']})});
 
 /* --- 中1 図形の移動（2回の対称移動） --- */
 addVariants('t1_plane','move',

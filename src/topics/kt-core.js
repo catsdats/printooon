@@ -13,6 +13,8 @@ const pn=n=>n<0?'('+mn(n)+')':String(n);               // かっこつき
 function fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return mn(n);return (n<0?'−':'')+'<span class="frac"><span class="top">'+Math.abs(n)+'</span><span class="bottom">'+d+'</span></span>'}
 function frT(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?mn(n):mn(n)+'/'+d}
 const dec=(v,k=2)=>{const s=(Math.round(v*10**k)/10**k).toFixed(k);return s};
+/* 相対度数など：0.30 のように小数第2位まで。第3位で割り切れるとき（1 ÷ 40 = 0.025 など）は丸めずに第3位まで書く */
+const rf=v=>{const r=Math.round(v*1000)/1000;if(Math.abs(r-v)>1e-9)return dec(v,2);return Math.abs(r*100-Math.round(r*100))<1e-9?r.toFixed(2):String(r)};
 /* 根号 √n を a√b に */
 function sq(n){let a=1,b=n;for(let k=2;k*k<=b;k++)while(b%(k*k)===0){a*=k;b/=k*k}return [a,b]}
 function rt(n,c=1){if(n===0)return '0';const [a,b]=sq(n);const k=a*c;return b===1?String(k):(k===1?'':k)+'√'+b}
@@ -115,4 +117,4 @@ function topic(id,grade,label,sym,skills){TOPICS.push({id,grade,label,sym,skills
 const LV=d=>({easy:0,medium:1,hard:2})[d]??(typeof d==='number'?d:1);
 /* 中央値が何番目かを書く：「8個なので、4番目と5番目の平均で (15 + 19) ÷ 2 = 17」 */
 function medHow(s){const n=s.length,f=v=>Number.isInteger(v)?String(v):String(+v.toFixed(2));if(n%2)return `${n}個なので、${(n+1)/2}番目の ${f(s[(n-1)/2])}`;const a=s[n/2-1],b=s[n/2];return `${n}個なので、${n/2}番目と${n/2+1}番目の平均で (${f(a)} + ${f(b)}) ÷ 2 = ${f((a+b)/2)}`}
-function quartHow(s){const n=s.length,lo=s.slice(0,Math.floor(n/2)),hi=s.slice(Math.ceil(n/2));return [`中央値（第2四分位数）は、${medHow(s)}`,`前半 ${lo.join('、')} の中央値は、${medHow(lo)}（第1四分位数）`,`後半 ${hi.join('、')} の中央値は、${medHow(hi)}（第3四分位数）`,...(n%2?[`${n}個なので、真ん中の中央値は前半にも後半にも入れない`]:[])]}
+function quartHow(s){const n=s.length,lo=s.slice(0,Math.floor(n/2)),hi=s.slice(Math.ceil(n/2));return [`中央値（第2四分位数）は、${medHow(s)}`,...(n%2?[`真ん中の ${s[(n-1)/2]} は、前半にも後半にも入れない`]:[]),`前半 ${lo.join('、')} の中央値は、${medHow(lo)}（第1四分位数）`,`後半 ${hi.join('、')} の中央値は、${medHow(hi)}（第3四分位数）`]}

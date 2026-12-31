@@ -45,6 +45,6 @@ addVariants('t1_data','relfreq',
    const tb=`<table class="kt-table"><tr><th>${what}（${u}）</th><th>累積相対度数</th></tr>${rows}</table>`;
    return P(`次の表は、ある学年の生徒${N}人の${what}を調べ、各階級の累積相対度数をまとめたものです。${st+w*j}${u}以上${st+w*(j+1)}${u}未満の階級の度数を求めなさい。${tb}`,
     `${fq[j]}人`,
-    eqLines(`${st+w*j}${u}以上${st+w*(j+1)}${u}未満の階級の相対度数は　${dec(cr[j],2)} − ${dec(cr[j-1],2)} = ${dec(fq[j]/N,2)}`,`度数 = 相対度数 × 度数の合計 = ${dec(fq[j]/N,2)} × ${N} = ${fq[j]}（人）`),
+    eqLines(`${st+w*j}${u}以上${st+w*(j+1)}${u}未満の階級の相対度数は　${dec(cr[j],2)} − ${dec(cr[j-1],2)} = ${rf(fq[j]/N)}`,`度数 = 相対度数 × 度数の合計 = ${rf(fq[j]/N)} × ${N} = ${fq[j]}（人）`),
     {model:{N,fq,j},blanks:['答え']})}return null});
 })();

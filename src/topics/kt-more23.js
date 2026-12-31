@@ -29,8 +29,8 @@ addVariants('t3_sim','mid',
 addVariants('t1_data','relfreq',
  d=>{if(d!==1)return null;const T=pick([20,25,40,50]);const k=5,w=10;let fq;for(let t=0;t<50;t++){fq=Array.from({length:k},()=>R(1,Math.floor(T/3)));fq[2]+=T-sum(fq);if(fq[2]>=1)break;fq=null}if(!fq)return null;
   const cum=fq.map((_,i)=>sum(fq.slice(0,i+1)));const ri=R(1,3);if((cum[ri]*100)%T)return null;const rows=fq.map((v,i)=>[`${w*i} 以上 ${w*(i+1)} 未満`,v]);rows.push(['計',T]);
-  return P(`右の表は、ある${T}人の1日の読書時間をまとめたものです。<br>(1) ${w*(ri+1)}分未満の累積度数を求めなさい。<br>(2) ${w*ri}分以上${w*(ri+1)}分未満の階級の累積相対度数を、小数第2位まで求めなさい。`,`(1) ${cum[ri]}人　(2) ${dec(cum[ri]/T)}`,
-   eqLines(`(1) 最初の階級から順に度数を加えて ${fq.slice(0,ri+1).join(' + ')} = ${cum[ri]}（人）`,`(2) 累積相対度数は、累積度数 ÷ 度数の合計 なので ${cum[ri]} ÷ ${T} = ${dec(cum[ri]/T)}`),{fig:freqTable(rows,['時間（分）','度数（人）']),blanks:['(1)','(2)']})},
+  return P(`右の表は、ある${T}人の1日の読書時間をまとめたものです。<br>(1) ${w*(ri+1)}分未満の累積度数を求めなさい。<br>(2) ${w*ri}分以上${w*(ri+1)}分未満の階級の累積相対度数を、小数第2位まで求めなさい。`,`(1) ${cum[ri]}人　(2) ${rf(cum[ri]/T)}`,
+   eqLines(`(1) 最初の階級から順に度数を加えて ${fq.slice(0,ri+1).join(' + ')} = ${cum[ri]}（人）`,`(2) 累積相対度数は、累積度数 ÷ 度数の合計 なので ${cum[ri]} ÷ ${T} = ${rf(cum[ri]/T)}`),{fig:freqTable(rows,['時間（分）','度数（人）']),blanks:['(1)','(2)']})},
  d=>{if(d!==2)return null;const N1=pick([25,50]),N2=pick([100,200]);const st=N1===25?4:2;const r1=pick(range(5,15).map(v=>v*st)),r2=R(8,r1-2);const a1=r1*N1/100,a2=r2*N2/100;if(!Number.isInteger(a2)||a2<=a1)return null;const it=pick([['1日の家庭学習の時間','2時間以上'],['50m走の記録','8.0秒未満'],['1か月に読んだ本の冊数','5冊以上']]);
   return P(`A中学校の1年生${N1}人とB中学校の1年生${N2}人について、${it[0]}を調べたところ、${it[1]}の生徒は、A中学校が${a1}人、B中学校が${a2}人でした。${it[1]}の生徒の割合が大きいのはどちらの中学校ですか。それぞれの相対度数を求めて答えなさい。`,`A中学校（相対度数 A ${dec(r1/100)}、B ${dec(r2/100)}）`,
    eqLines('人数の合計がちがうので、人数ではなく相対度数で比べる',`A中学校：${a1} ÷ ${N1} = ${dec(r1/100)}`,`B中学校：${a2} ÷ ${N2} = ${dec(r2/100)}`,`${dec(r1/100)} ＞ ${dec(r2/100)} なので、A中学校の方が割合が大きい`))});

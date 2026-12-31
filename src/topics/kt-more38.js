@@ -19,4 +19,4 @@ addVariants('t1_data','table',
   for(let t=0;t<400;t++){const f=[R(1,4),R(3,8),R(4,10),R(2,7),R(1,4)];const N=sum(f);const cm=f.map((_,i)=>lo+w*i+w/2);const S=sum(f.map((v,i)=>v*cm[i]));if((S*10)%N)continue;const m=S/N;
    const rows=f.map((v,i)=>`<tr><td>${lo+w*i}以上 ${lo+w*(i+1)}未満</td><td>${cm[i]}</td><td>${v}</td></tr>`).join('');
    return P(`次の表は、ある${N}人の${what}を度数分布表にまとめたものです。この表から、${what}の平均値を求めなさい。<table class="kt-table"><tr><th>階級（${u}）</th><th>階級値（${u}）</th><th>度数（人）</th></tr>${rows}<tr><td>合計</td><td></td><td>${N}</td></tr></table>`,`${dec(m,m%1?1:0)}${u}`,
-    eqLines(`（階級値 × 度数）の合計：${f.map((v,i)=>`${cm[i]} × ${v}`).join(' + ')} = ${S}`,`平均値 = ${S} ÷ ${N} = ${dec(m,m%1?1:0)}（${u}）`))}return null});
+    eqLines(`（階級値 × 度数）の合計：${f.map((v,i)=>`${cm[i]} × ${v}`).join(' + ')} = ${S}`,`平均値 = ${S} × ${fr(1,N)} = ${dec(m,m%1?1:0)}（${u}）`))}return null});
