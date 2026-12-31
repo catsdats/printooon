@@ -210,7 +210,7 @@ addVariants('t3_circ','angle',
    const ar=(b+c-a)/2,bp=(a+c-b)/2;
    return P(`右の図のように、円Oは△ABCの3つの辺BC、CA、ABに、それぞれ点P、Q、Rで接しています。AB = ${c}cm、BC = ${a}cm、CA = ${b}cm のとき、次の線分の長さを求めなさい。<br>(1) AR<br>(2) BP`,
     `(1) ${ar}cm　(2) ${bp}cm`,
-    eqLines(`円外の1点からその円にひいた2つの接線の長さは等しいので　AR = AQ、BR = BP、CP = CQ`,`(1) AR = ${X} cm とすると　AQ = ${X}、BP = BR = ${c} − ${X}、CP = CQ = ${b} − ${X}`,`BP + PC = BC より　(${c} − ${X}) + (${b} − ${X}) = ${a}`,`${b+c} − 2${X} = ${a}　　${X} = ${ar}`,`(2) BP = ${c} − ${ar} = ${bp}（cm）`),
+    eqLines(`円外の1点からその円にひいた2つの接線の長さは等しいので　AR = AQ、BR = BP、CP = CQ`,`(1) AR = ${X} cm とすると　AQ = ${X}、BP = BR = ${c} − ${X}、CP = CQ = ${b} − ${X}`,`BP + PC = BC より　(${c} − ${X}) + (${b} − ${X}) = ${a}`,`${b+c} − 2${X} = ${a}`,`−2${X} = ${a} − ${b+c} = ${mn(a-b-c)}`,`${X} = (${mn(a-b-c)}) × (${fr(1,-2)}) = ${ar}`,`(2) BP = ${c} − ${ar} = ${bp}（cm）`),
     {fig:svg,model:{a,b,c,A:pm(A),B:pm(B),C:pm(C)},blanks:['(1)','(2)']})}return null});
 
 /* ===================== 三平方の定理 ===================== */

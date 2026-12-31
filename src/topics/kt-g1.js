@@ -7,9 +7,12 @@ function IXY(h){if(typeof h!=='string'||!/[abcdhnpqrstxy']/.test(h))return h;let
  return out}
 /* 「12 = 5a、a = 12/5」のように係数でわる所を「a = 12 × 1/5 = 12/5」と逆数のかけ算で書く（すでに × があるときはそのまま） */
 function RECIP(h){if(typeof h!=='string'||h.indexOf('<i>')<0)return h;
- return h.replace(/(^|[^\d.,\/>])(−?\d+) = (\d+)<i>([ax])<\/i>(?:、|　+| |　?より　?| より )<i>\4<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,N,M,v)=>{if(M==='1'||M==='0')return m;return `${pre}${N} = ${M}<i>${v}</i>、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})
-  .replace(/(^|[^\d.,\/>])(\d+)<i>([ax])<\/i> = (−?\d+)(?:、|　+| |　?より　?| より )<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N)=>{if(M==='1'||M==='0')return m;return `${pre}${M}<i>${v}</i> = ${N}、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})}
-const P=(q,a,ex,o={})=>Object.assign({q:IXY(q),a:IXY(a),ex:RECIP(IXY(ex))},o);
+ return h.replace(/(^|<br>|<br\/>|、|　|[^\d.,\/>−+=×(\s]|[^\d+−=×,(] )(−?\d+) = (\d+)<i>([ax])<\/i>(?:、|　+| |　?より　?| より )<i>\4<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,N,M,v)=>{if(M==='1'||M==='0')return m;return `${pre}${N} = ${M}<i>${v}</i>、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})
+  .replace(/(^|<br>|<br\/>|、|　|[^\d.,\/>−+=×(\s]|[^\d+−=×,(] )(−?\d+)<i>([ax])<\/i> = (−?\d+)(?:、|　+| |　?より　?| より )<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N)=>{const k=+M.replace('−','-');if(!Number.isFinite(k)||k===1||k===0||k===-1)return m;const r=fr(1,k);return `${pre}${M}<i>${v}</i> = ${N}、<i>${v}</i> = ${N.startsWith('−')&&k<0?'('+N+')':N} × ${k<0?'('+r+')':r} = `})
+  .replace(/(^|<br>|<br\/>|、|　)(−?\d+)<i>([ax])<\/i> = (−?\d+)(<br>|<br\/>)<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N,br)=>{const k=+M.replace('−','-');if(!Number.isFinite(k))return m;if(k===1||k===0||k===-1)return m;const r=fr(1,k);return `${pre}${M}<i>${v}</i> = ${N}${br}<i>${v}</i> = ${N.startsWith('−')&&k<0?'('+N+')':N} × ${k<0?'('+r+')':r} = `})}
+/* 2乗・3乗は ² の文字と <sup>2</sup> がまざっていたので、<sup> にそろえる（大きさと位置を同じにする） */
+const SUP=h=>typeof h==='string'?h.replace(/²/g,'<sup>2</sup>').replace(/³/g,'<sup>3</sup>'):h;
+const P=(q,a,ex,o={})=>Object.assign({q:SUP(IXY(q)),a:SUP(IXY(a)),ex:SUP(RECIP(IXY(ex)))},o);
 /* 同じ行が続いたときは1行にする（係数が1のとき「x = 7」が2回続くなど） */
 const eqLines=(...l)=>l.filter((v,i)=>i===0||String(v).replace(/\s+/g,'')!==String(l[i-1]).replace(/\s+/g,'')).join('<br>');
 const yen=n=>n.toLocaleString('ja-JP');
@@ -31,7 +34,7 @@ topic('t1_eqword','中1','方程式の文章題','文',[
   const N=a*x+r1;const say=r=>r>0?`${r}${u}余り`:r<0?`${-r}${u}足りません`:'ちょうど配れます';
   const say2=r=>r>0?`${r}${u}余ります`:r<0?`${-r}${u}足りません`:'ちょうど配れます';
   const t=r=>r>0?` + ${r}`:r<0?` − ${-r}`:'';
-  return P(`何人かの子どもに${it}を配ります。1人に${a}${u}ずつ配ると${say(r1).replace('足りません','足りず')}、1人に${c}${u}ずつ配ると${say2(r2)}。子どもの人数と${it}の数を求めなさい。`,`子ども ${x}人、${it} ${N}${u}`,eqLines(`子どもの人数を ${X} 人とすると、${it}の数は2通りに表せる`,`${a}${X}${t(r1)} = ${c}${X}${t(r2)}`,`${cf(a-c)}${X} = ${mn(r2-r1)}`,`${X} = ${x}`,`${it}は ${a}×${x}${t(r1)} = ${N}（${u}）`),{blanks:['人数','数']})}],
+  return P(`何人かの子どもに${it}を配ります。1人に${a}${u}ずつ配ると${say(r1).replace('足りません','足りず')}、1人に${c}${u}ずつ配ると${say2(r2)}。子どもの人数と${it}の数を求めなさい。`,`子ども ${x}人、${it} ${N}${u}`,eqLines(`子どもの人数を ${X} 人とすると、${it}の数は2通りに表せる`,`${a}${X}${t(r1)} = ${c}${X}${t(r2)}`,`${cf(a-c)}${X} = ${mn(r2-r1)}`,`${X} = ${x}`,`${it}は ${a} × ${x}${t(r1)} = ${N}（${u}）`),{blanks:['人数','数']})}],
  ['speed','速さの問題','道のり＝速さ×時間、時間＝道のり÷速さ',d=>{
   if(d===0){let a,b,x,t;const mt=R(0,1);do{a=pick([2,3,4,5,6]);b=pick([2,3,4,5,6]);x=R(1,6)*a*b/gcd(a,b);t=x/a+x/b}while(a===b||(mt&&a>b)||x>30||t>8||!Number.isInteger(t));
    return P(mt?`山のふもとから頂上までの道を往復しました。登りは時速${a}km、下りは時速${b}kmで歩いたら、往復で${t}時間かかりました。ふもとから頂上までの道のりを求めなさい。`:`A地点とB地点の間を往復しました。行きは時速${a}km、帰りは時速${b}kmで歩いたら、往復で${t}時間かかりました。A地点とB地点の間の道のりを求めなさい。`,`${x}km`,eqLines(`道のりを ${X} km とすると`,`${fr(1,a).replace('1','<i>x</i>')} + ${fr(1,b).replace('1','<i>x</i>')} = ${t}`,`両辺に ${a*b/gcd(a,b)} をかけて ${a*b/gcd(a,b)/a===1?'':a*b/gcd(a,b)/a}${X} + ${a*b/gcd(a,b)/b===1?'':a*b/gcd(a,b)/b}${X} = ${t*a*b/gcd(a,b)}`,`${X} = ${x}`))}
@@ -46,7 +49,7 @@ topic('t1_eqword','中1','方程式の文章題','文',[
   if(d===1){let w,x,b;do{w=R(1,4);x=R(8,60)*100;b=x*(10-w)/10}while(!Number.isInteger(b));
    return P(`ある品物を定価の${w}割引きで買ったら、代金は${yen(b)}円でした。この品物の定価を求めなさい。`,`${yen(x)}円`,eqLines(`定価を ${X} 円とすると`,`${X} × ${fr(10-w,10)} = ${b}`,`${X} = ${b} × ${fr(10,10-w)} = ${x}`))}
   let up,off,x,pr;do{up=R(2,5);off=R(1,up-1);x=R(4,30)*100;pr=x*(10+up)*(10-off)/100-x}while(!Number.isInteger(pr)||pr<=0);
-  return P(`ある品物に、原価の${up}割の利益を見込んで定価をつけましたが、売れないので定価の${off}割引きで売ったところ、利益は${yen(pr)}円でした。この品物の原価を求めなさい。`,`${yen(x)}円`,eqLines(`原価を ${X} 円とすると、定価は ${fr(10+up,10)}${X} 円、売り値は ${fr(10+up,10)}${X} × ${fr(10-off,10)} 円`,`${fr((10+up)*(10-off),100)}${X} − ${X} = ${pr}`,`${fr((10+up)*(10-off)-100,100)}${X} = ${pr}`,`${X} = ${x}`))}]
+  return P(`ある品物に、原価の${up}割の利益を見込んで定価をつけましたが、売れないので定価の${off}割引きで売ったところ、利益は${yen(pr)}円でした。この品物の原価を求めなさい。`,`${yen(x)}円`,eqLines(`原価を ${X} 円とすると、定価は ${fr(10+up,10)}${X} 円、売り値は ${fr(10+up,10)}${X} × ${fr(10-off,10)} 円`,`${fr((10+up)*(10-off),100)}${X} − ${X} = ${pr}`,`${fr((10+up)*(10-off)-100,100)}${X} = ${pr}`,`${X} = ${pr} × ${fr(100,(10+up)*(10-off)-100)} = ${x}`))}]
 ]);
 
 /* --- 比例と反比例（グラフ・利用） --- */
