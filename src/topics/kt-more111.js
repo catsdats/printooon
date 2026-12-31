@@ -6,5 +6,5 @@ addVariants('t1_propg','coord',
    const p=(x,y)=>`(${mn(x)}, ${mn(y)})`;const nv=v=>String(v);
    return P(`4点 A${p(L,ya)}、B${p(xb,Bt)}、C${p(Rr,yc)}、D${p(xd,Tp)} を頂点とする四角形ABCDの面積を求めなさい。座標の1目もりを1cmとします。`,`${S}cm${sup(2)}`,
     eqLines(`四角形ABCDを、x軸・y軸に平行な辺をもつ長方形で囲む`,`長方形の縦は ${mn(Tp)} − (${mn(Bt)}) = ${Hh}、横は ${mn(Rr)} − (${mn(L)}) = ${W} なので、面積は ${W} × ${Hh} = ${W*Hh}`,
-     `長方形から、四すみの4つの直角三角形をひく`,`AとBをふくむ直角三角形：${xb-L} × ${ya-Bt} ÷ 2 = ${nv(t1)}`,`BとCをふくむ直角三角形：${Rr-xb} × ${yc-Bt} ÷ 2 = ${nv(t2)}`,`CとDをふくむ直角三角形：${Rr-xd} × ${Tp-yc} ÷ 2 = ${nv(t3)}`,`DとAをふくむ直角三角形：${xd-L} × ${Tp-ya} ÷ 2 = ${nv(t4)}`,
+     `長方形から、四すみの4つの直角三角形をひく`,`AとBをふくむ直角三角形：${xb-L} × ${ya-Bt} × ${fr(1,2)} = ${nv(t1)}`,`BとCをふくむ直角三角形：${Rr-xb} × ${yc-Bt} × ${fr(1,2)} = ${nv(t2)}`,`CとDをふくむ直角三角形：${Rr-xd} × ${Tp-yc} × ${fr(1,2)} = ${nv(t3)}`,`DとAをふくむ直角三角形：${xd-L} × ${Tp-ya} × ${fr(1,2)} = ${nv(t4)}`,
      `四角形ABCD = ${W*Hh} − ${nv(t1)} − ${nv(t2)} − ${nv(t3)} − ${nv(t4)} = ${S}（cm${sup(2)}）`))}return null});

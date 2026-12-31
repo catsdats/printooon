@@ -24,7 +24,7 @@ addVariants('t1_plane','sector',
  d=>{if(d!==1)return null;let r,th;do{r=pick([3,4,6,8,9,12]);th=pick([30,45,60,90,120,135,150,240,270])}while((2*r*th)%360);
   return P(`半径${r}cm、中心角${th}°のおうぎ形の周の長さを求めなさい。（円周率はπ）`,`(${piCoef(2*r*th,360)} + ${2*r}) cm`,eqLines(`弧の長さ ＝ 2π × ${r} × ${fr(th,360)} = ${piCoef(2*r*th,360)}（cm）`,`周の長さは、弧と半径2本の和`,`${piCoef(2*r*th,360)} + ${r} × 2 = ${piCoef(2*r*th,360)} + ${2*r}（cm）`),{fig:sectorFig(r,th,{rl:r+'cm',al:th+'°'})})},
  d=>{if(d!==2)return null;let r,th;do{r=pick([3,4,5,6,8,9,10,12]);th=pick([40,45,60,72,80,90,108,120,135,144,150,216,240])}while((r*r*th)%360||(2*r*th)%180);const S=r*r*th/360;
-  return P(`半径${r}cm、面積 ${piCoef(S,1)} cm${sup(2)} のおうぎ形の中心角と弧の長さを求めなさい。（円周率はπ）`,`中心角 ${th}°、弧 ${piCoef(2*r*th,360)} cm`,eqLines(`中心角を ${X}° とすると π × ${r}${sup(2)} × ${xOver(360)} = ${piCoef(S,1)}`,`${r*r}${X} = ${S*360}、${X} = ${th}`,`弧の長さ ＝ 2π × ${r} × ${fr(th,360)} = ${piCoef(2*r*th,360)}（cm）`),{fig:sectorFig(r,th,{rl:r+'cm',al:'?'}),blanks:['中心角','弧']})});
+  return P(`半径${r}cm、面積 ${piCoef(S,1)} cm${sup(2)} のおうぎ形の中心角と弧の長さを求めなさい。（円周率はπ）`,`中心角 ${th}°、弧 ${piCoef(2*r*th,360)} cm`,eqLines(`中心角を ${X}° とすると π × ${r}${sup(2)} × ${xOver(360)} = ${piCoef(S,1)}`,`両辺を π でわって　${fr(r*r,360)}${X} = ${S}`,`${X} = ${S} × ${fr(360,r*r)} = ${th}`,`弧の長さ ＝ 2π × ${r} × ${fr(th,360)} = ${piCoef(2*r*th,360)}（cm）`),{fig:sectorFig(r,th,{rl:r+'cm',al:'?'}),blanks:['中心角','弧']})});
 
 /* --- 中1 データの活用 --- */
 addVariants('t1_data','rep',

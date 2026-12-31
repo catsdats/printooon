@@ -223,7 +223,7 @@ addVariants('t1_propg','coord',
   for(let t=0;t<200;t++){const p=R(-6,6),q=pick([-1,1])*R(2,8),b=R(-6,6),k=R(2,10);const S=k*Math.abs(q)/2;if(!Number.isInteger(S))continue;const x1=b-k,x2=b+k;
    return P(`座標平面上に、2点A(${mn(p)}, ${mn(q)})、B(${mn(b)}, 0) があります。${X} 軸上に点Pをとり、△ABPの面積が ${S}cm${sup(2)} になるようにします。点Pの座標をすべて求めなさい。座標の1目もりを1cmとします。`,
     `(${mn(x1)}, 0)、(${mn(x2)}, 0)`,
-    eqLines(`点B、Pはどちらも ${X} 軸上にあるので、△ABPの底辺を BP とすると、高さは点Aと ${X} 軸との距離 ${Math.abs(q)}cm`,`BP × ${Math.abs(q)} × ${fr(1,2)} = ${S}　より　BP = ${S} × ${fr(2,Math.abs(q))} = ${k}（cm）`,`点Pは、点Bから左右に ${k} だけはなれた点だから　${mn(b)} − ${k} = ${mn(x1)}、${mn(b)} + ${k} = ${mn(x2)}`,`よって P(${mn(x1)}, 0)、(${mn(x2)}, 0)`),
+    eqLines(`点B、Pはどちらも ${X} 軸上にあるので、△ABPの底辺を BP とすると、高さは点Aと ${X} 軸との距離 ${Math.abs(q)}cm`,`BP × ${Math.abs(q)} × ${fr(1,2)} = ${S}`,...(Math.abs(q)===2?[`BP = ${k}（cm）`]:[`${fr(Math.abs(q),2)}BP = ${S}`,`BP = ${S} × ${fr(2,Math.abs(q))} = ${k}（cm）`]),`点Pは、点Bから左右に ${k} だけはなれた点だから　${mn(b)} − ${k} = ${mn(x1)}、${mn(b)} + ${k} = ${mn(x2)}`,`よって P(${mn(x1)}, 0)、(${mn(x2)}, 0)`),
     {model:{p,q,b,k},blanks:['答え']})}return null});
 
 /* ===== 平面図形 ===== */
