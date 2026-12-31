@@ -1,7 +1,8 @@
 /* ===== 中1 ===== */
 /* 文の中の文字 x、y、a、b など（単位の m・g などは除く）を斜体にする（タグの中・<i>の中・図の中はそのまま） */
-function IXY(h){if(typeof h!=='string'||!/[abcdhnpqrstxy]/.test(h))return h;let out='',inI=0,inSvg=0;const parts=h.split(/(<\/?[A-Za-z][^<>]*>)/);
- for(const s of parts){if(!s)continue;if(/^<\/?[A-Za-z]/.test(s)&&s.endsWith('>')){const tg=s.toLowerCase();if(/^<i[\s>]/.test(tg))inI++;else if(tg.startsWith('</i>'))inI=Math.max(0,inI-1);else if(tg.startsWith('<svg'))inSvg++;else if(tg.startsWith('</svg'))inSvg=Math.max(0,inSvg-1);out+=s;continue}
+function IXY(h){if(typeof h!=='string'||!/[abcdhnpqrstxy']/.test(h))return h;let out='',inI=0,inSvg=0;const parts=h.split(/(<\/?[A-Za-z][^<>]*>)/);
+ for(let s of parts){if(!s)continue;if(/^<\/?[A-Za-z]/.test(s)&&s.endsWith('>')){const tg=s.toLowerCase();if(/^<i[\s>]/.test(tg))inI++;else if(tg.startsWith('</i>'))inI=Math.max(0,inI-1);else if(tg.startsWith('<svg'))inSvg++;else if(tg.startsWith('</svg'))inSvg=Math.max(0,inSvg-1);out+=s;continue}
+  s=s.replace(/([A-Z])'(?!')/g,'$1′');
   out+=(inI||inSvg)?s:s.replace(/(^|[^A-Za-z])([abcdhnpqrstxy]{1,2})(?![A-Za-z])/g,'$1<i>$2</i>')}
  return out}
 const P=(q,a,ex,o={})=>Object.assign({q:IXY(q),a:IXY(a),ex:IXY(ex)},o);
