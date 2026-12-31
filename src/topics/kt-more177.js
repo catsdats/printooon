@@ -135,7 +135,7 @@ addVariants('t2_prob','dice',
    const s1=cnt(w=>w===k),s2=cnt(w=>w>=m);
    return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b として、座標が (a, b) である点Pをとります。また、2点 A(${p}, 0)、B(0, ${q}) をとります。座標の1目もりを1cmとするとき、次の確率を求めなさい。${EQ}<br>(1) △PABの面積が ${k}cm² になる確率<br>(2) △PABの面積が ${m}cm² 以上になる確率`,
     `(1) ${fr(s1.length,36)}　(2) ${fr(s2.length,36)}`,
-    eqLines(`目の出方は全部で 6 × 6 = 36 通り`,`直線ABの式は　y = ${lin([-q,p],q)}`,`点Pを通り y 軸に平行な直線と直線ABの交点をQとすると　△PAB = ${fr(1,2)} × PQ × ${p}`,`(1) 面積が ${k}cm² になるのは PQ = ${fr(2*k,p)} のときで ${pl(s1)} の ${s1.length} 通り　確率は ${fP(s1.length,36)}`,`(2) 面積が ${m}cm² 以上になるのは PQ ≧ ${fr(2*m,p)} のときで ${pl(s2)} の ${s2.length} 通り　確率は ${fP(s2.length,36)}`),
+    eqLines(`目の出方は全部で 6 × 6 = 36 通り`,`直線ABの式は　y = ${lin([-q,p],q)}`,`点Pを通り y 軸に平行な直線と直線ABの交点をQとすると　△PAB = ${fr(1,2)} × PQ × ${p}`,`(1) 面積が ${k}cm² になるのは PQ = ${fr(2*k,p)} のときで ${pl(s1)} の ${s1.length} 通り`,`確率は ${fP(s1.length,36)}`,`(2) 面積が ${m}cm² 以上になるのは PQ ≧ ${fr(2*m,p)} のときで ${pl(s2)} の ${s2.length} 通り`,`確率は ${fP(s2.length,36)}`),
     {model:{p,q,k,m},blanks:['(1)','(2)']})}return null});
 /* カードの数を座標にした点が直線・反比例のグラフ上にある（発展） */
 addVariants('t2_prob','cards',
@@ -146,7 +146,7 @@ addVariants('t2_prob','cards',
    const T=n*(n-1);
    return P(`${S.join('、')} の数字を1つずつ書いた ${n} 枚のカードがあります。このカードをよくきって、1枚ずつ2回続けてひき、1枚目のカードの数を a、2枚目のカードの数を b として、座標が (a, b) である点Pをとります。ひいたカードはもとにもどしません。次の確率を求めなさい。ただし、どのカードをひくことも同様に確からしいものとします。<br>(1) 点Pが直線 y = ${lin([mn_,md],c)} 上にある確率<br>(2) 点Pが関数 y = ${fr(k,1)}/x のグラフ上にある確率`.replace(`y = ${k}/x`,`y = <span class="frac"><span class="top">${k}</span><span class="bottom">${MI('x')}</span></span>`),
     `(1) ${fr(on.length,T)}　(2) ${fr(onh.length,T)}`,
-    eqLines(`ひき方は全部で ${n} × ${n-1} = ${T} 通り`,`(1) b = ${lin([mn_,md],c,'a')} となるのは ${pl(on)} の ${on.length} 通り　確率は ${fP(on.length,T)}`,`(2) a × b = ${k} となるのは ${pl(onh)} の ${onh.length} 通り　確率は ${fP(onh.length,T)}`),
+    eqLines(`ひき方は全部で ${n} × ${n-1} = ${T} 通り`,`(1) b = ${lin([mn_,md],c,'a')} となるのは ${pl(on)} の ${on.length} 通り`,`確率は ${fP(on.length,T)}`,`(2) a × b = ${k} となるのは ${pl(onh)} の ${onh.length} 通り`,`確率は ${fP(onh.length,T)}`),
     {model:{S,mn_,md,c,k},blanks:['(1)','(2)']})}return null});
 /* 玉に点数をつけて合計点（発展） */
 addVariants('t2_prob','balls',
@@ -160,7 +160,7 @@ addVariants('t2_prob','balls',
    const desc=ns.map((k,i)=>`${cols[i]}玉${k}個`).join('、');
    return P(`袋の中に${desc}が入っていて、赤玉は1個 ${pts[0]}点、白玉は1個 ${pts[1]}点、青玉は1個 ${pts[2]}点とします。この袋から同時に2個の玉を取り出し、2個の玉の点数の合計を得点とします。次の確率を求めなさい。ただし、どの玉を取り出すことも同様に確からしいものとします。<br>(1) 得点が ${s}点になる確率<br>(2) 得点が ${u}点以上になる確率`,
     `(1) ${fr(a1.length,T)}　(2) ${fr(a2.length,T)}`,
-    eqLines(`玉を ${balls.map(b=>b[0]).join('、')} と区別すると、2個の取り出し方は全部で ${T} 通り`,`(1) 得点が ${s}点になるのは ${ls(a1)} の ${a1.length} 通り　確率は ${fP(a1.length,T)}`,`(2) 得点が ${u}点以上になるのは ${ls(a2)} の ${a2.length} 通り　確率は ${fP(a2.length,T)}`),
+    eqLines(`玉を ${balls.map(b=>b[0]).join('、')} と区別すると、2個の取り出し方は全部で ${T} 通り`,`(1) 得点が ${s}点になるのは ${ls(a1)} の ${a1.length} 通り`,`確率は ${fP(a1.length,T)}`,`(2) 得点が ${u}点以上になるのは ${ls(a2)} の ${a2.length} 通り`,`確率は ${fP(a2.length,T)}`),
     {model:{pts,ns,s,u},blanks:['(1)','(2)']})}return null});
 /* 男子と女子が1人ずつ選ばれる確率（標準） */
 addVariants('t2_prob','choose',
@@ -169,14 +169,14 @@ addVariants('t2_prob','choose',
    const pr=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pr.push([L[i],L[j]]);const T=pr.length;const mix=pr.filter(([x,y])=>boys.includes(x)!==boys.includes(y));const hasA=pr.filter(x=>x.includes('A'));
    return P(`男子${m}人、女子${w}人の合わせて${n}人の中から、くじびきで2人の代表を選びます。次の確率を求めなさい。<br>(1) 男子1人と女子1人が選ばれる確率<br>(2) 男子のAさんが選ばれる確率`,
     `(1) ${fr(mix.length,T)}　(2) ${fr(hasA.length,T)}`,
-    eqLines(`男子を ${boys.join('、')}、女子を ${girls.join('、')} とすると、2人の選び方は ${pr.map(x=>`{${x[0]}, ${x[1]}}`).join('、')} の ${T} 通り`,`(1) 男子1人と女子1人になるのは　${m} × ${w} = ${mix.length}（通り）　確率は ${fP(mix.length,T)}`,`(2) Aがふくまれるのは ${hasA.map(x=>`{${x[0]}, ${x[1]}}`).join('、')} の ${hasA.length} 通り　確率は ${fP(hasA.length,T)}`),
+    eqLines(`男子を ${boys.join('、')}、女子を ${girls.join('、')} とすると、2人の選び方は ${pr.map(x=>`{${x[0]}, ${x[1]}}`).join('、')} の ${T} 通り`,`(1) 男子1人と女子1人になるのは　${m} × ${w} = ${mix.length}（通り）　確率は ${fP(mix.length,T)}`,`(2) Aがふくまれるのは ${hasA.map(x=>`{${x[0]}, ${x[1]}}`).join('、')} の ${hasA.length} 通り`,`確率は ${fP(hasA.length,T)}`),
     {model:{m,w},blanks:['(1)','(2)']})}return null});
 /* 3人・4人のじゃんけんであいこ（発展） */
 addVariants('t2_prob','choose',
  d=>{if(d!==2)return null;
   const n=pick([3,3,4]);const T=3**n;const nm=n===3?'A、B、C':'A、B、C、D';
   let ai=0,aw=0;for(let c=0;c<T;c++){const h=[];let v=c;for(let i=0;i<n;i++){h.push(v%3);v=Math.floor(v/3)}const kinds=new Set(h).size;if(kinds!==2)ai++;else{/* 0 がグー、1 がチョキ、2 がパー。x は (x+1)%3 に勝つ */const ks=[...new Set(h)];const win=(ks[0]+1)%3===ks[1]?ks[0]:ks[1];if(h[0]===win)aw++}}
-  const ex3=[`3人の手の出し方は全部で 3 × 3 × 3 = 27 通り`,`(1) あいこになるのは、3人とも同じ手のとき 3 通りと、3人とも異なる手のとき 3 × 2 × 1 = 6 通りで、合わせて 9 通り　確率は ${fP(9,27)}`,`(2) Aの手は 3 通りで、そのそれぞれについて、B、CはAと同じ手かAに負ける手を出し、2人ともAと同じ手の場合を除くので 2 × 2 − 1 = 3 通り`,`3 × 3 = 9（通り）　確率は ${fP(9,27)}`];
+  const ex3=[`3人の手の出し方は全部で 3 × 3 × 3 = 27 通り`,`(1) あいこになるのは、3人とも同じ手のとき 3 通りと、3人とも異なる手のとき 3 × 2 × 1 = 6 通りで、合わせて 9 通り`,`確率は ${fP(9,27)}`,`(2) Aの手は 3 通りで、そのそれぞれについて、B、CはAと同じ手かAに負ける手を出し、2人ともAと同じ手の場合を除くので 2 × 2 − 1 = 3 通り`,`3 × 3 = 9（通り）　確率は ${fP(9,27)}`];
   const ex4=[`4人の手の出し方は全部で 3 × 3 × 3 × 3 = 81 通り`,`(1) あいこにならないのは、出ている手がちょうど2種類のとき。2種類の手の選び方は 3 通りで、そのそれぞれについて4人の出し方は 2 × 2 × 2 × 2 − 2 = 14 通りなので　3 × 14 = 42（通り）`,`あいこは 81 − 42 = 39（通り）　確率は ${fP(39,81)}`,`(2) Aの手は 3 通りで、そのそれぞれについて、B、C、DはAと同じ手かAに負ける手を出し、3人ともAと同じ手の場合を除くので 2 × 2 × 2 − 1 = 7 通り`,`3 × 7 = 21（通り）　確率は ${fP(21,81)}`];
   return P(`${nm}の${n}人が1回じゃんけんをします。それぞれがグー、チョキ、パーを出すことは同様に確からしいものとします。次の確率を求めなさい。<br>(1) あいこになる確率<br>(2) Aが勝つ確率（Aをふくむ2人以上が勝つ場合もふくみます）`,
    `(1) ${fr(ai,T)}　(2) ${fr(aw,T)}`,eqLines(...(n===3?ex3:ex4)),{model:{n},blanks:['(1)','(2)']})});
