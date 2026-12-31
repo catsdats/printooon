@@ -50,4 +50,4 @@ addVariants('t2_angle','polygon',
   const f=new Fig();f.poly(pts,{w:0.45});nm.forEach((s,i)=>f.lab(pts[i],s,V(0,0),3.2));f.seg(A,C);const k=d===1?0:1;
   if(k)f.ang(C,A,Dv,'x',{r:4.2});else f.ang(A,B,C,'x',{r:4.2});const ask=k?'∠ACD':'∠BAC';const ans=k?inn-b:b;const nn=['','','','','','五','六','','八','九','十','','十二'][n];
   return P(`右の図の${nn}角形${nm.join('')}は正${nn}角形です。対角線ACをひくとき、∠x（${ask}）の大きさを求めなさい。`,`${ans}°`,
-   eqLines(`正${nn}角形の1つの内角は　180° × ${n-2} ÷ ${n} = ${inn}°`,`△ABCは BA = BC の二等辺三角形なので　∠BAC = ∠BCA = (180° − ${inn}°) ÷ 2 = ${b}°`,k?`∠x = ∠BCD − ∠BCA = ${inn}° − ${b}° = ${ans}°`:`∠x = ${ans}°`),{fig:f.svg()})});
+   eqLines(`正${nn}角形の1つの内角は　180° × ${n-2} × ${fr(1,n)} = ${inn}°`,`△ABCは BA = BC の二等辺三角形なので　∠BAC = ∠BCA = (180° − ${inn}°) ÷ 2 = ${b}°`,k?`∠x = ∠BCD − ∠BCA = ${inn}° − ${b}° = ${ans}°`:`∠x = ${ans}°`),{fig:f.svg()})});

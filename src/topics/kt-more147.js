@@ -26,7 +26,7 @@ addVariants('t2_quad','iso',
  d=>{if(d!==2)return null;
   const [a,S]=pick([[10,48],[5,12],[15,108],[10,30],[20,96],[8,24],[12,60],[16,64]]);const sum=2*S/a;
   return P(`AB = AC = ${a}cm、面積が ${S}cm${sup(2)} の二等辺三角形ABCがあります。辺BC上に点Pをとり、点Pから直線AB、ACにそれぞれ垂線PD、PEをひきます。<br>(1) PD + PE の長さを求めなさい。<br>(2) 点Pを辺BC上のどこにとっても、PD + PE の長さは変わりません。その理由を、面積を使って説明しなさい。`,`(1) ${dd(sum)}cm　(2) △ABP + △ACP = △ABC より、${fr(1,2)} × ${a} × PD + ${fr(1,2)} × ${a} × PE = ${S} がいつも成り立ち、PD + PE = ${dd(sum)} と決まるから。`,
-   eqLines(`点Aと点Pを結ぶと　△ABP + △ACP = △ABC`,`△ABP は底辺AB = ${a}、高さPD、△ACP は底辺AC = ${a}、高さPE なので`,`${fr(1,2)} × ${a} × PD + ${fr(1,2)} × ${a} × PE = ${S}`,`${a/2}(PD + PE) = ${S}　PD + PE = ${S} × ${fr(2,a)} = ${dd(sum)}（cm）`,`この式は点Pの位置に関係なく成り立つ`),{model:{a,S},blanks:['(1)','(2)']})});
+   eqLines(`点Aと点Pを結ぶと　△ABP + △ACP = △ABC`,`△ABP は底辺AB = ${a}、高さPD、△ACP は底辺AC = ${a}、高さPE なので`,`${fr(1,2)} × ${a} × PD + ${fr(1,2)} × ${a} × PE = ${S}`,`${a/2}(PD + PE) = ${S}`,`PD + PE = ${S} × ${fr(2,a)} = ${dd(sum)}（cm）`,`この式は点Pの位置に関係なく成り立つ`),{model:{a,S},blanks:['(1)','(2)']})});
 /* 5人から3人を選ぶ確率（標準） */
 addVariants('t2_prob','choose',
  d=>{if(d!==1)return null;
