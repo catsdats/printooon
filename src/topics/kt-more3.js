@@ -42,7 +42,7 @@ addVariants('t2_linf','readgraph',
  d=>{if(d!==1)return null;const dd=pick([1,1,2]);const n=pick([-5,-3,-2,-1,1,2,3,5].filter(t=>dd===1||t%2));const b=R(-6,6);let p1=dd*R(-3,3),p2=dd*R(-3,3);if(p1===p2)return null;if(p1>p2)[p1,p2]=[p2,p1];const q1=n*p1/dd+b,q2=n*p2/dd+b;
   return P(`2点 (${mn(p1)}, ${mn(q1)})、(${mn(p2)}, ${mn(q2)}) を通る直線の式を求めなさい。`,linEq(n,dd,b),eqLines(`傾き ＝ (${mn(q2)} − ${pn(q1)}) ÷ (${mn(p2)} − ${pn(p1)}) = ${fr(q2-q1,p2-p1)}`,`${Y} = ${lin([n,dd],0)} + <i>b</i> に ${X} = ${mn(p1)}、${Y} = ${mn(q1)} を代入して <i>b</i> = ${mn(b)}`,linEq(n,dd,b)))},
  d=>{if(d!==2)return null;const n=pick([-3,-2,2,3]),b=R(-6,6);const p1=R(-3,0),p2=R(1,3);const q1=n*p1+b,q2=n*p2+b;const t=pick([-5,-4,4,5,6]);const q3=n*t+b;
-  return P(`3点 A(${mn(p1)}, ${mn(q1)})、B(${mn(p2)}, ${mn(q2)})、C(${MI('t')}, ${mn(q3)}) が一直線上にあるとき、${MI('t')} の値を求めなさい。`,`${MI('t')} = ${mn(t)}`,eqLines(`直線ABの傾き ＝ (${mn(q2)} − ${pn(q1)}) ÷ (${mn(p2)} − ${pn(p1)}) = ${mn(n)}`,`${Y} = ${lin(n,0)} + <i>b</i> に点Aを代入して <i>b</i> = ${mn(b)}、直線ABは ${linEq(n,1,b)}`,`点Cもこの直線上にあるので ${mn(q3)} = ${lin(n,0,'t')}${b?(b<0?' − ':' + ')+Math.abs(b):''}`,`${MI('t')} = ${mn(t)}`))});
+  return P(`3点 A(${mn(p1)}, ${mn(q1)})、B(${mn(p2)}, ${mn(q2)})、C(${MI('t')}, ${mn(q3)}) が一直線上にあるとき、${MI('t')} の値を求めなさい。`,`${MI('t')} = ${mn(t)}`,eqLines(`直線ABの傾き ＝ (${mn(q2)} − ${pn(q1)}) ÷ (${mn(p2)} − ${pn(p1)}) = ${mn(n)}`,`${Y} = ${lin(n,0)} + <i>b</i> に点Aを代入して <i>b</i> = ${mn(b)}、直線ABは ${linEq(n,1,b)}`,`点Cもこの直線上にあるので ${mn(q3)} = ${lin(n,0,'t')}${b?(b<0?' − ':' + ')+Math.abs(b):''}`,...(b?[`${lin(n,0,'t')} = ${mn(q3-b)}`]:[]),`${MI('t')} = ${mn(t)}`))});
 
 /* --- 中2 一次関数の利用 --- */
 addVariants('t2_linf','use',
