@@ -16,7 +16,7 @@ addVariants('t1_solid','rotate',
   const vn=hn*hn*c,vd=3*hd*hd;const g=gcd(vn,vd);
   return P(`∠C = 90°、AC = ${b}cm、BC = ${a}cm、AB = ${c}cm の直角三角形ABCを、斜辺ABを軸として1回転させてできる立体の体積を求めなさい。（円周率はπ）`,
    `${fr(vn,vd)}πcm³`.replace(/^1π/,'π'),
-   eqLines(`点Cから辺ABに垂線CHをひくと、できる立体は、底面の半径がCHの2つの円すいを、底面どうしで合わせた形になる`,`△ABCの面積から　${c} × CH ÷ 2 = ${b} × ${a} ÷ 2　　CH = ${fr(hn,hd)}（cm）`,`2つの円すいの高さはAHとBHで、AH + BH = AB = ${c}cm だから`,`体積は　${fr(1,3)} × π × (${fr(hn,hd)})² × AH + ${fr(1,3)} × π × (${fr(hn,hd)})² × BH`,`= ${fr(1,3)} × π × ${fr(hn*hn,hd*hd)} × ${c} = ${fr(vn,vd)}π（cm³）`),
+   eqLines(`点Cから辺ABに垂線CHをひくと、できる立体は、底面の半径がCHの2つの円すいを、底面どうしで合わせた形になる`,`△ABCの面積を2通りに表すと　${fr(1,2)} × ${c} × CH = ${fr(1,2)} × ${b} × ${a}`,`${c} × CH = ${b*a}`,`CH = ${b*a} × ${fr(1,c)} = ${fr(hn,hd)}（cm）`,`2つの円すいの高さはAHとBHで、AH + BH = AB = ${c}cm だから`,`体積は　${fr(1,3)} × π × (${fr(hn,hd)})² × AH + ${fr(1,3)} × π × (${fr(hn,hd)})² × BH`,`= ${fr(1,3)} × π × ${fr(hn*hn,hd*hd)} × ${c} = ${fr(vn,vd)}π（cm³）`),
    {model:{a,b,c,vn:vn/g,vd:vd/g},blanks:['答え']})});
 /* 等積変形でx軸上の点を求める（発展） */
 addVariants('t2_linf','area',
