@@ -177,8 +177,7 @@ addVariants('t2_linf','draw',
    return P(`2つの方程式 ${eqS(a1,b1,c1)}、${eqS(a2,b2,c2)} のグラフの交点の座標を求めなさい。`,
     pt(x0,y0),
     eqLines(`グラフの交点の座標は、2つの方程式を組にした連立方程式の解になる`,`${eqS(a1,b1,c1)} を①、${eqS(a2,b2,c2)} を②とする`,
-     `①×${pn(a2)} − ②×${pn(a1)} より　${cf(a2*b1-a1*b2)}${Y} = ${mn(a2*c1-a1*c2)}　　${Y} = ${mn(y0)}`,
-     `①に代入して　${cf(a1)}${X} ${b1*y0<0?'−':'+'} ${Math.abs(b1*y0)} = ${mn(c1)}　　${X} = ${mn(x0)}`),
+     ...simSteps(X,Y,[a1,b1,c1],[a2,b2,c2],x0,y0)),
     {model:{x0,y0},blanks:['答え']})}
   return null});
 /* 連立方程式の解がないとき（発展） */
