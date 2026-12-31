@@ -8,6 +8,6 @@ addVariants('t1_propg','readgraph',
     `(1) <i>a</i> = ${aS}　(2) ${nm(yk)}　(3) ${S}cm²`,
     eqLines(`(1) ${Y} = <i>a</i>${X} に ${X} = ${p}、${Y} = ${nm(q)} を代入して、${nm(q)} = ${p}<i>a</i>、<i>a</i> = ${aS}`,
      `(2) ${Y} = ${aS} × ${k} = ${nm(yk)}`,
-     `(3) H（${k}, 0）なので、OH = ${k}cm、PH = ${Math.abs(yk)}cm`,
+     `(3) H(${k}, 0) なので、OH = ${k}cm、PH = ${Math.abs(yk)}cm`,
      `△OPH = 1/2 × ${k} × ${Math.abs(yk)} = ${S}（cm²）`),{blanks:['(1)','(2)','(3)']})}
   return null});

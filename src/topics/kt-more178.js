@@ -253,7 +253,7 @@ addVariants('t1_plane','construct',
    if(T.some(p=>side(p)<6))continue;if([angAt(A,B,C),angAt(B,A,C),angAt(C,A,B)].some(x=>x<30))continue;if(Math.min(vdist(A,B),vdist(B,C),vdist(C,A))<12)continue;
    const U=T.map(refl);if(triX(T,U))continue;if(U.some(p=>Math.abs(p.x)>34||Math.abs(p.y)>30))continue;
    const f=new Fig(),g=new Fig();const nm=['A','B','C'];
-   for(const F of [f,g]){F.poly(T,{w:0.45});F.poly(U,{w:0.45});T.forEach((p,i)=>F.lab(p,nm[i],T,3.4));U.forEach((p,i)=>F.lab(p,nm[i]+"'",U,3.6))}
+   for(const F of [f,g]){F.poly(T,{w:0.45});F.poly(U,{w:0.45});T.forEach((p,i)=>F.lab(p,nm[i],T,3.4));U.forEach((p,i)=>F.lab(p,nm[i]+'′',U,3.6))}
    pbFig(g,A,U[0],[...T,...U]);
    if(txtOv(g.svg({pad:3}))||labOnLine(g.svg({pad:3})))continue;
    return P(`右の図で、△A'B'C'は、△ABCを、ある直線を対称の軸として対称移動したものです。対称の軸を作図しなさい。`,'右の図',
@@ -268,7 +268,7 @@ addVariants('t1_plane','construct',
    if([angAt(A,B,C),angAt(B,A,C),angAt(C,A,B)].some(x=>x<30))continue;if(Math.min(vdist(A,B),vdist(B,C),vdist(C,A))<12)continue;if(T.some(p=>vdist(p,O)<10))continue;
    const U=T.map(p=>vadd(O,vrot(vsub(p,O),ang)));if(triX(T,U))continue;if(U.some(p=>Math.abs(p.x)>34||Math.abs(p.y)>30))continue;if(inTri(O,...T)||inTri(O,...U))continue;
    const f=new Fig(),g=new Fig();const nm=['A','B','C'];
-   for(const F of [f,g]){F.poly(T,{w:0.45});F.poly(U,{w:0.45});T.forEach((p,i)=>F.lab(p,nm[i],T,3.4));U.forEach((p,i)=>F.lab(p,nm[i]+"'",U,3.6))}
+   for(const F of [f,g]){F.poly(T,{w:0.45});F.poly(U,{w:0.45});T.forEach((p,i)=>F.lab(p,nm[i],T,3.4));U.forEach((p,i)=>F.lab(p,nm[i]+'′',U,3.6))}
    const [m1,u1]=pbFig(g,A,U[0],[O]),[m2,u2]=pbFig(g,B,U[1],[O]);g.dot(O);labAway(g,O,'O',[[m1,vadd(m1,u1)],[m2,vadd(m2,u2)]]);
    if(txtOv(g.svg({pad:3}))||labOnLine(g.svg({pad:3})))continue;
    return P(`右の図で、△A'B'C'は、△ABCを、ある点Oを回転の中心として回転移動したものです。回転の中心Oを作図しなさい。`,'右の図',

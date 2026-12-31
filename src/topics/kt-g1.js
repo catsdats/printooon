@@ -5,7 +5,11 @@ function IXY(h){if(typeof h!=='string'||!/[abcdhnpqrstxy']/.test(h))return h;let
   s=s.replace(/([A-Z])'(?!')/g,'$1′');
   out+=(inI||inSvg)?s:s.replace(/(^|[^A-Za-z])([abcdhnpqrstxy]{1,2})(?![A-Za-z])/g,'$1<i>$2</i>')}
  return out}
-const P=(q,a,ex,o={})=>Object.assign({q:IXY(q),a:IXY(a),ex:IXY(ex)},o);
+/* 「12 = 5a、a = 12/5」のように係数でわる所を「a = 12 × 1/5 = 12/5」と逆数のかけ算で書く（すでに × があるときはそのまま） */
+function RECIP(h){if(typeof h!=='string'||h.indexOf('<i>')<0)return h;
+ return h.replace(/(^|[^\d.,\/>])(−?\d+) = (\d+)<i>([ax])<\/i>(?:、|　+| |　?より　?| より )<i>\4<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,N,M,v)=>{if(M==='1'||M==='0')return m;return `${pre}${N} = ${M}<i>${v}</i>、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})
+  .replace(/(^|[^\d.,\/>])(\d+)<i>([ax])<\/i> = (−?\d+)(?:、|　+| |　?より　?| より )<i>\3<\/i> = (?!−?\d+ × |\(−?\d+\) × )/g,(m,pre,M,v,N)=>{if(M==='1'||M==='0')return m;return `${pre}${M}<i>${v}</i> = ${N}、<i>${v}</i> = ${N} × ${fr(1,+M)} = `})}
+const P=(q,a,ex,o={})=>Object.assign({q:IXY(q),a:IXY(a),ex:RECIP(IXY(ex))},o);
 /* 同じ行が続いたときは1行にする（係数が1のとき「x = 7」が2回続くなど） */
 const eqLines=(...l)=>l.filter((v,i)=>i===0||String(v).replace(/\s+/g,'')!==String(l[i-1]).replace(/\s+/g,'')).join('<br>');
 const yen=n=>n.toLocaleString('ja-JP');
