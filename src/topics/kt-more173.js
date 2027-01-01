@@ -123,7 +123,7 @@ addVariants('t2_prob','dice',
   const [t,f]=pick(evs);const ok=DICE.filter(f);
   return P(`大小2つのさいころを同時に投げるとき、${t}確率を求めなさい。${EQ}`,
    fr(ok.length,36),
-   eqLines(`目の出方は全部で　6 × 6 = 36（通り）`,`(大, 小) と表すと、あてはまるのは ${ok.length<=10?pl(ok)+' の ':''}${ok.length} 通り`,`確率は　${fU(ok.length,36)}`),
+   eqLines(`目の出方は全部で　6 × 6 = 36（通り）`,...(ok.length<=10?[`(大, 小) と表すと、あてはまるのは ${pl(ok)} の ${ok.length} 通り`]:(()=>{const cs=[1,2,3,4,5,6].map(a=>[a,ok.filter(x=>x[0]===a).length]).filter(x=>x[1]);return [`大きいさいころの目ごとに数えると　${cs.map(x=>x[0]+' のとき '+x[1]+'通り').join('、')}`,`あてはまるのは　${cs.map(x=>x[1]).join(' + ')} = ${ok.length}（通り）`]})()),`確率は　${fU(ok.length,36)}`),
    {model:{n:ok.length},blanks:['答え']})});
 /* 2つのさいころで2けたの整数（標準） */
 addVariants('t2_prob','dice',
