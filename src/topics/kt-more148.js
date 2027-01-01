@@ -18,7 +18,7 @@ addVariants('t2_prob','dice',
   const kind=pick(['lt1','range','half']);const hit=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){if(kind==='lt1'?b<a:kind==='range'?(2*b>=a&&b<=a):2*b===a)hit.push(`(${a}, ${b})`)}
   const cond=kind==='lt1'?`1 より小さくなる`:kind==='range'?`${fr(1,2)} 以上 1 以下になる`:`${fr(1,2)} になる`;
   return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を ${MI('a')}、小さいさいころの出た目の数を ${MI('b')} とします。分数 ${fr('b','a')} の値が${cond}確率を求めなさい。`.replace(fr('b','a'),`${MI('b')}/${MI('a')}`),fr(hit.length,36),
-   eqLines(`目の出方は全部で36通り`,`条件に合う (${MI('a')}, ${MI('b')}) は　${hit.join('、')}　の ${hit.length} 通り`,`よって、求める確率は　${fr(hit.length,36)}`),{model:{kind}})});
+   eqLines(`目の出方は全部で36通り`,`条件に合う (${MI('a')}, ${MI('b')}) は　${hit.join('、')}　の ${hit.length} 通り`,`よって、求める確率は　${fPr(hit.length,36)}`),{model:{kind}})});
 /* 相似な容器と値段（標準） */
 addVariants('t3_sim','ratio',
  d=>{if(d!==1)return null;

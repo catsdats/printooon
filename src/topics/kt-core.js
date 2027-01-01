@@ -10,6 +10,8 @@ const MI=s=>'<i>'+s+'</i>';
 const X=MI('x'),Y=MI('y');
 const mn=n=>n<0?'−'+Math.abs(n):String(n);            // 負の数の表示
 const pn=n=>n<0?'('+mn(n)+')':String(n);               // かっこつき
+/* 確率などで約分する前の分数も書く（4/6 = 2/3） */
+function fPr(n,d){return gcd(n,d)>1&&d!==0?'<span class="frac"><span class="top">'+n+'</span><span class="bottom">'+d+'</span></span> = '+fr(n,d):fr(n,d)}
 function fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return mn(n);return (n<0?'−':'')+'<span class="frac"><span class="top">'+Math.abs(n)+'</span><span class="bottom">'+d+'</span></span>'}
 function frT(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?mn(n):mn(n)+'/'+d}
 const dec=(v,k=2)=>{const s=(Math.round(v*10**k)/10**k).toFixed(k);return s};

@@ -32,12 +32,12 @@ addVariants('t2_prob','dice',
   const evs=[[`${MI('a')} ÷ ${MI('b')} の値が整数になる`,s=>s[0]%s[1]===0],[`${p}${MI('a')} + ${MI('b')} の値が${k}の倍数になる`,s=>(p*s[0]+s[1])%k===0],[`${MI('a')} + ${MI('b')} の値が素数になる`,s=>[2,3,5,7,11].includes(s[0]+s[1])],[`${MI('a')}${MI('b')} の値が奇数になる`,s=>s[0]*s[1]%2===1],[`${MI('a')}${MI('b')} の値が${r}の倍数になる`,s=>s[0]*s[1]%r===0],[`${MI('a')} ≧ ${m}${MI('b')} となる`,s=>s[0]>=m*s[1]],[`${q}${MI('a')} + ${MI('b')} の値が${L}以下になる`,s=>q*s[0]+s[1]<=L]];
   const e=pick(evs);t=e[0];ok=all.filter(e[1]);if(ok.length>0&&ok.length<36)break}
   return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を ${MI('a')}、小さいさいころの出た目の数を ${MI('b')} とします。${t}確率を求めなさい。`,fr(ok.length,36),
-   eqLines('目の出方は全部で 6 × 6 = 36（通り）',`あてはまるのは (${MI('a')}, ${MI('b')}) = ${ok.map(s=>`(${s[0]}, ${s[1]})`).join('、')} の ${ok.length}通り`,`確率は ${fr(ok.length,36)}`))});
+   eqLines('目の出方は全部で 6 × 6 = 36（通り）',`あてはまるのは (${MI('a')}, ${MI('b')}) = ${ok.map(s=>`(${s[0]}, ${s[1]})`).join('、')} の ${ok.length}通り`,`確率は ${fPr(ok.length,36)}`))});
 addVariants('t2_prob','balls',
  d=>{if(d!==1)return null;const r=R(2,4),w=R(1,3),n=r+w;if(n<4)return null;const C=m=>m*(m-1)/2;const tot=C(n),rr=C(r);
   const lab=[...range(1,r).map(i=>'赤'+i),...range(1,w).map(i=>'白'+i)];const pairs=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pairs.push(`{${lab[i]}, ${lab[j]}}`);
   return P(`袋の中に赤玉${r}個、白玉${w}個が入っています。この袋から同時に2個の玉を取り出すとき、少なくとも1個は白玉である確率を求めなさい。`,fr(tot-rr,tot),
-   eqLines(`赤玉を ${lab.slice(0,r).join('、')}、白玉を ${lab.slice(r).join('、')} とすると、取り出し方は ${pairs.join('、')} の ${tot}通り`,`2個とも赤玉になるのは ${rr}通りで、その確率は ${fr(rr,tot)}`,`少なくとも1個は白玉である確率は 1 − ${fr(rr,tot)} = ${fr(tot-rr,tot)}`))});
+   eqLines(`赤玉を ${lab.slice(0,r).join('、')}、白玉を ${lab.slice(r).join('、')} とすると、取り出し方は ${pairs.join('、')} の ${tot}通り`,`2個とも赤玉になるのは ${rr}通りで、その確率は ${fPr(rr,tot)}`,`少なくとも1個は白玉である確率は 1 − ${fr(rr,tot)} = ${fr(tot-rr,tot)}`))});
 addVariants('t3_circ','arc',
  d=>{if(d!==1)return null;const k=pick([3,4,5,6,9,10,12,15,18]);const c=180/k;const rev=R(0,1)===1;
   if(!rev)return P(`円Oの周上に2点A、Bがあり、短い方の弧ABの長さは円周の ${fr(1,k)} です。<br>(1) ∠AOB の大きさを求めなさい。<br>(2) 短い方の弧ABに対する円周角の大きさを求めなさい。`,`(1) ${2*c}°　(2) ${c}°`,

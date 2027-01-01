@@ -8,4 +8,4 @@ addVariants('t2_prob','cards',
  d=>{if(d!==1)return null;const set=pick([[0,1,2,3],[0,1,2,3,4],[0,2,3,5],[0,1,3,4]]);const all=[];for(const a of set)for(const b of set)if(a!==b&&a!==0)all.push(10*a+b);
   const evs=[['偶数',v=>v%2===0],['3の倍数',v=>v%3===0],['5の倍数',v=>v%5===0],[`${pick([20,30])}以上`,null]];let [t,fn]=pick(evs);if(!fn){const L=+t.slice(0,2);fn=v=>v>=L}const ok=all.filter(fn);if(!ok.length||ok.length===all.length)return null;
   return P(`${set.join('、')} の数字を1つずつ書いた${set.length}枚のカードがあります。このカードをよくきって1枚ずつ2回続けてひき、1枚目を十の位、2枚目を一の位として2けたの整数をつくります。ただし、1枚目に 0 をひいたときは2けたの整数にならないので、ひき直すものとします。できる2けたの整数が${t}になる確率を求めなさい。`,fr(ok.length,all.length),
-   `十の位は 0 以外の ${set.length-1} 通り、一の位は残りの ${set.length-1} 通りなので、できる整数は ${set.length-1} × ${set.length-1} = ${all.length} 通り。そのうち${t}は ${ok.join('、')} の ${ok.length} 通り。確率は ${fr(ok.length,all.length)}`)});
+   `十の位は 0 以外の ${set.length-1} 通り、一の位は残りの ${set.length-1} 通りなので、できる整数は ${set.length-1} × ${set.length-1} = ${all.length} 通り。そのうち${t}は ${ok.join('、')} の ${ok.length} 通り。確率は ${fPr(ok.length,all.length)}`)});

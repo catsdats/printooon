@@ -34,5 +34,5 @@ addVariants('t2_prob','choose',
   const ok=t=>kind==='both'?t.includes('A')&&t.includes('B'):kind==='onlyA'?t.includes('A')&&!t.includes('B'):!t.includes('A')&&!t.includes('B');const hit=all.filter(ok);
   const cond=kind==='both'?'AとBがどちらも選ばれる':kind==='onlyA'?'Aは選ばれ、Bは選ばれない':'AもBも選ばれない';
   return P(`A、B、C、D、E の5人の中から、くじびきで3人の係を選びます。${cond}確率を求めなさい。`,fr(hit.length,10),
-   eqLines(`選ばれない2人を決めると選ぶ3人が決まるので、選び方は全部で10通り`,`{${all.map(t=>t.join('')).join('、')}}`,`このうち${cond}のは　${hit.map(t=>t.join('')).join('、')}　の ${hit.length} 通り`,`よって、求める確率は　${fr(hit.length,10)}`),{model:{kind}})});
+   eqLines(`選ばれない2人を決めると選ぶ3人が決まるので、選び方は全部で10通り`,`{${all.map(t=>t.join('')).join('、')}}`,`このうち${cond}のは　${hit.map(t=>t.join('')).join('、')}　の ${hit.length} 通り`,`よって、求める確率は　${fPr(hit.length,10)}`),{model:{kind}})});
 })();

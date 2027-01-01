@@ -8,7 +8,7 @@ addVariants('t2_prob','cards',
   if(!hit.length||hit.length===all.length)return null;const T=all.length,y=hit.length;const cond=kind==='mul3'?'3枚の数の和が3の倍数になる':kind==='odd'?'3枚の数の和が奇数になる':`3枚の数の和が ${k} 以上になる`;
   const nums=Array.from({length:n},(_,i)=>i+1).join('、');const sh=t=>`{${t.join(', ')}}`;
   return P(`${nums} の数字を1つずつ書いた${n}枚のカードがあります。このカードをよくきって、同時に3枚取り出すとき、${cond}確率を求めなさい。`,fr(y,T),
-   eqLines(`3枚の取り出し方は、組を書き出すと全部で ${T} 通り`,`そのうち${cond}のは　${hit.map(sh).join('、')}　の ${y} 通り`,`よって、求める確率は　${fr(y,T)}`),{model:{n,kind,k}})});
+   eqLines(`3枚の取り出し方は、組を書き出すと全部で ${T} 通り`,`そのうち${cond}のは　${hit.map(sh).join('、')}　の ${y} 通り`,`よって、求める確率は　${fPr(y,T)}`),{model:{n,kind,k}})});
 /* 正四角すいの側面の高さと表面積（標準） */
 addVariants('t3_pyth','space',
  d=>{if(d!==1)return null;

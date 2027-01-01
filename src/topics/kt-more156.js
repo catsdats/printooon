@@ -27,7 +27,7 @@ addVariants('t2_prob','choose',
   const cond=kind==='chair'?'Aさんが委員長に選ばれる':'Aさんが委員長か副委員長のどちらかに選ばれる';
   return P(`${names.join('、')} の${N}人の中から、くじびきで委員長と副委員長を1人ずつ選びます。<br>(1) 選び方は全部で何通りありますか。<br>(2) ${cond}確率を求めなさい。`,
    `(1) ${N*(N-1)}通り　(2) ${fr(hit.length,all.length)}`,
-   eqLines(`(1) 委員長の選び方が ${N} 通りあり、そのそれぞれについて副委員長の選び方が残りの ${N-1} 通りあるので　${N} × ${N-1} = ${N*(N-1)}（通り）`,`（委員長、副委員長）の順に書くと　${all.slice(0,N-1).join('、')}、…`,`(2) ${cond}のは　${hit.join('、')}　の ${hit.length} 通り`,`よって、求める確率は　${fr(hit.length,all.length)}`),
+   eqLines(`(1) 委員長の選び方が ${N} 通りあり、そのそれぞれについて副委員長の選び方が残りの ${N-1} 通りあるので　${N} × ${N-1} = ${N*(N-1)}（通り）`,`（委員長、副委員長）の順に書くと　${all.slice(0,N-1).join('、')}、…`,`(2) ${cond}のは　${hit.join('、')}　の ${hit.length} 通り`,`よって、求める確率は　${fPr(hit.length,all.length)}`),
    {model:{N,kind,hit:hit.length},blanks:['(1)','(2)']})});
 /* 斜面を転がるボールの平均の速さ（基礎） */
 addVariants('t3_parab','use',

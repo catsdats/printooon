@@ -29,7 +29,7 @@ addVariants('t2_prob','cards',
  d=>{if(d!==1)return null;const n=pick([5,6]);const cs=range(1,n);const pr=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pr.push([cs[i],cs[j]]);
   const evs=[['2枚の数の積が偶数になる',p=>p[0]*p[1]%2===0],['2枚の数の和が3の倍数になる',p=>(p[0]+p[1])%3===0],['2枚の数の積が10以上になる',p=>p[0]*p[1]>=10],['2枚の数の差が2以上になる',p=>p[1]-p[0]>=2]];const [t,fn]=pick(evs);const ok=pr.filter(fn);
   return P(`${cs.join('、')} の数字を1つずつ書いた${n}枚のカードから、同時に2枚取り出すとき、${t}確率を求めなさい。`,fr(ok.length,pr.length),
-   eqLines(`取り出し方は ${pr.map(p=>`{${p[0]}, ${p[1]}}`).join('、')} の ${pr.length}通り`,`あてはまるのは ${ok.map(p=>`{${p[0]}, ${p[1]}}`).join('、')} の ${ok.length}通り`,`確率は ${fr(ok.length,pr.length)}`))});
+   eqLines(`取り出し方は ${pr.map(p=>`{${p[0]}, ${p[1]}}`).join('、')} の ${pr.length}通り`,`あてはまるのは ${ok.map(p=>`{${p[0]}, ${p[1]}}`).join('、')} の ${ok.length}通り`,`確率は ${fPr(ok.length,pr.length)}`))});
 addVariants('t1_solid','volume',
  d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const R0=pick([3,4,6,8,9,12]),r=R(2,Math.min(6,R0-1));const num=4*r*r*r,den=3*R0*R0;const g=gcd(num,den);if(den/g>4)return null;
   return P(`底面の半径が${R0}cmの円柱の形をした容器に、水が入っています。この中に半径${r}cmの鉄の球を入れたところ、球は完全に水の中にしずみ、水はこぼれませんでした。水面は何cm上がりましたか。`,`${fr(num,den)}cm`,
