@@ -1060,7 +1060,7 @@
    const bag=r=>(r?'赤玉'+r+'個':'')+(r&&k-r?'と':'')+(k-r?'白玉'+(k-r)+'個':'');
    const col=kind==='red'?'赤玉':'白玉';const a=kind==='red'?r1:k-r1,b=kind==='red'?r2:k-r2;
    return {model:m,questionHtml:'袋Aには'+bag(r1)+'、袋Bには'+bag(r2)+'が入っている。硬貨を1枚投げ、表が出たら袋Aから、裏が出たら袋Bから玉を1個取り出す。取り出した玉が'+col+'である確率を求めよ。ただし、硬貨の表と裏の出方、どの玉が取り出されることも、それぞれ同様に確からしいものとする。',
-    answer:{value:v,text:ft(v)},explanationHtml:'袋A、袋Bの玉はどちらも'+k+'個なので、玉を1個ずつ区別すると、硬貨の表裏と玉の取り出し方の組は 2 × '+k+' = '+n+'（通り）で、どれも同様に確からしい。'+col+'が出るのは、表で袋Aの'+col+'が出る'+a+'通りと、裏で袋Bの'+col+'が出る'+b+'通りの、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
+    answer:{value:v,text:ft(v)},explanationHtml:'袋A、袋Bの玉はどちらも'+k+'個なので、玉を1個ずつ区別すると、硬貨の表裏と玉の取り出し方の組は 2 × '+k+' = '+n+'（通り）で、どれも同様に確からしい。'+col+'が出るのは、'+(a?'表で袋Aの'+col+'が出る'+a+'通り':'表のときは0通り（袋Aに'+col+'はない）')+'と、'+(b?'裏で袋Bの'+col+'が出る'+b+'通り':'裏のときは0通り（袋Bに'+col+'はない）')+'の、合わせて'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。'}}},
   {id:'xt-prob-gloves',label:'左右の手ぶくろを2つ取り出す',method:'手ぶくろを1つずつ区別して2つの選び方を書き出し、左右や組がそろうかを調べる。',year:2025,file:'math_mondai',gen(H){
    const p=H.R(2,3),kind=['pair','lr','same'][H.R(0,2)];const m={p,kind};const [y,n]=COUNT['xt-prob-gloves'](m),v=fr(y,n);
    const names=['赤','青','白'].slice(0,p);const all=[];names.forEach(c=>{all.push(c+'の左');all.push(c+'の右')});
