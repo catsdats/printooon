@@ -43,14 +43,14 @@ addVariants('t2_prob','balls',
  d=>{if(d!==1)return null;
   const a=R(1,4),b=R(1,4),c=R(1,4),e=R(1,4);const N=(a+b)*(c+e),y=a*e+b*c;
   return P(`袋Aには赤玉 ${a} 個と白玉 ${b} 個、袋Bには赤玉 ${c} 個と白玉 ${e} 個が入っています。袋A、袋Bから玉を1個ずつ取り出すとき、取り出した2個の玉の色がちがう確率を求めなさい。`,fr(y,N),
-   eqLines(`取り出し方は全部で　${a+b} × ${c+e} = ${N}（通り）`,`色がちがうのは「Aが赤、Bが白」か「Aが白、Bが赤」のとき`,`Aが赤、Bが白　${a} × ${e} = ${a*e}（通り）`,`Aが白、Bが赤　${b} × ${c} = ${b*c}（通り）`,`求める確率は　${a*e+b*c}/${N}${gcd(y,N)>1?' = '+fr(y,N):''}`),{model:{a,b,c,e}})});
+   eqLines(`取り出し方は全部で　${a+b} × ${c+e} = ${N}（通り）`,`色がちがうのは「Aが赤、Bが白」か「Aが白、Bが赤」のとき`,`Aが赤、Bが白　${a} × ${e} = ${a*e}（通り）`,`Aが白、Bが赤　${b} × ${c} = ${b*c}（通り）`,`合わせて　${a*e} + ${b*c} = ${y}（通り）`,`求める確率は　${fPr(y,N)}`),{model:{a,b,c,e}})});
 /* 3枚のカードでつくる3けたの整数が3の倍数になる確率（発展） */
 addVariants('t2_prob','cards',
  d=>{if(d!==2)return null;
   for(let t=0;t<300;t++){const cs=shuffle(range(1,9)).slice(0,4).sort((x,y)=>x-y);const sets=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)for(let k=j+1;k<4;k++){if((cs[i]+cs[j]+cs[k])%3===0)sets.push([cs[i],cs[j],cs[k]])}
    if(sets.length===0||sets.length===4)continue;const y=sets.length*6;
    return P(`${cs.join('、')} の数字を1つずつ書いた4枚のカードがあります。このカードをよくきって1枚ずつ3回続けてひき、ひいた順に百の位、十の位、一の位として3けたの整数をつくります。この整数が3の倍数になる確率を求めなさい。`,fr(y,24),
-    eqLines(`3けたの整数のつくり方は全部で　4 × 3 × 2 = 24（通り）`,`各位の数の和が3の倍数のとき、その整数は3の倍数になる`,`4枚から3枚を選ぶ組のうち、和が3の倍数になるのは　${sets.map(s=>`{${s.join('、')}}（和 ${s[0]+s[1]+s[2]}）`).join('、')}`,`それぞれの組で並べ方は　3 × 2 × 1 = 6（通り）なので　${sets.length} × 6 = ${y}（通り）`,`求める確率は　${y}/24 = ${fr(y,24)}`),{model:{cs,y}})}return null});
+    eqLines(`3けたの整数のつくり方は全部で　4 × 3 × 2 = 24（通り）`,`各位の数の和が3の倍数のとき、その整数は3の倍数になる`,`4枚から3枚を選ぶ組のうち、和が3の倍数になるのは　${sets.map(s=>`{${s.join('、')}}（和 ${s[0]+s[1]+s[2]}）`).join('、')}`,`それぞれの組で並べ方は　3 × 2 × 1 = 6（通り）なので　${sets.length} × 6 = ${y}（通り）`,`求める確率は　${fPr(y,24)}`),{model:{cs,y}})}return null});
 /* 2つの組を合わせたときの中央値（発展） */
 addVariants('t1_data','rep',
  d=>{if(d!==2)return null;
