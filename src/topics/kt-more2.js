@@ -54,7 +54,7 @@ addVariants('t3_pyth','space',
   const wa=a>=b?7:5.5,wb=a>=b?5.5:7,wc=c>=Math.max(a,b)?9:7;const {f,B,T}=prismFig([[0,0],[wa,0],[wa,wb],[0,wb]],wc,3);const Pp=vadd(T[1],vmul(vsub(B[1],T[1]),a/m));f.seg(T[0],Pp,{w:0.5}).seg(Pp,B[2],{w:0.5});
   const cen=vmid(T[0],B[2]);f.lab(T[0],'A',cen,3);f.lab(T[1],'B',vadd(T[1],V(4,4)),3);f.lab(B[1],'F',cen,3);f.lab(B[2],'G',cen,3);f.lab(Pp,'P',vadd(Pp,vadd(vunit(vsub(T[0],Pp)),vunit(vsub(B[2],Pp)))),3);
   f.side(B[0],B[1],a+'cm',T[0],3,{size:3});f.side(T[1],T[2],b+'cm',B[1],3.4,{size:3});f.side(B[0],T[0],c+'cm',B[1],3,{size:3});
-  return P(`右の図のような、AB = ${a}cm、BC = ${b}cm、AE = ${c}cm の直方体があります。頂点Aから辺BF上の点Pを通って頂点Gまで、糸をたるまないように張ります。糸の長さが最も短くなるときの、糸の長さとBPの長さを求めなさい。`,`糸の長さ ${l}cm、BP = ${frT(c*a,m)}cm`,eqLines('面ABFEと面BCGFを、辺BFでつないで1つの平面に広げると、A、P、Gが一直線になるとき最短',`広げた図で、AからGまで横に ${a} + ${b} = ${m}（cm）、縦に ${c} cm`,`糸の長さ${sup(2)} = ${m}${sup(2)} + ${c}${sup(2)} = ${l*l}　→　${l} cm`,`広げた図で BP ∥ CG なので BP : CG = AB : AC　→　BP : ${c} = ${a} : ${m}`,`BP = ${c} × ${a} ÷ ${m} = ${frT(c*a,m)}（cm）`),{fig:f.svg(),blanks:['糸の長さ','BP']})});
+  return P(`右の図のような、AB = ${a}cm、BC = ${b}cm、AE = ${c}cm の直方体があります。頂点Aから辺BF上の点Pを通って頂点Gまで、糸をたるまないように張ります。糸の長さが最も短くなるときの、糸の長さとBPの長さを求めなさい。`,`糸の長さ ${l}cm、BP = ${frT(c*a,m)}cm`,eqLines('面ABFEと面BCGFを、辺BFでつないで1つの平面に広げると、A、P、Gが一直線になるとき最短',`広げた図で、AからGまで横に ${a} + ${b} = ${m}（cm）、縦に ${c} cm`,`糸の長さ${sup(2)} = ${m}${sup(2)} + ${c}${sup(2)} = ${l*l}　→　${l} cm`,`広げた図で BP ∥ CG なので BP : CG = AB : AC　→　BP : ${c} = ${a} : ${m}`,`${m} × BP = ${c} × ${a} = ${c*a}`,`BP = ${c*a} × ${fr(1,m)} = ${frT(c*a,m)}（cm）`),{fig:f.svg(),blanks:['糸の長さ','BP']})});
 
 /* --- 中3 相似 --- */
 addVariants('t3_sim','para',

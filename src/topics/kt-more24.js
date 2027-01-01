@@ -11,7 +11,7 @@ addVariants('t3_circ','arc',
  d=>{if(d!==2)return null;const n=pick([8,9,10,12]);const L='ABCDEFGHIJKL'.slice(0,n);const ix=shuffle(range(0,n-1)).slice(0,4).sort((a,b)=>a-b);const [i,j,k,l]=ix;const s=(j-i)+(l-k);if((180*s)%n)return null;const ang=180*s/n;if(ang>=180||ang<=0)return null;
   const a1=180*(j-i)/n,a2=180*(l-k)/n;if(!Number.isInteger(a1)||!Number.isInteger(a2))return null;
   return P(`円周を${n}等分する点を、順に ${[...L].join('、')} とします。線分${L[i]}${L[k]}と線分${L[j]}${L[l]}の交点をPとするとき、∠${L[i]}P${L[j]} の大きさを求めなさい。`,`${ang}°`,
-   eqLines(`円周の1等分に対する円周角は 180° ÷ ${n} = 180° × ${fr(1,n)} = ${fr(180,n)}°`,`∠${L[l]}${L[j]}${L[k]} は弧${L[k]}${L[l]}（${l-k}等分）に対する円周角なので ${a2}°`,`∠${L[i]}${L[k]}${L[j]} は弧${L[i]}${L[j]}（${j-i}等分）に対する円周角なので ${a1}°`,`∠${L[i]}P${L[j]} は △P${L[j]}${L[k]} の外角なので ${a2}° + ${a1}° = ${ang}°`))});
+   eqLines(`${n}等分した弧1つ分に対する中心角は 360° × ${fr(1,n)} = ${360/n}°、円周角はその半分で ${360/n}° × ${fr(1,2)} = ${fr(180,n)}°`,`∠${L[l]}${L[j]}${L[k]} は弧${L[k]}${L[l]}（弧${l-k}つ分）に対する円周角なので ${l-k===1?'':fr(180,n)+'° × '+(l-k)+' = '}${a2}°`,`∠${L[i]}${L[k]}${L[j]} は弧${L[i]}${L[j]}（弧${j-i}つ分）に対する円周角なので ${j-i===1?'':fr(180,n)+'° × '+(j-i)+' = '}${a1}°`,`∠${L[i]}P${L[j]} は △P${L[j]}${L[k]} の外角なので ${a2}° + ${a1}° = ${ang}°`))});
 addVariants('t1_solid','rotate',
  d=>{if(d!==0)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const a=R(3,9),b=R(2,8);if((b*b*a)%3)return null;
   return P(`∠C = 90°、AC = ${a}cm、BC = ${b}cm の直角三角形ABCを、辺ACを軸として1回転させてできる立体の体積を求めなさい。（円周率はπ）`,`${piV(b*b*a)}cm${sup(3)}`,

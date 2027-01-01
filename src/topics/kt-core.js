@@ -13,7 +13,8 @@ const pn=n=>n<0?'('+mn(n)+')':String(n);               // かっこつき
 /* 確率などで約分する前の分数も書く（4/6 = 2/3） */
 function fPr(n,d){return gcd(n,d)>1&&d!==0?'<span class="frac"><span class="top">'+n+'</span><span class="bottom">'+d+'</span></span> = '+fr(n,d):fr(n,d)}
 function fr(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return mn(n);return (n<0?'−':'')+'<span class="frac"><span class="top">'+Math.abs(n)+'</span><span class="bottom">'+d+'</span></span>'}
-function frT(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?mn(n):mn(n)+'/'+d}
+/* 以前は「15/2」のように斜線の文字で書いていたが、紙面では縦の分数にそろえる */
+function frT(n,d=1){return fr(n,d)}
 const dec=(v,k=2)=>{const s=(Math.round(v*10**k)/10**k).toFixed(k);return s};
 /* 相対度数など：0.30 のように小数第2位まで。第3位で割り切れるとき（1 ÷ 40 = 0.025 など）は丸めずに第3位まで書く */
 const rf=v=>{const r=Math.round(v*1000)/1000;if(Math.abs(r-v)>1e-9)return dec(v,2);return Math.abs(r*100-Math.round(r*100))<1e-9?r.toFixed(2):String(r)};
