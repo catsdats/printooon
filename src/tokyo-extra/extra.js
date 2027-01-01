@@ -1406,7 +1406,15 @@
     const cond=kind==='first'?k+'回目にはじめて赤玉が出る':k+'回目までに赤玉が出る';
     const N=r+w;const fac=x=>x<=1?1:x*fac(x-1);
     const q='袋の中に、赤玉が'+r+'個、白玉が'+w+'個入っている。この袋から玉を1個ずつ取り出し、取り出した玉は袋にもどさないものとする。赤玉が出たら取り出すのをやめる。このとき、'+cond+'確率を求めよ。ただし、どの玉が取り出されることも同様に確からしいものとする。';
-    const ex='玉を区別して、'+N+'個の玉をすべて1個ずつ取り出すと考えると、取り出す順番は全部で'+n+'通り。'+(kind==='first'?(k-1>0?'1回目から'+(k-1)+'回目までがすべて白玉で、'+k+'回目が赤玉になる':'1回目が赤玉になる'):(k+'回目までにはじめて赤玉が出ないのは、1回目から'+k+'回目までがすべて白玉の場合なので、それ以外の場合の'))+'順番は'+y+'通り。よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
+    const seq=(a,c)=>Array.from({length:c},(_,t)=>a-t),mul=a=>a.reduce((x,z)=>x*z,1),show=a=>a.length>1?a.join(' × ')+' = '+mul(a):String(mul(a));
+    const rem=N-k,restTxt=rem>=2?'、残りの'+rem+'個の並べ方が '+show(seq(rem,rem))+'（通り）':rem===1?'、残りの1個の並べ方が1通り':'',restA=rem>=2?[mul(seq(rem,rem))]:[];
+    const wTxt=c=>c===1?'白玉の選び方が'+w+'通り':'白玉の出し方が '+show(seq(w,c))+'（通り）';
+    let body;
+    if(kind==='first'){const wa=k>1?[mul(seq(w,k-1))]:[];const prodA=[...wa,r,...restA];if(mul(prodA)!==y)throw new Error('draw-until-red count');
+     body=(k===1?'1回目が赤玉になる順番は、1回目の赤玉の選び方が'+r+'通り':(k===2?'1回目が白玉で':'1回目から'+(k-1)+'回目までがすべて白玉で')+'、'+k+'回目が赤玉になる順番は、'+wTxt(k-1)+'、'+k+'回目の赤玉の選び方が'+r+'通り')+restTxt+'なので、'+(prodA.length>1?prodA.join(' × ')+' = ':'')+y+'（通り）。'}
+    else{const z=mul([mul(seq(w,k)),...restA]);if(n-z!==y)throw new Error('draw-until-red count');const za=[mul(seq(w,k)),...restA];
+     body=k+'回目までに赤玉が出ないのは、1回目から'+k+'回目までがすべて白玉の場合で、'+wTxt(k)+restTxt+'なので、'+(za.length>1?za.join(' × ')+' = ':'')+z+'（通り）。それ以外の順番は '+n+' − '+z+' = '+y+'（通り）。'}
+    const ex='玉を区別して、'+N+'個の玉をすべて1個ずつ取り出すと考えると、取り出す順番は全部で '+show(seq(N,N))+'（通り）。'+body+'よって確率は '+y+'/'+n+(v[1]===n?'':' = '+ft(v))+'。';
     return {model:m,questionHtml:q,answer:{value:v,text:ft(v)},explanationHtml:ex}}return null}},
   {id:'xt-data-rank-class',slot:'short',lane:'statistics',item:'問7・問8（資料の活用）の同系統応用（本型そのものの出題実績を意味しない）',label:'高い方から何番目の人がふくまれる階級',method:'度数分布表の度数を、値の大きい階級から順にたしていき、何番目の人がどの階級に入るかを調べる。',year:2024,file:'math_mondai',gen(H){
    const [what,u,w,lo]=pick2(H,[['数学のテストの得点','点',10,50],['ハンドボール投げの記録','m',5,10],['反復横とびの回数','回',5,30],['上体起こしの回数','回',5,10]]);
