@@ -64,7 +64,9 @@ function ktQItem(p,n){
 }
 function ktAItem(p,n){
  const afig=p.afig?ktFigHtml(p.afig,1.15):'';
- return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+ktSup(p.a)+'</div><div class="kt-row"><div class="kt-left kt-ex">'+ktSup(p.ex)+'</div>'+(afig?'<div class="kt-fig">'+afig+'</div>':'')+'</div></div></div>';
+ /* 横に長く背の低い図（箱ひげ図・数直線など）は、説明の横に置くと説明が細い列で何度も折り返すので、説明の下に置く */
+ const [fw,fh]=ktFigSize(afig),below=afig&&fw>=60&&fh<=fw*.6;
+ return '<div class="kt-item kt-aitem"><div class="kt-num">'+n+'</div><div class="kt-main"><div class="kt-a">答え　'+ktSup(p.a)+'</div><div class="kt-row"><div class="kt-left kt-ex">'+ktSup(p.ex)+'</div>'+(afig&&!below?'<div class="kt-fig">'+afig+'</div>':'')+'</div>'+(below?'<div class="kt-fig kt-fig-wide">'+(fh<=fw*.35?ktFigHtml(p.afig,2,true):afig)+'</div>':'')+'</div></div>';
 }
 /* 測れない環境（テストなど）での高さの見積もり（mm） */
 function ktEstimate(html,answer){
