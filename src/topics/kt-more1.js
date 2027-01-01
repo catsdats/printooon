@@ -130,7 +130,7 @@ addVariants('t2_box','read',
 /* --- 中3 標本調査 --- */
 addVariants('t3_sample','est',
  d=>{if(d!==0)return null;let N,n,k,e;for(let t=0;t<100;t++){N=pick([400,480,560,600,720,800]);n=pick([40,50,60,80]);k=R(4,Math.floor(n/2));e=N*k/n;if(Number.isInteger(e))break;e=0}if(!e)return null;const what=pick(['毎朝朝食を食べてくる','通学に自転車を使っている','部活動に入っている','家で本を読む習慣がある']);
-  return P(`ある中学校の全校生徒${N}人から${n}人を無作為に選んで調べたところ、${what}生徒は${k}人でした。全校生徒のうち、${what}生徒はおよそ何人と考えられますか。`,`およそ${e}人`,eqLines(`標本で、${what}生徒の割合は ${fr(k,n)}`,`全校でも同じ割合と考えて ${N} × ${fr(k,n)} = ${e}`,`およそ ${e} 人`))},
+  return P(`ある中学校の全校生徒${N}人から${n}人を無作為に選んで調べたところ、${what}生徒は${k}人でした。全校生徒のうち、${what}生徒はおよそ何人と考えられますか。`,`およそ${e}人`,eqLines(`標本で、${what}生徒の割合は ${fPr(k,n)}`,`全校でも同じ割合と考えて ${N} × ${fr(k,n)} = ${e}`,`およそ ${e} 人`))},
  d=>{if(d!==2)return null;const m=10;let pages,vals,mean;for(let t=0;t<100;t++){pages=pick([180,240,260,300,320]);vals=Array.from({length:m},()=>R(30,60)*10);mean=sum(vals)/m;if(Number.isInteger(mean))break}const est=mean*pages;const ro=Math.round(est/1000)*1000;
   return P(`ある本は全部で${pages}ページあります。この本から無作為に${m}ページを選び、それぞれのページの文字数を数えたところ、次のようになりました。この本全体の文字数はおよそ何字と考えられますか。千の位までのがい数で答えなさい。<br><span class="kt-data">${vals.join('、')}</span>`,`およそ${yen(ro)}字`,eqLines(`標本の平均は (${vals.join(' + ')}) × ${fr(1,m)} = ${vals.reduce((p,q)=>p+q,0)} × ${fr(1,m)} = ${mean}（字）`,`全体も1ページあたり ${mean} 字と考えて ${mean} × ${pages} = ${yen(est)}`,`百の位を四捨五入して およそ ${yen(ro)} 字`))});
 addVariants('t3_sample','kind',
