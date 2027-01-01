@@ -148,7 +148,7 @@ addVariants('t3_sim','cond',
    const g=kFig(h,w,b);const svg=g.f.svg();
    return P(`右の図のように、AB = ${h}cm、BC = ${w}cm の長方形ABCDの辺BC上に、BE = ${b}cm となる点Eをとり、辺CD上に、∠AEF = 90° となる点Fをとります。<br>(1) △ABE と相似な三角形を答えなさい。<br>(2) 線分CFの長さを求めなさい。<br>(3) 線分DFの長さを求めなさい。`,
     `(1) △ECF　(2) ${fr(cn,h)}cm　(3) ${fr(h*h-cn,h)}cm`,
-    eqLines(`(1) △ABE と △ECF で、∠ABE = ∠ECF = 90°`,`∠BAE = 90° − ∠AEB、∠CEF = 180° − 90° − ∠AEB = 90° − ∠AEB より　∠BAE = ∠CEF`,`2組の角がそれぞれ等しいので　△ABE ∽ △ECF`,`(2) EC = ${w} − ${b} = ${w-b}（cm）`,`AB : EC = BE : CF　より　${h} : ${w-b} = ${b} : CF`,`${h}CF = ${cn}　　CF = ${fr(cn,h)}（cm）`,`(3) DF = ${h} − ${fr(cn,h)} = ${fr(h*h-cn,h)}（cm）`),
+    eqLines(`(1) △ABE と △ECF で、∠ABE = ∠ECF = 90°`,`∠BAE = 90° − ∠AEB、∠CEF = 180° − 90° − ∠AEB = 90° − ∠AEB より　∠BAE = ∠CEF`,`2組の角がそれぞれ等しいので　△ABE ∽ △ECF`,`(2) EC = ${w} − ${b} = ${w-b}（cm）`,`AB : EC = BE : CF　より　${h} : ${w-b} = ${b} : CF`,`${h}CF = ${w-b} × ${b} = ${cn}`,`CF = ${cn} × ${fr(1,h)} = ${fr(cn,h)}（cm）`,`(3) DF = ${h} − ${fr(cn,h)} = ${fr(h*h-cn,h)}（cm）`),
     {fig:svg,model:{h,w,b},blanks:['(1)','(2)','(3)']})}return null},
 /* 相似の証明を書く（標準） */
  d=>{if(d!==1)return null;

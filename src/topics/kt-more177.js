@@ -271,7 +271,7 @@ addVariants('t3_sim','cond',
   f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(E,'E',vmid(A,C),3.4);f.lab(F,'F',vmid(A,B),3.4);f.text(vadd(D,V(0,3.6)),'D',{size:3.3});
   return P(`右の図のように、1辺が ${s}cm の正三角形ABCを、線分EFを折り目として、頂点Aが辺BC上の点Dに重なるように折り返しました。BD = ${p}cm、AE = ${u}cm のとき、次の問いに答えなさい。<br>(1) △EBD と相似な三角形を答えなさい。<br>(2) 線分CFの長さを求めなさい。<br>(3) 線分DFの長さを求めなさい。`,
    `(1) △DCF　(2) ${fr(dc*p,be)}cm　(3) ${fr(dc*u,be)}cm`,
-   eqLines(`(1) △EBD と △DCF で、∠EBD = ∠DCF = 60°`,`折り返した角なので ∠EDF = ∠A = 60°、∠BDE = 180° − 60° − ∠CDF = 120° − ∠CDF`,`△EBD で ∠BED = 180° − 60° − ∠BDE = 120° − ∠BDE より　∠BED = ∠CDF`,`2組の角がそれぞれ等しいので　△EBD ∽ △DCF`,`(2) DE = AE = ${u}cm、BE = ${s} − ${u} = ${be}（cm）、DC = ${s} − ${p} = ${dc}（cm）`,`BE : DC = BD : CF　より　${be} : ${dc} = ${p} : CF`,`${be}CF = ${dc*p}　　CF = ${dc*p} × ${fr(1,be)} = ${fr(dc*p,be)}（cm）`,`(3) BE : DC = DE : DF　より　${be} : ${dc} = ${u} : DF`,`${be}DF = ${dc*u}　　DF = ${dc*u} × ${fr(1,be)} = ${fr(dc*u,be)}（cm）`),
+   eqLines(`(1) △EBD と △DCF で、∠EBD = ∠DCF = 60°`,`折り返した角なので ∠EDF = ∠A = 60°、∠BDE = 180° − 60° − ∠CDF = 120° − ∠CDF`,`△EBD で ∠BED = 180° − 60° − ∠BDE = 120° − ∠BDE より　∠BED = ∠CDF`,`2組の角がそれぞれ等しいので　△EBD ∽ △DCF`,`(2) DE = AE = ${u}cm、BE = ${s} − ${u} = ${be}（cm）、DC = ${s} − ${p} = ${dc}（cm）`,`BE : DC = BD : CF　より　${be} : ${dc} = ${p} : CF`,`${be}CF = ${dc} × ${p} = ${dc*p}`,`CF = ${dc*p} × ${fr(1,be)} = ${fr(dc*p,be)}（cm）`,`(3) BE : DC = DE : DF　より　${be} : ${dc} = ${u} : DF`,`${be}DF = ${dc*u}　　DF = ${dc*u} × ${fr(1,be)} = ${fr(dc*u,be)}（cm）`),
    {fig:f.svg(),model:{s,p,u},blanks:['(1)','(2)','(3)']})});
 /* 長方形の折り返しと相似（発展） */
 addVariants('t3_sim','cond',
@@ -282,7 +282,7 @@ addVariants('t3_sim','cond',
    f.lab(A,'A',[B,D]);f.lab(B,'B',[A,C]);f.lab(C,'C',[B,D]);f.lab(D,'D',[A,C]);f.text(vadd(F,V(0,-3)),'F',{size:3.3});f.text(vadd(E,V(3,0.4)),'E',{size:3.3});
    return P(`右の図のように、AB = ${h}cm、AD = ${w}cm の長方形ABCDを、線分BEを折り目として、頂点Cが辺AD上の点Fに重なるように折り返しました。AF = ${a}cm のとき、次の問いに答えなさい。<br>(1) △ABF と相似な三角形を答えなさい。<br>(2) 線分DEの長さを求めなさい。<br>(3) 線分EFの長さを求めなさい。`,
     `(1) △DFE　(2) ${fr(fd*a,h)}cm　(3) ${fr(fd*w,h)}cm`,
-    eqLines(`(1) △ABF と △DFE で、∠BAF = ∠FDE = 90°`,`折り返した角なので ∠BFE = ∠BCE = 90°、∠DFE = 90° − ∠AFB`,`△ABF で ∠ABF = 90° − ∠AFB より　∠ABF = ∠DFE`,`2組の角がそれぞれ等しいので　△ABF ∽ △DFE`,`(2) FD = ${w} − ${a} = ${fd}（cm）、BF = BC = ${w}cm`,`AB : DF = AF : DE　より　${h} : ${fd} = ${a} : DE`,`${h}DE = ${fd*a}　　DE = ${fd*a} × ${fr(1,h)} = ${fr(fd*a,h)}（cm）`,`(3) AB : DF = BF : FE　より　${h} : ${fd} = ${w} : FE`,`${h}FE = ${fd*w}　　FE = ${fd*w} × ${fr(1,h)} = ${fr(fd*w,h)}（cm）`),
+    eqLines(`(1) △ABF と △DFE で、∠BAF = ∠FDE = 90°`,`折り返した角なので ∠BFE = ∠BCE = 90°、∠DFE = 90° − ∠AFB`,`△ABF で ∠ABF = 90° − ∠AFB より　∠ABF = ∠DFE`,`2組の角がそれぞれ等しいので　△ABF ∽ △DFE`,`(2) FD = ${w} − ${a} = ${fd}（cm）、BF = BC = ${w}cm`,`AB : DF = AF : DE　より　${h} : ${fd} = ${a} : DE`,`${h}DE = ${fd} × ${a} = ${fd*a}`,`DE = ${fd*a} × ${fr(1,h)} = ${fr(fd*a,h)}（cm）`,`(3) AB : DF = BF : FE　より　${h} : ${fd} = ${w} : FE`,`${h}FE = ${fd*w}　　FE = ${fd*w} × ${fr(1,h)} = ${fr(fd*w,h)}（cm）`),
     {fig:f.svg(),model:{a,h,w},blanks:['(1)','(2)','(3)']})}return null});
 
 /* ===================== 中3 円周角の定理 ===================== */

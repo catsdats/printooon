@@ -21,7 +21,7 @@ addVariants('t3_sim','cond',
  d=>{if(d!==2)return null;for(let _t=0;_t<300;_t++){const _r=(()=>{const [p,q]=pick([[1,2],[1,3],[2,3],[2,5],[3,4],[3,5]]);const m=R(2,6),n=R(2,6),w=R(2,7);if(m===n||!(p*m<q*n&&p*n<q*m)||!(Math.abs(m-n)<w&&w<m+n))return null;
   const AD=p*m,AB=q*n,AE=p*n,AC=q*m,BC=q*w,DE=p*w;
   return P(`△ABCの辺AB上に点D、辺AC上に点Eがあり、AD = ${AD}cm、DB = ${AB-AD}cm、AE = ${AE}cm、EC = ${AC-AE}cm、BC = ${BC}cm です。<br>(1) △ADEと相似な三角形を答え、そのときの相似条件を答えなさい。<br>(2) DEの長さを求めなさい。`,`(1) △ACB、2組の辺の比とその間の角がそれぞれ等しい　(2) ${DE}cm`,
-   eqLines(`(1) AB = ${AB} cm、AC = ${AC} cm`,`AD : AC = ${AD} : ${AC} = ${p} : ${q}、AE : AB = ${AE} : ${AB} = ${p} : ${q}、∠A は共通`,`2組の辺の比とその間の角がそれぞれ等しいので △ADE ∽ △ACB`,`(2) DE : CB = ${p} : ${q} だから DE : ${BC} = ${p} : ${q}`,`${q === 1 ? '' : q}DE = ${p*BC}、DE = ${DE}（cm）`),{blanks:['(1)','(2)']})})();if(_r)return _r}return null});
+   eqLines(`(1) AB = ${AB} cm、AC = ${AC} cm`,`AD : AC = ${AD} : ${AC} = ${p} : ${q}、AE : AB = ${AE} : ${AB} = ${p} : ${q}、∠A は共通`,`2組の辺の比とその間の角がそれぞれ等しいので △ADE ∽ △ACB`,`(2) DE : CB = ${p} : ${q} だから DE : ${BC} = ${p} : ${q}`,...(q===1?[`DE = ${BC} × ${p} = ${DE}（cm）`]:[`${q}DE = ${BC} × ${p} = ${p*BC}`,`DE = ${p*BC} × ${fr(1,q)} = ${DE}（cm）`])),{blanks:['(1)','(2)']})})();if(_r)return _r}return null});
 addVariants('t3_sim','mid',
  d=>{if(d!==1)return null;const a=R(4,16),b=R(4,16);const same=a===b;
   return P(`四角形ABCDの辺AB、BC、CD、DAの中点をそれぞれP、Q、R、Sとします。対角線の長さが AC = ${a}cm、BD = ${b}cm のとき、次の問いに答えなさい。<br>(1) 四角形PQRSの周の長さを求めなさい。<br>(2) 四角形PQRSはどんな四角形ですか。`,`(1) ${a+b}cm　(2) ${same?'ひし形':'平行四辺形'}`,
