@@ -18,7 +18,11 @@ function SPLITEQ(h){if(typeof h!=='string'||h.indexOf('　　')<0)return h;
   let out=ps[0];for(let i=1;i<ps.length;i++){const prev=ps[i-1],cur=ps[i];const eqP=/ = |＝/.test(prev.replace(/<[^>]*>/g,'')),eqC=/^[^、。]{0,4}[^=]* = /.test(cur.replace(/<[^>]*>/g,''));out+=(eqP&&eqC&&!/<(span|sup|i)[^>]*>[^<]*$/.test(prev))?'<br>'+cur:'　　'+cur}return out}).join('')}
 const P=(q,a,ex,o={})=>Object.assign({q:SUP(IXY(q)),a:SUP(IXY(a)),ex:SUP(RECIP(SPLITEQ(IXY(ex))))},o);
 /* 同じ行が続いたときは1行にする（係数が1のとき「x = 7」が2回続くなど） */
-const eqLines=(...l)=>l.filter((v,i)=>i===0||String(v).replace(/\s+/g,'')!==String(l[i-1]).replace(/\s+/g,'')).join('<br>');
+/* 「= 15² − 12² = 81」のように数の2乗の和・差からすぐ答えを書いている所に、「= 225 − 144」の行を自動で入れる（計算が合うときだけ） */
+const sqExpand=line=>String(line).replace(/(=\s*)((?:\(−?\d+\)|\d+)(?:<sup>2<\/sup>|²)(?:\s*[+−]\s*(?:\(−?\d+\)|\d+)(?:<sup>2<\/sup>|²))+)(\s*=\s*)(−?\d+)(?![\d.√π\/<]|\s*[+−×])/g,(m,eq,expr,eq2,res)=>{const terms=[];const re=/([+−]?)\s*(\(−?\d+\)|\d+)(?:<sup>2<\/sup>|²)/g;let t,tot=0;while((t=re.exec(expr))){const v=+t[2].replace(/[()]/g,'').replace('−','-');const sq=v*v;const sg=t[1]==='−'?-1:1;tot+=sg*sq;terms.push((terms.length?(sg<0?' − ':' + '):'')+sq)}const R=+res.replace('−','-');if(tot!==R||terms.length<2)return m;return eq+expr+eq2+terms.join('')+eq2+res});
+/* 長さの2乗から長さを出すところ（AB² = 100 → AB = 10）に「AB ＞ 0 より」がなければ入れる */
+const posNote=html=>{const S='\u0001';let h=String(html).replace(/<sup>2<\/sup>/g,S);h=h.replace(/(^|[^A-Za-z])([A-Z]{1,3}|h|l|r)\u0001 = ((?:(?!<br>|＞ ?0|> ?0)[^\u0001]|\u0001)*?= [\d.]+(?:（[^）]*）)?)(\s*→\s*|、|\s+|<br>)\2 = (?=√|\d)/g,(m,pre,X,mid,sep)=>{if(/＞ ?0|> ?0/.test(mid))return m;const s2=sep==='<br>'?'<br>':sep==='、'?'、':'　';return pre+X+S+' = '+mid+s2+X+' ＞ 0 より　'+X+' = '});return h.replace(/\u0001/g,'<sup>2</sup>')};
+const eqLines=(...l)=>posNote(l.map(sqExpand).filter((v,i,a)=>i===0||String(v).replace(/\s+/g,'')!==String(a[i-1]).replace(/\s+/g,'')).join('<br>'));
 const yen=n=>n.toLocaleString('ja-JP');
 const ITEMS=[['えんぴつ','本'],['あめ','個'],['色紙','枚'],['カード','枚']];
 
