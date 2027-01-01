@@ -341,7 +341,8 @@ addVariants('t1_data','rep',
    const S=sum(vals);if((S*10)%n)continue;const mean=S/n;const med=medOf(vals);const rg=Math.max(...vals)-Math.min(...vals);
    const f=dotFig(vals,lo,hi,unit);
    return P(`右の図は、ある班の生徒 ${n} 人の${ctx}を、ドットプロットに表したものです。平均値、中央値、最頻値、範囲をそれぞれ求めなさい。`,`平均値 ${nice(mean)}${unit}　中央値 ${nice(med)}${unit}　最頻値 ${modes[0]}${unit}　範囲 ${rg}${unit}`,
-    eqLines(`平均値：合計は ${S}${unit}なので　${S} × ${FR(1,n)} = ${nice(mean)}（${unit}）`,`中央値：小さい方から ${n%2?(n+1)/2+'番目':n/2+'番目と'+(n/2+1)+'番目の平均'}　→ ${nice(med)}${unit}`,`最頻値：点がいちばん多く積まれている値　→ ${modes[0]}${unit}`,`範囲：${Math.max(...vals)} − ${Math.min(...vals)} = ${rg}（${unit}）`),
+    eqLines(...(()=>{const vs=Object.keys(cnt).map(Number).sort((a,b)=>a-b);const sv=vals.slice().sort((a,b)=>a-b);const t2=n%2?(n+1)/2:n/2+1;const cl=[];let ac=0;for(const v of vs){ac+=cnt[v];cl.push(`${v}${unit}までに ${ac}人`);if(ac>=t2)break}const v1=sv[n%2?(n-1)/2:n/2-1],v2=sv[n%2?(n-1)/2:n/2];
+    return [`平均値：合計は ${vs.map(v=>v+' × '+cnt[v]).join(' + ')} = ${S}（${unit}）`,`${S} × ${FR(1,n)} = ${nice(mean)}（${unit}）`,`中央値：${n}人なので、小さい方から ${n%2?(n+1)/2+'番目':n/2+'番目と'+(n/2+1)+'番目の平均'}`,`小さい方から数えると　${cl.join('、')}`,n%2?`${(n+1)/2}番目は ${v1}${unit}`:v1===v2?`${n/2}番目と${n/2+1}番目はどちらも ${v1}${unit}なので、中央値は ${nice(med)}${unit}`:`${n/2}番目は ${v1}${unit}、${n/2+1}番目は ${v2}${unit}なので (${v1} + ${v2}) ÷ 2 = ${nice(med)}（${unit}）`]})(),`最頻値：点がいちばん多く積まれている値　→ ${modes[0]}${unit}`,`範囲：${Math.max(...vals)} − ${Math.min(...vals)} = ${rg}（${unit}）`),
     {fig:f.svg({pad:2}),model:{vals},blanks:['平均値','中央値','最頻値','範囲']})}return null});
 
 /* 極端にはなれた値をふくむデータの代表値（標準） */
