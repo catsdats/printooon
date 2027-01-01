@@ -21,7 +21,7 @@ addVariants('t3_pyth','plane',
   if(d===1){for(let t=0;t<50;t++){const h=pick(hs),x=pick(TR[h]),c=hyp(h,x);const a=R(2,14);if(a===2*x)continue;const b=a+2*x;const D2=h*h+(a+x)*(a+x);
     const A=V(x,0),B=V(0,h),C=V(b,h),D=V(x+a,0);const ans=rt(D2);
     return P(`右の図のように、AD ∥ BC、AB = DC の台形ABCDがあります。AD = ${a}cm、BC = ${b}cm、AB = ${c}cm のとき、対角線ACの長さを求めなさい。`,`${ans}cm`,
-     eqLines(`点Aから辺BCに垂線AHをひく。等脚台形は左右対称なので　BH = (${b} − ${a}) ÷ 2 = ${x}（cm）`,`△ABHで、三平方の定理より　AH${sup(2)} = ${c}${sup(2)} − ${x}${sup(2)} = ${h*h}、AH = ${h}cm`,`HC = BC − BH = ${b} − ${x} = ${b-x}（cm）`,`△AHCで、三平方の定理より　AC${sup(2)} = ${h}${sup(2)} + ${b-x}${sup(2)} = ${D2}`,`AC > 0 より　AC = ${ans}cm`),{fig:trapFig(A,B,C,D,{diag:1,sides:[[0,3,a+'cm'],[1,2,b+'cm'],[0,1,c+'cm']]})})}return null}
+     eqLines(`点Aから辺BCに垂線AHをひく。等脚台形は左右対称なので　BH = (${b} − ${a}) ÷ 2 = ${x}（cm）`,`△ABHで、三平方の定理より　AH${sup(2)} = ${c}${sup(2)} − ${x}${sup(2)} = ${h*h}、AH = ${h}cm`,`HC = BC − BH = ${b} − ${x} = ${b-x}（cm）`,`△AHCで、三平方の定理より　AC${sup(2)} = ${h}${sup(2)} + ${b-x}${sup(2)} = ${h*h} + ${(b-x)*(b-x)} = ${D2}`,`AC > 0 より　AC = ${ans}cm`),{fig:trapFig(A,B,C,D,{diag:1,sides:[[0,3,a+'cm'],[1,2,b+'cm'],[0,1,c+'cm']]})})}return null}
   for(let t=0;t<80;t++){const h=pick(hs.filter(k=>TR[k].length>=2));const [x,y]=[pick(TR[h]),pick(TR[h])];if(x===y)continue;const p=hyp(h,x),q=hyp(h,y);const a=R(Math.max(2,Math.ceil((x+y)/3)),Math.max(4,Math.ceil((x+y)/3)+6)),b=a+x+y;if(b>70)continue;
    const A=V(x,0),B=V(0,h),C=V(b,h),D=V(x+a,0);const S=(a+b)*h/2;
    return P(`右の図のように、AD ∥ BC の台形ABCDがあります。AD = ${a}cm、BC = ${b}cm、AB = ${p}cm、CD = ${q}cm です。頂点A、Dから辺BCにひいた垂線と辺BCの交点を、それぞれH、Kとします。<br>(1) 台形ABCDの高さを求めなさい。<br>(2) 台形ABCDの面積を求めなさい。`,`(1) ${h}cm　(2) ${S}cm${sup(2)}`,

@@ -19,7 +19,7 @@ addVariants('t3_pyth','plane',
  d=>{if(d!==1)return null;const r=pick([2,4,6,8,10]);const A=3*r*r/4;
   return P(`半径 ${r}cm の円Oに、3つの頂点が円周上にある正三角形ABCがあります。<br>(1) 正三角形ABCの1辺の長さを求めなさい。<br>(2) 正三角形ABCの面積を求めなさい。`,
    `(1) ${r}√3cm　(2) ${A}√3cm${sup(2)}`,
-   eqLines(`中心Oから辺BCに垂線OMをひくと、Mは辺BCの中点で、∠BOM = 60°`,`△OBMは 30°、60°、90° の直角三角形なので　OM = ${fr(1,2)}OB = ${r/2}（cm）、BM = ${r/2}√3（cm）`,`(1) BC = 2BM = ${r}√3（cm）`,`(2) 高さ AM = AO + OM = ${r} + ${r/2} = ${3*r/2}（cm）`,`面積は　${fr(1,2)} × ${r}√3 × ${3*r/2} = ${A}√3（cm${sup(2)}）`),
+   eqLines(`中心Oから辺BCに垂線OMをひくと、Mは辺BCの中点で、∠BOM = 60°`,`△OBMは 30°、60°、90° の直角三角形なので　OM = ${fr(1,2)}OB = ${r/2}（cm）、BM = ${r/2===1?'':r/2}√3（cm）`,`(1) BC = 2BM = ${r}√3（cm）`,`(2) 高さ AM = AO + OM = ${r} + ${r/2} = ${3*r/2}（cm）`,`面積は　${fr(1,2)} × ${r}√3 × ${3*r/2} = ${A}√3（cm${sup(2)}）`),
    {model:{r},blanks:['(1)','(2)']})});
 /* 直角三角形の斜辺への垂線と相似（発展） */
 addVariants('t3_sim','cond',

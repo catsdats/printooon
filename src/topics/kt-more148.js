@@ -5,7 +5,7 @@ addVariants('t3_pyth','plane',
  d=>{if(d!==1)return null;
   const r=pick([2,3,4,5,6,8,10]);
   return P(`半径 ${r}cm の円Oに、4つの頂点が円周上にある正方形ABCDがあります。（円周率はπ）<br>(1) 正方形ABCDの1辺の長さを求めなさい。<br>(2) 円Oの内側で、正方形ABCDの外側にある部分の面積を求めなさい。`,`(1) ${rt(2,r)}cm　(2) (${r*r}π − ${2*r*r})cm${sup(2)}`,
-   eqLines(`(1) 正方形の対角線ACは円の直径なので　AC = ${2*r}`,`△ABC は直角二等辺三角形で、AB : AC = 1 : √2 より　AB = ${2*r} ÷ √2 = ${rt(2,r)}（cm）`,`(2) 正方形の面積は　（対角線）×（対角線）÷ 2 = ${2*r} × ${2*r} × ${fr(1,2)} = ${2*r*r}`,`円の面積は　π × ${r}${sup(2)} = ${r*r}π`,`求める面積は　${r*r}π − ${2*r*r}（cm${sup(2)}）`),{model:{r},blanks:['(1)','(2)']})});
+   eqLines(`(1) 正方形の対角線ACは円の直径なので　AC = ${2*r}`,`△ABC は直角二等辺三角形で、AB : AC = 1 : √2 より　AB = ${2*r} × <span class="frac"><span class="top">1</span><span class="bottom">√2</span></span> = <span class="frac"><span class="top">${2*r}</span><span class="bottom">√2</span></span> = <span class="frac"><span class="top">${2*r}√2</span><span class="bottom">2</span></span> = ${rt(2,r)}（cm）`,`(2) 正方形の面積は　（対角線）×（対角線）÷ 2 = ${2*r} × ${2*r} × ${fr(1,2)} = ${2*r*r}`,`円の面積は　π × ${r}${sup(2)} = ${r*r}π`,`求める面積は　${r*r}π − ${2*r*r}（cm${sup(2)}）`),{model:{r},blanks:['(1)','(2)']})});
 /* 円形の池のまわりの道（標準） */
 addVariants('t3_quadword','land',
  d=>{if(d!==1)return null;
