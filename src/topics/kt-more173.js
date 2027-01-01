@@ -283,6 +283,7 @@ addVariants('t2_box','quart',
    const big=ia>ib?'A組':'B組';
    return P(`次のデータは、A組 ${nA} 人とB組 ${nB} 人の小テストの得点（点）です。四分位範囲が大きいのはどちらの組ですか。また、2つの組の四分位範囲の差を求めなさい。<br>A組：<span class="kt-data">${A.join('、')}</span><br>B組：<span class="kt-data">${B.join('、')}</span>`,
     `${big}、差は ${nice(Math.abs(ia-ib))}点`,
-    eqLines(`A組を小さい順に並べると　${A.slice().sort((x,y)=>x-y).join('、')}`,`第1四分位数 ${nice(qa[1])}点、第3四分位数 ${nice(qa[3])}点なので、四分位範囲は　${nice(qa[3])} − ${nice(qa[1])} = ${nice(ia)}（点）`,`B組を小さい順に並べると　${B.slice().sort((x,y)=>x-y).join('、')}`,`第1四分位数 ${nice(qb[1])}点、第3四分位数 ${nice(qb[3])}点なので、四分位範囲は　${nice(qb[3])} − ${nice(qb[1])} = ${nice(ib)}（点）`,`四分位範囲が大きいのは${big}で、差は　${nice(Math.max(ia,ib))} − ${nice(Math.min(ia,ib))} = ${nice(Math.abs(ia-ib))}（点）`),
+    eqLines(...(()=>{const qp=(D,q)=>{const v=D.slice().sort((x,y)=>x-y),n=v.length,h=Math.floor(n/2),off=n-h;const one=(st,val,name)=>h%2?`${name}は小さい方から ${st+(h+1)/2} 番目の ${nice(val)}点`:`${name}は小さい方から ${st+h/2} 番目と ${st+h/2+1} 番目の平均で (${v[st+h/2-1]} + ${v[st+h/2]}) ÷ 2 = ${nice(val)}（点）`;return [`${n}人なので、前半 ${h} 人と後半 ${h} 人に分ける${n%2?`（真ん中の ${(n+1)/2} 番目は入れない）`:''}`,one(0,q[1],'第1四分位数'),one(off,q[3],'第3四分位数')]};
+     return [`A組を小さい順に並べると　${A.slice().sort((x,y)=>x-y).join('、')}`,...qp(A,qa),`四分位範囲は　${nice(qa[3])} − ${nice(qa[1])} = ${nice(ia)}（点）`,`B組を小さい順に並べると　${B.slice().sort((x,y)=>x-y).join('、')}`,...qp(B,qb),`四分位範囲は　${nice(qb[3])} − ${nice(qb[1])} = ${nice(ib)}（点）`]})(),`四分位範囲が大きいのは${big}で、差は　${nice(Math.max(ia,ib))} − ${nice(Math.min(ia,ib))} = ${nice(Math.abs(ia-ib))}（点）`),
     {model:{A,B},blanks:['組','差']})}return null});
 })();
