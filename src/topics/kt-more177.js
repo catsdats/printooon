@@ -271,7 +271,7 @@ addVariants('t3_sim','cond',
   f.lab(A,'A',[B,C]);f.lab(B,'B',[A,C]);f.lab(C,'C',[A,B]);f.lab(E,'E',vmid(A,C),3.4);f.lab(F,'F',vmid(A,B),3.4);f.text(vadd(D,V(0,3.6)),'D',{size:3.3});
   return P(`右の図のように、1辺が ${s}cm の正三角形ABCを、線分EFを折り目として、頂点Aが辺BC上の点Dに重なるように折り返しました。BD = ${p}cm、AE = ${u}cm のとき、次の問いに答えなさい。<br>(1) △EBD と相似な三角形を答えなさい。<br>(2) 線分CFの長さを求めなさい。<br>(3) 線分DFの長さを求めなさい。`,
    `(1) △DCF　(2) ${fr(dc*p,be)}cm　(3) ${fr(dc*u,be)}cm`,
-   eqLines(`(1) △EBD と △DCF で、∠EBD = ∠DCF = 60°`,`折り返した角なので ∠EDF = ∠A = 60°、∠BDE = 180° − 60° − ∠CDF = 120° − ∠CDF`,`△EBD で ∠BED = 180° − 60° − ∠BDE = 120° − ∠BDE より　∠BED = ∠CDF`,`2組の角がそれぞれ等しいので　△EBD ∽ △DCF`,`(2) DE = AE = ${u}cm、BE = ${s} − ${u} = ${be}（cm）、DC = ${s} − ${p} = ${dc}（cm）`,`BE : DC = BD : CF　より　${be} : ${dc} = ${p} : CF`,`${be}CF = ${dc} × ${p} = ${dc*p}`,`CF = ${dc*p} × ${fr(1,be)} = ${fr(dc*p,be)}（cm）`,`(3) BE : DC = DE : DF　より　${be} : ${dc} = ${u} : DF`,`${be}DF = ${dc*u}　　DF = ${dc*u} × ${fr(1,be)} = ${fr(dc*u,be)}（cm）`),
+   eqLines(`(1) △EBD と △DCF で、∠EBD = ∠DCF = 60°`,`折り返した角なので ∠EDF = ∠A = 60°、∠BDE = 180° − 60° − ∠CDF = 120° − ∠CDF`,`△EBD で ∠BED = 180° − 60° − ∠BDE = 120° − ∠BDE より　∠BED = ∠CDF`,`2組の角がそれぞれ等しいので　△EBD ∽ △DCF`,`(2) DE = AE = ${u}cm、BE = ${s} − ${u} = ${be}（cm）、DC = ${s} − ${p} = ${dc}（cm）`,`BE : DC = BD : CF　より　${be} : ${dc} = ${p} : CF`,`${be}CF = ${dc} × ${p} = ${dc*p}`,`CF = ${dc*p} × ${fr(1,be)} = ${fr(dc*p,be)}（cm）`,`(3) BE : DC = DE : DF　より　${be} : ${dc} = ${u} : DF`,`${be}DF = ${dc} × ${u} = ${dc*u}`,`DF = ${dc*u} × ${fr(1,be)} = ${fr(dc*u,be)}（cm）`),
    {fig:f.svg(),model:{s,p,u},blanks:['(1)','(2)','(3)']})});
 /* 長方形の折り返しと相似（発展） */
 addVariants('t3_sim','cond',

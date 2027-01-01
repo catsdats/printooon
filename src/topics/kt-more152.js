@@ -27,7 +27,7 @@ addVariants('t3_sim','cond',
   const ch=rt(p*q),ac=rt(p*c);
   return P(`∠ACB = 90° の直角三角形ABCで、頂点Cから斜辺ABに垂線CHをひきます。AH = ${p}cm、BH = ${q}cm です。<br>(1) △ACH ∽ △CBH であることを使って、CHの長さを求めなさい。<br>(2) △ACH ∽ △ABC であることを使って、ACの長さを求めなさい。`,
    `(1) ${ch}cm　(2) ${ac}cm`,
-   eqLines(`(1) △ACHと△CBHで、∠AHC = ∠CHB = 90°、∠ACH = 90° − ∠BCH = ∠CBH なので △ACH ∽ △CBH`,`AH : CH = CH : BH　より　CH${sup(2)} = AH × BH = ${p} × ${q} = ${p*q}　　CH > 0 より　CH = ${ch}（cm）`,`(2) △ACHと△ABCで、∠A は共通、∠AHC = ∠ACB = 90° なので △ACH ∽ △ABC`,`AH : AC = AC : AB　より　AC${sup(2)} = AH × AB = ${p} × ${c} = ${p*c}　　AC > 0 より　AC = ${ac}（cm）`),
+   eqLines(`(1) △ACHと△CBHで、∠AHC = ∠CHB = 90°、∠ACH = 90° − ∠BCH = ∠CBH なので △ACH ∽ △CBH`,`AH : CH = CH : BH　より　CH${sup(2)} = AH × BH = ${p} × ${q} = ${p*q}　　CH ＞ 0 より　CH = ${ch}（cm）`,`(2) △ACHと△ABCで、∠A は共通、∠AHC = ∠ACB = 90° なので △ACH ∽ △ABC`,`AH : AC = AC : AB　より　AC${sup(2)} = AH × AB = ${p} × ${c} = ${p*c}　　AC ＞ 0 より　AC = ${ac}（cm）`),
    {model:{p,q},blanks:['(1)','(2)']})});
 /* 正四面体の高さと体積（発展） */
 addVariants('t3_pyth','space',

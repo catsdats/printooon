@@ -11,9 +11,9 @@ addVariants('t3_circ','simc',
   cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');f.text(vadd(H,V(hx<0?2.4:-2.4,3.6)),'H',{size:3.2});
   f.side(A,H,a+'cm',C,2.6,{size:3});f.side(H,B,b+'cm',C,2.6,{size:3});
   if(d===1){const c=Math.sqrt(a*b);f.side(C,H,MI('x')+'cm',hx<0?B:A,2.6,{size:3});
-   return P(`右の図で、線分ABは円の直径で、点Cは円周上の点です。点Cから直径ABに垂線CHをひきます。AH = ${a}cm、HB = ${b}cm のとき、${X} の値を求めなさい。`,`${X} = ${c}`,eqLines('ABは直径なので ∠ACB = 90°','△ACH と △CBH で、∠AHC = ∠CHB = 90°','∠ACH = 90° − ∠BCH = ∠CBH','2組の角がそれぞれ等しいので △ACH ∽ △CBH',`AH : CH = CH : HB　→　${a} : ${X} = ${X} : ${b}`,`${X}${sup(2)} = ${a*b}、${X} > 0 より ${X} = ${c}`),{fig:f.svg()})}
+   return P(`右の図で、線分ABは円の直径で、点Cは円周上の点です。点Cから直径ABに垂線CHをひきます。AH = ${a}cm、HB = ${b}cm のとき、${X} の値を求めなさい。`,`${X} = ${c}`,eqLines('ABは直径なので ∠ACB = 90°','△ACH と △CBH で、∠AHC = ∠CHB = 90°','∠ACH = 90° − ∠BCH = ∠CBH','2組の角がそれぞれ等しいので △ACH ∽ △CBH',`AH : CH = CH : HB　→　${a} : ${X} = ${X} : ${b}`,`${X}${sup(2)} = ${a*b}、${X} ＞ 0 より　${X} = ${c}`),{fig:f.svg()})}
   const n=a*(a+b);
-  return P(`右の図で、線分ABは円の直径で、点Cは円周上の点です。点Cから直径ABに垂線CHをひきます。AH = ${a}cm、HB = ${b}cm のとき、線分ACの長さを求めなさい。`,rt(n)+'cm',eqLines('ABは直径なので ∠ACB = 90°','△ABC と △ACH で、∠ACB = ∠AHC = 90°、∠A は共通','2組の角がそれぞれ等しいので △ABC ∽ △ACH',`AB : AC = AC : AH　→　${a+b} : AC = AC : ${a}`,`AC${sup(2)} = ${a+b} × ${a} = ${n}、AC > 0 より AC = ${rt(n)}cm`),{fig:f.svg()})},
+  return P(`右の図で、線分ABは円の直径で、点Cは円周上の点です。点Cから直径ABに垂線CHをひきます。AH = ${a}cm、HB = ${b}cm のとき、線分ACの長さを求めなさい。`,rt(n)+'cm',eqLines('ABは直径なので ∠ACB = 90°','△ABC と △ACH で、∠ACB = ∠AHC = 90°、∠A は共通','2組の角がそれぞれ等しいので △ABC ∽ △ACH',`AB : AC = AC : AH　→　${a+b} : AC = AC : ${a}`,`AC${sup(2)} = ${a+b} × ${a} = ${n}、AC ＞ 0 より　AC = ${rt(n)}cm`),{fig:f.svg()})},
 /* --- 中3 円と相似：円の外の点Pからひいた2本の直線（△PAD ∽ △PCB） --- */
  d=>{if(d!==2)return null;let a,b,c,x;let ok=false;for(let t=0;t<200&&!ok;t++){a=R(2,8);b=R(2,10);c=R(2,8);if(c===a)continue;x=a*(a+b)/c-c;ok=Number.isInteger(x)&&x>=2&&x<=14&&Math.abs(x-b)>0}
   if(!ok)return null;const p=a*(a+b);

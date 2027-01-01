@@ -3040,7 +3040,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const stepL='直線A′Bの傾きは {'+sg(yB)+' − (−'+sg(yA)+')} ÷ {'+q+' − (−'+p+')} = '+sg(sl)+'。y = '+sg(sl)+'x + b に点Bの座標を代入して、'+sg(yB)+' = '+sg(sl)+' × '+q+' + b、b = '+sg(b)+'。y = 0 とおくと、'+sg(sl)+'x '+(b<0?'− '+sg(-b):'+ '+sg(b))+' = 0、x = '+xs+'。';
     let ex;
     if(task===0)ex=step0+stepL+'答え '+want;
-    else if(task===1)ex=step0+'このとき AP + PB = A′B。A′からBまでの、xの増加量は '+(p+q)+'、yの増加量は '+sg(yA+yB)+' なので、三平方の定理より A′B² = '+(p+q)+'² + '+sg(yA+yB)+'² = '+((p+q)*(p+q)+(yA+yB)*(yA+yB))+'。A′B > 0 なので、答え '+want;
+    else if(task===1)ex=step0+'このとき AP + PB = A′B。A′からBまでの、xの増加量は '+(p+q)+'、yの増加量は '+sg(yA+yB)+' なので、三平方の定理より A′B² = '+(p+q)+'² + '+sg(yA+yB)+'² = '+((p+q)*(p+q)+(yA+yB)*(yA+yB))+'。A′B ＞ 0 なので、答え '+want;
     else ex=step0+'点Pは直線A′B上にあるので、2点B、Pを通る直線は直線A′Bと同じ。直線A′Bの傾きは {'+sg(yB)+' − (−'+sg(yA)+')} ÷ {'+q+' − (−'+p+')} = '+sg(sl)+'。y = '+sg(sl)+'x + b に点Bの座標を代入して、'+sg(yB)+' = '+sg(sl)+' × '+q+' + b、b = '+sg(b)+'。答え '+want;
     const px=q*0.55;const pts={O:[0,0],A:[-p,yA],B:[q,yB],P:[px,0]};const edges=[['A','P'],['P','B']];
     return {model:Object.assign(m,{baseContext:base,points2d:pts}),answer:{text:want},answerKind:'expression',questionHtml:base+'<br>'+prompt,figureHtml:graph2(H,pts,[],edges,[[a,'f']]),explanationHtml:ex};}
@@ -3070,7 +3070,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     if(task===0&&!/^\d+ cm$|^\d+√\d+ cm$/.test(want))continue;if(task===0&&/√/.test(want)&&H.R(0,2)>0)continue;
     const base='右の図に示した立体ABCD－EFGHは、AB = '+a+' cm、AD = '+b+' cm、AE = '+c+' cm の直方体である。辺FG上にあり、頂点F、頂点Gのいずれにも一致しない点をPとする。';
     const prompt=['FP = '+t+' cm のとき、頂点Aと点Pを結んだ線分APの長さは何cmか。','FP = '+t+' cm のとき、点Pと頂点A、点Pと頂点D、点Pと頂点E、点Pと頂点Hをそれぞれ結んでできる四角すいP－AEHDの体積は何cm³か。'][task];
-    const ex=task===0?'△EFPで、辺EFは面BFGCに垂直なので ∠EFP = 90°。三平方の定理より EP² = '+a+'² + '+t+'² = '+(a*a+t*t)+'。次に、辺AEは面EFGHに垂直なので ∠AEP = 90°。三平方の定理より AP² = AE² + EP² = '+c+'² + '+(a*a+t*t)+' = '+(a*a+t*t+c*c)+'。AP > 0 なので AP = '+want.replace(' cm','')+' (cm)。答え '+want
+    const ex=task===0?'△EFPで、辺EFは面BFGCに垂直なので ∠EFP = 90°。三平方の定理より EP² = '+a+'² + '+t+'² = '+(a*a+t*t)+'。次に、辺AEは面EFGHに垂直なので ∠AEP = 90°。三平方の定理より AP² = AE² + EP² = '+c+'² + '+(a*a+t*t)+' = '+(a*a+t*t+c*c)+'。AP ＞ 0 より　AP = '+want.replace(' cm','')+' (cm)。答え '+want
      :'四角すいP－AEHDの底面を長方形AEHDとすると、面積は '+b+' × '+c+' = '+(b*c)+' cm²。辺FGは面AEHDに平行で、辺FG上の点から面AEHDまでの距離は辺ABの長さに等しいので、高さは '+a+' cm（FP の長さに関係なく同じ）。体積は 1/3 × '+(b*c)+' × '+a+' = '+want.replace(' cm³','')+' (cm³)。（直方体の体積 '+(a*b*c)+' cm³ の 1/3 になっている）答え '+want;
     return {model:Object.assign(m,{baseContext:base}),answer:{text:want},answerKind:'number',questionHtml:base+'<br>'+prompt,figureHtml:boxDiagFig(H,a,b,c,t,task),explanationHtml:ex};}
    return null}},
@@ -3086,7 +3086,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
     const ys=String(y),ps=toFr(pp);const yA='点Aのy座標は '+(aT?aT.trim()+' × ':'')+t+'² = '+ys+' なので A('+t+', '+ys+')。';
     const findP='点Pの座標を (p, 0) とすると PO = p。点Aから x軸に垂線AHをひくと H('+t+', 0) で、△AHP は ∠AHP = 90° の直角三角形なので PA² = (p − '+t+')² + '+ys+'²。PO = PA より PO² = PA² なので、p² = (p − '+t+')² + '+ys+'²、p² = p² − '+(2*t)+'p + '+(t*t)+' + '+(y*y)+'、'+(2*t)+'p = '+(t*t+y*y)+'、p = '+ps+'。';
     let ex;
-    if(task===0)ex=yA+'点Aから x軸に垂線AHをひくと、OH = '+t+' cm、AH = '+ys+' cm の直角三角形AOHができる。三平方の定理より OA² = '+t+'² + '+ys+'² = '+(t*t+y*y)+'。OA > 0 なので、答え '+want;
+    if(task===0)ex=yA+'点Aから x軸に垂線AHをひくと、OH = '+t+' cm、AH = '+ys+' cm の直角三角形AOHができる。三平方の定理より OA² = '+t+'² + '+ys+'² = '+(t*t+y*y)+'。OA ＞ 0 なので、答え '+want;
     else if(task===1)ex=yA+findP+'答え '+want;
     else ex=yA+findP+'△OAP の底辺を PO = '+ps+' cm とすると、高さは点Aのy座標の '+ys+' cm なので、面積は 1/2 × '+ps+' × '+ys+' = '+want.replace(' cm²','')+' (cm²)。答え '+want;
     const pts={O:[0,0],A:[t,y],P:[task===0?Math.max(pp,t+1):pp,0]};const edges=[['O','A'],['A','P']];

@@ -96,7 +96,7 @@ addVariants('t3_pyth','side',
   for(let t=0;t<200;t++){const [x,y,c]=pick(TR);const [p,h]=R(0,1)?[x,y]:[y,x];const q=R(2,15);if(q===p)continue;const k=h*h+q*q;
    return P(`△ABCで、頂点Aから辺BCに垂線AHをひくと、点Hは辺BC上にあります。AB = ${c}cm、BH = ${p}cm、HC = ${q}cm のとき、次の問いに答えなさい。<br>(1) AHの長さを求めなさい。<br>(2) ACの長さを求めなさい。`,
     `(1) ${h}cm　(2) ${rt(k)}cm`,
-    eqLines(`(1) △ABHは ∠AHB = 90° の直角三角形だから　AH${sup(2)} = ${c}${sup(2)} − ${p}${sup(2)} = ${h*h}`,`AH > 0 なので　AH = ${h}（cm）`,`(2) △AHCは ∠AHC = 90° の直角三角形だから　AC${sup(2)} = ${h}${sup(2)} + ${q}${sup(2)} = ${k}`,`AC > 0 なので　AC = ${rt(k)}（cm）`),
+    eqLines(`(1) △ABHは ∠AHB = 90° の直角三角形だから　AH${sup(2)} = ${c}${sup(2)} − ${p}${sup(2)} = ${h*h}`,`AH ＞ 0 より　AH = ${h}（cm）`,`(2) △AHCは ∠AHC = 90° の直角三角形だから　AC${sup(2)} = ${h}${sup(2)} + ${q}${sup(2)} = ${k}`,`AC ＞ 0 より　AC = ${rt(k)}（cm）`),
     {model:{c,p,q},blanks:['(1)','(2)']})}return null},
 /* 直角三角形になる x をすべて（発展） */
  d=>{if(d!==2)return null;
@@ -173,7 +173,7 @@ addVariants('t3_pyth','special',
    const L1=th===45||th===135?`△ABHは直角二等辺三角形だから　AH = BH = ${abS} × <span class="frac"><span class="top">1</span><span class="bottom">√2</span></span> = ${m}（cm）`:`△ABHは 30°、60°、90° の直角三角形だから　BH = ${2*m} × ${F2} = ${m}（cm）、AH = ${m} × √3 = ${rt(3,m)}（cm）`;
    return P(`△ABCで、AB = ${abS}cm、BC = ${a}cm、∠ABC = ${th}° です。辺ACの長さを求めなさい。`,
     `${rt(k)}cm`,
-    eqLines(obt?`頂点Aから直線BCに垂線AHをひくと、Hは辺CBをBの方へのばした直線上にあり、∠ABH = ${180-th}°`:`頂点Aから辺BCに垂線AHをひくと、∠ABH = ${th}°`,L1,`HC = ${obt?`${m} + ${a}`:`${a} − ${m}`} = ${hc}（cm）`,`△AHCで　AC${sup(2)} = AH${sup(2)} + HC${sup(2)} = ${h2} + ${hc*hc} = ${k}`,`AC > 0 なので　AC = ${rt(k)}（cm）`),
+    eqLines(obt?`頂点Aから直線BCに垂線AHをひくと、Hは辺CBをBの方へのばした直線上にあり、∠ABH = ${180-th}°`:`頂点Aから辺BCに垂線AHをひくと、∠ABH = ${th}°`,L1,`HC = ${obt?`${m} + ${a}`:`${a} − ${m}`} = ${hc}（cm）`,`△AHCで　AC${sup(2)} = AH${sup(2)} + HC${sup(2)} = ${h2} + ${hc*hc} = ${k}`,`AC ＞ 0 より　AC = ${rt(k)}（cm）`),
     {model:{th,m,a},blanks:['答え']})}return null});
 
 addVariants('t3_pyth','plane',
@@ -209,7 +209,7 @@ addVariants('t3_pyth','space',
   const [p,q,x,dg]=pick(CUB);const [a,b]=R(0,1)?[p,q]:[q,p];
   return P(`縦 ${a}cm、横 ${b}cm、高さ ${X} cm の直方体があり、対角線の長さは ${dg}cm です。${X} の値を求めなさい。`,
    `${X} = ${x}`,
-   eqLines(`直方体の対角線の長さの2乗は、縦・横・高さのそれぞれの2乗の和`,`${a}${sup(2)} + ${b}${sup(2)} + ${X}${sup(2)} = ${dg}${sup(2)}`,`${X}${sup(2)} = ${dg*dg} − ${a*a+b*b} = ${x*x}`,`${X} > 0 なので　${X} = ${x}`),
+   eqLines(`直方体の対角線の長さの2乗は、縦・横・高さのそれぞれの2乗の和`,`${a}${sup(2)} + ${b}${sup(2)} + ${X}${sup(2)} = ${dg}${sup(2)}`,`${X}${sup(2)} = ${dg*dg} − ${a*a+b*b} = ${x*x}`,`${X} ＞ 0 より　${X} = ${x}`),
    {model:{a,b,dg},blanks:['答え']})},
 /* 立方体・直方体の頂点から辺の中点まで（標準） */
  d=>{if(d!==1)return null;
@@ -223,7 +223,7 @@ addVariants('t3_pyth','space',
   const hv=e==='CG'?r/2:e==='FG'?q/2:p/2;
   return P(`${pre}で、辺${e}の中点をMとします。線分AMの長さを求めなさい。`,
    `${amS}cm`,
-   eqLines(`△A${mid}Mは ∠A${mid}M = 90° の直角三角形`,`${base}${sup(2)} = ${e==='CG'?`${p}${sup(2)} + ${q}${sup(2)}`:e==='FG'?`${p}${sup(2)} + ${r}${sup(2)}`:`${q}${sup(2)} + ${r}${sup(2)}`} = ${b2}、${half}（cm）`,`AM${sup(2)} = ${b2} + ${Number.isInteger(hv)?hv:`(${fr(2*hv,2)})`}${sup(2)} = ${fr(k4,4)}`,`AM > 0 なので　AM = ${amS}（cm）`),
+   eqLines(`△A${mid}Mは ∠A${mid}M = 90° の直角三角形`,`${base}${sup(2)} = ${e==='CG'?`${p}${sup(2)} + ${q}${sup(2)}`:e==='FG'?`${p}${sup(2)} + ${r}${sup(2)}`:`${q}${sup(2)} + ${r}${sup(2)}`} = ${b2}、${half}（cm）`,`AM${sup(2)} = ${b2} + ${Number.isInteger(hv)?hv:`(${fr(2*hv,2)})`}${sup(2)} = ${fr(k4,4)}`,`AM ＞ 0 より　AM = ${amS}（cm）`),
    {model:{p,q,r,e},blanks:['答え']})},
 /* 正四角錐の辺の長さから表面積（標準） */
  d=>{if(d!==1)return null;

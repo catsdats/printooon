@@ -43,10 +43,10 @@ addVariants('t3_circ','angle',
 /* --- 中3 三平方の定理 --- */
 addVariants('t3_pyth','side',
  d=>{if(d!==0)return null;const sqr=R(0,3)===0;let a,b;if(sqr){a=b=R(2,9)}else{do{a=R(2,9);b=R(a+1,12)}while(false)}const k=a*a+b*b;const s=Math.min(4,40/b);const f=new Fig();const A=V(0,0),B=V(0,a*s),C=V(b*s,a*s),D=V(b*s,0);f.poly([A,B,C,D]).seg(A,C,{w:0.35});f.lab(A,'A',C);f.lab(B,'B',D);f.lab(C,'C',A);f.lab(D,'D',B);f.side(A,B,a+'cm',D,3,{size:3});f.side(B,C,b+'cm',A,3,{size:3});
-  return P(`${sqr?`1辺が${a}cmの正方形`:`縦${a}cm、横${b}cmの長方形`}ABCDの対角線ACの長さを求めなさい。`,`${rt(k)}cm`,eqLines(`△ABCは∠B = 90° の直角三角形なので`,`AC${sup(2)} = ${a}${sup(2)} + ${b}${sup(2)} = ${k}`,`AC > 0 なので AC = ${rt(k)}（cm）`),{fig:f.svg()})});
+  return P(`${sqr?`1辺が${a}cmの正方形`:`縦${a}cm、横${b}cmの長方形`}ABCDの対角線ACの長さを求めなさい。`,`${rt(k)}cm`,eqLines(`△ABCは∠B = 90° の直角三角形なので`,`AC${sup(2)} = ${a}${sup(2)} + ${b}${sup(2)} = ${k}`,`AC ＞ 0 より　AC = ${rt(k)}（cm）`),{fig:f.svg()})});
 addVariants('t3_pyth','plane',
  d=>{if(d!==1)return null;const r=R(3,9),dd=R(r+2,r+10);const k=dd*dd-r*r;const s=Math.min(2.8,16/r);const O=V(0,0);const Pp=V(-dd*s,0);const th=Math.acos(r/dd)*180/Math.PI;const A=degV(180+th,r*s);const f=new Fig();f.circ(O,r*s,{w:0.4});f.seg(Pp,vadd(A,vmul(vunit(vsub(A,Pp)),5)),{w:0.4}).seg(O,A,{w:0.35}).seg(O,Pp,{w:0.35});f.right(A,O,Pp,1.6);f.dot(O,{r:0.6});f.text(V(2.4,1.6),'O',{size:3.2});f.text(vadd(Pp,V(-3,0)),'P',{size:3.3});f.lab(A,'A',O,3.2);
-  return P(`半径${r}cmの円Oがあり、中心Oから${dd}cmはなれた点Pから円Oに接線をひき、接点をAとします。線分PAの長さを求めなさい。`,`${rt(k)}cm`,eqLines('円の接線は、接点を通る半径に垂直なので ∠OAP = 90°',`△OAPで PA${sup(2)} = ${dd}${sup(2)} − ${r}${sup(2)} = ${k}`,`PA > 0 なので PA = ${rt(k)}（cm）`),{fig:f.svg()})});
+  return P(`半径${r}cmの円Oがあり、中心Oから${dd}cmはなれた点Pから円Oに接線をひき、接点をAとします。線分PAの長さを求めなさい。`,`${rt(k)}cm`,eqLines('円の接線は、接点を通る半径に垂直なので ∠OAP = 90°',`△OAPで PA${sup(2)} = ${dd}${sup(2)} − ${r}${sup(2)} = ${k}`,`PA ＞ 0 より　PA = ${rt(k)}（cm）`),{fig:f.svg()})});
 addVariants('t3_pyth','space',
  d=>{if(d!==1)return null;const a=R(2,9);const s=Math.min(5,24/a);const {f,B,T}=prismFig([[0,0],[a,0],[a,a],[0,a]],a,s);f.seg(B[0],T[2],{w:0.35,dash:'1.2 1'});f.lab(B[0],'E',vmid(B[0],T[2]),3);f.lab(T[2],'C',vmid(B[0],T[2]),3);f.side(B[0],B[1],a+'cm',T[2],3,{size:3});
   return P(`1辺が${a}cmの立方体で、右の図の対角線ECの長さを求めなさい。`,`${rt(3,a)}cm`,eqLines(`底面の対角線EGの長さの2乗は ${a}${sup(2)} + ${a}${sup(2)} = ${2*a*a}`,`△ECGは∠G = 90° の直角三角形なので EC${sup(2)} = ${2*a*a} + ${a}${sup(2)} = ${3*a*a}`,`EC = ${rt(3*a*a)}（cm）`),{fig:f.svg()})},
