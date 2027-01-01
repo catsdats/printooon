@@ -304,6 +304,6 @@ addVariants('t3_sample','est',
   for(let t=0;t<400;t++){const n=pick([40,50,80,100,200,250]);const k=R(1,Math.max(2,Math.floor(n/20)));const ms=range(5,400).filter(m=>{const G=m*(n-k);return G%100===0&&G>=1000&&G<=30000});if(!ms.length)continue;const m=pick(ms);const G=m*(n-k);const x=m*n;
    return P(`ある工場でつくる製品を無作為に ${n}個取り出して調べると、そのうち ${k}個が不良品であることがわかりました。この工場で、不良品でない製品を ${G}個そろえるには、製品をおよそ何個つくればよいと考えられますか。`,
     `およそ${x}個`,
-    eqLines(`不良品でない製品の割合は　${fr(n-k,n)}`,`つくる個数を ${X} 個とすると　${X} × ${fr(n-k,n)} = ${G}`,`${X} = ${G} × ${fr(n,n-k)} = ${x}`,`およそ ${x} 個`),
+    eqLines(`取り出した ${n}個のうち、不良品でない製品は　${n} − ${k} = ${n-k}（個）`,`不良品でない製品の割合は　${fPr(n-k,n)}`,`つくる個数を ${X} 個とすると　${X} × ${fr(n-k,n)} = ${G}`,`${X} = ${G} × ${fr(n,n-k)} = ${x}`,`およそ ${x} 個`),
     {model:{n,k,G},blanks:['答え']})}return null});
 })();
