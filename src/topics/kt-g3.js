@@ -176,9 +176,9 @@ topic('t3_circ','中3','円周角の定理','円',[
    const A=vadd(Pp,vmul(u1,a*s)),C=vadd(Pp,vmul(u1,-c*s)),B=vadd(Pp,vmul(u2,b*s)),D=vadd(Pp,vmul(u2,-dd*s));
    f.seg(A,C).seg(B,D);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');f.lab(Pp,'P',vsub(vmul(Pp,2),vmid(A,B)),3.2,{size:3.2});
    if(d===0){f.side(Pp,A,a+'cm',B,2.8,{size:3});f.side(Pp,C,c+'cm',B,2.8,{size:3});f.side(Pp,B,b+'cm',A,2.8,{size:3});f.side(Pp,D,MI('x')+'cm',A,2.8,{size:3});
-    return P('右の図のように、円周上の4点A、B、C、Dについて、線分ACとBDが点Pで交わっています。'+X+' の値を求めなさい。',`${X} = ${frT(dd*2,2)}`,eqLines('線分AB、DCをひくと、△PAB と △PDC で',`∠PAB = ∠PDC（弧BCに対する円周角）、∠APB = ∠DPC（対頂角）`,`2組の角がそれぞれ等しいので △PAB ∽ △PDC`,`PA : PD = PB : PC　→　${a} : ${X} = ${b} : ${c}`,`${b}${X} = ${a*c}　→　${X} = ${frT(dd*2,2)}`),{fig:f.svg()})}
+    return P('右の図のように、円周上の4点A、B、C、Dについて、線分ACとBDが点Pで交わっています。'+X+' の値を求めなさい。',`${X} = ${frT(dd*2,2)}`,eqLines('線分AB、DCをひくと、△PAB と △PDC で',`∠PAB = ∠PDC（弧BCに対する円周角）、∠APB = ∠DPC（対頂角）`,`2組の角がそれぞれ等しいので △PAB ∽ △PDC`,`PA : PD = PB : PC　→　${a} : ${X} = ${b} : ${c}`,`${b}${X} = ${a} × ${c} = ${a*c}`,`${X} = ${a*c} × ${fr(1,b)} = ${frT(dd*2,2)}`),{fig:f.svg()})}
    if(!Number.isInteger(dd)||dd<=b)return null;const Lc=b+dd;f.side(Pp,A,a+'cm',B,2.8,{size:3});f.side(Pp,C,c+'cm',B,2.8,{size:3});f.side(Pp,B,MI('x')+'cm',A,2.8,{size:3});
-   return P(`右の図のように、円周上の4点A、B、C、Dについて、線分ACとBDが点Pで交わっています。PA = ${a}cm、PC = ${c}cm、BD = ${Lc}cm で、PB < PD です。PB = ${X} cm として、${X} の値を求めなさい。`,`${X} = ${b}`,eqLines('△PAB ∽ △PDC（弧BCに対する円周角と対頂角が等しい）より PA : PD = PB : PC',`PA × PC = PB × PD　→　${a} × ${c} = ${X}(${Lc} − ${X})`,`${X}${sup(2)} − ${Lc}${X} + ${a*c} = 0`,`(${X} − ${b})(${X} − ${dd}) = 0`,`PB < PD なので ${X} = ${b}`),{fig:f.svg()})}
+   return P(`右の図のように、円周上の4点A、B、C、Dについて、線分ACとBDが点Pで交わっています。PA = ${a}cm、PC = ${c}cm、BD = ${Lc}cm で、PB < PD です。PB = ${X} cm として、${X} の値を求めなさい。`,`${X} = ${b}`,eqLines('△PAB ∽ △PDC（弧BCに対する円周角と対頂角が等しい）より PA : PD = PB : PC',`PD = BD − PB = ${Lc} − ${X}（cm）`,`PA × PC = PB × PD　→　${a} × ${c} = ${X}(${Lc} − ${X})`,`${X}${sup(2)} − ${Lc}${X} + ${a*c} = 0`,`(${X} − ${b})(${X} − ${dd}) = 0`,`PB < PD なので ${X} = ${b}`),{fig:f.svg()})}
   let a,ab,c;for(let t=0;t<200;t++){a=R(2,8);ab=R(2,10);c=R(2,9);const pb=a+ab,pd=a*pb/c;if(Number.isInteger(pd*2)&&pd-c>=2&&pd-c<=14&&c!==a)break;c=0}if(!c)return null;const pb=a+ab,pd=a*pb/c,cd=pd-c;
   const p=CR+R(10,16);const s=Math.sqrt((p*p-CR*CR)/(a*pb));const Pp=V(-p,0);
   const dirFor=(x,y,sg)=>{const cs=(x+y)*s/(2*p);if(cs>0.999)return null;const ph=Math.acos(cs)*sg;return V(Math.cos(ph),Math.sin(ph))};const u1=dirFor(a,pb,1),u2=dirFor(c,pd,-1);if(!u1||!u2)return null;
@@ -186,7 +186,7 @@ topic('t3_circ','中3','円周角の定理','円',[
   /* ABやCDが短くかかれると、長さの文字と点の名前が重なるので選び直す */if(Math.hypot(A.x-B.x,A.y-B.y)<9||Math.hypot(C.x-D.x,C.y-D.y)<9)return null;
   f.seg(Pp,B).seg(Pp,D).seg(A,D).seg(C,B);f.lab(A,'A',vsub(vmul(A,2),O),3.4);cl(f,B,'B');f.lab(C,'C',vsub(vmul(C,2),O),3.4);cl(f,D,'D');f.text(vadd(Pp,V(-3,0)),'P',{size:3.3});
   f.side(Pp,A,a+'cm',C,2.8,{size:3});f.side(A,B,ab+'cm',C,2.8,{size:3});f.side(Pp,C,c+'cm',A,2.8,{size:3});f.side(C,D,MI('x')+'cm',A,2.8,{size:3});
-  return P('右の図のように、円の外の点Pから2本の直線をひき、円との交点をA、BとC、Dとします。'+X+' の値を求めなさい。',`${X} = ${frT(cd*2,2)}`,eqLines('△PAD と △PCB で',`∠PDA = ∠PBC（弧ACに対する円周角）、∠P は共通`,`2組の角がそれぞれ等しいので △PAD ∽ △PCB`,`PA : PC = PD : PB　→　${a} : ${c} = PD : ${pb}`,`PD = ${frT(pd*2,2)}　→　${X} = PD − PC = ${frT(pd*2,2)} − ${c} = ${frT(cd*2,2)}`),{fig:f.svg()})})();if(_r)return _r}return null}]
+  return P('右の図のように、円の外の点Pから2本の直線をひき、円との交点をA、BとC、Dとします。'+X+' の値を求めなさい。',`${X} = ${frT(cd*2,2)}`,eqLines('△PAD と △PCB で',`∠PDA = ∠PBC（弧ACに対する円周角）、∠P は共通`,`2組の角がそれぞれ等しいので △PAD ∽ △PCB`,`PA : PC = PD : PB　→　${a} : ${c} = PD : ${pb}`,`${c}PD = ${a} × ${pb} = ${a*pb}`,`PD = ${a*pb} × ${fr(1,c)} = ${frT(pd*2,2)}`,`${X} = PD − PC = ${frT(pd*2,2)} − ${c} = ${frT(cd*2,2)}`),{fig:f.svg()})})();if(_r)return _r}return null}]
 ]);
 
 /* --- 三平方の定理 --- */

@@ -85,7 +85,7 @@ addVariants('t3_circ','simc',
   for(let t=0;t<300;t++){const b=R(4,12),e=R(2,b-1);if((b*b)%e)continue;const ad=b*b/e;if(ad-e<1||ad>40)continue;
    return P(`円周上に3点A、B、Cがあり、AB = AC です。点Aをふくまない方の弧BC上に点Dをとり、線分ADと線分BCの交点をEとします。AB = ${b}cm、AE = ${e}cm のとき、次の問いに答えなさい。<br>(1) 線分ADの長さを求めなさい。<br>(2) 線分DEの長さを求めなさい。`,
     `(1) ${ad}cm　(2) ${ad-e}cm`,
-    eqLines(`△ABE と △ADB で、∠BAE = ∠DAB（共通）`,`AB = AC より ∠ABE = ∠ACB、弧ABに対する円周角より ∠ACB = ∠ADB だから　∠ABE = ∠ADB`,`2組の角がそれぞれ等しいので　△ABE ∽ △ADB`,`AB : AD = AE : AB　→　${b} : AD = ${e} : ${b}`,`(1) ${e}AD = ${b*b}　→　AD = ${ad}（cm）`,`(2) DE = AD − AE = ${ad} − ${e} = ${ad-e}（cm）`),
+    eqLines(`△ABE と △ADB で、∠BAE = ∠DAB（共通）`,`AB = AC より ∠ABE = ∠ACB、弧ABに対する円周角より ∠ACB = ∠ADB だから　∠ABE = ∠ADB`,`2組の角がそれぞれ等しいので　△ABE ∽ △ADB`,`AB : AD = AE : AB　→　${b} : AD = ${e} : ${b}`,`(1) ${e}AD = ${b} × ${b} = ${b*b}`,`AD = ${b*b} × ${fr(1,e)} = ${ad}（cm）`,`(2) DE = AD − AE = ${ad} − ${e} = ${ad-e}（cm）`),
     {model:{b,e},blanks:['(1)','(2)']})}return null});
 
 /* ===== t3_pyth 三平方の定理 ===== */

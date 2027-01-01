@@ -6,7 +6,7 @@ addVariants('t3_circ','simc',
   for(let t=0;t<300;t++){const a=R(2,9),b=R(2,9),c=R(2,9);if((a*b)%c||c===a||c===b)continue;const x=a*b/c;if(x>12||x===c)continue;
    return P(`円周上に4点A、B、C、Dがあり、線分ACと線分BDが点Pで交わっています。PA = ${a}cm、PC = ${b}cm、PB = ${c}cm のとき、線分PDの長さを求めなさい。`,
     `${x}cm`,
-    eqLines(`△ABPと△DCPで、弧BCに対する円周角は等しいので　∠PAB = ∠PDC`,`対頂角は等しいので　∠APB = ∠DPC`,`2組の角がそれぞれ等しいので　△ABP ∽ △DCP`,`対応する辺の比は等しいので　PA : PD = PB : PC`,`${a} : PD = ${c} : ${b}　　${c} × PD = ${a} × ${b}　　PD = ${x}（cm）`),
+    eqLines(`△ABPと△DCPで、弧BCに対する円周角は等しいので　∠PAB = ∠PDC`,`対頂角は等しいので　∠APB = ∠DPC`,`2組の角がそれぞれ等しいので　△ABP ∽ △DCP`,`対応する辺の比は等しいので　PA : PD = PB : PC`,`${a} : PD = ${c} : ${b}`,`${c} × PD = ${a} × ${b} = ${a*b}`,`PD = ${a*b} × ${fr(1,c)} = ${x}（cm）`),
     {model:{a,b,c},blanks:['答え']})}return null});
 /* 円に内接する三角形と中心角（発展） */
 addVariants('t3_circ','angle',

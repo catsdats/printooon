@@ -8,6 +8,6 @@ addVariants('t3_circ','simc',
   const f=circBase();f.seg(pA,pB).seg(pA,pC).seg(pB,pC).seg(pA,pE).seg(pE,pC);cl(f,pA,'A');cl(f,pB,'B');cl(f,pC,'C');cl(f,pE,'E');f.lab(pD,'D',pA,3.4);
   const ad=b*c%e?fr(b*c,e):String(b*c/e);const den=e,num=e*e-b*c,de=num%den?fr(num,den):String(num/den);
   const ask=d===1?'線分AD':'線分DE',ans=(d===1?ad:de)+'cm';
-  const lines=[`△ABD と △AEC で`,`仮定より　∠BAD = ∠EAC`,`弧ACに対する円周角は等しいので　∠ABD = ∠AEC`,`2組の角がそれぞれ等しいので　△ABD ∽ △AEC`,`AB : AE = AD : AC より　${c} : ${e} = AD : ${b}`,`${e}AD = ${b*c}　AD = ${ad}（cm）`];
+  const lines=[`△ABD と △AEC で`,`仮定より　∠BAD = ∠EAC`,`弧ACに対する円周角は等しいので　∠ABD = ∠AEC`,`2組の角がそれぞれ等しいので　△ABD ∽ △AEC`,`AB : AE = AD : AC より　${c} : ${e} = AD : ${b}`,`${e}AD = ${c} × ${b} = ${b*c}`,`AD = ${b*c} × ${fr(1,e)} = ${ad}（cm）`];
   if(d===2)lines.push(`DE = AE − AD = ${e} − ${ad} = ${de}（cm）`);
   return P(`右の図のように、△ABCの3つの頂点は円周上にあります。∠BACの二等分線と辺BCとの交点をD、円との交点のうち点Aと異なる点をEとし、点Eと点Cを結びます。AB = ${c}cm、AC = ${b}cm、AE = ${e}cm のとき、${ask}の長さを求めなさい。`,ans,eqLines(...lines),{fig:f.svg()})}return null});

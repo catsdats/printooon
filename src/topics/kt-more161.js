@@ -6,7 +6,7 @@ addVariants('t3_circ','simc',
   for(let t=0;t<200;t++){const p=R(2,5),q=R(2,7);if(p===q||gcd(p,q)!==1)continue;const u=R(1,3),s=R(1,3);const AB=p*u,DC=q*u,PA=p*s,PD=q*s;if(AB===PA)continue;
    return P(`円周上に4点A、B、C、Dがあり、線分ACと線分BDが点Pで交わっています。AB = ${AB}cm、DC = ${DC}cm、PA = ${PA}cm のとき、線分PDの長さを求めなさい。`,
     `${PD}cm`,
-    eqLines(`△ABPと△DCPで、弧BCに対する円周角は等しいので　∠BAP = ∠CDP`,`対頂角は等しいので　∠APB = ∠DPC`,`2組の角がそれぞれ等しいので　△ABP ∽ △DCP`,`対応する辺の比は等しいので　AB : DC = PA : PD`,`${AB} : ${DC} = ${PA} : PD　　${AB} × PD = ${DC} × ${PA}　　PD = ${PD}（cm）`),
+    eqLines(`△ABPと△DCPで、弧BCに対する円周角は等しいので　∠BAP = ∠CDP`,`対頂角は等しいので　∠APB = ∠DPC`,`2組の角がそれぞれ等しいので　△ABP ∽ △DCP`,`対応する辺の比は等しいので　AB : DC = PA : PD`,`${AB} : ${DC} = ${PA} : PD`,`${AB} × PD = ${DC} × ${PA} = ${DC*PA}`,`PD = ${DC*PA} × ${fr(1,AB)} = ${PD}（cm）`),
     {model:{AB,DC,PA,PD},blanks:['答え']})}return null});
 /* 直角三角形を斜辺を軸に1回転（発展） */
 addVariants('t1_solid','rotate',

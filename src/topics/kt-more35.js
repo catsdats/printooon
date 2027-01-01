@@ -9,4 +9,4 @@ addVariants('t3_circ','simc',
   const f=circBase();f.seg(A,B).seg(A,C).seg(B,C).seg(A,D).seg(C,D).seg(A,H);f.right(H,A,C);f.right(C,A,D);cl(f,A,'A');cl(f,B,'B');cl(f,C,'C');cl(f,D,'D');f.lab(H,'H',A,3.4);
   const ah=fr(AB*AC,AD),ahT=AB*AC%AD?`${fr(AB*AC,AD)}cm`:`${AB*AC/AD}cm`;
   return P(`右の図のように、△ABCの3つの頂点は円周上にあり、線分ADはこの円の直径です。また、点Hは頂点Aから辺BCにひいた垂線と辺BCとの交点です。AB = ${AB}cm、AC = ${AC}cm、AD = ${AD}cm のとき、線分AHの長さを求めなさい。`,ahT,
-   eqLines(`△ABH と △ADC で`,`∠AHB = 90°、∠ACD = 90°（直径に対する円周角）より　∠AHB = ∠ACD`,`∠ABH = ∠ADC（弧ACに対する円周角）`,`2組の角がそれぞれ等しいので　△ABH ∽ △ADC`,`AB : AD = AH : AC より　${AB} : ${AD} = AH : ${AC}`,`${AD}AH = ${AB*AC}　AH = ${AB*AC%AD?ah:AB*AC/AD}（cm）`),{fig:f.svg()})}return null});
+   eqLines(`△ABH と △ADC で`,`∠AHB = 90°、∠ACD = 90°（直径に対する円周角）より　∠AHB = ∠ACD`,`∠ABH = ∠ADC（弧ACに対する円周角）`,`2組の角がそれぞれ等しいので　△ABH ∽ △ADC`,`AB : AD = AH : AC より　${AB} : ${AD} = AH : ${AC}`,`${AD}AH = ${AB} × ${AC} = ${AB*AC}`,`AH = ${AB*AC} × ${fr(1,AD)} = ${AB*AC%AD?ah:AB*AC/AD}（cm）`),{fig:f.svg()})}return null});
