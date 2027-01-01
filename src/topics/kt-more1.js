@@ -6,8 +6,8 @@ function addVariants(tid,sid,...fns){const t=findTopic(tid);const s=t&&t.skills.
  /* 問題の種類が多い型ほど多めに出す（1つの問題しかない型が何度も出ないように）。重みは型ごとに何通り出るかを少し試して決める */
  const weight=d=>{const W=s._w||(s._w={});if(W[d])return W[d];W[d]=alts.map(g=>{const seen=new Set();for(let k=0;k<4;k++){let p=null;try{p=g(d)}catch(e){p=null}if(p)seen.add(String(p.q)+String(p.fig||'')+String(p.a))}return Math.max(1,seen.size)});return W[d]};
  s.gen=d=>{const B=s._bags||(s._bags={});for(let pass=0;pass<2;pass++){let bag=B[d];if(!bag||!bag.length){const w=weight(d);bag=[];alts.forEach((g,i)=>{for(let k=0;k<w[i];k++)bag.push(g)});bag=B[d]=shuffle(bag)}
-  const Ls=s._last||(s._last={}),L=Ls[d];const order=shuffle(bag.slice()).sort((a,b)=>(a===L)-(b===L));/* 直前と同じ型は、ほかの型が残っていればあとに回す */
-  for(const g of order){if(bag.indexOf(g)<0)continue;let p=null;for(let k=0;k<3&&!p;k++){try{p=g(d)}catch(e){p=null}}if(p){bag.splice(bag.indexOf(g),1);Ls[d]=g;return p}for(let i;(i=bag.indexOf(g))>=0;)bag.splice(i,1)}
+  const Rc=s._rec||(s._rec={}),rec=Rc[d]||(Rc[d]=[]);const rk=g=>rec.lastIndexOf(g)+1;const order=shuffle(bag.slice()).sort((a,b)=>rk(a)-rk(b));/* 最近使った型ほどあとに回す（同じプリントの中で同じ型が続けて出にくくする。範囲はしぼらない） */
+  for(const g of order){if(bag.indexOf(g)<0)continue;let p=null;for(let k=0;k<3&&!p;k++){try{p=g(d)}catch(e){p=null}}if(p){bag.splice(bag.indexOf(g),1);rec.push(g);const keep=Math.min(5,alts.length-1);while(rec.length>keep)rec.shift();return p}for(let i;(i=bag.indexOf(g))>=0;)bag.splice(i,1)}
   B[d]=null}return null}}
 const solveTxt=(v,val)=>`これを解いて ${v} = ${val}`;
 /* 割合は約分しないで a/100 と書く */
