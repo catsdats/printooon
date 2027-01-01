@@ -8,7 +8,7 @@ addVariants('t1_data','hist',
    const j=R(1,k-2);const val=st+w*j+R(1,w-1);const above=sum(fq.slice(j+1));const lo=above+1,hi=above+fq[j];if(fq[j]<2)continue;
    return P(`右のヒストグラムは、ある学年の生徒${T}人の${what}を表したものです。Aさんの${what}は ${val}${u} でした。${what}が${dir}方から数えて、Aさんは何番目から何番目までの間にいると考えられますか。`,
     `${lo}番目から${hi}番目までの間`,
-    eqLines(`Aさんは ${st+w*j}${u}以上${st+w*(j+1)}${u}未満の階級に入っていて、この階級の度数は ${fq[j]}人`,`それより${dir}階級の人数は　${fq.slice(j+1).join(' + ')} = ${above}（人）`,`よって、${dir}方から ${above} + 1 = ${lo}（番目）から ${above} + ${fq[j]} = ${hi}（番目）までの間`),
+    eqLines(`Aさんは ${st+w*j}${u}以上${st+w*(j+1)}${u}未満の階級に入っていて、この階級の度数は ${fq[j]}人`,`それより${dir}階級の人数は　${fq.slice(j+1).length>1?fq.slice(j+1).join(' + ')+' = ':''}${above}（人）`,`よって、${dir}方から ${above} + 1 = ${lo}（番目）から ${above} + ${fq[j]} = ${hi}（番目）までの間`),
     {fig:histFig([st,w],fq,{unit:'('+u+')'}),model:{fq,j,lo,hi},blanks:['答え']})}return null});
 /* 団体割引の入館料（発展） */
 addVariants('t2_simword','cost',
