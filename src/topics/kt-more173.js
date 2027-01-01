@@ -143,7 +143,10 @@ addVariants('t2_prob','dice',
    const rule=mode?`大きいさいころの出た目の数だけ ${fw} の向きに1つずつ動かし、続けて、小さいさいころの出た目の数だけ反対の ${bw} の向きに1つずつ動かします。`:`出た目の数の和だけ、${fw} の順に1つずつ動かします。`;
    return P(`${shape}の頂点Aに点Pがあります。大小2つのさいころを同時に投げ、${rule}点Pが頂点${L[tg]}にある確率を求めなさい。${EQ}`,
     fr(ok.length,36),
-    eqLines(mode?`点Pは、(大きいさいころの目) − (小さいさいころの目) だけ ${fw} の向きに進んだ位置にある`:`点Pは、目の数の和だけ ${fw} の向きに進んだ位置にある`,`${n}つ進むとAにもどるので、${mode?'その差':'和'}を ${n} でわった余りが ${tg} のとき、頂点${L[tg]}にある`,`(大, 小) と表すと、あてはまるのは ${ok.length<=12?pl(ok)+' の ':''}${ok.length} 通り`,`確率は　${fU(ok.length,36)}`),
+    eqLines(...(()=>{const vs=(mode?range(-5,5):range(2,12)).filter(v=>((v%n)+n)%n===tg);const key=s=>mode?s[0]-s[1]:s[0]+s[1];const gs=vs.map(v=>[v,ok.filter(s=>key(s)===v)]).filter(g=>g[1].length);const W=mode?'差':'和';
+     const L1=mode?`点Pは、(大きいさいころの目) − (小さいさいころの目) だけ ${fw} の向きに進んだ位置にある（差が負のときは、反対の向きに進む）`:`点Pは、目の数の和だけ ${fw} の向きに進んだ位置にある`;
+     const L2=`${n}つ進むとAにもどるので、頂点${L[tg]}にあるのは、${W}が ${gs.map(g=>mode?(g[0]>0?g[0]:g[0]<0?'−'+(-g[0]):'0'):g[0]).join('、')} のとき`+(mode?`（${gs.map(g=>g[0]>0?`${g[0]} のときは ${g[0]}つ進む`:g[0]<0?`−${-g[0]} のときは反対の向きに ${-g[0]}つ進む`:'0 のときは動かない').join('、')}）`:'');
+     return [L1,L2,...gs.map(g=>`${W}が ${g[0]<0?'−'+(-g[0]):g[0]} になるのは　${pl(g[1])} の ${g[1].length}通り`),...(gs.length>1?[`あてはまるのは　${gs.map(g=>g[1].length).join(' + ')} = ${ok.length}（通り）`]:[])]})(),`確率は　${fU(ok.length,36)}`),
     {model:{n,mode,tg,cnt:ok.length},blanks:['答え']})}return null});
 /* 点P(a, b) が直線の上側・下側にある（発展） */
 addVariants('t2_prob','dice',
