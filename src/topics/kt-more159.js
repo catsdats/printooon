@@ -15,7 +15,7 @@ addVariants('t2_prob','dice',
   const k=pick([2,3]);const H=c=>{const h=[];for(let a=1;a<=6;a++){const b=a*k-c;if(b>=1&&b<=6)h.push([a,b])}return h};const cs=[];for(let c=-5;c<=17;c++)if(H(c).length>=2&&c!==0)cs.push(c);const c=pick(cs),hits=H(c);
   return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とします。${X} についての方程式 a${X} − b = ${c<0?'−'+(-c):c} の解が ${X} = ${k} になる確率を求めなさい。`,
    fr(hits.length,36),
-   eqLines(`${X} = ${k} を代入すると　${k}a − b = ${c<0?'−'+(-c):c}　より　b = ${k}a ${c<0?'+ '+(-c):'− '+c}`,`これを満たす (a, b) は　${hits.map(h=>`(${h[0]}, ${h[1]})`).join('、')}　の ${hits.length} 通り`,`目の出方は全部で 36 通りなので、求める確率は　${fr(hits.length,36)}`),
+   eqLines(`${X} = ${k} を代入すると　${k}a − b = ${c<0?'−'+(-c):c}　より　b = ${k}a ${c<0?'+ '+(-c):'− '+c}`,`これを満たす (a, b) は　${hits.map(h=>`(${h[0]}, ${h[1]})`).join('、')}　の ${hits.length} 通り`,`目の出方は全部で 36 通りなので、求める確率は　${fPr(hits.length,36)}`),
    {model:{k,c,hit:hits.length}})});
 /* 赤玉の個数を確率から求める（発展） */
 addVariants('t2_prob','balls',

@@ -154,7 +154,7 @@ addVariants('t2_prob','dice',
    const sw=up?'上側':'下側';
    return P(`大小2つのさいころを同時に投げ、大きいさいころの出た目の数を a、小さいさいころの出た目の数を b とします。座標平面上の点P(a, b) が、直線 ${ls} より${sw}にある確率を求めなさい。ただし、直線上の点は${sw}にふくまないものとします。また、どの目が出ることも同様に確からしいものとします。`,
     fr(ok.length,36),
-    eqLines(`点Pが直線より${sw}にあるのは、b ${up?'>':'<'} ${typ===0?'2a':typ===1?`${fr(1,2)}a`:`−a + ${m}`} のとき`,`a = 1、2、…、6 のそれぞれについて b の値を調べると、あてはまる (a, b) は ${ok.length} 通り`,`確率は　${fU(ok.length,36)}`),
+    eqLines(`点Pが直線より${sw}にあるのは、b ${up?'＞':'＜'} ${typ===0?'2a':typ===1?`${fr(1,2)}a`:`−a + ${m}`} のとき`,`a = 1、2、…、6 のそれぞれについて b の値を調べると`,...(()=>{const rows=[1,2,3,4,5,6].map(a=>[a,ok.filter(s=>s[0]===a).map(s=>s[1])]);const nz=rows.filter(r=>r[1].length),zs=rows.filter(r=>!r[1].length).map(r=>r[0]);return [...nz.map(([a,bs])=>`a = ${a} のとき　b = ${bs.join('、')} の ${bs.length}通り`),...(zs.length?[`a = ${zs.join('、')} のときは、あてはまる b はない`]:[]),`あてはまる (a, b) は　${nz.length>1?nz.map(r=>r[1].length).join(' + ')+' = ':''}${ok.length}（通り）`]})(),`確率は　${fU(ok.length,36)}`),
     {model:{typ,m,up,cnt:ok.length},blanks:['答え']})}return null});
 /* カードを1枚ひく（基礎） */
 addVariants('t2_prob','cards',
