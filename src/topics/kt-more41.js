@@ -8,4 +8,4 @@ addVariants('t2_box','quart',
 addVariants('t3_sample','est',
  d=>{if(d!==2)return null;for(let t=0;t<300;t++){const N=pick([500,600,800,900,1000,1200]),n=pick([20,25,30,40,50]),r=R(2,n/2);const Rr=N*r/n;if(!Number.isInteger(Rr))continue;const k=Math.floor(N/Rr)+R(1,3);const w=k*Rr-N;if(w<=0||w>3000)continue;
   return P(`袋の中に赤玉と白玉が合わせて ${N.toLocaleString('ja-JP')} 個入っています。よくかき混ぜてから ${n} 個を無作為に取り出したところ、赤玉が ${r} 個ふくまれていました。<br>(1) 袋の中の赤玉は、およそ何個と推定されますか。<br>(2) この袋に白玉だけを加えて、赤玉の個数が袋の中の玉全体の ${fr(1,k)} になるようにします。(1)の推定をもとにすると、白玉をおよそ何個加えればよいですか。`,`(1) およそ ${Rr}個　(2) およそ ${w}個`,
-   eqLines(`(1) 標本での赤玉の割合は ${fr(r,n)} なので　${N} × ${fr(r,n)} = ${Rr}`,`(2) 加える白玉を ${X} 個とすると　${Rr} : (${N} + ${X}) = 1 : ${k}`,`比の性質より ${N} + ${X} = ${Rr} × ${k} = ${k*Rr}`,`${X} = ${k*Rr} − ${N} = ${w}`),{blanks:['(1)','(2)']})}return null});
+   eqLines(`(1) 標本での赤玉の割合は ${fPr(r,n)} なので　${N} × ${fr(r,n)} = ${Rr}`,`およそ ${Rr} 個`,`(2) 加える白玉を ${X} 個とすると　${Rr} : (${N} + ${X}) = 1 : ${k}`,`比の性質より ${N} + ${X} = ${Rr} × ${k} = ${k*Rr}`,`${X} = ${k*Rr} − ${N} = ${w}`,`およそ ${w} 個`),{blanks:['(1)','(2)']})}return null});
