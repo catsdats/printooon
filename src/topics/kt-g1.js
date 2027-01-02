@@ -20,7 +20,8 @@ function SPLITEQ(h){if(typeof h!=='string'||h.indexOf('　　')<0)return h;
 const CM=n=>n.replace(/\B(?=(\d{3})+$)/g,',');
 const COMMA_EST=t=>String(t).replace(/(およそ|約)(\s?)(\d{4,})(?![\d.,])(?=\s?(?:匹|粒|個|本|語|字|回|枚|人|円|羽|冊|台|ページ|kg|t\b))/g,(m,w,sp,n)=>w+sp+CM(n));
 const COMMA_ANS=t=>COMMA_EST(t).replace(/(^|[^\d.,\/×÷+−=])(\d{4,})(?=\s?円)/g,(m,p,n)=>p+CM(n));
-const P=(q,a,ex,o={})=>Object.assign({q:SUP(IXY(q)),a:COMMA_ANS(SUP(IXY(a))),ex:COMMA_EST(SUP(RECIP(SPLITEQ(IXY(ex)))))},o);
+const COMMA_Q=t=>String(t).replace(/(^|[^\d.,\/×÷+−=])(\d{4,})(?=\s?(?:個|人|ページ|匹|粒|本|語|字|羽|冊|円|枚|台|回))/g,(m,p,n)=>p+CM(n));
+const P=(q,a,ex,o={})=>Object.assign({q:COMMA_Q(SUP(IXY(q))),a:COMMA_ANS(SUP(IXY(a))),ex:COMMA_EST(SUP(RECIP(SPLITEQ(IXY(ex)))))},o);
 /* 同じ行が続いたときは1行にする（係数が1のとき「x = 7」が2回続くなど） */
 /* 「= 15² − 12² = 81」のように数の2乗の和・差からすぐ答えを書いている所に、「= 225 − 144」の行を自動で入れる（計算が合うときだけ） */
 const sqExpand=line=>String(line).replace(/(=\s*)((?:\(−?\d+\)|\d+)(?:<sup>2<\/sup>|²)(?:\s*[+−]\s*(?:\(−?\d+\)|\d+)(?:<sup>2<\/sup>|²))+)(\s*=\s*)(−?\d+)(?![\d.√π\/<]|\s*[+−×])/g,(m,eq,expr,eq2,res)=>{const terms=[];const re=/([+−]?)\s*(\(−?\d+\)|\d+)(?:<sup>2<\/sup>|²)/g;let t,tot=0;while((t=re.exec(expr))){const v=+t[2].replace(/[()]/g,'').replace('−','-');const sq=v*v;const sg=t[1]==='−'?-1:1;tot+=sg*sq;terms.push((terms.length?(sg<0?' − ':' + '):'')+sq)}const R=+res.replace('−','-');if(tot!==R||terms.length<2)return m;return eq+expr+eq2+terms.join('')+eq2+res});
