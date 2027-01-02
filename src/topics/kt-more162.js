@@ -15,7 +15,7 @@ addVariants('t3_pyth','special',
   const k=R(2,6),a=2*k;/* 高さ k√3 */
   return P(`1辺が${a}cmの正方形ABCDの内側に、辺BCを1辺とする正三角形EBCをつくります。 (1) 点Eと辺ADとの距離を求めなさい。 (2) △EADの面積を求めなさい。`,
    `(1) ${a} − ${k}√3（cm）　(2) ${a*k} − ${k*k}√3（cm²）`,
-   eqLines(`(1) 点Eから辺BCに垂線EHをひくと、△EBHは30°、60°、90°の直角三角形で、BH = ${k}cm`,`EH = ${k} × √3 = ${k}√3（cm）`,`正方形の1辺は ${a}cm だから、点Eと辺ADとの距離は　${a} − ${k}√3（cm）`,`(2) △EADの底辺をAD = ${a}cm、高さを(1)の距離とすると`,`${a} × (${a} − ${k}√3) ÷ 2 = ${a*k} − ${k*k}√3（cm²）`),
+   eqLines(`(1) 点Eから辺BCに垂線EHをひくと、△EBHは30°、60°、90°の直角三角形で、BH = ${k}cm`,`EH = ${k} × √3 = ${k}√3（cm）`,`正方形の1辺は ${a}cm だから、点Eと辺ADとの距離は　${a} − ${k}√3（cm）`,`(2) △EADの底辺をAD = ${a}cm、高さを(1)の距離とすると`,`${fr(1,2)} × ${a} × (${a} − ${k}√3) = ${a*k} − ${k*k}√3（cm²）`),
    {model:{a,k},blanks:['(1)','(2)']})});
 /* 対称な点でできる三角形の面積（標準） */
 addVariants('t1_propg','coord',
@@ -23,6 +23,6 @@ addVariants('t1_propg','coord',
   const p=pick([-1,1])*R(1,6),q=pick([-1,1])*R(1,6);const S=2*Math.abs(p*q);
   return P(`点A(${mn(p)}, ${mn(q)}) と x 軸について対称な点をB、y 軸について対称な点をCとします。座標の1目もりを1cmとします。 (1) 点B、点Cの座標を答えなさい。 (2) △ABCの面積を求めなさい。`,
    `(1) B(${mn(p)}, ${mn(-q)})、C(${mn(-p)}, ${mn(q)})　(2) ${S}cm²`,
-   eqLines(`(1) x 軸について対称な点は y 座標の符号が変わり、y 軸について対称な点は x 座標の符号が変わる`,`B(${mn(p)}, ${mn(-q)})、C(${mn(-p)}, ${mn(q)})`,`(2) ABは y 軸に平行で、長さは ${Math.abs(q)} × 2 = ${2*Math.abs(q)}（cm）`,`ACは x 軸に平行で、長さは ${Math.abs(p)} × 2 = ${2*Math.abs(p)}（cm）`,`∠BAC = 90° だから　${2*Math.abs(q)} × ${2*Math.abs(p)} ÷ 2 = ${S}（cm²）`),
+   eqLines(`(1) x 軸について対称な点は y 座標の符号が変わり、y 軸について対称な点は x 座標の符号が変わる`,`B(${mn(p)}, ${mn(-q)})、C(${mn(-p)}, ${mn(q)})`,`(2) ABは y 軸に平行で、長さは ${Math.abs(q)} × 2 = ${2*Math.abs(q)}（cm）`,`ACは x 軸に平行で、長さは ${Math.abs(p)} × 2 = ${2*Math.abs(p)}（cm）`,`∠BAC = 90° だから　${fr(1,2)} × ${2*Math.abs(q)} × ${2*Math.abs(p)} = ${S}（cm²）`),
    {model:{p,q},blanks:['(1)','(2)']})});
 })();

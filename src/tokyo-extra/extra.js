@@ -2494,7 +2494,7 @@ COUNT['xt-prob-dice-three-median']=m=>{let y=0,n=0;for(let a=1;a<=6;a++)for(let 
    const area2=(c+u)*yA;/* 2倍の面積 */
    const mN=c-u,mD=2;/* 中点Mのx座標 = (c−u)/2 */
    const ex=task===0?'y = '+aT+'x + '+b+' と y = −x + '+c+' を連立すると、'+aT+'x + '+b+' = −x + '+c+' より '+(a+1)+'x = '+(c-b)+'、x = '+t+'。y = −'+t+' + '+c+' = '+yA+'。答え '+want
-    :task===1?'点Bは y = 0 のとき '+aT+'x + '+b+' = 0 より x = −'+u+'、点Cは −x + '+c+' = 0 より x = '+c+'。底辺BC = '+c+' − (−'+u+') = '+(c+u)+'（cm）。点Aの y 座標は、2式を連立して '+yA+' だから、高さは '+yA+' cm。面積は '+(c+u)+' × '+yA+' ÷ 2 = '+toFr(area2/2)+'（cm²）。答え '+want
+    :task===1?'点Bは y = 0 のとき '+aT+'x + '+b+' = 0 より x = −'+u+'、点Cは −x + '+c+' = 0 より x = '+c+'。底辺BC = '+c+' − (−'+u+') = '+(c+u)+'（cm）。点Aの y 座標は、2式を連立して '+yA+' だから、高さは '+yA+' cm。面積は '+ft(fr(1,2))+' × '+(c+u)+' × '+yA+' = '+toFr(area2/2)+'（cm²）。答え '+want
     :'頂点Aを通って△ABCの面積を2等分する直線は、辺BCの中点Mを通る。B(−'+u+', 0)、C('+c+', 0) より、M の x 座標は (−'+u+' + '+c+') ÷ 2 = '+toFr(mN/mD)+'。A('+t+', '+yA+') は2式を連立して求められる。直線AMの傾きは '+yA+' ÷ ('+t+' − '+(mN/mD<0?'(':'')+toFr(mN/mD)+(mN/mD<0?')':'')+') = '+toFr(yA/(t-mN/mD))+'。点Aを通るので、切片は '+yA+' − '+(yA/(t-mN/mD)<0?'(':'')+toFr(yA/(t-mN/mD))+(yA/(t-mN/mD)<0?')':'')+' × '+t+' = '+toFr(yA-yA/(t-mN/mD)*t)+'。答え '+want;
    const pts={O:[0,0],A:[t,yA],B:[-u,0],C:[c,0]};const lines=[[a,b,'ℓ'],[-1,c,'m']];let edges=[];
    if(task===2){pts.M=[mN/mD,0];edges=[['A','M']];}
