@@ -10,7 +10,7 @@ addVariants('t1_eqword','cost',
 addVariants('t3_sample','est',
  d=>{if(d!==1)return null;for(let i=0;i<300;i++){const N=pick([600,800,900,1200,1500]),n1=pick([20,30,40]),n2=pick([20,30,40,60])-0,tot=n1+n2;const p=R(15,85)/100;const w1=Math.round(n1*p+R(-2,2)),w2=Math.round(n2*p+R(-2,2));if(w1<=0||w2<=0||w1>=n1||w2>=n2||w1*n2===w2*n1)continue;const W=N*(w1+w2)/tot;if(!Number.isInteger(W))continue;
   return P(`袋の中に白い碁石と黒い碁石が合わせて${N}個入っています。よくかき混ぜてから${n1}個を無作為に取り出したところ、白い碁石は${w1}個でした。取り出した碁石を袋にもどしてよくかき混ぜ、もう一度${n2}個を無作為に取り出したところ、白い碁石は${w2}個でした。2回の結果を合わせて、袋の中の白い碁石はおよそ何個と考えられるか求めなさい。`,`およそ${W}個`,
-   eqLines(`2回合わせて ${tot} 個のうち、白い碁石は ${w1} + ${w2} = ${w1+w2}（個）`,`白い碁石の割合は　${fr(w1+w2,tot)}`,`袋全体では　${N} × ${fr(w1+w2,tot)} = ${W}　およそ${W}個`,`（標本を大きくした方が、推定はたしかになりやすい）`))}return null});
+   eqLines(`2回合わせて ${tot} 個のうち、白い碁石は ${w1} + ${w2} = ${w1+w2}（個）`,`白い碁石の割合は　${fPr(w1+w2,tot)}`,`袋全体では　${N} × ${fr(w1+w2,tot)} = ${W}　およそ${W}個`,`（標本を大きくした方が、推定はたしかになりやすい）`))}return null});
 addVariants('t3_sim','cond',
  d=>{if(d!==1)return null;const [h1,s1]=pick([[1.2,1.5],[1.5,2],[1.6,2],[1.2,1.6],[0.9,1.2]]);for(let i=0;i<200;i++){const s2=R(30,120)/10;const h2=Math.round(h1*s2/s1*1000)/1000;if(Math.round(h2*10)!==h2*10||h2<3)continue;
   return P(`ある日の同じ時刻に、地面に垂直に立てた長さ${h1}mの棒の影の長さは${s1}mで、木の影の長さは${s2}mでした。木の高さを求めなさい。ただし、地面は平らで、棒と木は地面に垂直に立っているものとします。`,`${h2}m`,

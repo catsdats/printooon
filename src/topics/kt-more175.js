@@ -280,7 +280,7 @@ addVariants('t3_sample','est',
    const cond=up?`${10*cut}分以上`:`${10*cut}分未満`;
    return P(`ある中学校の全校生徒 ${N}人から ${n}人を無作為に選び、通学時間を調べたところ、次の表のようになりました。<table class="kt-table"><tr><th>通学時間（分）</th><th>人数（人）</th></tr>${rows}<tr><td>合計</td><td>${n}</td></tr></table>全校生徒のうち、通学時間が${cond}の生徒は、およそ何人と考えられますか。`,
     `およそ${est}人`,
-    eqLines(`標本で、通学時間が${cond}の生徒は　${(up?f.slice(cut):f.slice(0,cut)).length>1?(up?f.slice(cut):f.slice(0,cut)).join(' + ')+' = ':''}${k}（人）`,`標本での割合は ${fr(k,n)} で、全校生徒でも同じ割合と考えて`,`${N} × ${fr(k,n)} = ${est}　→　およそ ${est} 人`),
+    eqLines(`標本で、通学時間が${cond}の生徒は　${(up?f.slice(cut):f.slice(0,cut)).length>1?(up?f.slice(cut):f.slice(0,cut)).join(' + ')+' = ':''}${k}（人）`,`標本での割合は ${fPr(k,n)} で、全校生徒でも同じ割合と考えて`,`${N} × ${fr(k,n)} = ${est}　→　およそ ${est} 人`),
     {model:{N,n,f,cut,up},blanks:['答え']})}return null},
 /* 区画法で推定（標準） */
  d=>{if(d!==1)return null;

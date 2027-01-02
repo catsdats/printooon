@@ -180,7 +180,7 @@ addVariants('t1_data','table',
    const s=f[i]+f[j];
    return P(`次の表は、ある${N}人の1日のスマートフォンの使用時間を度数分布表にまとめたもので、2つの階級の度数が x、y になっています。使用時間の平均値が ${M}分のとき、x、y の値を求めなさい。<table class="kt-table"><tr><th>階級（分）</th><th>階級値（分）</th><th>度数（人）</th></tr>${rows}<tr><td>合計</td><td></td><td>${N}</td></tr></table>`,
     `x = ${f[i]}、y = ${f[j]}`,
-    eqLines(`人数から　x + y = ${N} − ${rest} = ${s}`,`（階級値 × 度数）の合計は　${M} × ${N} = ${tot} だから　${cv[i]}x + ${cv[j]}y = ${tot} − ${restS} = ${tot-restS}`,`${s} 人がすべて ${cv[i]} 分の階級だとすると　${cv[i]} × ${s} = ${cv[i]*s}`,`実際との差は　${tot-restS} − ${cv[i]*s} = ${tot-restS-cv[i]*s} で、1人を ${cv[j]} 分の階級に移すと ${w} ふえるから　y = ${tot-restS-cv[i]*s} ÷ ${w} = ${f[j]}`,`x = ${s} − ${f[j]} = ${f[i]}`),
+    eqLines(`人数から　x + y = ${N} − ${rest} = ${s}`,`（階級値 × 度数）の合計は　${M} × ${N} = ${tot} だから　${cv[i]}x + ${cv[j]}y = ${tot} − ${restS} = ${tot-restS}`,`${s} 人がすべて ${cv[i]} 分の階級だとすると　${cv[i]} × ${s} = ${cv[i]*s}`,`実際との差は　${tot-restS} − ${cv[i]*s} = ${tot-restS-cv[i]*s} で、1人を ${cv[j]} 分の階級に移すと ${w} ふえるから　y = ${tot-restS-cv[i]*s} × ${fr(1,w)} = ${f[j]}`,`x = ${s} − ${f[j]} = ${f[i]}`),
     {model:{f,st,i},blanks:['x','y']})}
   return null});
 /* 確率の意味についての○×（基礎） */
