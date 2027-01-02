@@ -14,5 +14,5 @@ addVariants('t3_parab','range',
    // d===2：まず別の区間から a を求める
    const m=R(-4,3),n=m+R(1,4);if(m===0||n===0||m+n===0)continue;const r=a*(m+n);if(Math.abs(r)>40)continue;
    return P(`関数 ${Y} = ${MI('a')}${X}${sup(2)} について、${X} の値が ${mn(m)} から ${mn(n)} まで増加するときの変化の割合は ${mn(r)} です。また、${X} の値が ${T} から ${tw} まで増加するときの変化の割合は ${mn(k)} です。<br>(1) ${MI('a')} の値を求めなさい。<br>(2) ${T} の値を求めなさい。`,`(1) ${MI('a')} = ${mn(a)}　(2) ${T} = ${mn(t)}`,
-    eqLines(`(1) ${X} = ${mn(m)} のとき ${Y} = ${cf(m*m)}${MI('a')}、${X} = ${mn(n)} のとき ${Y} = ${cf(n*n)}${MI('a')}`,`変化の割合は　(${cf(n*n)}${MI('a')} − ${cf(m*m)}${MI('a')}) × ${fr(1,n-m)} = ${cf(m+n)}${MI('a')}`,`${cf(m+n)}${MI('a')} = ${mn(r)} より　${MI('a')} = ${mn(a)}`,`(2) ${Y} = ${cf(a)}${X}${sup(2)} で考える`,...core),{blanks:['(1)','(2)']})}
+    eqLines(`(1) ${X} = ${mn(m)} のとき ${Y} = ${cf(m*m)}${MI('a')}、${X} = ${mn(n)} のとき ${Y} = ${cf(n*n)}${MI('a')}`,`変化の割合は　(${cf(n*n)}${MI('a')} − ${cf(m*m)}${MI('a')}) × ${fr(1,n-m)} = ${cf(m+n)}${MI('a')}`,...(m+n===1?[`${MI('a')} = ${mn(a)}`]:[`${cf(m+n)}${MI('a')} = ${mn(r)}`,`${MI('a')} = ${pn(r)} × ${m+n<0?'('+fr(1,m+n)+')':fr(1,m+n)} = ${mn(a)}`]),`(2) ${Y} = ${cf(a)}${X}${sup(2)} で考える`,...core),{blanks:['(1)','(2)']})}
   return null});
