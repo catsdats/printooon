@@ -53,6 +53,6 @@ addVariants('t3_sample','est',
   for(let t=0;t<300;t++){const n=pick([6,8,10]),pages=pick([1200,1500,1600,1800,2000]);const v=Array.from({length:n},()=>R(18,34));const s=v.reduce((p,q)=>p+q,0);if((s*pages)%n)continue;const m=s/n,tot=s*pages/n;if(!Number.isInteger(m*10))continue;
    return P(`全部で ${pages.toLocaleString('ja-JP')}ページの国語辞典があります。この辞典にのっている見出し語の数を調べるために、無作為に ${n}ページを選び、それぞれのページの見出し語の数を数えたところ、次のようになりました。<br>${v.join('、')}（語）<br>(1) 選んだページの見出し語の数の平均値を求めなさい。<br>(2) この辞典全体の見出し語の数は、およそ何語と考えられますか。`,
     `(1) ${m}語　(2) およそ${tot.toLocaleString('ja-JP')}語`,
-    eqLines(`(1) (${v.join(' + ')}) × ${fr(1,n)} = ${s} × ${fr(1,n)} = ${m}（語）`,`(2) 1ページあたりの見出し語の数は、標本の平均値と同じくらいと考えられるので　${m} × ${pages} = ${tot}（語）`,`およそ ${tot.toLocaleString('ja-JP')} 語`),
+    eqLines(`(1) 合計は ${v.join(' + ')} = ${s}（語）`,`平均値は ${s} × ${fr(1,n)} = ${m}（語）`,`(2) 1ページあたりの見出し語の数は、標本の平均値と同じくらいと考えられるので　${m} × ${pages} = ${tot}（語）`,`およそ ${tot.toLocaleString('ja-JP')} 語`),
     {model:{v,pages,m,tot},blanks:['(1)','(2)']})}return null});
 })();

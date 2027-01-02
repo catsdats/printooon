@@ -289,7 +289,7 @@ addVariants('t3_sample','est',
    const mean=s/k;const mS=Number.isInteger(mean)?String(mean):String(Math.round(mean*10)/10);
    return P(`${where}の広さは ${A}m${sup(2)} です。ここにある${thing}の数を調べるため、1m${sup(2)} の区画を無作為に ${k}か所選んで数えたところ、次のようになりました。全体の${thing}は、およそ何${u}と考えられますか。<br>${v.join('、')}（${u}）`,
     `およそ${est}${u}`,
-    eqLines(`1区画（1m${sup(2)}）あたりの平均は　(${v.join(' + ')}) × ${fr(1,k)} = ${s} × ${fr(1,k)} = ${mS}（${u}）`,`全体では　${mS} × ${A} = ${est}　→　およそ ${est} ${u}`),
+    eqLines(`${k}区画の合計は　${v.join(' + ')} = ${s}（${u}）`,`1区画（1m${sup(2)}）あたりの平均は　${s} × ${fr(1,k)} = ${mS}（${u}）`,`全体では　${mS} × ${A} = ${est}　→　およそ ${est} ${u}`),
     {model:{v,A},blanks:['答え']})}return null},
 /* 標本の大きさがちがう2つの推定（標準） */
  d=>{if(d!==1)return null;

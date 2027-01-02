@@ -32,7 +32,7 @@ addVariants('t3_sample','est',
  /* 標準：標本の平均から全体の量を推定する */
  d=>{if(d!==1)return null;const m=8;let v;for(let t=0;t<200;t++){v=Array.from({length:m-1},()=>R(13,22)*10);const s=sum(v);let last=null;for(let c=130;c<=220;c+=10)if((s+c)%(m*10)===0){last=c;break}if(last!==null){v.push(last);break}v=null}if(!v)return null;v=shuffle(v);
   const mean=sum(v)/m;const N=pick([1000,2000,3000,4000,5000]);const kg=mean*N/1000;
-  return P(`ある畑でとれたじゃがいも${N}個から、8個を無作為に取り出して重さを量ったところ、次のようになりました。とれたじゃがいも全体の重さはおよそ何kgと考えられますか。<br><span class="kt-data">${v.join('、')}（g）</span>`,`およそ${kg}kg`,eqLines(`取り出した8個の平均は (${v.join(' + ')}) × ${fr(1,8)} = ${sum(v)} × ${fr(1,8)} = ${mean}（g）`,`全体の1個あたりの重さも ${mean}g と考えて ${mean} × ${N} = ${mean*N}（g）`,`${mean*N}g = ${kg}kg なので、およそ ${kg}kg`),{wide:1})});
+  return P(`ある畑でとれたじゃがいも${N}個から、8個を無作為に取り出して重さを量ったところ、次のようになりました。とれたじゃがいも全体の重さはおよそ何kgと考えられますか。<br><span class="kt-data">${v.join('、')}（g）</span>`,`およそ${kg}kg`,eqLines(`取り出した8個の合計は ${v.join(' + ')} = ${sum(v)}（g）`,`平均は ${sum(v)} × ${fr(1,8)} = ${mean}（g）`,`全体の1個あたりの重さも ${mean}g と考えて ${mean} × ${N} = ${mean*N}（g）`,`${mean*N}g = ${kg}kg なので、およそ ${kg}kg`),{wide:1})});
 
 /* --- 中2 三角形と四角形 --- */
 addVariants('t2_quad','iso',
