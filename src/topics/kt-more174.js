@@ -171,7 +171,7 @@ addVariants('t3_parab','cross',
    const A0=2*an,B0=2*ad,C0=ad*Lp;const g=gcd(gcd(A0,B0),C0);const A=A0/g,B=B0/g,C=C0/g;
    return P(`関数 ${yeq([an,ad])} のグラフ上に、${X} 座標が正である点Pをとります。点Pから ${X} 軸、${Y} 軸にそれぞれ垂線をひき、${X} 軸、${Y} 軸との交点をそれぞれQ、Rとします。原点をOとし、座標の1目もりを1cmとすると、長方形OQPRの周の長さは ${Lp}cm でした。点Pの座標を求めなさい。`,
     `P(${t0}, ${y0})`,
-    eqLines(`点Pの ${X} 座標を ${t}（${t} ＞ 0）とすると、P(${t}, ${co(an,ad)}${t}²)`,`OQ = ${t} cm、PQ = ${co(an,ad)}${t}² cm なので　2(${t} + ${co(an,ad)}${t}²) = ${Lp}`,`${cf(A)}${t}² + ${cf(B)}${t} − ${C} = 0`,`(${t} − ${t0})(${cf(A)}${t} + ${A*t0+B}) = 0　　${t} = ${t0}、−${fr(A*t0+B,A)}`,`${t} ＞ 0 より　${t} = ${t0}　よって P(${t0}, ${y0})`),
+    eqLines(`点Pの ${X} 座標を ${t}（${t} ＞ 0）とすると、P(${t}, ${co(an,ad)}${t}²)`,`OQ = ${t} cm、PQ = ${co(an,ad)}${t}² cm なので　2(${t} + ${co(an,ad)}${t}²) = ${Lp}`,`${t} + ${co(an,ad)}${t}² = ${Lp/2}`,...(ad>1?[`両辺に ${ad} をかけて　${ad}${t} + ${cf(an)}${t}² = ${ad*Lp/2}`]:[]),...(g>2?[`${cf(an)}${t}² + ${ad}${t} − ${ad*Lp/2} = 0`,`両辺に ${fr(1,g/2)} をかけて　${cf(A)}${t}² + ${cf(B)}${t} − ${C} = 0`]:[`${cf(A)}${t}² + ${cf(B)}${t} − ${C} = 0`]),`(${t} − ${t0})(${cf(A)}${t} + ${A*t0+B}) = 0　　${t} = ${t0}、−${fr(A*t0+B,A)}`,`${t} ＞ 0 より　${t} = ${t0}　よって P(${t0}, ${y0})`),
     {model:{an,ad,t0},blanks:['答え']})}return null},
 /* y軸上の点Pで △PAB = △OAB（標準） */
  d=>{if(d!==1)return null;

@@ -9,7 +9,7 @@ addVariants('t3_parab','range',
    const core=[`${X} = ${T} のとき ${Y} = ${cf(a)}${T}${sup(2)}、${X} = ${tw} のとき ${Y} = ${cf(a)}(${tw})${sup(2)}`,
     `${Y} の増加量は　${cf(a)}(${tw})${sup(2)} − ${a<0?'('+cf(a)+T+sup(2)+')':cf(a)+T+sup(2)} = ${cf(a)}${T}${sup(2)} ${lin(2*a*w,a*w*w,'t').replace(/^−/,'− ').replace(/^(?![−])/,'+ ')} ${a<0?'+':'−'} ${cf(Math.abs(a))}${T}${sup(2)} = ${inc}`,
     (w===1?`${X} の増加量は 1 なので、変化の割合は ${Y} の増加量と同じ ${rate}`:`${X} の増加量は ${w} なので、変化の割合は　(${inc}) × ${fr(1,w)} = ${rate}`),
-    `${rate} = ${mn(k)} を解いて　${T} = ${mn(t)}`];
+    `${rate} = ${mn(k)}`,`${cf(2*a)}${T} = ${mn(k)} ${a*w>0?'− '+(a*w):'+ '+(-a*w)}`,`${cf(2*a)}${T} = ${mn(k-a*w)}`,(k-a*w===0?`${T} = 0`:`${T} = ${pn(k-a*w)} × ${2*a<0?'('+fr(1,2*a)+')':fr(1,2*a)} = ${mn(t)}`)];
    if(d===1)return P(`関数 ${Y} = ${cf(a)}${X}${sup(2)} について、${X} の値が ${T} から ${tw} まで増加するときの変化の割合は ${mn(k)} です。${T} の値を求めなさい。`,`${T} = ${mn(t)}`,eqLines(...core));
    // d===2：まず別の区間から a を求める
    const m=R(-4,3),n=m+R(1,4);if(m===0||n===0||m+n===0)continue;const r=a*(m+n);if(Math.abs(r)>40)continue;
