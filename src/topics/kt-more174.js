@@ -179,7 +179,7 @@ addVariants('t3_parab','cross',
    const ya=an*p*p/ad,yb=an*q*q/ad,m=an*(p+q)/ad,b=-an*p*q/ad;if(![ya,yb,m,b].every(Number.isInteger)||ya>40||yb>40)continue;
    return P(`関数 ${yeq([an,ad])} のグラフ上に2点A、Bがあり、点Aの ${X} 座標は ${mn(p)}、点Bの ${X} 座標は ${q} です。原点をOとします。${Y} 軸上に、原点Oと異なる点Pをとり、△PABの面積が△OABの面積と等しくなるようにします。点Pの座標を求めなさい。`,
     `P(0, ${2*b})`,
-    eqLines(`A(${mn(p)}, ${ya})、B(${q}, ${yb})`,`直線ABの傾きは　(${yb} − ${ya}) ÷ (${q} − ${pn(p)}) = ${mn(m)}`,`${Y} = ${cf(m)}${X} + ${MI('b')} に B の座標を代入して ${yb} = ${mn(m*q)} + ${MI('b')}　　${MI('b')} = ${b}`,`直線ABと ${Y} 軸の交点を C(0, ${b}) とすると、△OAB = ${fr(1,2)} × OC × (${q} − ${pn(p)})、△PAB = ${fr(1,2)} × PC × (${q} − ${pn(p)})`,`△PAB = △OAB より PC = OC = ${b}`,`P は O と異なるので、P の ${Y} 座標は ${b} + ${b} = ${2*b}`),
+    eqLines(`A(${mn(p)}, ${ya})、B(${q}, ${yb})`,`直線ABの傾きは　(${yb} − ${ya}) ÷ (${q} − ${pn(p)}) = ${mn(m)}`,`${Y} = ${cf(m)}${X} + ${MI('b')} に B の座標を代入して ${yb} = ${mn(m*q)} + ${MI('b')}`,`${MI('b')} = ${yb} − ${pn(m*q)} = ${b}`,`直線ABと ${Y} 軸の交点を C(0, ${b}) とすると、△OAB = ${fr(1,2)} × OC × (${q} − ${pn(p)})、△PAB = ${fr(1,2)} × PC × (${q} − ${pn(p)})`,`△PAB = △OAB より PC = OC = ${b}`,`P は O と異なるので、P の ${Y} 座標は ${b} + ${b} = ${2*b}`),
     {model:{an,ad,p,q},blanks:['答え']})}return null},
 /* 放物線上の点Pで △PAB = △OAB（発展） */
  d=>{if(d!==2)return null;

@@ -39,7 +39,7 @@ addVariants('t2_linf','readgraph',
   for(let t=0;t<300;t++){const p=R(2,6),q=R(1,12);const dn=R(0,1);const s=R(-4,4),b=R(-6,6);const an=dn?-q:q;const g=gcd(q,p);const yv=an*s/p+b;if(!Number.isInteger(yv)||p/g===1&&q/g>4||!s||!b)continue;
    return P(`${X} の値が ${p} 増加すると、${Y} の値は ${q} ${dn?'減少':'増加'}し、${X} = ${mn(s)} のとき ${Y} = ${mn(yv)} である一次関数の式を求めなさい。`,
     LQ([an,p],b),
-    eqLines(`変化の割合は　${FR(`${Y} の増加量`,`${X} の増加量`)} = ${FR(mn(an),p)} = ${fr(an,p)}`,`${Y} = ${lin([an,p],0)} + <i>b</i> に ${X} = ${mn(s)}、${Y} = ${mn(yv)} を代入して`,`${mn(yv)} = ${fr(an,p)} × ${pn(s)} + <i>b</i>　　<i>b</i> = ${mn(b)}`),
+    eqLines(`変化の割合は　${FR(`${Y} の増加量`,`${X} の増加量`)} = ${FR(mn(an),p)} = ${fr(an,p)}`,`${Y} = ${lin([an,p],0)} + <i>b</i> に ${X} = ${mn(s)}、${Y} = ${mn(yv)} を代入して`,`${mn(yv)} = ${fr(an,p)} × ${pn(s)} + <i>b</i>`,`<i>b</i> = ${mn(yv)} − ${(an*s)<0?'('+fr(an*s,p)+')':fr(an*s,p)} = ${mn(b)}`),
     {model:{p,q,dn,s,yv}})}return null});
 /* x 軸上の点Pで△ABPの面積が S になる点（発展） */
 addVariants('t2_linf','area',
