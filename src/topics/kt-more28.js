@@ -14,7 +14,7 @@ addVariants('t3_parab','range',
  d=>{if(d!==1)return null;let a,p,q,k;for(let t=0;t<200;t++){const sg=pick([1,-1]);a=pick([[1,1],[2,1],[3,1],[1,2],[1,3],[1,4],[2,3]]).slice();a[0]*=sg;p=-R(1,4);q=R(1,6);const m=Math.max(-p,q);k=a[0]*m*m/a[1];if(-p!==q&&Number.isInteger(k)&&Math.abs(k)<=60)break;a=null}if(!a)return null;
   const m=Math.max(-p,q);const yr=a[0]>0?`0 ≦ ${Y} ≦ ${k}`:`${mn(k)} ≦ ${Y} ≦ 0`;
   return P(`関数 ${Y} = <i>a</i>${X}${sup(2)} について、${X} の変域が ${mn(p)} ≦ ${X} ≦ ${q} のとき、${Y} の変域は ${yr} です。<i>a</i> の値を求めなさい。`,`<i>a</i> = ${fr(a[0],a[1])}`,
-   eqLines(`${X} の変域に 0 がふくまれるので、${Y} は ${X} = 0 で ${Y} = 0 となり、${a[0]>0?'最大値':'最小値'}は絶対値がいちばん大きい ${X} = ${mn(m===-p?p:q)} のとき`,`${mn(k)} = <i>a</i> × ${pn(m===-p?p:q)}${sup(2)}　より　<i>a</i> = ${fr(a[0],a[1])}`))});
+   eqLines(`${X} の変域に 0 がふくまれるので、${Y} は ${X} = 0 で ${Y} = 0 となり、${a[0]>0?'最大値':'最小値'}は絶対値がいちばん大きい ${X} = ${mn(m===-p?p:q)} のとき`,`${mn(k)} = <i>a</i> × ${pn(m===-p?p:q)}${sup(2)}`,...(((m===-p?p:q))*((m===-p?p:q))===1?[`<i>a</i> = ${fr(a[0],a[1])}`]:[`${((m===-p?p:q))*((m===-p?p:q))}<i>a</i> = ${mn(k)}`,`<i>a</i> = ${pn(k)} × ${fr(1,((m===-p?p:q))*((m===-p?p:q)))} = ${fr(a[0],a[1])}`])))});
 addVariants('t3_pyth','plane',
  d=>{if(d!==0)return null;const [h,hb,s]=pick([[4,3,5],[12,5,13],[8,6,10],[3,4,5],[5,12,13],[15,8,17],[6,8,10],[8,15,17],[12,9,15],[9,12,15]]);const b=2*hb;
   const f=new Fig();const sc=Math.min(3,36/Math.max(b,h));const B=V(-hb*sc,0),C=V(hb*sc,0),A=V(0,-h*sc),H=V(0,0);f.poly([A,B,C]).seg(A,H,{w:0.3,dash:'1.2 1'});f.right(H,C,A,1.6);

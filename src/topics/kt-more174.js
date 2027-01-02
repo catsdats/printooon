@@ -120,7 +120,7 @@ addVariants('t3_parab','graph',
    const tb=`<table class="kt-table"><tr><th>${X}</th>${cols.map(x=>`<td>${mn(x)}</td>`).join('')}</tr><tr><th>${Y}</th>${cols.map(x=>`<td>${x===0?0:x===giv?mn(gy):lab[x]}</td>`).join('')}</tr></table>`;
    return P(`${Y} は ${X} の2乗に比例し、${X} と ${Y} の値は次の表のようになります。${tb}(1) ${Y} を ${X} の式で表しなさい。<br>(2) 表の ア、イ、ウ にあてはまる数を求めなさい。`,
     `(1) ${yeq(a)}　(2) ${blanks.map(x=>`${lab[x]} ${fr(a[0]*x*x,a[1])}`).join('、')}`,
-    eqLines(`(1) ${Y} = ${MI('a')}${X}² に ${X} = ${mn(giv)}、${Y} = ${mn(gy)} を代入して　${mn(gy)} = ${MI('a')} × ${pn(giv)}²　　${MI('a')} = ${fr(a[0],a[1])}`,`よって ${yeq(a)}`,...blanks.map((x,i)=>`${i?'':'(2) '}${lab[x]}：${X} = ${mn(x)} のとき ${Y} = ${fr(a[0],a[1])} × ${pn(x)}² = ${fr(a[0]*x*x,a[1])}`)),
+    eqLines(`(1) ${Y} = ${MI('a')}${X}² に ${X} = ${mn(giv)}、${Y} = ${mn(gy)} を代入して　${mn(gy)} = ${MI('a')} × ${pn(giv)}²`,...((giv)*(giv)===1?[`${MI('a')} = ${fr(a[0],a[1])}`]:[`${(giv)*(giv)}${MI('a')} = ${mn(gy)}`,`${MI('a')} = ${pn(gy)} × ${fr(1,(giv)*(giv))} = ${fr(a[0],a[1])}`]),`よって ${yeq(a)}`,...blanks.map((x,i)=>`${i?'':'(2) '}${lab[x]}：${X} = ${mn(x)} のとき ${Y} = ${fr(a[0],a[1])} × ${pn(x)}² = ${fr(a[0]*x*x,a[1])}`)),
     {model:{a,cols,giv},blanks:['(1)','(2)']})}return null},
 /* y が x の2乗に比例するものを選ぶ（基礎） */
  d=>{if(d!==0)return null;
