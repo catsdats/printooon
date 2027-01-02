@@ -3,7 +3,7 @@ function piV(n){return n%3?fr(n,3)+'π':cf(n/3)+'π'}
 addVariants('t2_box','read',
  d=>{if(d!==1)return null;const mk=()=>{const mi=R(1,6),q1=mi+R(2,6),md=q1+R(1,5),q3=md+R(1,5),mx=q3+R(2,7);return [mi,q1,md,q3,mx]};const A=mk(),B=mk();
   const stt=[['中央値',v=>v[2]],['範囲',v=>v[4]-v[0]],['四分位範囲',v=>v[3]-v[1]],['最大値',v=>v[4]],['第1四分位数',v=>v[1]]];
-  const ch=shuffle(stt).slice(0,3);if(ch.some(s=>s[1](A)===s[1](B)))return null;const items=ch.map(s=>{const g=R(0,1)?'1組':'2組';const tr=g==='1組'?s[1](A)>s[1](B):s[1](B)>s[1](A);return [`${s[0]}は${g}の方が大きい。`,tr?'○':'×',`${s[0]}：1組 ${s[1](A)}点、2組 ${s[1](B)}点`]});
+  const ch=shuffle(stt).slice(0,3);if(ch.some(s=>s[1](A)===s[1](B)))return null;let items;for(let tt=0;tt<30;tt++){items=ch.map(s=>{const g=R(0,1)?'1組':'2組';const tr=g==='1組'?s[1](A)>s[1](B):s[1](B)>s[1](A);return [`${s[0]}は${g}の方が大きい。`,tr?'○':'×',`${s[0]}：1組 ${s[1](A)}点、2組 ${s[1](B)}点`]});if(items.some(t=>t[1]==='○')&&items.some(t=>t[1]==='×'))break}
   const rows=[['1組',...A],['2組',...B]];
   return P('右の表は、1組と2組の小テストの得点を、箱ひげ図に表すための5つの値にまとめたものです。次の(1)〜(3)が正しければ○、正しくなければ×を書きなさい。'+items.map((t,i)=>`<br>(${i+1}) ${t[0]}`).join(''),items.map((t,i)=>`(${i+1}) ${t[1]}`).join('　'),
    eqLines('範囲 = 最大値 − 最小値、四分位範囲 = 第3四分位数 − 第1四分位数',...items.map((t,i)=>`(${i+1}) ${t[2]}`)),{fig:freqTable(rows,['','最小値','第1四分位数','中央値','第3四分位数','最大値']),blanks:items.map((_,i)=>`(${i+1})`)})});

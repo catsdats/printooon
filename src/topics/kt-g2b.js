@@ -130,8 +130,9 @@ topic('t2_box','中2','データの活用（箱ひげ図）','箱',[
   if(d===0)return P(`右の箱ひげ図は、A組の生徒の${W}を表したものです。最小値、第1四分位数、中央値、第3四分位数、最大値を読みとりなさい。（目もりは1${u}ごと）`,`最小値 ${A[0]}、第1四分位数 ${A[1]}、中央値 ${A[2]}、第3四分位数 ${A[3]}、最大値 ${A[4]}（${u}）`,'左のひげの端から順に、最小値・第1四分位数・中央値・第3四分位数・最大値。',{fig:boxFig([['A組',A]],ax,{minor:1,unit:`(${u})`}),blanks:['最小','Q1','中央','Q3','最大'],wide:1});
   const rows=[['A組',A],['B組',B],['C組',C]];const stm=[];
   const rg=q=>q[4]-q[0],iq=q=>q[3]-q[1];const nm=['A組','B組','C組'];const Q=[A,B,C];
-  const i1=R(0,2);let j1;do{j1=R(0,2)}while(j1===i1);stm.push([`${nm[i1]}は${nm[j1]}より範囲が大きい`,rg(Q[i1])>rg(Q[j1])]);
-  const i2=R(0,2);let j2;do{j2=R(0,2)}while(j2===i2);stm.push([`${nm[i2]}は${nm[j2]}より四分位範囲が大きい`,iq(Q[i2])>iq(Q[j2])]);
+  let i1,j1,i2,j2;for(let tt=0;tt<40;tt++){i1=R(0,2);do{j1=R(0,2)}while(j1===i1);i2=R(0,2);do{j2=R(0,2)}while(j2===i2);if(!(rg(Q[i1])>rg(Q[j1]))||!(iq(Q[i2])>iq(Q[j2])))break}
+  stm.push([`${nm[i1]}は${nm[j1]}より範囲が大きい`,rg(Q[i1])>rg(Q[j1])]);
+  stm.push([`${nm[i2]}は${nm[j2]}より四分位範囲が大きい`,iq(Q[i2])>iq(Q[j2])]);
   const i3=R(0,2);const th=Q[i3][2];stm.push([`${nm[i3]}では、${th}${u}以上の生徒が半分以上いる`,true]);
   const i4=R(0,2);const v4=Q[i4][3];stm.push([`${nm[i4]}では、${v4}${u}より多い生徒は全体の約25%以下である`,true]);
   if(d===2){const i5=R(0,2);stm.push([`${nm[i5]}の平均値は${Q[i5][2]}${u}である`,null])}
