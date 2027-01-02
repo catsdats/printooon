@@ -8,7 +8,7 @@ addVariants('t2_linf','readgraph',
  d=>{if(d!==1)return null;
   for(let t=0;t<300;t++){const p=R(-4,4),a=R(-4,4),c=R(-4,4),k=R(-6,6);if(!p||!a||!c||a===c||!k)continue;const q=a*p+k,b=q-c*p;if(!b||Math.abs(q)>15||Math.abs(b)>15)continue;
    return P(`2つの直線 ${Y} = ${MI('a')}${X} ${k>0?'+ '+k:'− '+(-k)} と ${Y} = ${cf(c)}${X} + ${MI('b')} は、点 ${pt(p,q)} で交わっています。${MI('a')}、${MI('b')} の値を求めなさい。`,`${MI('a')} = ${mn(a)}、${MI('b')} = ${mn(b)}`,
-    eqLines(`点 ${pt(p,q)} は2つの直線の両方の上にある`,`${Y} = ${MI('a')}${X} ${k>0?'+ '+k:'− '+(-k)} に代入して　${mn(q)} = ${cfp(p)}${MI('a')} ${k>0?'+ '+k:'− '+(-k)}　${cfp(p)}${MI('a')} = ${mn(q-k)}　${MI('a')} = ${mn(q-k)} × ${p<0?'('+fr(1,p)+')':fr(1,p)} = ${mn(a)}`,`${Y} = ${cf(c)}${X} + ${MI('b')} に代入して　${mn(q)} = ${mn(c)} × ${pn(p)} + ${MI('b')}　${MI('b')} = ${mn(q)} − ${pn(c*p)} = ${mn(b)}`),{model:{p,q,a,b,c,k}})}return null});
+    eqLines(`点 ${pt(p,q)} は2つの直線の両方の上にある`,`${Y} = ${MI('a')}${X} ${k>0?'+ '+k:'− '+(-k)} に代入して　${mn(q)} = ${cfp(p)}${MI('a')} ${k>0?'+ '+k:'− '+(-k)}　${cfp(p)}${MI('a')} = ${mn(q-k)}　${MI('a')} = ${Math.abs(p)===1?mn(a):mn(q-k)+' × '+(p<0?'('+fr(1,p)+')':fr(1,p))+' = '+mn(a)}`,`${Y} = ${cf(c)}${X} + ${MI('b')} に代入して　${mn(q)} = ${mn(c)} × ${pn(p)} + ${MI('b')}　${MI('b')} = ${mn(q)} − ${pn(c*p)} = ${mn(b)}`),{model:{p,q,a,b,c,k}})}return null});
 /* 内角と外角の差から正多角形を求める（標準） */
 addVariants('t2_angle','polygon',
  d=>{if(d!==1)return null;

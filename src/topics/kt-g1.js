@@ -13,9 +13,15 @@ function RECIP(h){if(typeof h!=='string'||h.indexOf('<i>')<0)return h;
 /* 2乗・3乗は ² の文字と <sup>2</sup> がまざっていたので、<sup> にそろえる（大きさと位置を同じにする） */
 const SUP=h=>typeof h==='string'?h.replace(/²/g,'<sup>2</sup>').replace(/³/g,'<sup>3</sup>'):h;
 /* 1行に「3x + 14 = 4x − 5　　−x = −19　　x = 19」のように式を全角の空白でならべていた所を、式ごとに行を分ける */
-function SPLITEQ(h){if(typeof h!=='string'||h.indexOf('　　')<0)return h;
- return h.split(/(<br\s*\/?>)/).map(line=>{if(/^<br/.test(line))return line;const ps=line.split(/　{2,}/);if(ps.length<2)return line;
-  let out=ps[0];for(let i=1;i<ps.length;i++){const prev=ps[i-1],cur=ps[i];const eqP=/ = |＝/.test(prev.replace(/<[^>]*>/g,'')),eqC=/^[^、。]{0,4}[^=]* = /.test(cur.replace(/<[^>]*>/g,''));out+=(eqP&&eqC&&!/<(span|sup|i)[^>]*>[^<]*$/.test(prev))?'<br>'+cur:'　　'+cur}return out}).join('')}
+function SPLITEQ(h){if(typeof h!=='string'||h.indexOf('　')<0)return h;
+ /* 全角の空白でならべた式を、式ごとに行を分ける。空白2つは前からのしくみ。空白1つは、前が式で終わり（「より」「ので」「解いて」などで終わらない）、後ろが式で始まるときだけ分ける */
+ const T=x=>x.replace(/<[^>]*>/g,'');
+ return h.split(/(<br\s*\/?>)/).map(line=>{if(/^<br/.test(line))return line;const ps=line.split(/(　+)/);if(ps.length<3)return line;
+  let out=ps[0],prevAll=ps[0];for(let i=2;i<ps.length;i+=2){const sep=ps[i-1],prev=ps[i-2],cur=ps[i];const tp=T(prev),tc=T(cur);let br=false;
+   if(!/<(span|sup|i)[^>]*>[^<]*$/.test(prevAll)){
+    if(sep.length>=2)br=/ = |＝/.test(tp)&&/^[^、。]{0,4}[^=]* = /.test(tc);
+    else br=/ = /.test(tp)&&!/[ぁ-んァ-ヶ一-龥々]$/.test(tp.trim())&&!/[ぁ-んァ-ヶ一-龥々、。]/.test(tp.slice(tp.lastIndexOf(' = ')))&&/^(\(\d\)\s?)?[(−A-Za-z0-9√∠△]/.test(tc)&&/^[^ぁ-んァ-ヶ一-龥々]{0,30} = /.test(tc)}
+   out+=br?'<br>'+cur:sep+cur;prevAll+=sep+cur}return out}).join('')}
 /* 大きな数の書き方をそろえる：「およそ〜」「約〜」の個数と、答えの金額は3けたごとに「,」を入れる（式の中の数はそのまま） */
 const CM=n=>n.replace(/\B(?=(\d{3})+$)/g,',');
 const COMMA_EST=t=>String(t).replace(/(およそ|約)(\s?)(\d{4,})(?![\d.,])(?=\s?(?:匹|粒|個|本|語|字|回|枚|人|円|羽|冊|台|ページ|kg|t\b))/g,(m,w,sp,n)=>w+sp+CM(n));
