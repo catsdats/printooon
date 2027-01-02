@@ -15,7 +15,7 @@ addVariants('t3_pyth','side',
 addVariants('t3_pyth','plane',
  d=>{if(d!==2)return null;const a=pick([[1,2],[1,1],[1,4]]);const k=a[1];const xs={1:[1,2,3,4],2:[2,4],4:[2,4,6]}[k];const p=-pick(xs),r=pick(xs);if(p===-r)return null;
   const yp=p*p/k,yr=r*r/k;if(!Number.isInteger(yp)||!Number.isInteger(yr)||yp>16||yr>16)return null;const dx=r-p,dy=yr-yp,n=dx*dx+dy*dy;
-  return P(`関数 ${yeq(a)} のグラフ上に、${X} 座標がそれぞれ ${mn(p)}、${r} である2点A、Bがあります。座標の1目もりを1cmとして、次の問いに答えなさい。<br>(1) 点A、Bの座標を求めなさい。<br>(2) 線分ABの長さを求めなさい。`,`(1) A(${mn(p)}, ${yp})、B(${r}, ${yr})　(2) ${rt(n)}cm`,eqLines(`(1) ${X} = ${mn(p)} を代入して ${Y} = ${fr(1,k)} × ${pn(p)}${sup(2)} = ${yp}、${X} = ${r} を代入して ${Y} = ${yr}`,`(2) ${X} 座標の差は ${r} − ${pn(p)} = ${dx}、${Y} 座標の差は ${Math.abs(dy)}`,`AB${sup(2)} = ${dx}${sup(2)} + ${Math.abs(dy)}${sup(2)} = ${n}、AB ＞ 0 より　AB = ${rt(n)}cm`))});
+  return P(`関数 ${yeq(a)} のグラフ上に、${X} 座標がそれぞれ ${mn(p)}、${r} である2点A、Bがあります。座標の1目もりを1cmとして、次の問いに答えなさい。<br>(1) 点A、Bの座標を求めなさい。<br>(2) 線分ABの長さを求めなさい。`,`(1) A(${mn(p)}, ${yp})、B(${r}, ${yr})　(2) ${rt(n)}cm`,eqLines(`(1) ${X} = ${mn(p)} を代入して ${Y} = ${k===1?'':fr(1,k)+' × '}${pn(p)}${sup(2)} = ${yp}`,`${X} = ${r} を代入して ${Y} = ${k===1?'':fr(1,k)+' × '}${r}${sup(2)} = ${yr}`,`(2) ${X} 座標の差は ${r} − ${pn(p)} = ${dx}、${Y} 座標の差は ${Math.abs(dy)}`,`AB${sup(2)} = ${dx}${sup(2)} + ${Math.abs(dy)}${sup(2)} = ${n}、AB ＞ 0 より　AB = ${rt(n)}cm`))});
 
 /* --- 中3 y＝ax² のグラフの特徴 --- */
 addVariants('t3_parab','graph',

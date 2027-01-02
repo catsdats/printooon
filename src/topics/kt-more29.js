@@ -36,7 +36,7 @@ addVariants('t1_propg','use',
  d=>{if(d!==1)return null;let a,b,k,c;for(let t=0;t<200;t++){a=pick([12,15,18,20,24,30,36]);b=pick([4,5,6,8,10,12]);k=a*b;const cs=range(8,60).filter(v=>k%v===0&&v!==a&&k/v>=2);if(cs.length){c=pick(cs);break}a=null}if(!a)return null;const twoAsk=R(0,1);
   return P(`歯の数が${a}の歯車Aが、1分間に${b}回転しています。この歯車Aにかみ合っている歯車Bの歯の数を ${X}、1分間の回転数を ${Y} とします。<br>(1) ${Y} を ${X} の式で表しなさい。<br>(2) ${twoAsk?`歯車Bを1分間に${k/c}回転させるには、歯車Bの歯の数をいくつにすればよいですか。`:`歯車Bの歯の数が${c}のとき、歯車Bは1分間に何回転しますか。`}`,
    `(1) ${Y} = ${fx(k)}　(2) ${twoAsk?c:k/c+'回転'}`,
-   eqLines(`かみ合う歯車では、1分間にかみ合う歯の数が等しいので　${X}${Y} = ${a} × ${b} = ${k}`,`よって ${Y} は ${X} に反比例し　${Y} = ${fx(k)}`,twoAsk?`${Y} = ${k/c} を代入して　${k/c}${X} = ${k}　より　${X} = ${c}`:`${X} = ${c} を代入して　${Y} = ${k} ÷ ${c} = ${k/c}`),{blanks:['(1)','(2)']})});
+   eqLines(`かみ合う歯車では、1分間にかみ合う歯の数が等しいので　${X}${Y} = ${a} × ${b} = ${k}`,`よって ${Y} は ${X} に反比例し　${Y} = ${fx(k)}`,twoAsk?`${Y} = ${k/c} を代入して　${k/c}${X} = ${k}　より　${X} = ${c}`:`${X} = ${c} を代入して　${Y} = ${k} × ${fr(1,c)} = ${k/c}`),{blanks:['(1)','(2)']})});
 addVariants('t2_box','quart',
  d=>{if(d!==1)return null;const n=pick([9,11]);let a,q;for(let t=0;t<300;t++){a=genData(n,12,38);q=quart(a);if(q.every(v=>Number.isInteger(v))&&q[3]>q[1])break;a=null}if(!a)return null;
   const s=a.slice().sort((x,y)=>x-y),h=Math.floor(n/2);const W=pick([['ハンドボール投げの記録','m'],['50m走のあとの脈拍の増え方','回'],['反復横とびの回数','回'],['小テストの得点','点']]);

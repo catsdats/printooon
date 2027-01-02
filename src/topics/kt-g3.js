@@ -69,7 +69,7 @@ topic('t3_parab','中3','関数y＝ax²（グラフ・利用）','放',[
   const A=f.T(V(p,yp)),B=f.T(V(q,yq)),O=f.T(V(0,0));f.dot(A).dot(B);f.text(vadd(A,V(-3,-1.5)),'A',{size:3.3});f.text(vadd(B,V(3,-1.5)),'B',{size:3.3});
   const mS=Number.isInteger(m)?m:[m*2,2];const lineStr=Y+' = '+(Array.isArray(mS)?lin([mS[0],2],b):lin(mS,b));
   const head=`右の図のように、関数 ${yeq(a)} のグラフ上に2点A、Bがあり、点Aの ${X} 座標は ${mn(p)}、点Bの ${X} 座標は ${mn(q)} です。`;
-  const s1=eqLines(`A(${mn(p)}, ${fr(a[0]*p*p,a[1])})、B(${mn(q)}, ${fr(a[0]*q*q,a[1])})`,`傾き = (${fr(a[0]*q*q,a[1])} − ${fr(a[0]*p*p,a[1])}) ÷ (${mn(q)} − ${pn(p)}) = ${frT(m*2,2)}`,`${Y} = ${Number.isInteger(m)?cf(m):fr(m*2,2)}${X} + ${MI('b')} に B の座標を代入して ${MI('b')} = ${mn(b)}`);
+  const s1=eqLines(`A(${mn(p)}, ${fr(a[0]*p*p,a[1])})、B(${mn(q)}, ${fr(a[0]*q*q,a[1])})`,`傾き = (${fr(a[0]*q*q,a[1])} − ${fr(a[0]*p*p,a[1])}) ÷ (${mn(q)} − ${pn(p)}) = ${frT(m*2,2)}`,`${Y} = ${Number.isInteger(m)?cf(m):fr(m*2,2)}${X} + ${MI('b')} に B の座標を代入して`,`${fr(a[0]*q*q,a[1])} = ${Number.isInteger(m)?mn(m):fr(m*2,2)} × ${pn(q)} + ${MI('b')}`,`${MI('b')} = ${fr(a[0]*q*q,a[1])} − ${Number.isInteger(m*q)?pn(m*q):(m*q<0?'('+fr(m*q*2,2)+')':fr(m*q*2,2))} = ${mn(b)}`);
   if(d===0)return P(head+'2点A、Bを通る直線の式を求めなさい。',lineStr,s1,{fig:f.svg()});
   f.seg(O,A,{w:0.35}).seg(O,B,{w:0.35});const S=Math.abs(b)*(q-p)/2;
   if(d===1)return P(head+'△OABの面積を求めなさい。ただし、座標の1目もりを1cmとします。',`${dec(S,S%1?1:0)}cm${sup(2)}`,eqLines(s1,`直線ABと ${Y} 軸の交点を C(0, ${mn(b)}) とすると`,`△OAB = △OAC + △OBC = ${fr(1,2)} × ${b} × ${Math.abs(p)} + ${fr(1,2)} × ${b} × ${q} = ${dec(S,S%1?1:0)}（cm${sup(2)}）`),{fig:f.svg()});
