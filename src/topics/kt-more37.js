@@ -4,7 +4,7 @@ const sfr=(n,d)=>{const g=gcd(Math.abs(n),d);n/=g;d/=g;return (n<0?'−':'')+(d=
 addVariants('t3_parab','graph',
  d=>{if(d!==1)return null;for(let t=0;t<300;t++){const [n0,dd]=pick([[1,1],[2,1],[3,1],[1,2],[1,3],[1,4],[3,2]]);const n=pick([1,-1])*n0;const p=R(-4,3),q=R(p+1,6);if(p+q===0||(n*(p+q))%dd)continue;const r=n*(p+q)/dd;
   return P(`関数 ${Y} = ${MI('a')}${X}${sup(2)} について、${X} の値が ${mn(p)} から ${mn(q)} まで増加するときの変化の割合は ${mn(r)} です。${MI('a')} の値を求めなさい。`,`${MI('a')} = ${sfr(n,dd)}`,
-   eqLines(`${X} = ${mn(p)} のとき ${Y} = ${ya(p)}、${X} = ${mn(q)} のとき ${Y} = ${ya(q)}`,`変化の割合 = (${ya(q)} − ${p===0?'0':ya(p)}) ÷ (${mn(q)} − ${p<0?'('+mn(p)+')':p}) = ${co(p+q)}${MI('a')}`,`${co(p+q)}${MI('a')} = ${mn(r)}　より　${MI('a')} = ${sfr(n,dd)}`))}return null});
+   eqLines(`${X} = ${mn(p)} のとき ${Y} = ${ya(p)}、${X} = ${mn(q)} のとき ${Y} = ${ya(q)}`,`変化の割合 = (${ya(q)} − ${p===0?'0':ya(p)}) ÷ (${mn(q)} − ${p<0?'('+mn(p)+')':p}) = ${co(p+q)}${MI('a')}`,...(p+q===1?[]:[`${co(p+q)}${MI('a')} = ${Number.isInteger(r)?mn(r):sfr(n*(p+q),dd)}`]),`${MI('a')} = ${p+q===1?'':(Number.isInteger(r)?pn(r):sfr(n*(p+q),dd))+' × '+(p+q<0?'('+fr(1,p+q)+')':fr(1,p+q))+' = '}${sfr(n,dd)}`))}return null});
 addVariants('t2_quad','special',
  d=>{if(d!==1)return null;let b;do{b=2*R(20,70)}while(b===90);
   return P(`ひし形ABCDで、∠ABC = ${b}° です。対角線AC、BDの交点をOとするとき、次の角の大きさを求めなさい。<br>(1) ∠ABO<br>(2) ∠BAO<br>(3) ∠BCD`,`(1) ${b/2}°　(2) ${90-b/2}°　(3) ${180-b}°`,
